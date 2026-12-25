@@ -1,0 +1,11 @@
+.godot/
+android/
+builds/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+.env
+.env.*
+export_credentials.cfg
