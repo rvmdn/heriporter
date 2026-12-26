@@ -2,12 +2,24 @@ class_name SaveManager
 extends RefCounted
 
 ## Save lokal JSON di user://. Offline, tanpa akun, tanpa data pribadi.
+## v0.7.0 (save_version 7): nodes_owned, draft seeded + pending_draft
+## anti-reroll, antrean draft susulan, pity, pengisi, cap EXP per stage.
+## Migrasi v0.6.0 -> v0.7.0 idempoten: skill lama menjadi node gratis,
+## level tidak pernah turun, selisih level menjadi draft susulan.
 
 const DEFAULT_PATH := "user://save.json"
+const SAVE_VERSION := 7
+
+
+static func _new_seed() -> int:
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return int(r.randi_range(1, 2000000000))
 
 
 static func default_data() -> Dictionary:
 	return {
+		"save_version": SAVE_VERSION,
 		"coins": 0,
 		"xp": 0,
 		"unlocked_stage": 1,
@@ -18,7 +30,134 @@ static func default_data() -> Dictionary:
 		"boss_beaten": false,
 		"daily_done_date": "",
 		"total_deliveries": 0,
+		"skill_taught": {},
+		"nodes_owned": [],
+		"draft_count": 0,
+		"pending_draft": [],
+		"pending_levelups": 0,
+		"draft_miss": {},
+		"filler_counts": {"filler_stamina": 0},
+		"stage_dodge_exp": {},
+		"run_seed": _new_seed(),
+		"migration_toast": "",
 	}
+
+
+static func _old_level_from_xp(xp: int) -> int:
+	# Kurva v0.6.0 (60 + 40L) hanya untuk pemetaan skill lama saat migrasi.
+	var level := 0
+	var rest := maxi(xp, 0)
+	while rest >= 60 + level * 40:
+		rest -= 60 + level * 40
+		level += 1
+	return level
+
+
+static func migrate_v6_to_v7(data: Dictionary) -> Dictionary:
+	# Idempoten: save yang sudah versi 7 dikembalikan apa adanya.
+	if int(data.get("save_version", 0)) >= SAVE_VERSION:
+		return data
+	var xp := maxi(int(data.get("xp", 0)), 0)
+	var old_level := _old_level_from_xp(xp)
+	var new_level := GameData.level_from_xp(xp)
+	# Skill lama yang sudah terbuka menjadi node gratis (prasyarat
+	# terpenuhi oleh pemetaan itu sendiri).
+	var mapped: Array = []
+	if old_level >= 2:
+		mapped.append("dash_porter")
+	if old_level >= 4:
+		mapped.append("perisai_paket")
+	if old_level >= 6:
+		mapped.append("lempar_pengalih")
+	if old_level >= 8:
+		mapped.append("teleportasi")
+	var owned: Array = []
+	for id in data.get("nodes_owned", []):
+		if GameData.SKILL_TREE.has(str(id)) and not owned.has(str(id)):
+			owned.append(str(id))
+	for id in mapped:
+		if not owned.has(id):
+			owned.append(id)
+	data["nodes_owned"] = owned
+	# Jatah draft yang belum dipakai = level baru - node hasil pemetaan.
+	data["pending_levelups"] = maxi(int(data.get("pending_levelups", 0)), 0) \
+		+ maxi(new_level - mapped.size(), 0)
+	data["draft_count"] = maxi(int(data.get("draft_count", 0)), mapped.size())
+	if int(data.get("run_seed", 0)) == 0:
+		data["run_seed"] = _new_seed()
+	var taught: Dictionary = data.get("skill_taught", {}) \
+		if data.get("skill_taught", {}) is Dictionary else {}
+	for id in mapped:
+		taught[id] = true
+	data["skill_taught"] = taught
+	if mapped.has("lempar_pengalih") and str(data.get("migration_toast", "")) == "":
+		data["migration_toast"] = "lempar_pengalih"
+	data["save_version"] = SAVE_VERSION
+	data["_migrated"] = true
+	return data
+
+
+static func _normalize(data: Dictionary) -> Dictionary:
+	data["coins"] = maxi(int(data.get("coins", 0)), 0)
+	data["xp"] = maxi(int(data.get("xp", 0)), 0)
+	data["unlocked_stage"] = clampi(int(data.get("unlocked_stage", 1)), 1, 20)
+	data["total_deliveries"] = maxi(int(data.get("total_deliveries", 0)), 0)
+	data["muted"] = bool(data.get("muted", false))
+	data["isekai_started"] = bool(data.get("isekai_started", false))
+	data["boss_beaten"] = bool(data.get("boss_beaten", false))
+	data["daily_done_date"] = str(data.get("daily_done_date", ""))
+	var up: Dictionary = data.get("upgrades", {}) \
+		if data.get("upgrades", {}) is Dictionary else {}
+	for k in ["tas", "sepatu", "jubah"]:
+		up[k] = clampi(int(up.get(k, 0)), 0, 4)
+	data["upgrades"] = up
+	var stars: Dictionary = data.get("stars", {}) \
+		if data.get("stars", {}) is Dictionary else {}
+	for k in stars.keys():
+		stars[k] = clampi(int(stars[k]), 0, 3)
+	data["stars"] = stars
+	var taught: Dictionary = data.get("skill_taught", {}) \
+		if data.get("skill_taught", {}) is Dictionary else {}
+	data["skill_taught"] = taught
+	# Node dimiliki: saring id dikenal, buang duplikat, perbaiki prasyarat
+	# yang hilang (save hasil edit) agar invarian tree tidak rusak.
+	var owned: Array = []
+	var raw_owned: Variant = data.get("nodes_owned", [])
+	if raw_owned is Array:
+		for id in raw_owned:
+			if GameData.SKILL_TREE.has(str(id)) and not owned.has(str(id)):
+				owned.append(str(id))
+	var changed := true
+	while changed:
+		changed = false
+		for id in owned.duplicate():
+			for pre in GameData.SKILL_TREE[id]["prereq"]:
+				if not owned.has(pre):
+					owned.append(pre)
+					changed = true
+	data["nodes_owned"] = owned
+	data["draft_count"] = maxi(int(data.get("draft_count", 0)), 0)
+	data["pending_levelups"] = maxi(int(data.get("pending_levelups", 0)), 0)
+	var pending: Array = []
+	var raw_pending: Variant = data.get("pending_draft", [])
+	if raw_pending is Array:
+		for id in raw_pending:
+			if GameData.node_info(str(id)).size() > 0 and pending.size() < 3:
+				pending.append(str(id))
+	data["pending_draft"] = pending
+	for field in ["draft_miss", "filler_counts", "stage_dodge_exp"]:
+		var d: Dictionary = data.get(field, {}) \
+			if data.get(field, {}) is Dictionary else {}
+		for k in d.keys():
+			d[k] = maxi(int(d[k]), 0)
+		data[field] = d
+	var fc: Dictionary = data["filler_counts"]
+	fc["filler_stamina"] = clampi(int(fc.get("filler_stamina", 0)), 0, 4)
+	if int(data.get("run_seed", 0)) == 0:
+		data["run_seed"] = _new_seed()
+	data["migration_toast"] = str(data.get("migration_toast", ""))
+	data["save_version"] = SAVE_VERSION
+	return data
 
 
 static func load_data(path: String = DEFAULT_PATH) -> Dictionary:
@@ -30,29 +169,33 @@ static func load_data(path: String = DEFAULT_PATH) -> Dictionary:
 		return data
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	if parsed is Dictionary:
+		# Mulai dari kosong agar field hilang terdeteksi migrasi/normalisasi,
+		# bukan tertutup default (save_version lama harus terlihat).
+		data = {}
 		for key in parsed.keys():
 			data[key] = parsed[key]
-	# Normalisasi tipe setelah JSON (angka jadi float).
-	data["coins"] = int(data.get("coins", 0))
-	data["xp"] = int(data.get("xp", 0))
-	data["unlocked_stage"] = clampi(int(data.get("unlocked_stage", 1)), 1, 20)
-	data["total_deliveries"] = int(data.get("total_deliveries", 0))
-	var up: Dictionary = data.get("upgrades", {})
-	for k in ["tas", "sepatu", "jubah"]:
-		up[k] = clampi(int(up.get(k, 0)), 0, 4)
-	data["upgrades"] = up
-	var stars: Dictionary = data.get("stars", {})
-	for k in stars.keys():
-		stars[k] = clampi(int(stars[k]), 0, 3)
-	data["stars"] = stars
-	return data
+		var defaults := default_data()
+		var is_old := int(data.get("save_version", 0)) < SAVE_VERSION
+		for key in defaults.keys():
+			if not data.has(key):
+				data[key] = defaults[key]
+		if is_old:
+			# Default run_seed dari defaults tidak boleh menimpa aturan
+			# migrasi "acak sekali": kosongkan bila save lama tidak punya.
+			if not parsed.has("run_seed"):
+				data["run_seed"] = 0
+			data = migrate_v6_to_v7(data)
+	return _normalize(data)
 
 
 static func store_data(data: Dictionary, path: String = DEFAULT_PATH) -> bool:
+	var out := data.duplicate()
+	out.erase("_migrated")
+	out["save_version"] = SAVE_VERSION
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_error("Gagal menulis save ke " + path)
 		return false
-	f.store_string(JSON.stringify(data))
+	f.store_string(JSON.stringify(out))
 	f.close()
 	return true

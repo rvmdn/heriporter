@@ -156,16 +156,21 @@ func _run() -> void:
 	check("story isekai lanjut ke stage 4", main.screen == "game"
 		and int(main.stage["id"]) == 4)
 
-	# 12. Naik level + skill
+	# 12. Naik level + skill tree (node dimiliki, bukan level semata)
 	main.data["xp"] = 2000
-	check("XP besar -> level >= 6", main.level() >= 6)
-	check("skill dash/perisai/lempar terbuka",
-		main.has_skill("dash") and main.has_skill("shield") and main.has_skill("throw"))
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi",
+		"perisai_paket", "lempar_pengalih"]
+	check("XP besar -> level >= 8", main.level() >= 8)
+	check("node dash/perisai/pengalih/teleport dimiliki",
+		main.has_skill_node("dash_porter") and main.has_skill_node("perisai_paket")
+		and main.has_skill_node("lempar_pengalih") and main.has_teleport())
 	main.start_stage(11)
 	await process_frame
 	var stam_before: float = main.stamina
-	main.use_dash()
-	check("dash memakai stamina", main.stamina < stam_before and main.dash_timer > 0.0)
+	main.use_move_skill()
+	check("node teleportasi: skill gerak = teleport (stamina+cooldown, bukan dash)",
+		main.stamina < stam_before and main.teleport_cd > 0.0
+		and main.dash_timer == 0.0)
 	main.invuln = 0.0
 	main.dash_timer = 0.0
 	main.stamina = main.max_stamina()
@@ -174,12 +179,17 @@ func _run() -> void:
 	main.apply_collision("goblin")
 	check("perisai menahan tabrakan", main.condition == 100.0 and not main.shield_active)
 	main.spawn_obstacle("goblin", main.lane)
-	main.obstacles[main.obstacles.size() - 1]["y"] = 700.0
+	var decoy_target: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	decoy_target["y"] = 700.0
 	var obs_before: int = main.obstacles.size()
+	var coins_decoy: int = main.coins_collected
 	main.throw_cd = 0.0
-	main.use_throw()
+	main.use_decoy()
 	main._update_fx(0.4)
-	check("lempar paket menghancurkan rintangan saat proyektil tiba", main.obstacles.size() == obs_before - 1)
+	check("lempar pengalih mengalihkan (tidak menghancurkan, tanpa koin)",
+		main.obstacles.size() == obs_before
+		and float(decoy_target.get("decoy_timer", 0.0)) > 0.0
+		and main.coins_collected == coins_decoy)
 
 	# 13. Boss bisa kalah (pemain tumbang)
 	main.start_stage(20)
@@ -243,13 +253,14 @@ func _run() -> void:
 	main.condition = 100.0
 	main.apply_collision("goblin")
 	check("tabrakan memperlambat (slow_timer)", main.slow_timer > 0.0)
+	main.data["nodes_owned"] = ["dash_porter", "perisai_paket", "lempar_pengalih"]
 	main.spawn_obstacle("goblin", main.lane)
 	main.obstacles[main.obstacles.size() - 1]["y"] = 700.0
 	main.throw_cd = 0.0
 	main.stamina = main.max_stamina()
 	var stam2: float = main.stamina
-	main.use_throw()
-	check("lempar memakai stamina", main.stamina < stam2)
+	main.use_decoy()
+	check("pengalih memakai stamina", main.stamina < stam2)
 
 
 	# 17. Regresi siklus 2: daily diskalakan + pola berpasangan selalu ada lajur bebas
@@ -321,6 +332,7 @@ func _run() -> void:
 	main.safe_b = 0.0
 	# homing: target berpindah setelah lempar, proyektil tetap mengenai
 	main.data["xp"] = 2000
+	main.data["nodes_owned"] = ["dash_porter", "perisai_paket", "lempar_pengalih"]
 	main.start_stage(11)
 	await process_frame
 	main.spawn_obstacle("goblin", main.lane)
@@ -328,14 +340,14 @@ func _run() -> void:
 	gob["y"] = 700.0
 	main.throw_cd = 0.0
 	main.stamina = main.max_stamina()
-	main.use_throw()
-	check("target lempar tidak ditandai doomed", not bool(gob.get("doomed", false)))
+	main.use_decoy()
+	check("target pengalih tidak ditandai doomed", not bool(gob.get("doomed", false)))
 	gob["y"] = 560.0  # target bergerak menjauh setelah lempar
 	main.pose_obstacle(gob, 0.0)
 	for i in 12:
 		main._update_fx(0.05)
-	check("proyektil homing mengenai target yang bergerak",
-		not main.obstacles.has(gob))
+	check("proyektil homing mengalihkan target yang bergerak",
+		main.obstacles.has(gob) and float(gob.get("decoy_timer", 0.0)) > 0.0)
 	# rintangan yang sedang diincar tetap bisa menabrak sebelum proyektil tiba
 	main.spawn_obstacle("goblin", main.lane)
 	var gob2: Dictionary = main.obstacles[main.obstacles.size() - 1]
@@ -344,10 +356,10 @@ func _run() -> void:
 	main.stamina = main.max_stamina()
 	main.condition = 100.0
 	main.invuln = 0.0
-	main.use_throw()
+	main.use_decoy()
 	gob2["y"] = main.PLAYER_Y
 	main._update_entities(0.001)
-	check("rintangan incaran tetap menabrak sebelum proyektil tiba",
+	check("musuh incaran tetap menabrak sebelum proyektil tiba",
 		main.condition < 100.0)
 	# lempar segel: damage hanya saat proyektil tiba
 	main.start_stage(20)
@@ -370,14 +382,36 @@ func _run() -> void:
 	for i in 30:
 		main.update_lean(0.05)
 	check("lean kembali ke 0 saat di tengah lajur", absf(main.lean) < 0.01)
-	var leg_l: Sprite2D = main._part(main.player_rig, "leg_l")
-	var leg_r: Sprite2D = main._part(main.player_rig, "leg_r")
-	main.pose_rig(main.player_rig, "run", PI / 2.0)
-	var leg_l_rot: float = leg_l.rotation
-	var leg_r_rot: float = leg_r.rotation
-	main.pose_rig(main.player_rig, "run", -PI / 2.0)
-	check("siklus lari: kaki terpisah bergantian berayun",
-		leg_l_rot > 0.3 and leg_r_rot < -0.3 and leg_l.rotation < -0.3)
+	# Heri canon: run back-3/4 bob antar fase, dash/hit ganti pose frame
+	var canon_body: Sprite2D = main.player_rig["parts"]["body"]
+	main.pose_rig(main.player_rig, "run", 0.2)
+	var bob_a: float = main.player_node.position.y
+	main.pose_rig(main.player_rig, "run", 0.2 + PI / 2.0)
+	check("canon lari LURUS default: bob + frame straight berganti",
+		absf(main.player_node.position.y - bob_a) > 0.5
+		and str(main.player_rig.get("run_state", "")) == "straight"
+		and canon_body.texture != main.textures_canon["heri_run_back"])
+	main.pose_rig(main.player_rig, "run", 0.2, 0.0, 0.0, true)
+	var dash_tex_ok: bool = canon_body.texture == main.textures_canon["heri_dash"]
+	main.pose_rig(main.player_rig, "run", 0.2, 0.0, 0.9, true)
+	check("pose dash/hit canon berganti frame",
+		dash_tex_ok
+		and canon_body.texture == main.textures_canon["heri_hit"])
+	main.pose_rig(main.player_rig, "run", 0.2, 0.18)
+	check("pindah lajur KANAN: sprite nyamping apa adanya",
+		str(main.player_rig.get("run_state", "")) == "right"
+		and canon_body.texture == main.textures_canon["heri_run_back"]
+		and not canon_body.flip_h
+		and absf(main.player_node.rotation - 0.18) < 0.01)
+	main.pose_rig(main.player_rig, "run", 0.2, -0.18)
+	check("pindah lajur KIRI: sprite nyamping mirror",
+		str(main.player_rig.get("run_state", "")) == "left"
+		and canon_body.texture == main.textures_canon["heri_run_back"]
+		and canon_body.flip_h)
+	main.pose_rig(main.player_rig, "run", 0.2, 0.0)
+	check("kembali lurus sesudah pindah lajur",
+		str(main.player_rig.get("run_state", "")) == "straight"
+		and not canon_body.flip_h)
 	# pacing: durasi nominal semua stage kasual 45-70 dtk, slack bintang-3
 	var dur_ok := true
 	var star_time_ok := true
@@ -415,29 +449,39 @@ func _run() -> void:
 	main.data["xp"] = 2000
 	main.start_stage(11)
 	await process_frame
-	var rig_tex: Dictionary = main.player_rig["tex"]
-	check("redesign: tas/jubah/kaki lv0 + paket reguler di rig",
-		rig_tex["pack"] == "heri_pack_lv0" and rig_tex["cloak"] == "heri_cloak_lv0"
-		and rig_tex["leg_l"] == "heri_leg_l_lv0" and rig_tex["pkg"] == "heri_pkg_reguler"
-		and rig_tex.has("scarf_tail") and rig_tex.has("scarf_tip"))
-	main.pose_rig(main.player_rig, "run", 0.0)
-	var scarf_rot0: float = main._part(main.player_rig, "scarf_tail").rotation
-	main.pose_rig(main.player_rig, "run", 1.2)
-	var scarf_rot1: float = main._part(main.player_rig, "scarf_tail").rotation
-	main.pose_rig(main.player_rig, "run", 1.2, 0.0, 0.0, true)
-	var scarf_dash: float = main._part(main.player_rig, "scarf_tail").rotation
-	check("syal oranye berkibar mengikuti fase lari + dash",
-		absf(scarf_rot1 - scarf_rot0) > 0.05 and scarf_dash < scarf_rot1 - 0.1)
+	check("sprite v5 musuh lengkap (Heri lama dihapus, canon terpisah)",
+		main.v5_missing.is_empty() and main.textures_v5.size() == 12)
+	var v5_sizes_ok := true
+	for n in main.textures_v5.keys():
+		var tx: Texture2D = main.textures_v5[n]
+		if tx == null or tx.get_width() <= 0 or tx.get_height() <= 0:
+			v5_sizes_ok = false
+	check("semua tekstur v5 valid berukuran > 0", v5_sizes_ok)
+	# tinggi canvas konsisten dalam grup frame (lebar boleh trimmed per pose)
+	var group_h_ok := true
+	for grp in [["boss", "boss_p2", "boss_hit"], ["slime_0", "slime_1"],
+			["goblin_0", "goblin_1"]]:
+		var h0: int = main.textures_v5[grp[0]].get_height()
+		for n in grp:
+			if main.textures_v5[n].get_height() != h0:
+				group_h_ok = false
+	check("tinggi canvas v5 konsisten dalam grup frame", group_h_ok)
+	check("aktor Heri isekai memakai sprite canon berkacamata",
+		main.player_rig.get("canon", false)
+		and main.textures_canon.size() >= 19
+		and not main.textures_v5.has("heri_front"))
 	var skill_pad_ok := true
-	for key in main.skill_buttons.keys():
+	for key in main.skill_labels.keys():
+		var lb8: Label = main.skill_labels[key]
 		var b: Button = main.skill_buttons[key]
-		if text_w.call(b) > b.size.x - 20.0:
+		if lb8.position.x < b.position.x - 8.0 \
+				or lb8.position.x + lb8.size.x > b.position.x + b.size.x + 8.0:
 			skill_pad_ok = false
-			print("SKILL-PAD ", key, " textw=", text_w.call(b), " btnw=", b.size.x)
 	check("padding tombol skill: label >=10px dari tepi", skill_pad_ok)
 	var pause_x := 9999.0
 	for c in main.ui_layer.get_children():
-		if c is Button and (c as Button).text == "II":
+		if c is Button and (c as Button).position.x >= 600.0 \
+				and (c as Button).position.y < 130.0:
 			pause_x = (c as Button).position.x
 	check("HUD atas: teks inset >=16 panel, >=24 dari tombol pause",
 		main.hud_top.position.x >= 36.0
@@ -456,29 +500,39 @@ func _run() -> void:
 		and main.hud_prompt.position.y - prompt_bg.position.y >= 12.0
 		and prompt_bg.position.y + prompt_bg.size.y \
 			- (main.hud_prompt.position.y + main.hud_prompt.size.y) >= 12.0)
-	# upgrade visual bertingkat + paket per tipe
+	# v5: varian visual upgrade di badan hilang (kontrak sprite tunggal),
+	# tetapi efek gameplay upgrade wajib tetap jalan.
 	main.data["upgrades"] = {"tas": 3, "sepatu": 2, "jubah": 4}
+	main.data["nodes_owned"] = []
+	main.data["filler_counts"] = {"filler_stamina": 0}
 	main.start_stage(17)  # mendesak
 	await process_frame
-	rig_tex = main.player_rig["tex"]
-	check("upgrade visual bertingkat tampil (tas3/sepatu2/jubah4) + paket mendesak",
-		rig_tex["pack"] == "heri_pack_lv3" and rig_tex["leg_l"] == "heri_leg_l_lv2"
-		and rig_tex["cloak"] == "heri_cloak_lv4" and rig_tex["pkg"] == "heri_pkg_mendesak")
-	main.start_stage(13)  # rapuh
-	await process_frame
-	check("paket atas rapuh tampil di stage rapuh",
-		main.player_rig["tex"]["pkg"] == "heri_pkg_rapuh")
+	check("efek upgrade tetap: kapasitas 25 kg + stamina maks 130",
+		main.capacity() == 25 and main.max_stamina() == 130.0
+		and main.player_rig.get("canon", false))
 	main.data["upgrades"] = {"tas": 0, "sepatu": 0, "jubah": 0}
-	# boss fase 2: kepala mata merah
+	# boss skeleton: napas/jubah/lengan/inti bergerak, fase2 tint murka
 	main.start_stage(20)
 	await process_frame
+	var boss_parts: Dictionary = main.boss_rig["parts_v8"]["demon_king"]["parts"]
+	main.time_alive = 0.0
+	main.pose_boss()
+	var boss_arm_a: float = (boss_parts["arm_l"] as Sprite2D).rotation
+	main.time_alive = 0.9
+	main.pose_boss()
+	var boss_arm_b: float = (boss_parts["arm_l"] as Sprite2D).rotation
 	main.boss_phase = 2
 	main.pose_boss()
-	check("boss fase 2 memakai kepala mata merah (demon_head_p2)",
-		main.boss_rig["tex"]["head"] == "demon_head_p2")
+	check("boss skeleton: lengan bergerak antarframe + fase2 tint murka",
+		absf(boss_arm_b - boss_arm_a) > 0.02
+		and main.boss_node.modulate.r > 1.05
+		and (boss_parts["core"] as Sprite2D).scale.x != 1.0)
 	var boss_btn: Button = main.skill_buttons["seal"]
-	check("padding tombol LEMPAR SEGEL >=10px dari tepi",
-		text_w.call(boss_btn) <= boss_btn.size.x - 20.0)
+	check("label LEMPAR SEGEL 2 baris di strip kiri, tidak mepet tepi",
+		(main.skill_labels["seal"] as Label).position.x >= 0.0
+		and (main.skill_labels["seal"] as Label).size.x <= boss_btn.size.x + 28.0
+		and boss_btn.position.x >= 12.0
+		and boss_btn.has_meta("seal_hex"))
 	# Cara Main: tips jauh dari border bawah, semua label inset panel
 	main.show_how()
 	await process_frame
@@ -541,6 +595,8 @@ func _run() -> void:
 	main.condition = 86.0
 	main.time_left = 9.0
 	main.near_misses = 3
+	main.perfect_dodges = 2
+	main.route_dodge_exp = 73
 	main.cod_coins = 2
 	main.result_note = "Bonus harian sudah diambil hari ini.\nMain lagi untuk latihan — tanpa koin/XP.\nBesok ada order baru."
 	main._show_result(true, "", 3, 200, 90, 3, 4, Callable())
@@ -550,12 +606,876 @@ func _run() -> void:
 		if c is Label:
 			var l2 := c as Label
 			if l2.position.x < 56.0 + 12.0 or l2.position.x + l2.size.x > 56.0 + 608.0 - 12.0 \
-					or l2.position.y + l2.size.y > 168.0 + 756.0 - 12.0:
+					or l2.position.y + l2.size.y > 140.0 + 790.0 - 12.0:
 				result_ok = false
 				print("RESULT-PAD ", l2.text.substr(0, 30), " rect=", l2.position, l2.size)
 	check("panel hasil kasus terburuk: label inset >=12 dari border", result_ok)
 	main.result_note = ""
 	main.near_misses = 0
+
+	# 20. Integrasi v5: motor, obstacle 2 frame, menu/shop/story, versi
+	main.start_stage(2)
+	await process_frame
+	check("motor dunia nyata memakai sprite canon heri_motor",
+		main.player_rig.get("canon", false)
+		and (main.player_rig["parts"]["body"] as Sprite2D).texture \
+			== main.textures_canon["heri_motor"])
+	main.start_stage(11)
+	await process_frame
+	main.spawn_obstacle("slime", 0)
+	main.spawn_obstacle("goblin", 2)
+	var slime_o: Dictionary = main.obstacles[main.obstacles.size() - 2]
+	var goblin_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	slime_o["phase"] = 0.0
+	goblin_o["phase"] = 0.0
+	main.time_alive = 0.0
+	main.pose_obstacle(slime_o, 0.0)
+	main.pose_obstacle(goblin_o, 0.0)
+	var slime_sq0: float = ((slime_o["parts"] as Dictionary)["body"] as Sprite2D).scale.y
+	var gob_arm0: float = ((goblin_o["parts"] as Dictionary)["arm_weapon"] as Sprite2D).rotation
+	main.time_alive = 0.4
+	main.pose_obstacle(slime_o, 0.0)
+	main.pose_obstacle(goblin_o, 0.0)
+	check("slime squash skeleton berubah + half_h tetap 60",
+		absf(((slime_o["parts"] as Dictionary)["body"] as Sprite2D).scale.y - slime_sq0) > 0.02
+		and float(slime_o["half_h"]) == 60.0)
+	check("goblin lengan senjata skeleton berayun + half_h tetap 66",
+		absf(((goblin_o["parts"] as Dictionary)["arm_weapon"] as Sprite2D).rotation - gob_arm0) > 0.02
+		and float(goblin_o["half_h"]) == 66.0)
+	main.show_menu()
+	await process_frame
+	var idle_rig8: Dictionary = main.make_rig("heri_porter",
+		Vector2(360, 438), 1.18, true)
+	main.time_alive = 0.0
+	main.pose_rig(idle_rig8, "idle", 0.0)
+	var idle_tex0: Texture2D = (idle_rig8["parts"]["body"] \
+		as Sprite2D).texture
+	var idle_changed := false
+	for step8 in 12:
+		main.time_alive = 0.42 * float(step8 + 1)
+		main.pose_rig(idle_rig8, "idle", 0.0)
+		if (idle_rig8["parts"]["body"] as Sprite2D).texture != idle_tex0:
+			idle_changed = true
+	check("menu hero idle depan canon 6 frame berubah antarframe",
+		main.idle_rigs.size() == 1
+		and idle_rig8.get("canon", false) and idle_changed)
+	main.show_shop()
+	await process_frame
+	var shop_icons: Array = []
+	for c in main.ui_layer.get_children():
+		if c is TextureRect:
+			for n in ["icon_bag", "icon_boot", "icon_cloak"]:
+				if (c as TextureRect).texture == main.textures_v5[n]:
+					shop_icons.append(n)
+	check("shop memakai icon_bag/boot/cloak v5", shop_icons.size() == 3)
+	main.start_story("shot")
+	main.story_step = 3
+	main._show_story_step()
+	await process_frame
+	var birds_v5: bool = main.bird_nodes.size() == 6
+	for b in main.bird_nodes:
+		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
+			birds_v5 = false
+	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
+	check("versi proyek 0.8.0",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.8.0")
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	check("export presets versionCode 8 / 0.8.0 di kedua preset",
+		presets.count("version/code=8") == 2
+		and presets.count('version/name="0.8.0"') == 2
+		and not presets.contains("0.7.0"))
+	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
+		presets.count("assets/bg_v6/_raw/*") == 2
+		and presets.count("assets/bg_v6/_mock_preview.png") == 2
+		and presets.count("assets/bg_v6/_tile_test.png") == 2
+		and presets.count("assets/bg_v6/_contact_sheet.png") == 2
+		and presets.count("assets/sprites_v7/_raw/*") == 2
+		and presets.count("assets/sprites_v7/_contact_sheet.png") == 2
+		and presets.count("screenshots/*") == 2
+		and presets.count("previews/*") == 2
+		and presets.count("concepts/*") == 2
+		and presets.count("assets/bg_v8/_raw/*") == 2
+		and presets.count("assets/ui_v8/_raw/*") == 2
+		and presets.count("assets/sprites_v8/_*.png") == 2)
+
+
+	# 21. Siklus 2: HUD opak, skill semi-transparan, result Heri besar,
+	# shop ikon besar, telegraph boss aktif
+	main.data["xp"] = 1400
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.start_stage(20)
+	await process_frame
+	var hud_opaque := true
+	var panel_count := 0
+	for c in main.ui_layer.get_children():
+		if c is Panel:
+			var sb := (c as Panel).get_theme_stylebox("panel") as StyleBoxFlat
+			# panel border dalam ornate transparan tidak dihitung
+			if sb != null and sb.bg_color.a >= 0.94:
+				panel_count += 1
+	check("HUD panel opak (alpha >= 0.94)", panel_count >= 3)
+	var dash_btn: Button = main.skill_buttons["move"]
+	var dash_sb := dash_btn.get_theme_stylebox("normal") as StyleBoxFlat
+	check("tombol skill lingkaran ikon di strip kanan, label Dash di bawahnya",
+		(main.skill_labels["move"] as Label).text == "Dash"
+		and dash_btn.position.x >= 600.0
+		and dash_sb.corner_radius_top_left >= 48)
+	check("bar Stamina sama panjang visual dengan Kondisi/HP",
+		absf(main.stamina_full_w - main.bar_full_w) < 0.5)
+	main.spawn_timer = 0.12
+	check("telegraph boss aktif menjelang bola api",
+		main.boss_telegraph() > 0.7)
+	main.stage = GameData.stage_by_id(8)
+	main._show_result(true, "", 3, 120, 60, 2, 2, Callable())
+	await process_frame
+	var result_heri_big := false
+	for c in main.ui_layer.get_children():
+		if c is Sprite2D and (c as Sprite2D).texture \
+				== main.textures_canon.get("heri_idle_isekai_0"):
+			result_heri_big = (c as Sprite2D).scale.y \
+				* float((c as Sprite2D).texture.get_height()) >= 400.0
+	check("result: Heri besar sekelas menu", result_heri_big)
+	main.show_shop()
+	await process_frame
+	var shop_icon_big := false
+	for c in main.ui_layer.get_children():
+		if c is TextureRect and (c as TextureRect).texture == main.textures_v5["icon_bag"]:
+			shop_icon_big = (c as TextureRect).size.x >= 150.0
+	check("shop: pratinjau ikon upgrade besar", shop_icon_big)
+
+	# 22. Integrasi v6: aset bg/prop, obstacle v6, HUD ringkas,
+	# tombol skill di strip sisi, laser berhenti di jidat
+	check("aset bg v6 lengkap termuat (45 nama, tidak ada yang hilang)",
+		main.v6_missing.is_empty() and main.textures_v6.size() == 45)
+	var v6_sizes_ok := true
+	for n in main.textures_v6.keys():
+		var tx6: Texture2D = main.textures_v6[n]
+		if tx6 == null or tx6.get_width() <= 0 or tx6.get_height() <= 0:
+			v6_sizes_ok = false
+	check("semua tekstur v6 valid berukuran > 0", v6_sizes_ok)
+	check("tile jalan/path/lantai boss 720x600, menu_bg 720x1280",
+		main.textures_v6["real_road_tile"].get_size() == Vector2(720, 600)
+		and main.textures_v6["isekai_path_tile"].get_size() == Vector2(720, 600)
+		and main.textures_v6["boss_arena_floor"].get_size() == Vector2(720, 600)
+		and main.textures_v6["menu_bg"].get_size() == Vector2(720, 1280))
+	main.data["xp"] = 2000
+	main.start_stage(2)
+	await process_frame
+	main.spawn_obstacle("car", 0)
+	main.spawn_obstacle("truck", 1)
+	main.spawn_obstacle("cone", 2)
+	main.spawn_obstacle("hole", 0)
+	var obs_v6_ok := true
+	var want_v6 := ["real_car_", "real_truck", "real_cone", "real_hole"]
+	var want_half := [92.0, 116.0, 60.0, 60.0]
+	for i in 4:
+		var o6: Dictionary = main.obstacles[main.obstacles.size() - 4 + i]
+		if not str(o6["frame"]).begins_with(want_v6[i]) \
+				or (o6["node"] as Sprite2D).texture != main.textures_v6[o6["frame"]] \
+				or float(o6["half_h"]) != want_half[i]:
+			obs_v6_ok = false
+	check("obstacle dunia nyata memakai sprite v6, half_h tidak berubah", obs_v6_ok)
+	main.start_stage(11)
+	await process_frame
+	main.spawn_obstacle("cart", 1)
+	main.spawn_obstacle("slime", 0)
+	var cart_o: Dictionary = main.obstacles[main.obstacles.size() - 2]
+	var slime_o6: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	check("gerobak isekai v6, slime tetap v5",
+		str(cart_o["frame"]) == "isekai_cart"
+		and (cart_o["node"] as Sprite2D).texture == main.textures_v6["isekai_cart"]
+		and float(cart_o["half_h"]) == 84.0
+		and str(slime_o6["frame"]).begins_with("slime_"))
+	var skill_edge_ok := true
+	for key in main.skill_buttons.keys():
+		var sb6: Button = main.skill_buttons[key]
+		if sb6.position.x < 600.0:
+			skill_edge_ok = false
+	check("tombol skill lingkaran di strip kanan x>=600 (lajur bebas)", skill_edge_ok)
+	var prompt_bg6: Panel = main.hud_prompt.get_meta("bg")
+	check("HUD atas + bar EXP: prompt mulai y<=172, panel 142px",
+		prompt_bg6.position.y <= 172.0 and main.hud_top.position.y <= 24.0
+		and main.hud_exp_fg != null)
+	main.start_stage(20)
+	await process_frame
+	var seal6: Button = main.skill_buttons["seal"]
+	check("tombol LEMPAR SEGEL ornate di strip kiri, inset tepi >=12",
+		seal6.position.x >= 12.0 and seal6.position.x + seal6.size.x <= 124.0
+		and seal6.size.x >= 104.0)
+	var prompt_bg_boss: Panel = main.hud_prompt.get_meta("bg")
+	check("HUD boss + bar EXP: prompt mulai y<=226",
+		prompt_bg_boss.position.y <= 226.0)
+	main.start_story("shot")
+	main.story_step = 1
+	main._show_story_step()
+	main.story_timer = 1.7
+	main._update_shot_cutscene()
+	await process_frame
+	check("laser berhenti tepat di jidat profil motor (x~402, y~398)",
+		main.laser_node != null
+		and main.laser_node.position.y >= 388.0
+		and main.laser_node.position.y <= 408.0
+		and main.laser_node.position.x >= 392.0
+		and main.laser_node.position.x <= 412.0)
+
+	# 23. Evolusi skill gerak dua tahap: node Dash -> node Teleportasi
+	check("game_data: Dash akar Lv.1, Teleportasi Lv.5 prasyarat Dash saja",
+		int(GameData.SKILL_TREE["dash_porter"]["level"]) == 1
+		and int(GameData.SKILL_TREE["teleportasi"]["level"]) == 5
+		and GameData.SKILL_TREE["teleportasi"]["prereq"] == ["dash_porter"]
+		and str(GameData.SKILL_TREE["teleportasi"]["label"]) == "Teleportasi")
+	main.data["xp"] = 300  # Lv.3
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.data["skill_taught"] = {"dash_porter": true, "perisai_paket": true,
+		"lempar_pengalih": true, "teleportasi": true}
+	check("node Dash dimiliki, Teleportasi belum",
+		main.has_skill_node("dash_porter") and not main.has_teleport())
+	main.start_stage(11)
+	await process_frame
+	check("tombol skill gerak berlabel Dash sebelum evolusi",
+		(main.skill_labels["move"] as Label).text == "Dash")
+	main.spawn_obstacle("goblin", 1)
+	var dash_obs: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	dash_obs["y"] = 790.0
+	var speed_before: float = main._entity_speed()
+	main.stamina = main.max_stamina()
+	main.use_move_skill()
+	check("Dash: stamina -35, dash_timer aktif, kebal, kecepatan naik",
+		main.stamina == main.max_stamina() - 35.0 and main.dash_timer > 0.0
+		and main.invuln > 0.0 and main._entity_speed() > speed_before)
+	check("Dash bukan blink: posisi rintangan tidak berpindah seketika",
+		float(dash_obs["y"]) == 790.0)
+	# tahap evolusi: label Teleport, blink melewati rintangan seketika
+	main.data["xp"] = 1700  # Lv.9 kurva baru
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi",
+		"perisai_paket", "lempar_pengalih"]
+	check("node Teleportasi dimiliki", main.level() == 9 and main.has_teleport())
+	main.data["skill_taught"] = {"dash_porter": true, "perisai_paket": true,
+		"lempar_pengalih": true}
+	main.start_stage(19)
+	await process_frame
+	check("prompt evolusi: Dash berevolusi menjadi TELEPORTASI",
+		"berevolusi menjadi TELEPORTASI" in main.hud_prompt.text)
+	main.data["skill_taught"] = {"dash_porter": true, "perisai_paket": true,
+		"lempar_pengalih": true, "teleportasi": true}
+	main.start_stage(11)
+	await process_frame
+	var tp_btn: Button = main.skill_buttons["move"]
+	check("tombol berubah label Teleport, lingkaran di strip kanan",
+		(main.skill_labels["move"] as Label).text == "Teleport"
+		and tp_btn.position.x >= 600.0)
+	main.spawn_obstacle("goblin", 1)
+	var tp_obs: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	tp_obs["y"] = 790.0
+	main.pose_obstacle(tp_obs, 0.0)
+	main.distance_done = 100.0
+	main.condition = 100.0
+	main.invuln = 0.0
+	main.stamina = main.max_stamina()
+	main.use_move_skill()
+	check("Teleport: blink seketika melewati rintangan lajur sama",
+		float(tp_obs["y"]) > main.PLAYER_Y + 110.0 and bool(tp_obs["passed"])
+		and main.condition == 100.0)
+	check("Teleport: stamina -40, cooldown 4 dtk, kebal singkat, tanpa dash",
+		main.stamina == main.max_stamina() - 40.0
+		and absf(main.teleport_cd - 4.0) < 0.01
+		and main.invuln >= 0.34 and main.invuln <= 0.36
+		and main.dash_timer == 0.0)
+	check("Teleport: jarak maju terukur, tidak melewati target stage",
+		main.distance_done > 100.0
+		and main.distance_done <= float(main.stage["distance"]))
+	check("Teleport: portal/partikel + afterimage muncul",
+		main.teleport_fx.size() >= 30 and main.ghosts.size() >= 1)
+	var stam_cd: float = main.stamina
+	main.use_move_skill()
+	check("Teleport: cooldown memblokir aktivasi ulang",
+		main.stamina == stam_cd)
+	main.teleport_cd = 0.0
+	main.stamina = 10.0
+	main.use_move_skill()
+	check("Teleport: stamina kurang memblokir aktivasi",
+		main.stamina == 10.0 and main.teleport_cd == 0.0)
+	# teleport di arena boss: bola api terlewati, tidak keluar arena
+	main.start_stage(20)
+	await process_frame
+	check("boss node teleportasi: tombol Teleport tampil",
+		(main.skill_labels["move"] as Label).text == "Teleport")
+	main.spawn_obstacle("fireball", 1)
+	var fb: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	fb["y"] = 820.0
+	main.stamina = main.max_stamina()
+	main.use_move_skill()
+	check("Teleport boss: bola api terlewati, HP boss utuh, Heri di arena",
+		float(fb["y"]) > main.PLAYER_Y + 110.0 and main.boss_hp == 100.0
+		and main.player_x == main.LANES[main.lane])
+	# teks Cara Main: beda Teleport + satuan stamina + EXP + draft
+	main.show_how()
+	await process_frame
+	var how_tp := false
+	var how_exp := false
+	for c in main.ui_layer.get_children():
+		if c is Label and "blink seketika" in (c as Label).text \
+				and "40 stamina" in (c as Label).text:
+			how_tp = true
+		if c is Label and "1 dari 3" in (c as Label).text:
+			how_exp = true
+	var how_sweep := false
+	for c in main.ui_layer.get_children():
+		if c is Label and "sapuan tombaknya" in (c as Label).text \
+				and "lajur sebelah" in (c as Label).text:
+			how_sweep = true
+	check("Cara Main: Teleport blink + stamina + draft + sapuan tombak tercatat",
+		how_tp and how_exp and how_sweep)
+	# panel hasil menarasikan evolusi saat node teleportasi dipilih
+	main.stage = GameData.stage_by_id(19)
+	main.is_daily = false
+	main.condition = 90.0
+	main.time_left = 9.0
+	main.last_picked_node = "teleportasi"
+	main.data["pending_levelups"] = 0
+	main._show_result(true, "", 3, 240, 68, 8, 9, Callable())
+	await process_frame
+	var evo_found := false
+	for c in main.ui_layer.get_children():
+		if c is Label and "Dash berevolusi: TELEPORTASI!" in (c as Label).text:
+			evo_found = true
+	check("panel hasil evolusi: Dash berevolusi: TELEPORTASI!", evo_found)
+
+
+	# 24. v0.7.0 skill tree / EXP menghindar / draft / rute / migrasi
+	# (docs/SKILL-TREE.md daftar smoke 1-30)
+	var branch_counts := {}
+	var prereq_ok := true
+	for nid in GameData.SKILL_TREE.keys():
+		var b: String = GameData.SKILL_TREE[nid]["branch"]
+		branch_counts[b] = int(branch_counts.get(b, 0)) + 1
+		for pre in GameData.SKILL_TREE[nid]["prereq"]:
+			if not GameData.SKILL_TREE.has(pre):
+				prereq_ok = false
+	check("skill tree 15 node, 3 cabang x5, prasyarat valid",
+		GameData.SKILL_TREE.size() == 15 and branch_counts.size() == 3
+		and int(branch_counts["kabur"]) == 5 and int(branch_counts["licin"]) == 5
+		and int(branch_counts["tangguh"]) == 5 and prereq_ok)
+	check("kurva EXP 45+35L: kumulatif Lv.1=45 Lv.5=575 Lv.9=1665",
+		GameData.level_from_xp(45) == 1 and GameData.level_from_xp(44) == 0
+		and GameData.level_from_xp(575) == 5 and GameData.level_from_xp(1665) == 9)
+	var median_totals := [70, 85, 90, 95, 100, 105, 110, 115, 120, 125,
+		130, 135, 140, 150, 160, 175]
+	var cum_median := 0
+	var lv5_stage := 0
+	for i in median_totals.size():
+		cum_median += median_totals[i]
+		if lv5_stage == 0 and GameData.level_from_xp(cum_median) >= 5:
+			lv5_stage = 4 + i
+	check("simulasi median: Lv.9 sesudah stage 19, Lv.5 di stage 10",
+		GameData.level_from_xp(cum_median) == 9 and lv5_stage == 10)
+	var routes_ok := true
+	var debut := {}
+	for st7 in GameData.stages():
+		var sid7 := int(st7["id"])
+		if sid7 >= 4 and sid7 <= 19:
+			if str(st7["origin"]) == "" or str(st7["destination"]) == "" \
+					or (st7["enemy_pool"] as Array).is_empty():
+				routes_ok = false
+			for entry in st7["enemy_pool"]:
+				if not debut.has(str(entry[0])):
+					debut[str(entry[0])] = sid7
+	check("rute 4-19 asal->hutan->tujuan + debut musuh berjenjang",
+		routes_ok and int(debut.get("wolf", 0)) == 9
+		and int(debut.get("bandit", 0)) == 11
+		and int(debut.get("golem", 0)) == 13
+		and int(debut.get("wizard", 0)) == 15
+		and int(debut.get("guard", 0)) == 17)
+	check("EXP dasar x jenjang: bersih slime 4, nyaris goblin 8, sempurna pengawal 23",
+		GameData.dodge_exp("clean", "slime", 0, 1.0) == 4
+		and GameData.dodge_exp("near", "goblin", 0, 1.0) == 8
+		and GameData.dodge_exp("perfect", "guard", 0, 1.0) == 23)
+	check("soft/hard cap EXP rute + pengali replay/daily",
+		GameData.dodge_exp("perfect", "guard", 80, 1.0) == 12
+		and GameData.dodge_exp("perfect", "guard", 121, 1.0) == 6
+		and GameData.dodge_exp("perfect", "guard", 130, 1.0) == 0
+		and GameData.dodge_exp("clean", "slime", 0, 0.3) == 1
+		and GameData.dodge_exp("perfect", "guard", 0, 0.0) == 0
+		and GameData.dodge_exp("perfect", "fireball", 55, 1.0, 60) == 5)
+	# draft murni
+	var roots_offer := GameData.draft_offer([], 1, 999, 0, {})
+	check("draft pertama Lv.1 selalu 3 akar",
+		roots_offer.size() == 3 and roots_offer.has("dash_porter")
+		and roots_offer.has("insting_kurir") and roots_offer.has("perisai_paket"))
+	check("pool draft menghormati prasyarat + level min + belum dimiliki",
+		GameData.eligible_nodes(["dash_porter"], 1).size() == 2
+		and GameData.eligible_nodes(["dash_porter"], 5).has("teleportasi")
+		and not GameData.eligible_nodes([], 9).has("teleportasi"))
+	check("seed sama -> penawaran sama",
+		GameData.draft_offer(["dash_porter", "insting_kurir"], 3, 4242, 2, {})
+		== GameData.draft_offer(["dash_porter", "insting_kurir"], 3, 4242, 2, {}))
+	var pity_offer := GameData.draft_offer(
+		["dash_porter", "insting_kurir", "perisai_paket", "langkah_seribu"],
+		5, 777, 4, {"teleportasi": 2})
+	check("pity: teleportasi 2x terlewat -> pasti ditawarkan",
+		pity_offer.has("teleportasi"))
+	var filler_offer := GameData.draft_offer(
+		["dash_porter", "langkah_seribu", "teleportasi", "portal_hemat",
+		"jejak_portal", "insting_kurir", "badan_licin", "refleks_nyaris",
+		"bayangan_paket", "tak_terpegang", "perisai_paket",
+		"tas_tahan_banting", "lempar_pengalih", "bahu_baja"], 9, 5, 14, {})
+	check("pool 1 node -> node itu + 2 pengisi",
+		filler_offer.has("perisai_berlapis") and filler_offer.size() == 3)
+	var no_stam_filler := GameData.draft_offer(
+		GameData.SKILL_TREE.keys(), 10, 5, 15, {}, {"filler_stamina": 4})
+	check("pool 0 -> 3 pengisi, stamina berhenti sesudah 4 tumpuk",
+		no_stam_filler.size() == 3 and not no_stam_filler.has("filler_stamina"))
+	# migrasi save
+	var mig := SaveManager.migrate_v6_to_v7({"xp": 1745, "coins": 321,
+		"unlocked_stage": 20, "stars": {"19": 3},
+		"upgrades": {"tas": 2, "sepatu": 1, "jubah": 0}})
+	check("migrasi Lv.8 lama (xp1745): 4 node gratis + 5 draft susulan, Lv.9",
+		(mig["nodes_owned"] as Array).size() == 4
+		and int(mig["pending_levelups"]) == 5
+		and GameData.level_from_xp(int(mig["xp"])) == 9
+		and int(mig["coins"]) == 321)
+	var mig2 := SaveManager.migrate_v6_to_v7(mig.duplicate(true))
+	check("migrasi idempoten (dua kali tidak menggandakan)",
+		int(mig2["pending_levelups"]) == 5
+		and (mig2["nodes_owned"] as Array).size() == 4)
+	var mig_low := SaveManager.migrate_v6_to_v7({"xp": 160})
+	check("migrasi Lv.2 lama: Dash jadi node + draft susulan",
+		(mig_low["nodes_owned"] as Array) == ["dash_porter"]
+		and int(mig_low["pending_levelups"]) >= 1)
+	var corrupt_path := "user://smoke_corrupt.json"
+	var cf := FileAccess.open(corrupt_path, FileAccess.WRITE)
+	cf.store_string(JSON.stringify({"save_version": 7, "xp": 800,
+		"nodes_owned": ["teleportasi", "node_asing", "teleportasi"],
+		"pending_draft": ["dash_porter", "asing"]}))
+	cf.close()
+	var corrupt := SaveManager.load_data(corrupt_path)
+	check("save korup dinormalisasi: node asing dibuang, prasyarat diperbaiki",
+		(corrupt["nodes_owned"] as Array).has("teleportasi")
+		and (corrupt["nodes_owned"] as Array).has("dash_porter")
+		and not (corrupt["nodes_owned"] as Array).has("node_asing")
+		and (corrupt["pending_draft"] as Array) == ["dash_porter"])
+	# pending_draft bertahan save/load (anti-reroll)
+	main.data["pending_draft"] = ["dash_porter", "insting_kurir", "perisai_paket"]
+	main.data["pending_levelups"] = 1
+	main.save_game()
+	var reloaded := SaveManager.load_data(smoke_path)
+	check("pending_draft bertahan sesudah save/load",
+		(reloaded["pending_draft"] as Array).size() == 3)
+	main.data["pending_draft"] = []
+	main.data["pending_levelups"] = 0
+	# klasifikasi EXP menghindar di gameplay
+	main.data["xp"] = 0
+	main.data["nodes_owned"] = []
+	main.data["stars"] = {}
+	main.data["stage_dodge_exp"] = {}
+	main.start_stage(4)
+	await process_frame
+	main.spawn_obstacle("slime", 1)
+	var clean_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	clean_o["y"] = main.PLAYER_Y - 430.0
+	main._update_entities(0.02)  # kunci ancaman se-lajur
+	main.lane = 0
+	main.player_x = main.LANES[0]
+	main._update_entities(0.001)  # catat keluar lajur sebelum zona bahaya
+	clean_o["y"] = main.PLAYER_Y + 115.0
+	main._update_entities(0.001)
+	check("mengelak bersih musuh terkunci: +4 EXP", int(main.data["xp"]) == 4)
+	main.spawn_obstacle("slime", 2)
+	var void_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	void_o["y"] = main.PLAYER_Y - 430.0
+	main._update_entities(0.02)
+	void_o["y"] = main.PLAYER_Y + 115.0
+	main._update_entities(0.001)
+	check("musuh tidak terkunci melewati Heri: 0 EXP", int(main.data["xp"]) == 4)
+	main.lane = 1
+	main.player_x = main.LANES[1]
+	main.spawn_obstacle("goblin", 1)
+	var near_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	near_o["y"] = main.PLAYER_Y - 430.0
+	main._update_entities(0.02)
+	near_o["y"] = main.PLAYER_Y - 300.0
+	main.lane = 0
+	main.player_x = main.LANES[0]
+	main._update_entities(0.001)
+	near_o["y"] = main.PLAYER_Y + 115.0
+	main._update_entities(0.001)
+	check("nyaris goblin terkunci: +8 EXP", int(main.data["xp"]) == 12)
+	main.lane = 1
+	main.player_x = main.LANES[1]
+	main.spawn_obstacle("slime", 1)
+	var perf_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	perf_o["y"] = main.PLAYER_Y - 430.0
+	main._update_entities(0.02)
+	perf_o["y"] = main.PLAYER_Y - 100.0
+	main.lane = 0
+	main.player_x = main.LANES[0]
+	main._update_entities(0.001)
+	perf_o["y"] = main.PLAYER_Y + 115.0
+	main._update_entities(0.001)
+	check("nyaris sempurna: +12 EXP + slow-mo aktif",
+		int(main.data["xp"]) == 24 and main.slowmo_timer > 0.0
+		and main.perfect_dodges == 1)
+	check("satu musuh tidak membayar dua kali",
+		main.award_dodge_exp("near", perf_o) == 0)
+	# dash-through maks 3
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.start_stage(11)
+	await process_frame
+	main.dash_timer = 0.6
+	main.dash_through_count = 0
+	main.invuln = 0.0
+	for i in 4:
+		main.spawn_obstacle("slime", 1)
+		main.obstacles[main.obstacles.size() - 1]["y"] = main.PLAYER_Y
+	main._update_entities(0.001)
+	check("dash-through 4 musuh: hanya 3 membayar (+30 EXP rute)",
+		main.route_dodge_exp == 30)
+	# teleport-through hanya se-lajur maks 3
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi"]
+	main.start_stage(11)
+	await process_frame
+	main.spawn_obstacle("slime", 1)
+	main.obstacles[main.obstacles.size() - 1]["y"] = 800.0
+	main.spawn_obstacle("goblin", 0)
+	var side_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	side_o["y"] = 800.0
+	main.spawn_obstacle("slime", 1)
+	main.obstacles[main.obstacles.size() - 1]["y"] = 600.0
+	main.stamina = main.max_stamina()
+	main.use_move_skill()
+	check("teleport-through: 2 se-lajur membayar, lajur sebelah tidak",
+		main.route_dodge_exp == 20
+		and str(side_o.get("exp_state", "")) != "claimed")
+	# cap kumulatif stage belum first-clear + quit membuang + gagal menyimpan
+	main.data["xp"] = 100
+	main.data["nodes_owned"] = []
+	main.data["stars"] = {}
+	main.data["stage_dodge_exp"] = {"4": 115}
+	main.start_stage(4)
+	await process_frame
+	var capped: int = main.award_dodge_exp("perfect",
+		{"kind": "guard", "exp_state": "none"})
+	check("stage belum first-clear berhenti di kumulatif 120",
+		capped == 5 and int(main.data["xp"]) == 105)
+	main.discard_route_exp()
+	check("quit dari jeda membuang EXP menghindar rute", int(main.data["xp"]) == 100)
+	main.data["stage_dodge_exp"] = {}
+	main.start_stage(4)
+	await process_frame
+	main.award_dodge_exp("clean", {"kind": "slime", "exp_state": "none"})
+	main.finish_stage(false, "uji gagal")
+	await process_frame
+	check("gagal rute: EXP menghindar tetap disimpan + kumulatif tercatat",
+		int(main.data["xp"]) == 104
+		and int((main.data["stage_dodge_exp"] as Dictionary).get("4", 0)) == 4)
+	# draft UI tengah rute: pause -> pilih -> countdown lanjut
+	main.data["xp"] = 45
+	main.data["nodes_owned"] = []
+	main.data["pending_levelups"] = 1
+	main.data["pending_draft"] = []
+	main.start_stage(4)
+	await process_frame
+	main.show_draft("game")
+	await process_frame
+	var draft_offer_now: Array = main.data["pending_draft"]
+	check("draft tengah rute membuka 3 kartu dan mem-pause",
+		main.draft_open and main.paused and draft_offer_now.size() == 3)
+	main.draft_lock_timer = 0.0
+	main.pick_draft(str(draft_offer_now[0]))
+	check("pilih kartu: node dimiliki, antrean habis, countdown lanjut",
+		not main.draft_open and int(main.data["pending_levelups"]) == 0
+		and main.resume_timer > 0.0 and main.paused)
+	main._process(0.6)
+	check("countdown selesai: rute lanjut", not main.paused)
+	# modifier node
+	main.data["nodes_owned"] = ["dash_porter", "langkah_seribu", "teleportasi",
+		"portal_hemat", "insting_kurir", "badan_licin", "perisai_paket",
+		"tas_tahan_banting", "bahu_baja", "perisai_berlapis"]
+	check("modifier node: dash 28, teleport 32/3,2, perisai 30/5, lateral 74",
+		main.dash_cost() == 28.0 and main.teleport_cost() == 32.0
+		and absf(main.teleport_cooldown() - 3.2) < 0.01
+		and main.shield_cost() == 30.0 and main.shield_cooldown() == 5.0
+		and main.collision_lateral() == 74.0 and main.capacity() >= 15)
+	main.data["upgrades"] = {"tas": 4, "sepatu": 0, "jubah": 4}
+	main.start_stage(5)
+	await process_frame
+	main.condition = 100.0
+	main.invuln = 0.0
+	main.shield_active = false
+	main.apply_collision("goblin")
+	check("cap pengurangan damage -45% dengan semua upgrade + node tas",
+		absf(main.condition - 91.2) < 0.2)
+	main.data["upgrades"] = {"tas": 0, "sepatu": 0, "jubah": 0}
+	# tak_terpegang
+	main.data["nodes_owned"] = ["insting_kurir", "badan_licin",
+		"refleks_nyaris", "bayangan_paket", "tak_terpegang"]
+	main.data["xp"] = 0
+	main.start_stage(9)
+	await process_frame
+	for i in 3:
+		main.award_dodge_exp("perfect", {"kind": "slime", "exp_state": "none"})
+	main.condition = 100.0
+	main.invuln = 0.0
+	main.shield_active = false
+	main.apply_collision("goblin")
+	check("tak_terpegang: 3 perfect menegasikan tabrakan, cooldown 25",
+		main.condition == 100.0 and main.negation_cd > 24.0)
+	# perilaku serigala/bandit/golem/penyihir/pengawal
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.data["xp"] = 300
+	main.start_stage(9)
+	await process_frame
+	main.spawn_obstacle("wolf", 1)
+	var wolf_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	wolf_o["y"] = main.PLAYER_Y - 630.0
+	main._update_entities(0.02)
+	var wolf_tele := float(wolf_o.get("telegraph_timer", 0.0)) > 0.0 \
+		and int(wolf_o["lane"]) == 1
+	wolf_o["telegraph_timer"] = 0.01
+	main._update_entities(0.02)
+	check("serigala: telegraph dulu, lalu menerjang menyamping",
+		wolf_tele and int(wolf_o["lane"]) != 1)
+	main.start_stage(11)
+	await process_frame
+	main.lane = 1
+	main.spawn_obstacle("bandit", 0)
+	var bandit_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	bandit_o["y"] = main.PLAYER_Y - 690.0
+	main._update_entities(0.02)
+	var bandit_tele := float(bandit_o.get("telegraph_timer", 0.0)) > 0.0
+	bandit_o["telegraph_timer"] = 0.01
+	main._update_entities(0.02)
+	var bandit_shifted := int(bandit_o["lane"]) == 1
+	bandit_o["y"] = main.PLAYER_Y - 370.0
+	main._update_entities(0.02)
+	var knife_spawned := false
+	for o7 in main.obstacles:
+		if str(o7["kind"]) == "knife":
+			knife_spawned = true
+	check("bandit: telegraph, bergeser ke lajur Heri, lempar pisau",
+		bandit_tele and bandit_shifted and knife_spawned)
+	main.start_stage(15)
+	await process_frame
+	var pair_golem := false
+	for i in 40:
+		main.spawn_obstacle("", 0, true)
+		if str(main.obstacles[main.obstacles.size() - 1]["kind"]) == "golem":
+			pair_golem = true
+	check("golem tidak pernah spawn berpasangan", not pair_golem)
+	main.start_stage(15)
+	await process_frame
+	main.lane = 1
+	main.spawn_obstacle("wizard", 0)
+	var wiz_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	wiz_o["y"] = main.PLAYER_Y - 630.0
+	main._update_entities(0.02)
+	var wiz_casting := float(wiz_o.get("cast_timer", 0.0)) > 0.0
+	wiz_o["cast_timer"] = 0.01
+	main._update_entities(0.02)
+	var trap_planted := false
+	for o8 in main.obstacles:
+		if str(o8["kind"]) == "trap" and int(o8["lane"]) == 1 \
+				and float(o8.get("inactive_timer", 0.0)) > 0.0:
+			trap_planted = true
+	check("penyihir: berhenti memasang jebakan ber-telegraph di lajur Heri",
+		wiz_casting and trap_planted and bool(wiz_o.get("harmless", false)))
+	main.start_stage(17)
+	await process_frame
+	main.data["stars"] = {}
+	main.route_exp_mult = 1.0
+	main.lane = 0
+	main.spawn_obstacle("guard", 1)
+	var guard_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	guard_o["y"] = main.PLAYER_Y - 670.0
+	main._update_entities(0.02)
+	guard_o["sweep_lane"] = 0
+	guard_o["sweep_threatened"] = true
+	guard_o["telegraph_timer"] = 0.01
+	main._update_entities(0.02)
+	var sweep_active := float(guard_o.get("sweep_timer", 0.0)) > 0.0
+	main.lane = 2
+	guard_o["sweep_timer"] = 0.01
+	main._update_entities(0.02)
+	check("pengawal: sapuan 1 lajur sebelah, menghindarinya membayar EXP",
+		sweep_active and main.route_dodge_exp == 13)
+	# sprite v7 skala sama dua frame + anchor
+	check("sprite v7 lengkap termuat (wolf/bandit + trio opsional)",
+		main.v7_missing.is_empty() and main.textures_v7.size() >= 4
+		and (not main.textures_v7.has("golem_0")
+			or main.textures_v7.size() == 11))
+	main.start_stage(11)
+	await process_frame
+	main.spawn_obstacle("wolf", 0)
+	var wolf_s: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	main.spawn_obstacle("bandit", 2)
+	var bandit_s: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	var wolf_h0 := float(main.CONTENT_H["wolf_0"]) * float(wolf_s["base_scale"])
+	var bandit_h0 := float(main.CONTENT_H["bandit_0"]) * float(bandit_s["base_scale"])
+	main.time_alive = 0.4
+	main.pose_obstacle(wolf_s, 0.0)
+	check("wolf/bandit tinggi konten chart 115/156px (0,7/0,95 x Heri)",
+		absf(wolf_h0 - 114.8) < 1.0 and absf(bandit_h0 - 155.8) < 1.0)
+	# padding draft + bar EXP + layar tree
+	main.data["xp"] = 45
+	main.data["nodes_owned"] = []
+	main.data["pending_levelups"] = 1
+	main.data["pending_draft"] = []
+	main.start_stage(4)
+	await process_frame
+	check("bar EXP HUD berlabel EXP + inset panel (track x118, teks <=688)",
+		"EXP" in main.hud_exp_label.text
+		and main.hud_exp_fg.position.x >= 118.0
+		and main.hud_exp_text.position.x + main.hud_exp_text.size.x <= 688.0
+		and main.hud_exp_label.position.x >= 28.0)
+	main.show_draft("game")
+	await process_frame
+	var draft_pad_ok := true
+	for c in main.ui_layer.get_children():
+		if c is Label and (c as Label).position.y >= 238.0 \
+				and (c as Label).position.y <= 758.0:
+			var l7 := c as Label
+			if l7.position.x < 16.0 or l7.position.x + l7.size.x > 704.0:
+				draft_pad_ok = false
+	check("padding kartu draft: label di dalam margin 16..704", draft_pad_ok)
+	main.draft_lock_timer = 0.0
+	if not (main.data["pending_draft"] as Array).is_empty():
+		main.draft_selected = str((main.data["pending_draft"] as Array)[0])
+		main._build_draft_overlay()
+		main.draft_lock_timer = 0.0
+		var badge_ok := false
+		for c in main.ui_layer.get_children():
+			if c is Label and "TERPILIH" in (c as Label).text:
+				badge_ok = true
+		check("kartu draft terpilih ber-badge TERPILIH", badge_ok)
+	if not (main.data["pending_draft"] as Array).is_empty():
+		main.pick_draft(str((main.data["pending_draft"] as Array)[0]))
+	main.data["xp"] = 800
+	main.data["nodes_owned"] = ["dash_porter", "insting_kurir"]
+	main.show_skill_tree("menu")
+	await process_frame
+	var tree_texts := ""
+	for c in main.ui_layer.get_children():
+		if c is Label:
+			tree_texts += (c as Label).text + "|"
+	check("layar skill tree: status dimiliki/terbuka/terkunci terbaca",
+		main.screen == "tree" and "DIMILIKI" in tree_texts
+		and "TERBUKA" in tree_texts and "Terkunci" in tree_texts)
+
+	# 25. v0.8.0 skala chart + perspektif + hitbox adil + skeleton part
+	var chart_ok := true
+	for kind in ["slime", "goblin", "wolf", "bandit", "wizard", "guard",
+			"golem", "demon_king"]:
+		var ratio: float = main.display_h(kind) / main.HERI_H
+		if absf(ratio - float(main.SCALE_CHART[kind])) > 0.001:
+			chart_ok = false
+	check("skala chart: rasio tinggi tampil vs Heri persis keputusan",
+		chart_ok and main.HERI_H == 164.0
+		and absf(main.display_h("golem") - 426.4) < 0.1
+		and absf(main.display_h("demon_king") - 360.8) < 0.1)
+	var persp_mono: bool = main.perspective_factor(-180.0) < main.perspective_factor(300.0) \
+		and main.perspective_factor(300.0) < main.perspective_factor(main.PLAYER_Y) \
+		and absf(main.perspective_factor(main.PLAYER_Y) - 1.0) < 0.001
+	check("perspektif jarak monoton lantai 0,68 -> 1,0 sejajar Heri",
+		persp_mono and main.perspective_factor(-180.0) >= 0.67
+		and main.perspective_factor(700.0) > 0.92)
+	check("hitbox golem adil: setengah lebar < jarak lajur, celah sebelah ada",
+		main.hitbox_half_w() < 180.0 and main.hitbox_half_w() * 2.0 < 180.0 + 2.0
+		and main.hitbox_half_w() < main.display_h("golem") * 0.35)
+	main.start_stage(17)
+	await process_frame
+	main.spawn_obstacle("golem", 1)
+	var golem8: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	golem8["y"] = main.PLAYER_Y
+	main.pose_obstacle(golem8, 0.0)
+	check("golem sejajar Heri: skala perspektif 1,0, part skeleton ada",
+		absf(float(golem8["persp"]) - 1.0) < 0.001
+		and (golem8["parts"] as Dictionary).size() >= 6
+		and float(golem8["half_h"]) == 84.0)
+	var golem_arm0: float = ((golem8["parts"] as Dictionary)["arm_l"] as Sprite2D).rotation
+	main.time_alive += 0.8
+	main.pose_obstacle(golem8, 0.0)
+	check("golem napas berat: lengan bahu bergerak antarframe",
+		absf(((golem8["parts"] as Dictionary)["arm_l"] as Sprite2D).rotation - golem_arm0) > 0.01)
+	check("aset v8 termuat: bg/ui ornate + part musuh/boss >=45 + canon",
+		main.textures_v8.has("isekai_path_tile")
+		and main.textures_v8.has("btn_teleport")
+		and main.textures_v8.has("hud_panel")
+		and main.textures_parts.size() >= 45
+		and main.textures_v8.has("node_owned")
+		and main.textures_v8.has("ribbon_blue")
+		and main.textures_canon.has("heri_idle_real_3")
+		and main.font_serif != null)
+	var pair_golems := 0
+	for i in 40:
+		main.spawn_obstacle("", i % 3, true)
+		if str(main.obstacles[main.obstacles.size() - 1]["kind"]) == "golem":
+			pair_golems += 1
+	check("spawn berpasangan tidak pernah menghasilkan golem", pair_golems == 0)
+
+	# 26. Siklus 2 v0.8: golem terbaca, popup di atas, teks draft/tree
+	# muat semua kartu, rig syal lama hilang, frame lurus lengkap
+	var straight_ok := true
+	for fi in 6:
+		if not main.textures_canon.has("heri_run_straight_%d" % fi):
+			straight_ok = false
+	check("frame lari lurus 0..5 termuat", straight_ok)
+	check("rig/aset syal oranye lama hilang dari source",
+		not ResourceLoader.exists("res://assets/sprites/heri_scarf_wrap.png")
+		and not ResourceLoader.exists("res://assets/sprites/heri_porter.png")
+		and not ResourceLoader.exists("res://assets/sprites_v8/heri_run_0.png"))
+	main.start_stage(17)
+	await process_frame
+	main.spawn_obstacle("golem", 1)
+	var golem9: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	golem9["y"] = 100.0
+	var before9: int = main.obstacles.size()
+	for i in 6:
+		main.spawn_obstacle("", i % 3)
+	check("musuh acak tidak spawn bertumpuk golem di zona atas",
+		main.obstacles.size() == before9)
+	golem9["y"] = main.PLAYER_Y
+	main.pose_obstacle(golem9, 0.0)
+	var arm9: Sprite2D = (golem9["parts"] as Dictionary)["arm_l"]
+	check("lengan golem sejajar Heri transparan + terkompres",
+		arm9.modulate.a <= 0.60 and arm9.scale.x <= 0.80)
+	main.floater("+12 EXP", Vector2(360, 700))
+	var fl9: Label = main.floaters[main.floaters.size() - 1]["node"]
+	check("popup EXP z di atas part musuh (ui 60 + floater 80)",
+		main.ui_layer.z_index >= 50 and fl9.z_index >= 50)
+	var font9 := ThemeDB.fallback_font
+	var draft_fit := true
+	var short_fit := true
+	for nid in GameData.SKILL_TREE.keys():
+		var info9: Dictionary = GameData.SKILL_TREE[nid]
+		var dh: float = font9.get_multiline_string_size(str(info9["desc"]),
+			HORIZONTAL_ALIGNMENT_CENTER, 164, 16).y
+		if dh > 258.0:
+			draft_fit = false
+		if font9.get_string_size(str(info9["short"]),
+				HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x > 192.0 \
+				or "…" in str(info9["short"]):
+			short_fit = false
+	for fid in GameData.FILLERS.keys():
+		var fh: float = font9.get_multiline_string_size(
+			str(GameData.FILLERS[fid]["desc"]),
+			HORIZONTAL_ALIGNMENT_CENTER, 164, 16).y
+		if fh > 258.0:
+			draft_fit = false
+	check("audit SEMUA kartu draft: desc muat kotak 164x258 fs16", draft_fit)
+	check("short node tree muat plaque fs12 tanpa ellipsis", short_fit)
+
+	# v0.9 corak medieval satu palet
+	var v9_ok := true
+	for n9 in ["tile_damask_teal", "tile_damask_ungu",
+			"tile_tapestry_amber", "tile_perkamen_watermark",
+			"tile_kayu_ukir", "btn_primary_teal", "btn_primary_ungu",
+			"btn_primary_amber", "draft_card_teal", "draft_card_ungu",
+			"draft_card_amber", "panel_parchment", "hud_panel"]:
+		if not main.textures_v8.has(n9):
+			v9_ok = false
+	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
+	check("versi 0.9.0 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.9.0")
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

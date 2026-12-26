@@ -826,32 +826,18 @@ def icon(porter_front):
 
 
 def main():
+    # Siklus 2 v0.8: rig/aset Heri syal oranye lama DIHAPUS dari game.
+    # Generator ini hanya lagi membuat fallback non-Heri (slime/goblin/
+    # demon/shop icon); fungsi heri_* di atas arsip mati, jangan dipakai.
     os.makedirs(SPR, exist_ok=True)
-    hb, hf = head_back(), head_front()
-    wrap, tail, tip = scarf_wrap(), scarf_tail(), scarf_tip()
-    tor = torso()
-    arm_l = arm(-1)
-    arm_r = arm(1)
-    legs = {(s, lv): leg(s, lv) for s in (-1, 1) for lv in range(5)}
-    cloaks = [cloak(lv) for lv in range(5)]
-    packs = [pack(lv) for lv in range(5)]
-    pkgs = {k: top_package(k) for k in ("reguler", "mendesak", "rapuh")}
-    mb, mt, mbox = motor_base(), motor_torso(), motor_box()
     slime()
     goblin()
     dbody = demon_body()
     darm_l, darm_r = demon_arm(-1), demon_arm(1)
     dhead1, dhead2 = demon_head(1), demon_head(2)
     shop_icons()
-    # komposit porter tampak depan (menu/store) lv2 visual + paket reguler
-    porter_front = composite(
-        [legs[(-1, 2)], legs[(1, 2)], tor, arm_l[0], arm_r[0],
-         arm_l[1], arm_r[1], packs[2], cloaks[2], pkgs["reguler"], tail, tip, hf, wrap],
-        "heri_porter.png", 240, 320)
-    composite([mb, mt, tail, tip, hb, wrap, mbox], "heri_motor.png", 240, 320)
     composite([dbody, darm_l, darm_r, dhead1], "demon_king.png", 420, 520)
-    icon(porter_front)
-    print("REDESIGN-ASSETS-SELESAI")
+    print("REDESIGN-ASSETS-SELESAI (non-Heri saja)")
 
 
 if __name__ == "__main__":

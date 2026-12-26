@@ -1,10 +1,12 @@
 # Checklist Google Play — Heri Porter: Antar Paket!
 
-Status: **MVP closed-test. BELUM siap upload.** Pengguna sudah memiliki akun
-Google Play Console (dinyatakan 2026-12-25), jadi pembuatan akun/biaya
-US$25 bukan blocker. Yang masih menghalangi: production upload key dan uji
-perangkat fisik. Tipe akun (personal/organisasi), tanggal pembuatan, dan
-riwayat rilis production belum diketahui.
+Status: **MVP closed-test. BELUM siap upload.** Akun Play Console personal
+pasca-Nov 2023, belum pernah rilis production (terkonfirmasi di konsol
+2026-12-25), jadi closed test 12 tester/14 hari wajib. Quality gate 85
+lolos di v0.4.0 (85,9) dan v0.5.0 (85,4), jadi syarat pengguna untuk
+mendaftarkan aplikasi sudah terpenuhi; pendaftaran belum dilakukan.
+Blocker tersisa: uji perangkat fisik, production upload key, privacy
+policy URL publik, pendaftaran aplikasi, rekrutmen tester.
 
 ## Yang sudah ada di repo ini
 
@@ -16,6 +18,12 @@ riwayat rilis production belum diketahui.
 - [x] Draft store listing ID + EN (di bawah).
 - [x] Draft privacy policy + jawaban Data Safety (di bawah).
 - [x] Game offline, tanpa iklan/IAP/analytics di build ini.
+- [x] Terverifikasi 2026-12-26 dari APK v0.5.0: manifest tidak meminta
+      INTERNET (hanya DUMP khas debug), jadi jawaban Data Safety "tidak
+      mengumpulkan data" sesuai build nyata. Aset store sesuai spek Play:
+      ikon 512×512, feature graphic 1024×500, screenshot 720×1280
+      (render desktop v0.5.0; ganti screenshot HP fisik sebelum listing
+      publik).
 
 ## Yang HARUS dilakukan pengguna (tidak bisa didelegasikan)
 
@@ -69,7 +77,7 @@ Deskripsi lengkap:
 > • Kontrol satu tangan: geser untuk pindah lajur
 > • 3 tipe paket: reguler, mendesak, rapuh
 > • Event pelanggan yang relate: COD, pin alamat bergeser, hujan, gerbang
-> • Naik level & skill: Dash, Perisai Paket, Lempar Paket
+> • Naik level & skill: Dash berevolusi jadi Teleportasi, Perisai Paket, Lempar Paket
 > • Upgrade tas, sepatu, dan jubah porter
 > • Order harian setelah tamat
 > • Offline, ringan, tanpa iklan di versi ini
@@ -89,7 +97,7 @@ Full description:
 > • One-thumb controls: swipe to change lanes
 > • 3 package types: regular, urgent, fragile
 > • Relatable customer events: COD, shifting address pins, rain, gates
-> • Level up & skills: Dash, Package Shield, Package Throw
+> • Level up & skills: Dash evolving into Teleport, Package Shield, Package Throw
 > • Upgrade your porter bag, shoes, and cloak
 > • Daily orders after the ending
 > • Offline and lightweight

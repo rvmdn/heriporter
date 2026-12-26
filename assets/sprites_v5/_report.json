@@ -1,0 +1,202 @@
+{
+ "heri_front": {
+  "size": [
+   326,
+   528
+  ],
+  "bytes": 184010,
+  "magentaish_px": 56,
+  "semi_px": 3156,
+  "opaque_pct": 47.8
+ },
+ "heri_run_0": {
+  "size": [
+   500,
+   528
+  ],
+  "bytes": 238500,
+  "magentaish_px": 56,
+  "semi_px": 4448,
+  "opaque_pct": 35.8
+ },
+ "heri_run_1": {
+  "size": [
+   502,
+   528
+  ],
+  "bytes": 244492,
+  "magentaish_px": 40,
+  "semi_px": 4511,
+  "opaque_pct": 36.6
+ },
+ "heri_run_2": {
+  "size": [
+   552,
+   528
+  ],
+  "bytes": 237624,
+  "magentaish_px": 62,
+  "semi_px": 4370,
+  "opaque_pct": 31.5
+ },
+ "heri_run_3": {
+  "size": [
+   351,
+   528
+  ],
+  "bytes": 193682,
+  "magentaish_px": 51,
+  "semi_px": 3376,
+  "opaque_pct": 38.5
+ },
+ "heri_dash": {
+  "size": [
+   591,
+   528
+  ],
+  "bytes": 301702,
+  "magentaish_px": 81,
+  "semi_px": 6709,
+  "opaque_pct": 40.1
+ },
+ "heri_hit": {
+  "size": [
+   634,
+   528
+  ],
+  "bytes": 318202,
+  "magentaish_px": 94,
+  "semi_px": 6478,
+  "opaque_pct": 37.5
+ },
+ "heri_motor": {
+  "size": [
+   566,
+   528
+  ],
+  "bytes": 345958,
+  "magentaish_px": 60,
+  "semi_px": 4906,
+  "opaque_pct": 48.8
+ },
+ "boss": {
+  "size": [
+   759,
+   784
+  ],
+  "bytes": 751012,
+  "magentaish_px": 106,
+  "semi_px": 16989,
+  "opaque_pct": 52.3
+ },
+ "boss_p2": {
+  "size": [
+   863,
+   784
+  ],
+  "bytes": 1062987,
+  "magentaish_px": 371,
+  "semi_px": 29223,
+  "opaque_pct": 56.1
+ },
+ "boss_hit": {
+  "size": [
+   862,
+   784
+  ],
+  "bytes": 806844,
+  "magentaish_px": 111,
+  "semi_px": 16219,
+  "opaque_pct": 47.4
+ },
+ "slime_0": {
+  "size": [
+   581,
+   400
+  ],
+  "bytes": 232514,
+  "magentaish_px": 36,
+  "semi_px": 2062,
+  "opaque_pct": 73.7
+ },
+ "slime_1": {
+  "size": [
+   283,
+   400
+  ],
+  "bytes": 111686,
+  "magentaish_px": 121,
+  "semi_px": 1083,
+  "opaque_pct": 56.1
+ },
+ "goblin_0": {
+  "size": [
+   330,
+   400
+  ],
+  "bytes": 156485,
+  "magentaish_px": 38,
+  "semi_px": 2638,
+  "opaque_pct": 43.1
+ },
+ "goblin_1": {
+  "size": [
+   324,
+   400
+  ],
+  "bytes": 153479,
+  "magentaish_px": 28,
+  "semi_px": 2756,
+  "opaque_pct": 42.9
+ },
+ "icon_bag": {
+  "size": [
+   274,
+   272
+  ],
+  "bytes": 124180,
+  "magentaish_px": 31,
+  "semi_px": 888,
+  "opaque_pct": 65.8
+ },
+ "icon_boot": {
+  "size": [
+   274,
+   272
+  ],
+  "bytes": 107055,
+  "magentaish_px": 126,
+  "semi_px": 2486,
+  "opaque_pct": 46.3
+ },
+ "icon_cloak": {
+  "size": [
+   365,
+   272
+  ],
+  "bytes": 114516,
+  "magentaish_px": 15,
+  "semi_px": 2066,
+  "opaque_pct": 52.1
+ },
+ "pigeon": {
+  "size": [
+   380,
+   400
+  ],
+  "bytes": 163553,
+  "magentaish_px": 21,
+  "semi_px": 2467,
+  "opaque_pct": 52.0
+ },
+ "pigeon_fly": {
+  "size": [
+   491,
+   400
+  ],
+  "bytes": 217469,
+  "magentaish_px": 42,
+  "semi_px": 3787,
+  "opaque_pct": 47.7
+ }
+}

@@ -307,3 +307,1197 @@ fisik; rasa sentuh, FPS, notch, dan audio tidak dinilai dari bukti
 perangkat. Gate lolos tidak menghapus blocker rilis lain (uji HP
 fisik, upload key, privacy policy, IARC/Data Safety, closed test
 12 tester/14 hari).
+
+### Art upgrade sprite v0.5.0 (2026-12-25, dua siklus)
+
+Art karakter prosedural vektor diganti sprite berkualitas konsep
+(`assets/sprites_v5/`, 20 sprite transparan: Heri front/run 4 frame
+belakang-3/4/dash/hit/motor, slime/goblin 2 frame, boss/boss_p2/
+boss_hit, ikon shop, merpati) di seluruh game: menu, gameplay dunia
+nyata+isekai, boss, cutscene laser/burung/transisi, result, shop,
+icon 512, feature graphic. Gameplay/pacing/padding teks v0.4.0 tidak
+diubah; fallback per aktor ke rig lama bila sprite hilang.
+
+Siklus 1 QC independen: **83,9 gate GAGAL** (UI 86, art 84,
+gameplay 83, tutorial 86, feedback 83, HUD 83, store 82). Major:
+motor tampak samping ambigu lajur, jurang gaya sprite vs
+background/prop datar, run cycle lemah, inti boss fase 2 menyusut,
+result kosong, artefak feature graphic, HUD tembus latar.
+
+Siklus 2 memperbaiki major itu: motor belakang-3/4 sejajar lajur,
+run 4 fase skala konsisten, boss_p2 inti besar siluet sama,
+slime inti kristal lebar konsisten, goblin langkah terbaca, result
+Heri besar, feature graphic/icon bersih, HUD opak, background/prop
+shaded ringan, telegraph besar, shop pratinjau. Smoke **97/97**.
+
+Siklus 2 QC independen: **85,4 gate LOLOS tipis** (UI 87, art 85,
+gameplay 86, tutorial 85, feedback 85, HUD 85, store 85; tidak ada
+<75). Tidak ada teks menembus border; tepi transparansi bersih.
+Temuan sisa: jurang gaya background/prop masih terasa (major
+terbesar), pembatas lajur isekai samar, laser terlihat di belakang
+kepala vs teks jidat, run_0≈run_2 (2 pose efektif), idle boss
+subtil, HUD atas besar, icon full-body kecil di 48dp. Screenshot
+render desktop Xvfb; HP fisik **Implemented but Not Verified**.
+AAB debug-signed bukan file upload; blocker rilis tetap uji HP,
+upload key, privacy policy, IARC/Data Safety, closed test
+12 tester/14 hari.
+
+### Integrasi background/prop v0.6.0 (2026-12-26, catatan coding — TANPA skor)
+
+Skor QC/gate v0.6 belum ada; bagian ini hanya catatan integrasi
+untuk QC independen berikutnya, bukan penilaian kualitas.
+
+- Aset `assets/bg_v6/` (45 final) terintegrasi di semua layar:
+  tile jalan + prop sisi + obstacle mobil/truk/cone/lubang (dunia
+  nyata), tile path + prop sisi + gerobak/lubang (isekai;
+  slime/goblin/trap tetap v5), arena boss (dinding/gate/banner/
+  pilar/lantai/magic ring alpha 0,36/brazier/kristal), `menu_bg`
+  (menu, cara main, shop, result non-boss, transisi isekai),
+  `isekai_far` + grass tile (peta), jalan statis + kabel
+  (cutscene laser/burung). Fallback prosedural v0.5 bila aset
+  hilang. Gameplay/pacing/half_h tabrakan/padding teks/sprite v5
+  tidak diubah.
+- Temuan sisa v0.5: pembatas lajur isekai eksplisit batu pipih
+  x270/450; tombol skill x612 alpha 0,70 (sebelumnya x596/0,80),
+  LEMPAR SEGEL x4..108; laser berhenti di jidat (tepi atas kepala
+  tampak belakang-atas, y~318) dan teks "dada" -> "punggungnya";
+  HUD atas satu panel 118px (prompt mulai y144, boss y198);
+  icon close-up wajah (`tools/make_icon_v6.py`) + feature graphic
+  berlatar `menu_bg`.
+- Versi 0.6.0/versionCode 6 (project.godot + kedua preset).
+  Export exclude `_raw/`, `_contact_sheet*`, `_mock_preview`,
+  `_tile_test`, screenshots/, concepts/ — terverifikasi dari isi
+  APK dan AAB (tidak ada file tersebut; 45 aset bg_v6 masuk).
+- Smoke test **108/108** (termasuk aset v6 termuat, obstacle v6,
+  posisi tombol skill/HUD ringkas, laser di jidat, versi/exclude).
+- Screenshot 11 layar + 3 strip animasi dirender ulang (Xvfb
+  720x1280) dan diaudit visual oleh coding agent; perbaikan audit:
+  banding gradasi menu, matahari/bulan prosedural di peta,
+  bayangan kontak Heri transisi.
+- Build: APK debug 40.738.438 byte SHA256
+  `48f1cfda7b8d3cec46a154335d1b48556c2c16a0892616496be5ea0e9ffad33f`;
+  AAB debug-signed 40.645.344 byte SHA256
+  `47a9809500ad6a1b2c53635efe2aa672268c03e389e44d607c4026c079627e1d`.
+  Badging: versionCode 6, versionName 0.6.0, minSdk 24,
+  targetSdk 36. apksigner: Verifies (v2+v3, 1 signer debug).
+- Keterbatasan jujur: HP fisik belum terverifikasi (Implemented
+  but Not Verified); AAB debug-signed bukan file siap upload;
+  seam vertikal samar di tengah lantai boss dan pengulangan pola
+  tile tiap 600px masih bisa terlihat saat diam.
+
+### Review QC visual independen v0.6.0 siklus 1 (Fufufafa, 2026-12-26)
+
+Reviewer tidak ikut membuat art/integrasi v0.6. Bukti yang dilihat
+sendiri pada ukuran penuh: menu, map, real, laser, birds, transition,
+isekai, boss, result, how, shop, strip animasi Heri/boss/obstacle,
+`store/icon-512.png`, `store/feature-graphic-1024x500.png`, plus
+before/after `screenshots/before_v05/` (real, isekai, menu, boss)
+vs render baru, crop zoom tombol skill/laser/lantai boss, dan icon
+yang diperkecil ke 48px lalu diperbesar untuk menilai keterbacaan
+48dp. Rubrik 7 kategori yang sama; gate rata-rata ≥85 dan tidak ada
+kategori <75. Batas: screenshot render desktop Xvfb 720×1280, bukan
+HP fisik — skor HUD menilai layout render; rasa sentuh, FPS,
+notch/gesture, dan audio perangkat tetap **Implemented but Not
+Verified**. Smoke 108/108 dan build v0.6.0/versionCode 6/target SDK
+36 diambil dari catatan integrasi di atas, bukan diuji ulang di sini.
+
+| Kategori | v0.5.0 | v0.6.0 siklus 1 |
+|---|---:|---:|
+| Keterbacaan UI & teks | 87 | **86** |
+| Art direction & konsistensi visual | 85 | **87** |
+| Gameplay feel & pacing | 86 | **87** |
+| Kejelasan tutorial & cutscene | 85 | **86** |
+| Feedback & juice | 85 | **85** |
+| HUD & safe-area | 85 | **87** |
+| Kesiapan store asset | 85 | **84** |
+| **Rata-rata** | **85,4** | **86,0** |
+
+**Verdict: gate 85 LOLOS, tidak ada kategori <75. Kategori terlemah:
+kesiapan store asset (84), disusul feedback & juice (85).** Lolos
+gate bukan berarti siap upload: icon punya cacat komposisi major
+(lihat kategori 7) yang harus diperbaiki sebelum listing, dan
+blocker rilis lama (uji HP fisik, production upload key, privacy
+policy URL, IARC/Data Safety, closed test 12 tester/14 hari) tidak
+berubah.
+
+Before/after terkonfirmasi nyata, bukan klaim: jalan/path/lantai
+boss yang di v0.5 datar kini bertekstur dan berprop detail; HUD dua
+panel bertumpuk menjadi satu panel ringkas; pembatas lajur isekai
+kini batu pipih eksplisit di kedua garis lajur; tombol skill pindah
+ke tepi kanan dan tidak lagi menutup tengah lajur kanan. Jurang
+gaya background/prop vs sprite karakter — major terbesar v0.5 —
+**tertutup sebagian besar**: menu, dunia nyata, isekai, dan arena
+boss kini satu level detail dengan sprite. Sisa jurang berpindah ke
+elemen vektor datar yang belum diganti (trap lingkaran sihir, bola
+api boss, koin, paket di birds/feature graphic) dan ke peta yang
+masih gelap-datar.
+
+Temuan per kategori (major = perbaiki di siklus 2; minor = poles):
+
+1. **UI & teks (86, turun 1).** Tidak ditemukan teks menembus atau
+   menempel border di semua kontainer (menu, peta, HUD, prompt,
+   dialog, panel status/transisi, result, Cara Main, shop) —
+   padding v0.4/v0.5 bertahan. Turun karena background baru yang
+   ramai menurunkan kontras teks tanpa panel: major-minor subjudul
+   menu "Kurir dunia nyata → …" putih di atas langit peach nyaris
+   menyatu di tengah (di v0.5 putih di atas biru terbaca lebih
+   baik); teks "Order harian" dan footer menu di atas rumput juga
+   tanpa alas. Minor: label Dash/Perisai tidak terpusat di tombol
+   (Perisai mepet border kanan tombol), padding teks LEMPAR SEGEL!
+   tipis kiri-kanan, ikon Jubah Pelindung di shop meluber keluar
+   kotak ikonnya, jubah/syal Heri di result meluber lingkaran
+   potret (terbaca disengaja, tapi tidak rapi).
+2. **Art direction (87, naik 2).** Menu/isekai/dunia nyata/boss
+   kini kohesif dan karakter tidak kalah oleh background: syal
+   oranye dan siluet Heri tetap titik fokus, obstacle terbaca di
+   atas tekstur. Tepi transparansi prop bersih, tanpa fringe putih.
+   Seam: tile jalan dan path tidak menunjukkan garis sambungan
+   keras; lantai boss ada seam vertikal samar di tengah dan pola
+   tile berulang terlihat saat diam (sesuai catatan integrasi).
+   Major sisa: (a) perspektif prop sisi campur — fasad rumah tampak
+   depan berderet di tepi jalan top-down, rumah/gubuk/lentera
+   isekai juga tampak depan, berulang dengan pola yang mudah
+   dikenali (rumah kuning/oranye bertumpuk di kanan jalan);
+   (b) peta masih rumput hijau sangat gelap hampir hitam dengan
+   siluet kastil, jauh di bawah level detail layar lain;
+   (c) Heri di transition melayang di atas trotoar tanpa bayangan
+   kontak yang terbaca dan skalanya raksasa vs rumah; panel
+   result menyisakan bintang pucat besar dan ruang kosong.
+3. **Gameplay feel & pacing (87, naik 1).** Pacing tidak berubah;
+   keterbacaan naik: mobil kuning, cone, slime, goblin jelas
+   sebagai obstacle dan tidak menutup tiga lajur; pembatas batu
+   isekai membuat lajur terbaca walau batunya sekilas seperti
+   telur/topi jamur. Tombol skill di tepi hanya menimpa strip
+   tepi path, bukan pusat lajur kanan. Minor: lubang jalan terbaca
+   lubang hitam besar (lebih "sumur" daripada lubang aspal) dan
+   koin di real tertangkap edge-on sangat tipis; garis lajur boss
+   lavender di atas lantai ungu kontrasnya rendah; prop sisi yang
+   ramai di dunia nyata sedikit bersaing dengan obstacle, tapi
+   lajur tetap bersih.
+4. **Tutorial & cutscene (86, naik 1).** Prompt dan Cara Main
+   bersih tanpa overflow; burung beterbangan + paket di aspal
+   tanpa tubuh sesuai staging. Laser membaik: titik merah kini di
+   tepi depan-atas kepala, tetapi dari tampak belakang-atas titik
+   itu masih terbaca di ubun-ubun/rambut, belum meyakinkan sebagai
+   jidat yang disebut teks — jidat memang tidak terlihat dari
+   sudut ini, jadi pilihannya geser titik setengah keluar siluet
+   rambut di garis depan kepala atau sesuaikan kata teksnya.
+   Minor: paket di birds vektor datar vs jalan detail, merpati
+   kloning identik bersyal oranye, panel teks birds/transition
+   besar dengan ruang kosong di bawah teks, Heri transition
+   melayang (lihat kategori 2).
+5. **Feedback & juice (85, tetap — terlemah kedua).** Strip tidak
+   berubah dari v0.5: run Heri efektif 2 pose (run_0≈run_2,
+   run_1≈run_3), dash berskala lebih besar dari run (lompat skala
+   saat dash mulai), hit memerahkan seluruh sprite termasuk rambut
+   dan sepatu, idle boss sangat subtil, telegraph "!" dan fase 2
+   lava terbaca kuat, slime squash dan goblin ayun pentungan
+   terbaca dalam 2 frame. Tekstur jalan/path baru memberi referensi
+   gerak yang lebih baik, tapi tanpa bukti gerak nyata skor tidak
+   dinaikkan. Ini plafon berikutnya setelah store.
+6. **HUD & safe-area (87, naik 2).** Satu panel ringkas terbaca:
+   judul stage, waktu/jarak/tipe/koin, bar Kondisi dan Stamina
+   berlabel di baris yang sama, pause di dalam panel, prompt di
+   bawahnya tanpa tumpang tindih; bar HP boss terpisah dan status
+   inti tidak terduplikasi. Minor: tombol skill alpha 0,70
+   tembus pandang sehingga pintu gubuk terlihat menembus tombol
+   Dash dan menurunkan kontrasnya; tombol skill dan LEMPAR SEGEL!
+   rata tepi layar (area gesture tepi di HP fisik belum
+   terverifikasi); bar Stamina jauh lebih pendek dari Kondisi
+   sehingga sekilas terbaca "hampir habis" padahal penuh.
+7. **Store asset (84, turun 1 — terlemah).** Feature graphic naik
+   kelas: background menu_bg, judul dan subjudul terbaca penuh,
+   pill "20 stage • Offline" di dalam border; minornya sambungan
+   diagonal dua background terlihat di tengah, paket dan bola api
+   vektor datar seperti stiker, Heri kecil dibanding boss. Icon
+   close-up wajah terbaca di 48dp (wajah, rambut spike, syal
+   oranye, lingkaran oranye) — tujuan perbaikan v0.5 tercapai —
+   **tetapi major: pita jalan hitam miring di bawah memotong torso
+   dan logo kubus, garis putus putihnya terbaca artefak/gigi di
+   ukuran penuh maupun 48dp.** Perbaiki icon (buang pita jalan
+   atau jadikan alas yang bersih) sebelum listing; ini satu-satunya
+   cacat yang terlihat dalam sekali lihat di store. Screenshot
+   render baru (menu/real/isekai/boss) layak jadi bahan listing,
+   tetap dengan catatan render desktop, bukan perangkat fisik.
+
+Prioritas siklus perbaikan 2 (satu siklus, urut dampak): (1) icon
+tanpa pita jalan pemotong torso; (2) alas/outline teks menu tanpa
+panel (subjudul, order harian, footer); (3) Heri transition
+menapak + bayangan kontak + skala masuk akal; (4) laser di garis
+depan siluet kepala atau kata teks disesuaikan; (5) peta
+diterangkan/diberi detail setara layar lain; (6) ganti trap, bola
+api, paket birds/feature ke gaya sprite; (7) pusatkan label tombol
+skill, naikkan alpha/kontras Dash, samakan panjang visual bar
+Stamina; (8) garis lajur boss lebih kontras dan seam tengah lantai
+boss disamarkan.
+
+### Perbaikan siklus 2 v0.6.0 (2026-12-26, catatan coding — TANPA skor)
+
+Menindaklanjuti 8 prioritas reviewer siklus 1 (86,0 gate LOLOS,
+store 84 terlemah) dalam satu siklus terarah. Skor siklus 2 dari
+QC independen berikutnya; bagian siklus 1 di atas tidak diubah.
+Gameplay/pacing/half_h tabrakan/padding teks/run cycle/idle boss
+tidak diubah.
+
+1. **Icon**: pita jalan hitam miring dibuang dari
+   `tools/make_icon_v6.py`; crop diperluas s.d. dada sehingga logo
+   kubus utuh, latar gradasi teal + lingkaran oranye ber-glow satu
+   kesatuan. `store/icon-512.png` + `icon.png` diregenerasi;
+   wajah+rambut spike+syal oranye terbaca di pratinjau 48dp.
+2. **Kontras teks menu**: helper `pill_label()` (alas pill
+   semi-transparan + border tipis + shadow, label inset 16px)
+   untuk subjudul, judul stage di bawah MAIN, order harian,
+   footer menu; juga label seksi/catatan peta dan teks bawah shop.
+3. **Heri transition**: skala 0,92->0,74, posisi (118,492)->
+   (122,552) kaki menapak jalan desa y~667, bayangan kontak
+   diperkuat (`_soft_shadow` strength 2,1).
+4. **Laser**: titik akhir y318->y302, garis depan siluet rambut
+   setengah keluar siluet depan-atas kepala (terbaca jidat dari
+   tampak belakang-atas); teks jidat dipertahankan, getar kecil +
+   misteri salah sasaran tetap. Smoke diperketat y292-314.
+5. **Peta diterangkan**: langit cerah + matahari/awan, `isekai_far`
+   tanpa penggelapan, rumput tile terang (modulate ~1,0, sebelumnya
+   0,48 + overlay gelap 0,34 dihilangkan), bayangan horizon;
+   tombol/label tetap terbaca (pill alas label seksi).
+6. **Prop shaded** (`tools/make_props_v6.py`, canvas sama):
+   trap lingkaran sihir ber-bevel/gradasi radial/rune guratan,
+   bola api lidah api melengkung berlapis outline gelap + bara,
+   paket reguler/mendesak/rapuh + segel kotak 3D bergradasi/
+   lakban/label/bayangan kontak. Feature graphic diregenerasi
+   (glow boss diburamkan, sambungan diagonal tidak keras).
+7. **Skill/HUD**: label Dash/Perisai/Lempar/LEMPAR SEGEL terpusat
+   (alignment + margin konten simetris 6), alpha skill
+   0,70->0,88 (segel 0,90), bar Stamina = Kondisi 190px,
+   LEMPAR SEGEL! diperlebar x2..114, ikon jubah shop 132px tidak
+   meluber kotak, alas result pill vertikal menampung jubah/syal
+   Heri utuh.
+8. **Arena boss**: marka lajur outline gelap + inti lavender
+   terang alpha 245 (sebelumnya 150 redup), seam vertikal tengah
+   lantai disamarkan (`heal_center_seam()` di `make_bg_v6.py`:
+   crossfade blur + retak/pecahan samar melintasi seam).
+   Minor: lantai edge-on koin 0,18->0,38; lubang jalan interior
+   gradasi opak + tepi retak radial + pecahan aspal
+   (`crack_hole()`); bintang result lebih hidup + watermark
+   disesuaikan; panel teks story mengikuti panjang isi
+   (berlabuh y1078) sehingga birds/transition tidak kosong di
+   bawah.
+
+Verifikasi: smoke **109/109** (cek baru: alpha/label terpusat
+skill, bar Stamina=Kondisi; cek laser/seal disesuaikan),
+screenshot 11 layar + 3 strip dirender ulang dan diaudit visual
+ukuran penuh oleh coding agent (menu, transition, laser, map,
+boss, isekai, shop, result, birds, real, how, icon 48dp).
+Build ulang v0.6.0/versionCode 6 (versi tidak naik): APK debug
+40.980.102 byte SHA256
+`bfdbe25a1d6a679b562d43be1ec6b23ba96d89c24952d37e2408bd8a55664ef5`;
+AAB debug-signed 40.890.708 byte SHA256
+`407058a113ca7eaa3d185e672c4afd76a2d632a0cf134caec828f289373d871a`.
+Badging versionCode 6/versionName 0.6.0/minSdk 24/targetSdk 36;
+apksigner Verifies v2+v3, 1 signer debug (PATH java di
+`build_android.sh` diperbaiki agar verifikasi tidak gagal
+diam-diam). Isi APK: 45 aset bg_v6, tanpa `_raw`/screenshots/
+concepts. Keterbatasan jujur: HP fisik **Implemented but Not
+Verified**; AAB debug-signed bukan file siap upload; perspektif
+prop sisi tampak depan, run cycle 2 pose efektif, dan idle boss
+subtil (temuan siklus 1) tidak disentuh siklus ini.
+
+### Koreksi pengguna: Dash berevolusi Teleportasi (2026-12-26, catatan coding — TANPA skor)
+
+Setelah perbaikan siklus 2, pengguna menegaskan skill gerak
+berprogress dua tahap: Dash adalah tahap awal, berevolusi menjadi
+teleportasi saat Heri makin kuat. Diterapkan di v0.6.0 yang sama
+(versi/versionCode tidak naik); skor siklus 2 tetap menunggu QC
+independen berikutnya.
+
+- **Dash Lv.2-7 (awal, tidak berubah)**: tombol "Dash" biru,
+  melaju x1,55 + kebal 0,65 dtk, 35 stamina, ghost trail.
+- **Teleportasi Lv.8+ (evolusi)**: tombol yang sama berubah label
+  "Teleport" ungu (fs19, 78px di tombol 104px, padding +-13px;
+  "Teleportasi" 113px tidak muat). Blink seketika tanpa meluncur:
+  dasar 300px (~9 m), diperpanjang maks 460px agar mendarat di
+  belakang rintangan terdekat di lajur yang sama; dunia digeser
+  relatif + jarak maju setara (dibatasi target stage), posisi
+  layar Heri tetap sehingga tidak keluar area main/boss (di boss
+  bola api terlewati). Portal cincin sihir + glow + partikel di
+  titik asal DAN tujuan, afterimage pose `heri_dash` (nama file
+  sprite internal tetap) di asal, kebal 0,35 dtk, 40 stamina,
+  cooldown 4 dtk (ritme mirip regen dash lama 35 stamina/9 per
+  dtk, pacing/bintang tidak berubah), SFX `portal.wav`.
+  Pilihan Lv.8: setelah Perisai Lv.4/Lempar Lv.6; campaign
+  first-clear mencapai Lv.8 setelah stage 19 (1.745 XP), jadi
+  teleport debut menjelang boss dan bisa dipakai ulang di
+  replay/daily.
+- **Teks**: `game_data` SKILLS dash/teleport + desc evolusi,
+  prompt "Dash berevolusi menjadi TELEPORTASI!", panel hasil
+  Lv.8, Cara Main "Dash Lv.2 (35) → Teleport Lv.8 (40, cooldown
+  4 dtk)", pill shop, README, copy store ID/EN. Referensi Dash
+  historis di laporan QC lama dan `V5-INTEGRATION-PLAN.md`
+  dipertahankan sebagai riwayat (Dash tetap ada sebagai tahap
+  awal).
+- **Verifikasi**: smoke **127/127** (18 cek baru/berubah: kedua
+  tahap, label tombol berubah + padding, blink melewati
+  rintangan/bola api boss, stamina/cooldown/kebal, jarak
+  terukur, portal/afterimage, prompt/panel hasil/Cara Main;
+  exclude export kini juga `previews/*` di kedua preset setelah
+  terdeteksi preview bocor ke APK). Screenshot isekai (tombol
+  Teleport), how, boss dirender ulang; strip 4 frame
+  `screenshots/anim-teleport-strip.png` (Dash awal → sebelum
+  blink → blink portal asal+tujuan → sesudah) disalin ke
+  `previews/preview-v06-09-teleportasi.png` (preview 01-08 tidak
+  ditimpa) dan diaudit visual ukuran penuh bersama isekai/how.
+  Build ulang v0.6.0/versionCode 6: APK debug 40.992.390 byte
+  SHA256 `d70b2e7759958d6724c2da1f4b3c0c21fa291ad991633c8abf7f9a67e2edf07a`;
+  AAB debug-signed 40.900.526 byte SHA256
+  `1c1813ce2c3e83087a51506ebb2dd9536f34bab5c084fae5c6106a4171840985`.
+  Badging versionCode 6/versionName 0.6.0/minSdk 24/targetSdk 36,
+  apksigner Verifies v2+v3 (debug). HP fisik tetap
+  **Implemented but Not Verified**; AAB bukan file siap upload.
+
+### Review QC visual independen v0.6.0 siklus 2 FINAL (Fufufafa, 2026-12-26)
+
+Reviewer tidak ikut membuat art/integrasi/perbaikan/teleportasi.
+Bukti yang dilihat sendiri pada ukuran penuh: menu, map, real,
+laser, birds, transition, isekai, boss, result, how, shop,
+`anim-heri-run-strip`, `anim-boss-strip`, `anim-obstacle-strip`,
+`anim-teleport-strip`, `previews/preview-v06-09-teleportasi.png`,
+`store/icon-512.png` (termasuk diperkecil 48px lalu diperbesar
+untuk keterbacaan 48dp), `store/feature-graphic-1024x500.png`,
+plus crop zoom tombol Teleport dan laser. Rubrik 7 kategori yang
+sama, tidak dilunakkan; gate rata-rata ≥85 dan tidak ada kategori
+<75. Batas: render desktop Xvfb 720×1280, **bukan HP fisik** —
+rasa sentuh, FPS, notch/gesture tepi, dan audio perangkat tetap
+**Implemented but Not Verified**. Smoke 127/127, blink
+300–460px/kebal 0,35 dtk/40 stamina/cooldown 4 dtk, dan build
+v0.6.0 diambil dari catatan coding di atas, tidak diuji ulang di
+sini; yang dinilai di sini adalah bukti visualnya.
+
+| Kategori | v0.5.0 | v0.6 siklus 1 | v0.6 siklus 2 final |
+|---|---:|---:|---:|
+| Keterbacaan UI & teks | 87 | 86 | **88** |
+| Art direction & konsistensi visual | 85 | 87 | **88** |
+| Gameplay feel & pacing | 86 | 87 | **87** |
+| Kejelasan tutorial & cutscene | 85 | 86 | **87** |
+| Feedback & juice | 85 | 85 | **86** |
+| HUD & safe-area | 85 | 87 | **88** |
+| Kesiapan store asset | 85 | 84 | **87** |
+| **Rata-rata** | **85,4** | **86,0** | **87,3** |
+
+**Verdict: gate 85 LOLOS, tidak ada kategori <75. Kategori
+terlemah: feedback & juice (86), disusul gameplay, tutorial, dan
+store (87).** Lolos gate tetap bukan siap upload: blocker lama
+(uji HP fisik, production upload key, privacy policy URL,
+IARC/Data Safety, closed test 12 tester/14 hari) tidak berubah,
+dan AAB debug-signed bukan file upload.
+
+**Teleportasi (koreksi pengguna) — terbaca, belum bersih.**
+Strip 4 frame membuktikan urutannya tanpa perlu caption penuh:
+Dash biru + ghost trail (Lv.2) → Heri berlari menghadapi goblin
+dengan tombol "Teleport" ungu → blink berportal → goblin sudah
+di belakang/bawah Heri dan tombol menampilkan cooldown
+"Teleport 4s". Itu terbaca **teleport, bukan lari cepat**: tidak
+ada trail meluncur di antara dua posisi, rintangan berpindah ke
+belakang Heri, dan cooldown tampil. Label "Teleport" terpusat di
+tombol 104px dengan padding kiri-kanan ±13px (crop isekai/boss
+terverifikasi, tidak menempel border), warna ungu membedakannya
+dari Dash biru, dan label dua baris saat cooldown tetap di dalam
+tombol. Progresi jelas di Cara Main ("Dash Lv.2 (35) → Teleport
+Lv.8 (40, cooldown 4 dtk)") dan pill shop di kode sudah
+"Dash Lv.2 → Teleport Lv.8 • …" — **tetapi screenshot shop.png
+masih render pra-teleport** (pill lama tanpa Teleport), jadi
+screenshot itu basi dan jangan dipakai untuk listing sebelum
+dirender ulang. Kelemahan visualnya nyata: (a) portal asal dan
+tujuan menyatu menjadi satu oval vertikal raksasa yang menelan
+satu lajur penuh, bukan dua titik portal yang terpisah bersih;
+(b) di dalam oval bawah, afterimage Heri bertumpuk persis dengan
+goblin sehingga sekilas terbaca duplikasi/bertabrakan, bukan
+"titik asal ditinggalkan"; (c) pose tujuan memakai pose dash
+miring berskala lebih besar dari pose lari, jadi momen
+kedatangan masih berbau lunge dan lompat skala dash lama ikut
+terbawa; (d) Cara Main menyebut level/biaya/cooldown tetapi
+tidak menjelaskan fungsi bedanya (blink melewati rintangan +
+kebal sesaat) dan angka (35)/(40) tanpa satuan stamina eksplisit
+— pemain bisa mengira Teleport hanya Dash yang lebih mahal;
+(e) debut Lv.8 setelah stage 19 (catatan coding) berarti fitur
+ini praktis baru terasa menjelang boss dan di replay/daily,
+bukan progresi yang dialami sepanjang campaign. Poin (e) adalah
+catatan pacing/desain untuk keputusan pengguna, bukan cacat
+visual.
+
+**8 prioritas siklus 1 — terverifikasi satu per satu:**
+(1) Icon bersih: pita jalan pemotong torso hilang, logo kubus
+utuh, wajah/rambut spike/syal oranye/lingkaran oranye terbaca di
+512 maupun 48dp. (2) Kontras menu: subjudul, judul stage, order
+harian, footer semua beralas pill terbaca; label seksi peta dan
+teks bawah shop juga ber-pill. (3) Transition menapak: Heri
+lebih kecil, kaki di trotoar desa, tidak lagi melayang raksasa.
+(4) Laser di garis depan siluet: crop menunjukkan titik merah
+ber-glow setengah keluar di depan rambut, searah jidat yang
+disebut teks — membaik nyata, walau dari tampak belakang-atas
+jidat tetap tidak terlihat langsung. (5) Peta terang: langit
+cerah, rumput terang, label terbaca; tetapi peta masih grid
+tombol di atas rumput datar tanpa jalur, layar terlemah secara
+art. (6) Prop shaded: trap pentagram ungu ber-bevel terbaca di
+isekai, bola api boss lidah api berlapis terbaca spiky di arena,
+paket birds/feature graphic kotak 3D berlakban — jurang gaya
+vektor datar tertutup sebagian besar, sisa rasa ikon pada bola
+api/trap. (7) Label skill terpusat (Dash/Perisai/Lempar/Teleport/
+LEMPAR SEGEL), alpha tombol naik (pintu gubuk masih samar tembus
+di belakang Teleport tetapi teks kontras penuh), bar Stamina kini
+sama panjang Kondisi. (8) Lajur boss lavender terang kontras di
+atas lantai ungu; seam vertikal tengah lantai tinggal samar,
+terlihat hanya bila dicari.
+
+**Regresi:** tidak ditemukan teks menembus/menempel border di
+semua kontainer termasuk label terpanjang baru "Teleport";
+tepi transparansi sprite/prop tetap bersih tanpa fringe; obstacle
+(mobil, cone, lubang bertepi retak, slime berinti kristal,
+goblin, trap) terbaca dan tidak menutup tiga lajur; kontras HUD
+satu panel bertahan. Sisa lama yang tidak disentuh siklus ini dan
+tetap menahan skor: run cycle efektif 2 pose (run_0≈run_2,
+run_1≈run_3), skala dash lebih besar dari run, hit memerahkan
+seluruh sprite, idle boss sangat subtil, prop sisi tampak depan
+berulang, batu pembatas lajur terbaca seperti telur/topi jamur,
+lubang jalan masih agak "sumur", merpati kloning identik bersyal
+oranye, panel result menyisakan bintang watermark pucat + ruang
+kosong, tombol skill/LEMPAR SEGEL rata tepi layar (area gesture
+HP fisik belum terverifikasi), dialog pelanggan menutup lajur
+bawah saat tampil. Catatan file: `preview-v06-04-menu.png` dan
+`preview-v06-05-menu-kontras.png` identik byte-per-byte (hash
+sama, juga sama dengan menu.png) sehingga preview 05 tidak
+membuktikan before/after kontras; `preview-v06-09` identik
+dengan `anim-teleport-strip.png` (salinan disengaja).
+
+Temuan per kategori:
+1. **UI & teks (88, naik 2).** Semua temuan siklus 1 kategori ini
+   tertutup; tidak ada teks menembus border. Minor: pill "Order
+   harian" berbentuk beda dari tombol persegi di sebelahnya
+   sehingga status bisa-dikliknya ambigu; layout result asimetris
+   dengan ruang kosong kanan bawah.
+2. **Art direction (88, naik 1).** Menu/dunia nyata/isekai/boss
+   kohesif satu level detail; peta terang tetapi datar; perspektif
+   prop sisi tampak depan dan pengulangan rumah/lentera tetap
+   major sisa; oval portal teleport terlalu besar untuk bahasanya
+   sendiri.
+3. **Gameplay & pacing (87, tetap).** Keterbacaan obstacle naik
+   (trap/bola api/lajur boss), teleport memberi agensi melewati
+   rintangan; diimbangi portal yang sesaat menelan lajur dan
+   menyembunyikan goblin di dalamnya, serta debut teleport yang
+   sangat akhir. Pacing/bintang tidak berubah.
+4. **Tutorial & cutscene (87, naik 1).** Laser, transition, birds,
+   Cara Main bersih; progresi Dash→Teleport tercatat. Minor:
+   fungsi teleport dan satuan biaya skill belum dijelaskan;
+   cutscene tetap dominan panel teks.
+5. **Feedback & juice (86, naik 1 — terlemah).** Teleport adalah
+   juice baru yang nyata (portal asal+tujuan, afterimage,
+   cooldown terbaca), tetapi oval menyatu + afterimage bertumpuk
+   goblin + pose dash berskala besar membuatnya belum tuntas;
+   run 2 pose dan idle boss subtil tidak berubah. Ini plafon
+   berikutnya.
+6. **HUD & safe-area (88, naik 1).** Panel ringkas, bar setara,
+   label terpusat, cooldown Teleport terbaca. Batas: tombol rata
+   tepi dan safe-area notch/gesture HP fisik belum terverifikasi.
+7. **Store asset (87, naik 3).** Cacat major icon tertutup;
+   feature graphic terbaca penuh, paket/bola api shaded,
+   sambungan background melunak. Minor: Heri kecil dibanding
+   boss, bola api masih rasa stiker, screenshot shop basi soal
+   pill Teleport, semua screenshot render desktop.
+
+Prioritas berikutnya (di luar dua siklus v0.6, urut dampak):
+(1) portal teleport dua titik terpisah lebih kecil, afterimage
+tidak bertumpuk rintangan, pose kedatangan skala lari;
+(2) jelaskan fungsi Teleport di Cara Main/prompt evolusi
+(blink melewati rintangan, kebal, satuan stamina);
+(3) render ulang shop.png (dan audit kesegaran screenshot lain)
+sebelum listing; (4) run cycle pose antara nyata + samakan skala
+dash; (5) peta diberi jalur/detail setara layar lain;
+(6) uji HP fisik (sentuh, gesture tepi, notch, FPS, audio) —
+tanpa itu semua skor di atas menilai render desktop saja.
+
+## Catatan implementasi v0.7.0 (2026-12-26, tanpa skor)
+
+Implementer Ganjar mengikuti `docs/SKILL-TREE.md`: skill tree
+15 node/3 cabang + draft seeded/pity/pending anti-reroll + kartu
+pengisi; EXP menghindar threat-lock (mengelak 4/nyaris 7/nyaris
+sempurna 12/dash-through 10/teleport-through 10 × jenjang),
+anti-farm soft/hard cap + replay ×0,3 + daily, slow-mo perfect
+dodge delta lokal, popup +EXP, bar EXP HUD (panel 142px), kurva
+45+35L, EXP penyelesaian dipotong; rute stage 4–19
+asal → hutan → tujuan PROPOSED + pool berbobot, debut serigala
+9/bandit 11/golem 13/penyihir 15/pengawal 17; sprite v7
+serigala/bandit skala faktor sama kedua frame anchor
+bottom-center; golem/penyihir/pengawal obstacle lama + label
+(sprite khusus belum ada); Lempar Paket menjadi Lempar Pengalih;
+save v7 + migrasi idempoten; portal teleport dua oval lebih
+kecil; Cara Main menjelaskan Teleport/EXP/draft.
+Batas mengelak bersih vs nyaris: keluar lajur >300px sebelum
+Heri = bersih, 300px..zona bahaya = nyaris (resolusi tumpang
+tindih definisi dokumen).
+Verifikasi implementer: smoke **170/170**; screenshot 15 layar
++ 7 strip dirender dan diaudit visual ukuran penuh (defek
+footer draft/detail tree/Cara Main ditemukan dan diperbaiki,
+render ulang); preview `previews/preview-v07-01..08-*.png`.
+Build v0.7.0/versionCode 7: APK debug 41.554.370 byte SHA256
+`ee76fbca0d8a09a99e6e17b52e8a8f5162c79d5ad1360dd2c68077cc1b2679db`,
+AAB debug-signed 41.461.521 byte SHA256
+`dc1fb13f1c92b26165edd1c8d6b3dd7880e0342b60c0fef48e40d5c8ab84af51`;
+apksigner Verifies (v2+v3); isi paket memuat wolf/bandit v7,
+tanpa `_raw`/contact sheet/screenshots/previews. AAB
+debug-signed bukan siap upload; uji HP fisik belum dilakukan.
+Skor QC v0.7.0: belum ada — reviewer independen berikutnya.
+
+### Review QC visual independen v0.7.0 siklus 1 (Fufufafa, 2026-12-26)
+
+Reviewer tidak ikut implementasi v0.7. Bukti yang dilihat sendiri pada
+ukuran penuh: menu, map, tree, draft, real, transition, laser, birds,
+isekai, enemies, perfect, boss, result, how, shop; strip
+anim-heri-run, anim-boss, anim-obstacle, anim-teleport, anim-draft,
+anim-perfect, anim-enemy; `store/icon-512.png` +
+`store/feature-graphic-1024x500.png`. Preview
+`previews/preview-v07-01..08-*.png` terverifikasi hash md5 identik
+byte-per-byte dengan tree/anim-draft-strip/anim-perfect-strip/
+anim-enemy-strip/map/anim-teleport-strip/how/enemies, jadi isinya
+sudah terperiksa lewat file sumbernya dan tidak memberi bukti baru.
+Kode `scripts/game_data.gd`/`scripts/main.gd` dibaca untuk fallback
+musuh dan keseimbangan. Batas: render desktop Xvfb 720×1280, bukan HP
+fisik; rasa sentuh, FPS, notch/gesture, audio tetap **Implemented but
+Not Verified**.
+
+**Smoke test diverifikasi reviewer sendiri** (bukan percaya klaim):
+`godot --headless --path . --script tests/smoke_test.gd` →
+`SMOKE-RESULT pass=170 fail=0`, exit 0. Ada WARNING 8 ObjectDB leaked
++ 3 resources in use saat exit (minor, tidak menggagalkan).
+
+| Kategori | v0.6 final | v0.7 siklus 1 |
+|---|---:|---:|
+| Keterbacaan UI & teks | 88 | **86** |
+| Art direction & konsistensi visual | 88 | **83** |
+| Gameplay feel & pacing | 87 | **88** |
+| Kejelasan tutorial & cutscene | 87 | **88** |
+| Feedback & juice | 86 | **87** |
+| HUD & safe-area | 88 | **86** |
+| Kesiapan store asset | 87 | **86** |
+| **Rata-rata** | **87,3** | **86,3** |
+
+**Verdict: gate 85 LOLOS (rata-rata 86,3), tidak ada kategori <75.
+Kategori terlemah: art direction (83).** Skor turun dari v0.6 bukan
+karena sistemnya — sistem v0.7 adalah kemajuan gameplay terbesar
+sejak v0.4 — tetapi karena tiga musuh jenjang akhir masih placeholder
+dan dua regresi UI/HUD baru. Gate lolos tidak berarti siap rilis:
+placeholder golem/penyihir/pengawal adalah blocker sebelum closed
+test/listing (dokumen desain sendiri: "jangan rilis ke pemain dengan
+placeholder"), ditambah blocker lama (uji HP fisik, production upload
+key, privacy policy URL, IARC/Data Safety, closed test 12 tester/14
+hari). AAB debug-signed bukan file upload.
+
+**Keseimbangan sistem (dokumen + kode + smoke): masuk akal.**
+EXP menghindar anti-farm berlapis dan teruji: threat lock (musuh tak
+terkunci = 0), satu musuh satu bayaran kategori tertinggi, tabrakan/
+perisai membatalkan, soft cap 80/120 + hard cap 130/rute (boss 60),
+replay ×0,3, stage belum first-clear berhenti di kumulatif 120, quit
+dari jeda membuang EXP rute. Kurva 45+35L + EXP penyelesaian yang
+dipotong membuat draft pertama di tengah stage 4 dan Lv.5 sekitar
+stage 10 (median desain), jadi level up terasa dalam satu rute dan
+tidak perlu farming; angka median ini estimasi desain, belum
+playtest manusia. Draft hanya menawarkan node terbuka
+(`eligible_nodes`: prasyarat + level min + belum dimiliki), seeded +
+pending anti-reroll, pity teleportasi 2 draft sehingga kasus terburuk
+dimiliki sekitar stage 13–14 — jauh lebih terasa daripada debut
+setelah stage 19 di v0.6, dengan syarat pemain mengambil Dash.
+Tidak ada skill menyerang baru: 15 node semua kabur/pasif/evolusi,
+Lempar Paket menjadi Lempar Pengalih non-menghancurkan; satu-satunya
+serangan tetap lempar segel boss. Risiko sisa yang diakui desain dan
+belum teruji playtest: cabang Licin penuh (badan_licin +
+bayangan_paket + tak_terpegang) bisa membuat bintang-3 terlalu mudah,
+jejak_portal bisa jadi mesin stamina, dan insentif perfect dodge
+berlawanan dengan paket rapuh.
+
+Temuan per kategori:
+
+1. **UI & teks (86, turun 2).** Padding/wrapping kartu draft, skill
+   tree (termasuk panel detail Teleportasi terpanjang), dan Cara Main
+   bersih: tidak ada teks menembus/menempel border, deskripsi
+   terpanjang muat dengan inset nyata. Regresi baru: (a) judul draft
+   "NAIK LEVEL!" menimpa panel HUD yang masih terlihat di belakang
+   overlay (Lv.1 dan 0/80 terbaca menembus di kiri/kanan judul) —
+   overlay tidak menutup HUD; (b) kartu terpilih hanya dibedakan
+   ketebalan/warna border cabang, samar dibanding kartu lain
+   (tombol Ambil abu→hijau membantu, tapi sorot kartunya sendiri
+   lemah); (c) bullet "•" menggantung di akhir baris panel result
+   dan ruang kosong tengah-bawah result tetap ada; (d) menu makin
+   padat (Skill Tree + Pilih Skill (1)) dan pill Order harian tetap
+   ambigu bisa-diklik. Minor: hifenasi "slow-mo-nya" di kartu
+   Insting Kurir, ikon emoji tree tidak konsisten gaya/ukuran.
+2. **Art direction (83, turun 5 — terlemah).** Serigala dan bandit v7
+   satu level detail dengan sprite v5/v6 (outline, shading, syal
+   merah pengikat jenjang) dan terbaca sebagai musuh baru.
+   **Major: golem/penyihir/pengawal belum punya sprite** — dari kode:
+   golem = batu prop v6 (`isekai_rock`) + label "GOLEM", penyihir =
+   goblin v5 bertinta ungu + label "PENYIHIR", pengawal = bandit v7
+   bertinta gelap + label "PENGAWAL", dan pisau lemparan bandit =
+   tekstur cone diputar. Itu placeholder yang terbaca memalukan di
+   jenjang akhir (stage 13–19, musuh dominan di rute penutup) dan
+   tidak ada satu pun screenshot yang menampilkannya, sehingga
+   staging-nya tidak terverifikasi visual. Minor: frame 2 serigala
+   (menerjang tegak, mulut terbuka) jauh lebih lebar/berbeda dari
+   frame 1 sehingga siklusnya terbaca serangan, bukan lari; bandit
+   frame 1≈2; peta masih grid tombol di rumput datar; prop sisi
+   tampak depan berulang; merpati kloning bersyal oranye.
+3. **Gameplay & pacing (88, naik 1).** Inti baru terbaca dari bukti:
+   popup "+9 EXP Nyaris"/"+16 EXP Nyaris Sempurna!", draft 3 akar di
+   Lv.1, rute asal→hutan→tujuan di panel peta, teleport Lv.5,
+   telegraph serigala/bandit, tombol Pengalih. Lajur dan obstacle
+   tetap terbaca, tidak menutup tiga lajur. Penahan skor: telegraph
+   bandit "!" dan serigala "▼▼" sangat kecil dibanding telegraph
+   boss, serigala lebar memakan hampir satu lajur penuh, dan
+   pacing EXP/level belum dibuktikan sesi main manusia (smoke
+   memeriksa aritmetika, bukan rasa).
+4. **Tutorial & cutscene (88, naik 1).** Cara Main kini menjelaskan
+   fungsi Teleport (blink melewati rintangan + kebal + satuan
+   stamina), EXP dari musuh yang mengancam lajur dengan angka
+   kategori, dan draft 1-dari-3 — prioritas v0.6 tertutup. Laser di
+   garis depan siluet, birds, transition bersih. Minor: Cara Main
+   padat satu layar; timing perfect dodge dan threat lock tidak
+   diajarkan in-game selain teks; cutscene tetap dominan panel teks.
+5. **Feedback & juice (87, naik 1).** Juice baru nyata: popup EXP
+   berkategori, strip perfect (mendekat → keluar zona bahaya →
+   slow-mo + EXP) terbaca urutannya, draft pause + "Siap…",
+   cooldown Teleport terbaca. Portal teleport membaik dari oval
+   raksasa v0.6 menjadi cincin lebih kecil, **tetapi belum dua oval
+   terpisah yang bersih**: cincin asal/tujuan masih menyatu vertikal
+   dan afterimage asal masih bertumpuk persis dengan goblin, pose
+   kedatangan masih pose dash berskala besar. Run cycle efektif 2
+   pose, hit memerahkan seluruh sprite, idle boss subtil — tidak
+   berubah.
+6. **HUD & safe-area (86, turun 2).** Bar EXP masuk panel atas
+   dengan padding terjaga (track dan teks 85/115, 5/255, 35/360 di
+   dalam panel), bar Kondisi/Stamina setara, label skill terpusat
+   termasuk "Pengalih". Regresi: **bar EXP tidak berlabel "EXP"**
+   (hanya "Lv.x" + angka), pemain baru bisa mengira itu bar
+   ketiga yang misterius; panel atas lebih tinggi memakan area
+   pandang; HUD menembus overlay draft (kategori 1); tombol skill/
+   LEMPAR SEGEL rata tepi layar, safe-area HP fisik belum teruji.
+7. **Store asset (86, turun 1).** Icon close-up dan feature graphic
+   v0.6 tetap bersih dan terbaca; shop.png kini segar (pill skill
+   tree), screenshot draft/tree/perfect/enemies adalah bahan
+   listing baru yang jujur. Penahan: `enemies.png` praktis duplikat
+   `isekai.png` (staging sama, hanya rotasi koin beda) sehingga
+   tidak menambah bukti; tidak ada screenshot musuh jenjang akhir
+   (karena placeholder, kategori 2); feature graphic belum
+   menyebut skill tree/draft; semua screenshot render desktop.
+
+Prioritas perbaikan satu siklus (urut dampak, konkret):
+
+1. Sprite khusus golem, penyihir, pengawal (2 frame, gaya/skala/
+   anchor sama dengan v7) + sprite pisau bandit; buang label
+   GOLEM/PENYIHIR/PENGAWAL dan tinta placeholder. Tambahkan
+   screenshot staging ketiganya (mis. `enemies-late.png`) agar
+   terverifikasi visual — ini syarat sebelum closed test.
+2. Overlay draft menutup HUD sepenuhnya (judul tidak menimpa
+   Lv/EXP) dan sorot kartu terpilih yang tegas (skala/angkat +
+   border emas tebal atau label "TERPILIH"), bukan hanya border
+   cabang.
+3. Label "EXP" eksplisit di bar HUD (mis. "Lv.5 EXP" atau label
+   kecil di kiri track) tanpa melanggar padding panel.
+4. Portal teleport dua cincin benar-benar terpisah: kecilkan lagi,
+   afterimage asal jangan bertumpuk rintangan (geser/pudarkan
+   lebih cepat), pose kedatangan skala lari.
+5. Telegraph musuh diperbesar setara bahasa boss: "!" bandit dan
+   penanda terjang serigala dalam lingkaran/ukuran terbaca sekilas;
+   samakan lebar visual serigala antar frame.
+6. Ganti staging `enemies.png` agar beda dari `isekai.png`
+   (tampilkan serigala menerjang + bandit telegraph + golem baru),
+   dan perbaiki bullet menggantung panel result.
+
+---
+
+## QC Siklus 2 FINAL v0.7.0 (independen, Fufufafa, 2026-12-26)
+
+Metode: reviewer memeriksa sendiri ukuran penuh `screenshots/`
+(draft, enemies, enemies-late, isekai, result, tree, perfect, boss,
+menu, map, how, shop), strip teleport/draft/perfect/enemy, dan
+`previews/preview-v07-09..14` (09–14 terbukti salinan identik
+screenshot/strip terkait, hash sama). Smoke dijalankan reviewer
+sendiri: `Godot_v4.8-stable_linux.x86_64 --headless --path .
+--script tests/smoke_test.gd` → `SMOKE-RESULT pass=171 fail=0`,
+exit 0 (WARNING 10 ObjectDB leaked + 4 resources in use saat exit,
+minor). Hash diverifikasi reviewer: APK `builds/heri-porter-debug.apk`
+42.338.147 byte, SHA256
+`804474150d3ed068940c68783ee31d1db1acc5f7a87b0b9fc7d84bb3e88832ff`
+— cocok persis klaim siklus 2. AAB debug-signed 42.245.394 byte,
+SHA256 `defcffd15a7c867a47d048b0135ba674db5ebd96f8cd2a9c4d6c3d02c2e7a466`
+(bukan file upload production). Batas sama: render desktop
+720×1280, bukan HP fisik; rasa sentuh/FPS/safe-area/audio tetap
+Implemented but Not Verified.
+
+| Kategori | v0.6 final | v0.7 siklus 1 | v0.7 siklus 2 |
+|---|---:|---:|---:|
+| Keterbacaan UI & teks | 88 | 86 | **88** |
+| Art direction & konsistensi visual | 88 | 83 | **88** |
+| Gameplay feel & pacing | 87 | 88 | **89** |
+| Kejelasan tutorial & cutscene | 87 | 88 | **88** |
+| Feedback & juice | 86 | 87 | **88** |
+| HUD & safe-area | 88 | 86 | **88** |
+| Kesiapan store asset | 87 | 86 | **87** |
+| **Rata-rata** | **87,3** | **86,3** | **88,0** |
+
+**Verdict: gate ≥85 LOLOS (88,0), tidak ada kategori <75.
+Terlemah: kesiapan store asset (87).** Melampaui v0.6 (87,3) karena
+blocker art siklus 1 benar tertutup, bukan karena skor dilonggarkan.
+Gate lolos ≠ siap rilis: blocker lama tetap (uji HP fisik,
+production upload key, privacy policy URL, IARC/Data Safety,
+pendaftaran Play Console, closed test 12 tester/14 hari).
+
+### Status tiap temuan siklus 1
+
+1. **Placeholder golem/penyihir/pengawal + pisau cone — TERTUTUP.**
+   `enemies-late.png` menampilkan trio sprite asli (golem batu
+   berlumut inti teal, penyihir jubah biru tongkat kristal, pengawal
+   zirah hitam tombak panjang jubah merah) tanpa label
+   GOLEM/PENYIHIR/PENGAWAL dan tanpa tinta placeholder; pisau bandit
+   di `enemies.png` sprite pisau asli. File `assets/sprites_v7/`
+   golem/guard/mage 2 frame + knife ada dan smoke membuktikan
+   termuat. Catatan jujur: kode fallback placeholder berlabel masih
+   ada di `main.gd` bila sprite hilang — tidak terpicu pada build
+   ini, tetapi sebaiknya dihapus agar tidak regresi diam-diam.
+   Konsistensi art: trio satu bahasa outline/shading dengan
+   serigala/bandit v7 dan sprite v5/v6; golem terbaca paling besar
+   sesuai jenjang, penyihir paling jenuh warnanya (biru) dibanding
+   palet tanah rute — terbaca sebagai unit sihir, bukan jurang gaya.
+2. **Judul draft menimpa HUD + sorot terpilih lemah — TERTUTUP
+   (sisa minor).** Judul "NAIK LEVEL! Lv.1 — Pilih 1 skill" kini di
+   panel gelap sendiri, tidak ada Lv/angka EXP menembus judul; kartu
+   terpilih berbingkai emas tebal + badge "✓ TERPILIH" tegas.
+   Sisa: teks HUD stage lama masih terlihat samar di strip atas di
+   belakang overlay (di atas panel judul, tidak menimpa teks) —
+   overlay belum 100% menutup HUD.
+3. **Bar EXP tanpa label — TERTUTUP di game.** Screenshot segar
+   (enemies/isekai/enemies-late/strip draft) menunjukkan "Lv.6 EXP"/
+   "Lv.8 EXP"/"Lv.1 EXP" dan kode `hud_exp_label` global
+   `"Lv.%d EXP"`; smoke menguji label + inset. Sisa bukti: 
+   `perfect.png` dan `boss.png` masih screenshot lama (timestamp
+   10:06 UTC, sebelum siklus 2 10:18+) yang menampilkan "Lv.3"/
+   "Lv.9" tanpa EXP — inkonsistensi set screenshot, bukan bug HUD.
+4. **Portal teleport menyatu — TERTUTUP sebagian besar.** Strip
+   teleport kini dua cincin kecil benar-benar terpisah (asal di
+   bawah goblin yang dilewati, tujuan di kaki Heri), pose kedatangan
+   skala lari, afterimage tidak lagi bertumpuk rintangan. Sisa:
+   cincin pucat/kontras rendah di atas tanah cokelat, mudah terlewat
+   sekilas saat gameplay cepat — terbaca di strip, lemah di gerak.
+5. **Telegraph musuh kecil — TERTUTUP.** "!" bandit, "▼▼" serigala,
+   dan "!" pengawal kini badge lingkaran oranye besar setara bahasa
+   boss, terbaca sekilas di enemies/enemies-late/isekai/strip enemy.
+6. **enemies.png duplikat isekai.png + bullet result menggantung —
+   TERTUTUP.** `enemies.png` staging baru (serigala + bandit
+   telegraph + golem + pisau + popup perfect), beda jelas dari
+   `isekai.png` (goblin + serigala + bandit); `enemies-late.png`
+   bukti jenjang akhir baru. Bullet menggantung result hilang,
+   baris statistik rapi dalam padding panel.
+
+### Temuan sisa / regresi
+
+- Tidak ada regresi visual baru yang major. Padding teks draft,
+  tree (panel detail Teleportasi terpanjang), Cara Main, result,
+  shop, map bersih: tidak ada teks menembus/menempel border.
+- Minor lama yang tetap: menu padat + pill Order harian ambigu,
+  peta grid tombol di rumput datar (art terlemah), prop sisi
+  berulang, run cycle efektif 2 pose, frame 2 serigala jauh lebih
+  lebar dari frame 1, hifenasi "slow-mo-nya", ikon emoji tree tidak
+  konsisten, ruang kosong + bintang watermark besar di result,
+  tombol skill rata tepi layar (safe-area HP belum teruji).
+- Tombak pengawal membentang lintas lajur — sesuai desain sapuan
+  lajur sebelah dan telegraph-nya ada, tetapi pemain harus belajar
+  bahwa lajur sebelah ikut berbahaya; Cara Main belum menyebutnya.
+
+Prioritas sisa (urut dampak):
+
+1. Regenerasi screenshot basi (perfect, boss, dan set 10:06 lain)
+   dari build final agar set store/QC konsisten menampilkan label
+   EXP; feature graphic sebut skill tree/draft.
+2. Kontras portal teleport dinaikkan (cincin lebih terang/tebal)
+   tanpa kembali ke oval raksasa; overlay draft tutup strip HUD
+   atas sepenuhnya.
+3. Hapus fallback placeholder berlabel di kode; sebut sapuan tombak
+   pengawal di Cara Main.
+4. Blocker rilis lama: uji HP fisik, upload key production, privacy
+   policy URL, IARC/Data Safety, Play Console + closed test
+   12 tester/14 hari. Pacing EXP/level tetap belum playtest manusia.
+
+## v0.8.0 — catatan implementasi (tanpa skor, menunggu reviewer independen)
+
+- Skala chart Heri=1,00 (164 px): slime 0,45 goblin 0,65 serigala
+  0,70 bandit/penyihir 0,95 pengawal 1,15 golem 2,60 Raja Iblis
+  2,20; perspektif jarak monoton; hitbox golem satu lajur, spawn
+  golem tidak berpasangan/menutup jalan. Bukti:
+  `previews/preview-v08-18-skala-chart-canon.png`.
+- Heri canon berkacamata hitam persegi di seluruh game/icon/
+  feature graphic; desain lama syal oranye/jaket teal dihapus
+  (sprite, parts, export). Idle depan frame animation 6 frame x2
+  (penyederhanaan pengguna), gameplay back-3/4 run/dash/hit,
+  musuh+boss skeleton part idle khas. Bukti preview 12/14/15/17/19/20.
+- UI ornate: medallion 3 status + ribbon cabang + jalur akar
+  (tree), kartu draft ornate per cabang, panel perkamen filigree,
+  HUD kayu-emas, tombol skill lingkaran glow, serif fantasi lokal
+  outline emas. Padding diaudit visual ukuran penuh (tree, draft,
+  menu, isekai, boss, result, enemies-late); teks short tree
+  dipotong ellipsis agar tidak tembus plaque.
+- Style premium: parallax far kota berkabut + tepi hutan/kota +
+  tile rune, partikel terbatas mute-safe, god rays, golden hour
+  dunia nyata, arena boss ungu-emas.
+- Sisa QC v0.7 murah ditutup (perfect/boss segar, kontras portal,
+  overlay draft tutup HUD+sprite, placeholder trio dihapus,
+  sapuan tombak di Cara Main).
+- Smoke 178/178. Build v0.8.0/versionCode 8: APK debug
+  47.724.845 byte SHA256
+  f6b29e44717f1934b2a53edb368049b132dc183343bd2678d7e2fbbde9007adc;
+  AAB debug-signed 47.622.803 byte SHA256
+  b9408d9bbf144327efd61d1a072f6d5274ec9983b8cfde641caaa84ac7b8ae63.
+  APK +5,39 MB (+12,7%) vs v0.7 (42.338.147) setelah exclude aset
+  tak terpakai/duplikat; isi paket bersih dari _raw/contact
+  sheet/mock/tile test/strip. AAB debug-signed, bukan siap upload.
+- Belum terverifikasi: uji HP fisik (FPS partikel/part, safe-area,
+  rasa sentuh), pacing playtest manusia, skor QC independen.
+
+---
+
+## QC Siklus 1 v0.8.0 (independen, Fufufafa, 2026-12-26)
+
+Metode: reviewer memeriksa sendiri ukuran penuh `screenshots/` final
+(menu, isekai, enemies, enemies-late, perfect, boss, draft, tree,
+result, how, map, shop, real), `previews/preview-v08-10..20`
+(01–09 pra-canon diabaikan sebagai bukti), strip idle depan/skala/
+part musuh/boss/run/teleport. Screenshot laser/transition/birds di
+folder terbukti basi (10:06 UTC, pra-canon, masih syal oranye/jaket
+teal) sehingga reviewer me-render ulang ketiganya sendiri ke /tmp
+dari build kini untuk menilai layar sebenarnya. Smoke dijalankan
+reviewer: `SMOKE-RESULT pass=178 fail=0`, exit 0 (WARNING 4 ObjectDB
+leaked + 2 resources in use saat exit, minor). Hash diverifikasi
+reviewer: APK 47.724.845 byte SHA256
+`f6b29e44717f1934b2a53edb368049b132dc183343bd2678d7e2fbbde9007adc`
+— cocok persis klaim; AAB debug-signed 47.622.803 byte SHA256
+`b9408d9bbf144327efd61d1a072f6d5274ec9983b8cfde641caaa84ac7b8ae63`
+(bukan file upload production). Batas: render desktop 720×1280,
+bukan HP fisik; FPS partikel/part, safe-area, rasa sentuh, audio,
+pacing playtest manusia tetap Implemented but Not Verified.
+
+| Kategori | v0.7 final | v0.8 siklus 1 |
+|---|---:|---:|
+| Keterbacaan UI & teks | 88 | **83** |
+| Art direction & konsistensi visual | 88 | **88** |
+| Gameplay feel & pacing | 89 | **82** |
+| Kejelasan tutorial & cutscene | 88 | **85** |
+| Feedback & juice | 88 | **85** |
+| HUD & safe-area | 88 | **86** |
+| Kesiapan store asset | 87 | **85** |
+| **Rata-rata** | **88,0** | **84,9** |
+
+**Verdict: gate ≥85 BELUM LOLOS (84,9), tidak ada kategori <75.
+Terlemah: gameplay feel & pacing (82).** Turun dari v0.7 bukan
+karena style gagal — background golden hour/parallax kota, canon,
+dan icon/feature memang naik kelas — melainkan karena skala golem
+2,6× menciptakan masalah keterbacaan baru yang inti, ditambah
+regresi teks UI ornate. Satu siklus perbaikan terarah cukup untuk
+melewati gate; jangan tambah fitur dulu.
+
+### Verifikasi wajib eksplisit
+
+1. **Skala MC vs musuh — chart BENAR, gameplay golem GAGAL terbaca.**
+   Strip skala (preview-18) persis chart: Heri 164px, slime 0,45,
+   goblin 0,65, serigala 0,70, bandit/penyihir 0,95, pengawal 1,15,
+   golem 2,60 raksasa, Raja Iblis 2,20; smoke membuktikan rasio +
+   perspektif monoton 0,55→1,0 + hitbox golem satu lajur. Tetapi di
+   gameplay (`enemies.png`) badan+tangan golem menutupi visual
+   **ketiga lajur**, serigala/bandit bertumpuk di lengannya, dan
+   popup "+12 EXP…" tertutup badannya — pemain tidak bisa membaca
+   lajur mana yang berbahaya dan celah hindar mana yang aman;
+   melewati lengan golem tanpa tabrakan akan terasa bug, menabrak
+   badan tengah terasa tidak adil. Di `enemies-late.png` golem
+   terpotong tepi kiri dan menutupi lajur kiri+tengah. Pengawal/
+   penyihir/bandit juga terbaca jauh lebih kecil dari Heri di
+   gameplay (perspektif jarak), sehingga chart 1,15/0,95 tidak
+   terasa; hanya golem/boss yang terasa sesuai jenjang.
+2. **Canon — LULUS di layar kini, klaim "dihapus total" tidak
+   sepenuhnya benar.** Kacamata hitam persegi terlihat jelas di
+   idle depan 6×2, menu, result, icon (close-up sangat terbaca),
+   feature graphic; hoodie merah-hitam dunia nyata dan jubah marun
+   isekai konsisten; **tidak ada syal oranye/jaket teal Heri di
+   layar mana pun yang dirender kini** termasuk icon/feature dan
+   render ulang laser/transition. Catatan: (a) screenshot
+   laser/transition/birds di folder masih desain lama — wajib
+   regenerasi agar tidak terunggah ke store; (b) kode+aset rig
+   syal lama masih ada di source (`heri_scarf_*`, fallback bila
+   canon hilang) walau tidak masuk APK — hapus agar klaim total
+   benar dan tidak regresi diam-diam; (c) merpati kloning bersyal
+   oranye tetap ada di cutscene; (d) gameplay back-3/4 kacamata
+   praktis tidak terlihat (wajar dari belakang, tapi identitas
+   canon di gameplay hanya jubah marun).
+3. **Keterbacaan style ramai golden — sebagian.** Musuh dan badge
+   telegraph oranye besar terbaca sekilas; kota tujuan/parallax/
+   god rays tidak menelan sprite. Tetapi **garis/rune lajur isekai
+   sangat pucat** di atas tanah cokelat-oranye (nyaris hilang
+   dibanding marka lajur dunia nyata yang jelas), tekstur jalan
+   terbaca cerminan simetris berulang, dan popup EXP bisa tertutup
+   sprite musuh (z-order). Arena boss ungu-emas terbaca baik.
+4. **Teks/UI — regresi ornate.** Tidak ada teks menembus border
+   panel besar (how/result/shop/map bersih, tipografi serif judul
+   terbaca), tetapi: kartu draft ketiga teksnya **terpotong** di
+   "Membuka: Tas Tahan Banting, Lempar" tanpa kelanjutan; ribbon
+   cabang skill tree tertutup medallion sehingga nama cabang
+   terbaca sebagian; deskripsi node tree hampir semua ellipsis;
+   tombol LEMPAR SEGEL lingkaran ungu polos (satu-satunya UI belum
+   ornate) dengan label mepet tepi kiri layar; tombol menu/peta
+   masih rounded-rect polos berborder emas dan peta tetap grid
+   tombol — belum selevel ornate tree/draft/HUD. Draft menyisakan
+   separuh layar kosong hitam.
+5. **Animasi — idle depan kuat, part musuh lemah terbukti.** Idle
+   depan 6 frame benar bergerak antarframe (kedip frame 2,
+   betulkan kacamata frame 3, kibar jubah, thumbs-up/lambai dunia
+   nyata) dan konsisten gaya. Part boss bergerak (idle/telegraph/
+   kena segel squash/fase 2), tetapi strip part musuh
+   (preview-19/20, identik strip obstacle/enemy lama, berjudul
+   v5/v0.7) hanya menunjukkan gerak sangat subtil slime/goblin/
+   serigala/bandit — "idle khas tiap musuh" belum terbukti visual
+   untuk golem/penyihir/pengawal; run cycle tetap efektif ~2 pose.
+6. **Smoke/hash — LULUS** (lihat metode; 178/178, hash APK/AAB
+   cocok klaim persis).
+
+### Temuan per kategori
+
+1. **UI & teks (83, turun 5).** Ornate tree/draft/HUD naik kelas,
+   tetapi teks draft terpotong, ribbon tertutup, ellipsis massal,
+   LEMPAR SEGEL polos, menu/peta masih polos, ikon tree gaya campur
+   (mata/otak merah muda/siluet biru).
+2. **Art direction (88, tetap).** Golden hour, parallax kota,
+   arena boss, canon, icon/feature premium dan konsisten. Penahan:
+   jalan cerminan berulang, mobil top-down lebih flat dari sprite,
+   peta grid, merpati kloning, Heri transition kecil di tepi.
+3. **Gameplay & pacing (82, turun 7 — terlemah).** Skala chart
+   benar di kertas, tetapi visual golem menutupi 3 lajur vs hitbox
+   1 lajur = celah/hitbox tidak terbaca; lajur isekai pucat;
+   musuh bertumpuk di badan golem. Pacing EXP tetap belum playtest.
+4. **Tutorial & cutscene (85, turun 3).** Cara Main lengkap
+   (termasuk sapuan tombak pengawal) dan canon di render kini;
+   tetapi titik laser di frame render tidak berada di jidat Heri
+   (jauh di atasnya) padahal teks menyebut jidat, Heri transition
+   kecil/mepet tepi, panel status polos, screenshot folder basi.
+5. **Feedback & juice (85, turun 3).** Idle depan dan portal
+   teleport dua cincin terpisah baik; popup EXP tertutup musuh,
+   part musuh subtil, run 2 pose, hit memerahkan seluruh sprite.
+6. **HUD & safe-area (86, turun 2).** HUD kayu-emas + label EXP
+   terbaca, tombol skill lingkaran glow jelas; tombol skill dan
+   LEMPAR SEGEL rata/mepet tepi, safe-area HP fisik belum teruji.
+7. **Store asset (85, turun 2).** Icon/feature canon kuat dan
+   feature kini menyebut skill tree/draft/golem; tetapi set
+   screenshot folder masih memuat laser/transition/birds desain
+   lama dan semua render desktop — risiko terunggah apa adanya.
+
+Prioritas perbaikan siklus 2 (urut dampak, konkret):
+
+1. Keterbacaan golem: penanda lajur bahaya di tanah (bayangan/
+   rune merah selebar hitbox satu lajur) + lengan visual jangan
+   menutupi lajur aman (perkecil lebar sprite/geser anchor), spawn
+   jangan bertumpuk musuh lain di badannya; buktikan screenshot
+   golem sejajar Heri dengan celah sebelah terbaca.
+2. Perkuat garis lajur isekai (kontras rune) setara marka dunia
+   nyata; popup EXP selalu di atas sprite musuh.
+3. Perbaiki teks draft terpotong (kartu 3 dan audit semua kartu),
+   ribbon cabang jangan tertutup medallion, kurangi ellipsis node.
+4. Regenerasi screenshot laser/transition/birds dari build canon;
+   staging titik laser benar di jidat; hapus rig/aset syal lama
+   dari source.
+5. Ornate-kan LEMPAR SEGEL + tombol menu/peta; strip part musuh
+   jenjang akhir (golem/penyihir/pengawal) sebagai bukti idle khas.
+6. Blocker rilis lama tetap: uji HP fisik, upload key production,
+   privacy policy URL, IARC/Data Safety, Play Console + closed
+   test 12 tester/14 hari.
+
+### Perbaikan siklus 2 v0.8.0 (2026-12-26, catatan coding — TANPA skor)
+
+Menindaklanjuti QC siklus 1 (84,9, gate BELUM LOLOS) + koreksi lari
+pengguna. Skor siklus 2 dari QC independen berikutnya.
+
+1. **Golem terbaca**: strip lajur bahaya merah di tanah selebar
+   hitbox nyata (2x86px) dari kaki golem ke arah Heri + chevron
+   berdenyut; lengan part dikompres skala x0,78 ke bahu dan alpha
+   0,92->0,52 saat mendekati garis Heri (tinggi chart 2,6 tetap);
+   spawn anti-tumpuk dua arah (golem hanya bila zona atas bersih,
+   musuh acak tidak spawn selama golem y<300); lantai perspektif
+   0,55->0,68 agar bandit/penyihir/pengawal tidak terasa jauh lebih
+   kecil dari chart saat mendekat (1,0 sejajar Heri tetap).
+   Bukti `screenshots/enemies.png` (golem sejajar Heri, celah kanan)
+   + `previews/preview-v08-22-golem-celah.png`.
+2. **Lajur + popup**: rune lajur isekai outline cokelat gelap +
+   inti emas terang + cincin beroutline (digambar juga di atas tile
+   v8); ui_layer z60/fx z40/floater z80 sehingga popup +EXP selalu
+   di atas part musuh (z1..6) — akar masalah popup tertutup golem.
+3. **Teks draft/tree**: kartu draft 540->628px, kotak desc
+   164x258 fs16 menampung desc terpanjang semua kartu (Lempar
+   Pengalih 253px, diaudit smoke atas 15 node + 3 filler), foot
+   utuh ("Membuka: Tas Tahan Banting, Lempar Pengalih +1" terbaca);
+   ribbon cabang tanpa ikon, label simetris, medallion turun
+   sehingga ribbon tidak tertutup; `short` node dipendekkan maks
+   30 char, muat plaque fs12 tanpa ellipsis; detail node desc
+   3 baris muat tanpa tumpang tindih foot.
+4. **Canon segar**: screenshot laser/transition/birds diregenerasi
+   dari build canon; titik laser berhenti tepat di jidat profil
+   motor (402,398; terukur dari sprite, diaudit screenshot);
+   rig + aset syal oranye lama dihapus dari source (kode
+   `_pose_scarf`/spec Heri/jalur v5 Heri, `assets/sprites/heri_*`,
+   `sprites_v5/heri_*`, `sprites_v8/heri_*`, definisi rig heri di
+   `tools/make_parts_v8.py`) dan terverifikasi tidak masuk
+   APK/AAB (satu-satunya "scarf" tersisa: `bandit_scarf_tail`,
+   desain musuh bandit); merpati di-recolor kerah abu-biru,
+   tidak lagi bersyal oranye.
+5. **Ornate**: LEMPAR SEGEL heksagon gem ui_v8 + ikon paket segel
+   + label 2 baris, inset tepi 14px; tombol menu/peta/shop/result/
+   pause berbingkai rim emas + garis dalam + berlian sudut;
+   draft berlatar menu_bg gelap + panel bawah Heri canon + tips
+   (tidak separuh kosong hitam, tombol skill disembunyikan selama
+   overlay); strip part jenjang akhir baru
+   `screenshots/anim-enemy-late-strip.png` (golem napas, penyihir
+   cast, pengawal telegraph + sapuan tombak).
+6. **Lari lurus (koreksi pengguna)**: state machine gameplay —
+   default LURUS ke depan dari belakang
+   (`heri_run_straight_0..5`, kanvas 460x660 baseline kaki y650,
+   loop mengikuti fase kecepatan ~10-12 fps, skala sama semua
+   frame), pindah lajur kanan sprite nyamping `heri_run_back`,
+   kiri mirror-nya, kembali lurus saat lean kecil; dash pose dash
+   + ghost canon, hit pose hit. Bukti
+   `previews/preview-v08-21-lari-lurus.png` (6 frame lurus +
+   kanan + kiri mirror) dan preview 22-26 berurutan sesudahnya.
+- Smoke **187/187** (cek baru: state lurus/kanan/kiri, frame
+  straight termuat, aset syal hilang, spawn anti-tumpuk golem,
+  lengan golem transparan/terkompres, z popup, audit teks semua
+  kartu + short tree). Screenshot 16 layar + 8 strip dirender
+  ulang dan diaudit visual ukuran penuh oleh coding agent
+  (defek audit ditemukan+dipbaiki: teks panel draft tumpang
+  tindih, ikon skill bocor di overlay draft, laser meleset,
+  detail tree tumpang tindih).
+- Build v0.8.0/versionCode 8: APK debug 48.828.091 byte SHA256
+  `b7da24c553f9fe726c5410818a487b02318a6c33c0673a2fbd9f3df3200216ce`;
+  AAB debug-signed 48.725.828 byte SHA256
+  `7bc88e96de18cbc41b4cc11357e9ae1c60ddd58b4dd472636a30499ffeb5c72e`.
+  Badging versionCode 8/versionName 0.8.0/minSdk 24/targetSdk 36;
+  apksigner Verifies v2+v3 (debug). Isi paket: 6 frame
+  run_straight masuk, tanpa aset syal Heri/screenshots/previews.
+  AAB debug-signed bukan siap upload; HP fisik **Implemented but
+  Not Verified**; blocker rilis lama tidak berubah.
+
+### QC independen siklus 2 FINAL v0.8.0 (2026-12-26, Fufufafa)
+
+Metode: skill `visual_deliverable_qc`; inspeksi visual ukuran penuh
+preview-v08-21 s.d. 26, screenshot final (menu/isekai/real/enemies/
+enemies-late/boss/how/tree/laser/scale-chart), strip
+`anim-heri-run-strip` + `anim-enemy-late-strip`, icon/feature store;
+audit kode state machine lari; smoke headless + hash + isi APK/AAB
+dijalankan sendiri oleh QC.
+
+| Kategori | v0.7 | v0.8 siklus 1 | v0.8 siklus 2 |
+|---|---|---|---|
+| Keterbacaan UI & teks | 88 | 83 | **87** |
+| Art direction & konsistensi visual | 88 | 88 | **88** |
+| Gameplay feel & pacing | 89 | 82 | **87** |
+| Kejelasan tutorial & cutscene | 88 | 85 | **87** |
+| Feedback & juice | 88 | 85 | **86** |
+| HUD & safe-area | 88 | 86 | **87** |
+| Kesiapan store asset | 87 | 85 | **87** |
+| **Rata-rata** | **88,0** | **84,9** | **87,0** |
+
+**Verdict: gate ≥85 LOLOS (87,0), tidak ada kategori <75.
+Terlemah: feedback & juice (86).** Naik +2,1 dari siklus 1; masih
+−1,0 di bawah v0.7 karena skala golem 2,6× dan style ramai golden
+menyisakan beban keterbacaan yang tidak ada di v0.7, walau kini
+terbaca. Status: **Implemented & Verified** untuk perbaikan siklus
+2 di render desktop/headless; HP fisik tetap **Implemented but Not
+Verified**, AAB debug-signed bukan siap upload.
+
+#### Verifikasi wajib eksplisit
+
+1. **Arah lari sesuai gerak — LULUS.** Preview-21: 6 frame lurus
+   dari belakang (ransel di tengah, kaki bergantian, jubah marun),
+   pindah KANAN nyamping menghadap kanan, pindah KIRI mirror
+   menghadap kiri. Kode `_pose_canon` mengonfirmasi: lean >0,045
+   kanan (`heri_run_back`), lean <−0,045 kiri (mirror `flip_h`),
+   selain itu loop `heri_run_straight_0..5`; smoke menguji ketiga
+   state + kembali lurus. Gameplay isekai/enemies/boss semua
+   menunjukkan Heri lurus dari belakang saat di lajur. Catatan:
+   strip `anim-heri-run-strip.png` berlabel "lurus 1/4" padahal
+   panelnya pose nyamping kanan/kiri (shot `animheri` memakai lean
+   sinus) — label strip bukti salah, bukan bug gameplay; perbaiki
+   label agar tidak membingungkan pengguna.
+2. **Golem celah/hitbox — LULUS terbaca.** `enemies.png` +
+   preview-22: strip bahaya merah selebar satu lajur tengah dari
+   kaki golem ke bawah dengan chevron, Heri di lajur kanan yang
+   jelas bebas, popup "+12 EXP Nyaris Sempurna!" kini **di atas**
+   badan golem dan terbaca. `enemies-late.png`: strip yang sama
+   terbaca walau pengawal kiri + penyihir kanan mengisi lajur lain.
+   Sisa: lengan visual golem tetap melebar ke lajur sebelah
+   (alpha/kompresi membantu, strip yang menyelamatkan keterbacaan)
+   dan penyihir masih bertumpuk visual di tangan kanan golem.
+3. **Skala chart — BENAR.** Heri 1,00/164px, slime 0,45, goblin
+   0,65, serigala 0,70, bandit/penyihir 0,95, pengawal 1,15,
+   golem 2,60, Raja Iblis 2,20; lantai perspektif 0,68 membuat
+   musuh mendekat tidak lagi terasa jauh lebih kecil dari chart.
+   Heri di chart tampil nyamping (kacamata kurang terbaca di sana).
+4. **Canon — LULUS.** Kacamata hitam persegi jelas di menu, icon
+   close-up, feature graphic, transisi; hoodie merah-hitam dunia
+   nyata, jubah marun isekai; **tidak ada syal oranye/jaket teal
+   Heri** di layar mana pun; merpati kini kerah abu-biru/hijau,
+   bukan syal oranye; titik laser merah tepat di jidat profil
+   motor (`laser.png`). Isi APK/AAB: 6 frame run_straight masuk,
+   tanpa aset `heri_scarf`/screenshot/preview. Sisa kecil: fungsi
+   generator syal lama masih ada di `tools/make_assets_redesign.py`
+   (tidak masuk paket, tapi klaim "dihapus total dari source"
+   belum 100% — hapus agar tidak bisa regresi).
+5. **Keterbacaan golden — LULUS.** Rune lajur isekai kini garis
+   emas beroutline + cincin jelas di atas tanah cokelat-oranye,
+   setara marka dunia nyata; musuh/telegraph/popup terbaca sekilas;
+   kota tujuan/parallax tidak menelan sprite. Sisa: tekstur jalan
+   cerminan simetris berulang masih terlihat, mobil top-down lebih
+   flat dari sprite karakter.
+6. **Teks/UI ornate — LULUS.** Kartu draft utuh termasuk foot
+   "Membuka: Tas Tahan Banting, Lempar Pengalih +1", latar draft
+   terisi panel Heri canon; ribbon cabang tree tidak lagi tertutup
+   medallion (teks ribbon kecil, kontras pas-pasan), short node
+   tanpa ellipsis, detail node tidak tumpang tindih; LEMPAR SEGEL
+   medallion ornate berlabel 2 baris inset dari tepi; tombol
+   menu/peta berbingkai rim emas + berlian sudut. Tidak ada teks
+   menembus panel di layar yang diperiksa. Sisa: peta tetap grid
+   tombol, tombol menu masih bidang warna flat berbingkai, judul
+   sheet preview-22/23 terpotong tepi kanan (cacat sheet bukti,
+   bukan game).
+7. **Strip part jenjang akhir — sebagian.** Preview-26/
+   `anim-enemy-late-strip`: sapuan tombak pengawal + telegraph
+   jelas antarframe; gerak napas golem dan cast penyihir masih
+   sangat subtil nyaris identik antarframe. Run lurus 6 frame
+   bergerak (kaki/jubah) walau dari belakang variasinya terbatas;
+   hit masih memerahkan seluruh sprite.
+8. **Smoke/hash — LULUS dijalankan sendiri.** Godot headless
+   `tests/smoke_test.gd` → `SMOKE-RESULT pass=187 fail=0`.
+   APK 48.828.091 byte SHA256
+   `b7da24c553f9fe726c5410818a487b02318a6c33c0673a2fbd9f3df3200216ce`
+   cocok klaim persis; AAB 48.725.828 byte SHA256
+   `7bc88e96de18cbc41b4cc11357e9ae1c60ddd58b4dd472636a30499ffeb5c72e`.
+
+#### Status temuan siklus 1
+
+- Golem menutupi 3 lajur/hitbox tak terbaca → **tertutup** (strip
+  bahaya + celah terbaca; lengan lebar sisa visual minor).
+- Rune lajur pucat → **tertutup**. Popup EXP tertutup → **tertutup**
+  (z-order, terbukti di atas golem).
+- Teks draft terpotong, ribbon tertutup, ellipsis node →
+  **tertutup**.
+- Screenshot laser/transition/birds basi → **tertutup** (canon
+  segar, laser di jidat, merpati tanpa syal oranye).
+- Rig syal lama di source → **hampir tertutup** (aset/kode game
+  hilang + tidak masuk paket; generator di tools lama tersisa).
+- LEMPAR SEGEL/menu plain, draft separuh kosong → **tertutup**
+  (ornate; peta grid + menu flat berbingkai sisa minor).
+- Strip part subtil → **sebagian** (pengawal jelas; golem/
+  penyihir tetap subtil), ditambah label strip run salah.
+
+Sisa prioritas (bukan penahan gate): label strip run, hapus
+generator syal di tools, gerak part golem/penyihir lebih terbaca,
+jalan cerminan berulang, Heri transisi kecil di tepi, pacing EXP
+belum playtest manusia. Blocker rilis lama tidak berubah: uji HP
+fisik, upload key production, privacy policy URL, IARC/Data
+Safety, pendaftaran Play Console + closed test 12 tester/14 hari.

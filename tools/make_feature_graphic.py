@@ -6,7 +6,7 @@ Heri dan boss, boss besar kanan. Tengah tidak kosong, teks tidak terpotong
 (lebar teks diukur sebelum digambar)."""
 import os
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,49 +24,67 @@ def sprite(name, size):
     return im.resize(size, Image.LANCZOS)
 
 
+def sprite_v5(name, target_h):
+    im = Image.open(os.path.join(ROOT, "assets/sprites_v5", name + ".png"))
+    return im.resize(
+        (round(im.width * target_h / im.height), target_h), Image.LANCZOS)
+
+
 def main():
-    img = Image.new("RGB", (1024, 500), (24, 12, 40))
-    d = ImageDraw.Draw(img, "RGBA")
-    # latar: gradasi ungu istana -> merah, lantai arena, pilar
+    # latar v0.6: menu_bg (kota kiri + desa isekai kanan + portal jauh),
+    # crop pita tengah, digelapkan agar judul/karakter tetap terbaca.
+    bg = Image.open(os.path.join(
+        ROOT, "assets/bg_v6/menu_bg.png")).convert("RGB")
+    bg = bg.resize((1024, round(1024 * bg.height / bg.width)), Image.LANCZOS)
+    img = bg.crop((0, 430, 1024, 930))
+    overlay = Image.new("RGBA", (1024, 500), (24, 12, 40, 0))
+    od = ImageDraw.Draw(overlay)
     for x in range(1024):
         t = x / 1024
-        d.line([(x, 0), (x, 500)],
-               fill=(int(120 - 70 * t), int(28 - 10 * t), int(52 + 30 * t)))
-    d.ellipse([560, -160, 1120, 420], fill=(150, 60, 170, 70))
-    d.rectangle([0, 408, 1024, 500], fill=(34, 22, 54))
-    for lx in (430, 610, 790):
-        for y in range(424, 500, 34):
-            d.rectangle([lx, y, lx + 10, y + 20], fill=(190, 150, 230, 120))
-    for px in (964,):
-        d.rectangle([px, 60, px + 34, 430], fill=(44, 32, 70))
-        d.rectangle([px - 6, 38, px + 40, 64], fill=(212, 160, 64))
-        d.ellipse([px + 6, 96, px + 28, 118], fill=(255, 160, 64))
+        od.line([(x, 0), (x, 500)], fill=(24, 12, 40, int(150 + 70 * t)))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    # glow ungu boss diburamkan: sambungan diagonal dua background
+    # (temuan minor QC siklus 1) tidak lagi berupa tepi elips keras
+    glow = Image.new("RGBA", (1024, 500), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([540, -190, 1140, 410],
+                                 fill=(150, 60, 170, 64))
+    img = Image.alpha_composite(
+        img.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(46))
+    ).convert("RGB")
+    d = ImageDraw.Draw(img, "RGBA")
+    # bayangan kontak lembut di bawah karakter
+    for cx, rw in ((470, 150), (790, 250)):
+        for scale, alpha in ((1.25, 60), (1.0, 90), (0.72, 110)):
+            d.ellipse([cx - rw * scale / 2, 452 - 14 * scale,
+                       cx + rw * scale / 2, 452 + 14 * scale],
+                      fill=(0, 0, 0, alpha))
 
-    # boss besar kanan, Heri besar tengah, segel di antara keduanya
-    boss = sprite("demon_king", (400, 495))
-    img.paste(boss, (612, 2), boss)
-    ring = sprite("core_ring", (190, 190))
-    img.paste(ring, (717, 166), ring)  # pusat inti boss redesign
-    heri = sprite("heri_porter", (240, 320))  # komposit redesign (syal oranye)
-    img.paste(heri, (392, 152), heri)
-    seal = sprite("seal_package", (132, 132))
-    img.paste(seal, (556, 286), seal)
-    fire = sprite("fireball", (96, 96))
-    img.paste(fire, (548, 66), fire)
-    img.paste(fire.resize((70, 70), Image.LANCZOS), (880, 372),
-              fire.resize((70, 70), Image.LANCZOS))
+    # boss besar kanan, Heri tengah (kepala di bawah judul, ada ruang napas)
+    boss = sprite_v5("boss", 470)
+    boss_x, boss_y = 1024 - boss.width - 14, 16
+    img.paste(boss, (boss_x, boss_y), boss)
+    ring = sprite("core_ring", (118, 118))
+    # inti boss terukur di fraksi (.465, .45) canvas sprite
+    img.paste(ring, (boss_x + int(boss.width * 0.465) - 59,
+                     boss_y + int(boss.height * 0.45) - 59), ring)
+    heri = sprite_v5("heri_front", 302)
+    img.paste(heri, (398, 178), heri)
+    seal = sprite("seal_package", (104, 104))
+    img.paste(seal, (552, 352), seal)
+    fire = sprite("fireball", (84, 84))
+    img.paste(fire, (516, 84), fire)
 
-    # judul kiri (diukur, tidak terpotong)
+    # judul kiri (diukur, tidak terpotong, tidak menempel kepala Heri)
     for text, y, size, color in (
-            ("HERI PORTER", 52, 60, (246, 236, 218)),
-            ("ANTAR PAKET!", 124, 60, (255, 205, 92))):
+            ("HERI PORTER", 44, 56, (246, 236, 218)),
+            ("ANTAR PAKET!", 110, 56, (255, 205, 92))):
         f = font(size)
         w = d.textlength(text, font=f)
-        assert 40 + w <= 560, (text, w)
+        assert 40 + w <= 540, (text, w)
         d.text((43, y + 3), text, font=f, fill=(20, 10, 16))
         d.text((40, y), text, font=f, fill=color)
     lines = ("Kurir dunia nyata,", "porter isekai Lv.0,", "lawan Raja Iblis!")
-    y = 222
+    y = 196
     for line in lines:
         d.text((40, y), line, font=font(30), fill=(255, 255, 255))
         y += 42

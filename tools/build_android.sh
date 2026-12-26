@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TC="$HOME/workspace/toolchains"
 export JAVA_HOME="$TC/jdk-17"
+export PATH="$JAVA_HOME/bin:$PATH"  # apksigner butuh `java` di PATH
 export ANDROID_HOME="$TC/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 # Gradle/Java gagal CONNECT lewat proxy terautentikasi VM ini, jadi jalankan

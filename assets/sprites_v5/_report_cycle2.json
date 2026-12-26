@@ -1,0 +1,142 @@
+{
+ "heri_motor": {
+  "size": [
+   311,
+   528
+  ],
+  "bbox": [
+   8,
+   8,
+   302,
+   519
+  ],
+  "bytes": 193900,
+  "magentaish_px": 271
+ },
+ "boss_p2": {
+  "size": [
+   764,
+   784
+  ],
+  "bbox": [
+   8,
+   8,
+   755,
+   775
+  ],
+  "bytes": 788605,
+  "magentaish_px": 593
+ },
+ "slime_0": {
+  "size": [
+   512,
+   400
+  ],
+  "bbox": [
+   8,
+   52,
+   503,
+   391
+  ],
+  "bytes": 208345,
+  "magentaish_px": 457
+ },
+ "slime_1": {
+  "size": [
+   480,
+   400
+  ],
+  "bbox": [
+   8,
+   8,
+   471,
+   391
+  ],
+  "bytes": 223564,
+  "magentaish_px": 726
+ },
+ "heri_run_0": {
+  "size": [
+   487,
+   528
+  ],
+  "bbox": [
+   8,
+   15,
+   478,
+   519
+  ],
+  "bytes": 209388,
+  "magentaish_px": 377
+ },
+ "heri_run_1": {
+  "size": [
+   403,
+   528
+  ],
+  "bbox": [
+   8,
+   31,
+   394,
+   519
+  ],
+  "bytes": 206170,
+  "magentaish_px": 356
+ },
+ "heri_run_2": {
+  "size": [
+   485,
+   528
+  ],
+  "bbox": [
+   8,
+   15,
+   476,
+   519
+  ],
+  "bytes": 211206,
+  "magentaish_px": 358
+ },
+ "heri_run_3": {
+  "size": [
+   461,
+   528
+  ],
+  "bbox": [
+   8,
+   8,
+   452,
+   519
+  ],
+  "bytes": 227979,
+  "magentaish_px": 327
+ },
+ "goblin_0": {
+  "size": [
+   320,
+   400
+  ],
+  "bbox": [
+   8,
+   8,
+   311,
+   391
+  ],
+  "bytes": 159446,
+  "magentaish_px": 331
+ },
+ "goblin_1": {
+  "size": [
+   363,
+   400
+  ],
+  "bbox": [
+   8,
+   77,
+   354,
+   391
+  ],
+  "bytes": 144298,
+  "magentaish_px": 269
+ }
+}
