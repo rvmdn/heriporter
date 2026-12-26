@@ -16,6 +16,8 @@ static var _theme_id := DEFAULT_THEME
 static var _locales := {}  # lang -> Dictionary
 static var _theme := {}
 static var _titles: Array = []  # definisi data/titles.json (lazy)
+static var _skins: Array = []  # definisi data/skins.json (lazy)
+static var _skin_tex_cache := {}  # path override -> Texture2D
 
 
 static func _load_json(path: String) -> Dictionary:
@@ -145,3 +147,52 @@ static func active_title_id(save: Dictionary) -> String:
 static func active_title_label(save: Dictionary) -> String:
 	var entry := active_title(save)
 	return t(str(entry.get("label_key", "title.kang_paket")))
+
+
+# --- Skin MC (data/skins.json, docs/SKIN-MC.md) ---
+# MC bebas ganti skin: satu skeleton manusia bersama, skin mengganti
+# set part skeleton + aset slot (outfit/portrait/adegan hasil/CG).
+# Resolusi slot: override skin -> fallback canon pemanggil. Skin baru
+# cukup mengisi slot yang diganti; slot kosong tetap canon, jadi
+# sprite cutscene sekali pakai tidak menghalangi ganti skin.
+
+static func skins() -> Array:
+	if _skins.is_empty():
+		var raw: Variant = _load_json("res://data/skins.json").get("skins", [])
+		_skins = raw if raw is Array else []
+	return _skins
+
+
+static func skin_entry(skin_id: String) -> Dictionary:
+	for entry in skins():
+		if entry is Dictionary and str(entry.get("id", "")) == skin_id:
+			return entry
+	for entry in skins():
+		if entry is Dictionary and str(entry.get("id", "")) == "canon":
+			return entry
+	return {}
+
+
+static func valid_skin_id(skin_id: String) -> String:
+	return str(skin_entry(skin_id).get("id", "canon"))
+
+
+static func skin_skeleton_character(skin_id: String) -> String:
+	return str(skin_entry(skin_id).get("skeleton_character", "heri"))
+
+
+static func skin_override_path(skin_id: String, slot: String) -> String:
+	var overrides: Variant = skin_entry(skin_id).get("overrides", {})
+	if overrides is Dictionary:
+		return str(overrides.get(slot, ""))
+	return ""
+
+
+static func skin_texture(skin_id: String, slot: String,
+		fallback: Texture2D) -> Texture2D:
+	var path := skin_override_path(skin_id, slot)
+	if path == "" or not ResourceLoader.exists(path):
+		return fallback
+	if not _skin_tex_cache.has(path):
+		_skin_tex_cache[path] = load(path)
+	return _skin_tex_cache[path]

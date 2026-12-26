@@ -235,9 +235,24 @@ func _run() -> void:
 	await process_frame
 	main.condition = 100.0
 	main.time_left = 10.0
-	check("bintang-3 tercapai tanpa dash (stage 3)", main.compute_stars() == 3)
+	check("rating 5 tercapai tanpa dash (stage 3)", main.compute_stars() == 5)
 	main.condition = 70.0
-	check("kondisi 70 -> bintang 2", main.compute_stars() == 2)
+	check("kondisi 70 -> rating 3", main.compute_stars() == 3)
+	main.condition = 94.0
+	main.time_left = 20.0
+	check("kondisi 94 + cepat -> rating 4 (bukan 5)", main.compute_stars() == 4)
+	main.condition = 99.0
+	main.time_left = 9.0
+	check("kondisi 99 sisa 9 dtk -> rating 4 (waktu kurang)",
+		main.compute_stars() == 4)
+	main.condition = 30.0
+	check("kondisi 30 -> rating 1", main.compute_stars() == 1)
+	check("state paket per pita bintang",
+		main.package_state_for_stars(1) == "paket-rusak"
+		and main.package_state_for_stars(2) == "paket-rusak"
+		and main.package_state_for_stars(3) == "paket-agak-rusak"
+		and main.package_state_for_stars(4) == "paket-agak-rusak"
+		and main.package_state_for_stars(5) == "paket-mulus")
 	var pacing_ok := true
 	for st in GameData.stages():
 		if float(st["distance"]) <= 0.0:
@@ -443,14 +458,14 @@ func _run() -> void:
 		if eff2 - nom < 5.0:
 			star_time_ok = false
 	check("durasi nominal stage 45-70 dtk", dur_ok)
-	check("slack waktu bintang-3 >= 5 dtk semua stage", star_time_ok)
+	check("slack waktu rating 4 >= 5 dtk semua stage", star_time_ok)
 	main.start_stage(15)
 	await process_frame
 	main.condition = 80.0
 	main.time_left = 6.0
-	check("bintang-3 di kondisi 80% + sisa 6 dtk", main.compute_stars() == 3)
+	check("rating 4 di kondisi 80% + sisa 6 dtk", main.compute_stars() == 4)
 	main.condition = 79.0
-	check("kondisi 79% -> bintang 2", main.compute_stars() == 2)
+	check("kondisi 79% -> rating 3", main.compute_stars() == 3)
 
 	# 19. Padding teks siklus 2 + redesign karakter (syal/upgrade/paket/boss)
 	var font: Font = ThemeDB.fallback_font
@@ -546,27 +561,25 @@ func _run() -> void:
 		and main.boss_node.modulate.r > 1.05)
 	check("boss tanpa tombol segel; bar meter dimensional tampil",
 		not main.skill_buttons.has("seal") and main.boss_bar_fg != null)
-	# Cara Main: tips jauh dari border bawah, semua label inset panel
-	main.show_how()
+	# Cara Main v0.13.3: 5 kartu geser, 1 kalimat/kartu, tanpa A/D
+	var how_ok := true
+	for hp in 5:
+		main.show_how(hp)
+		await process_frame
+		var body_found := false
+		for c in main.ui_layer.get_children():
+			if c is Label:
+				var hl := c as Label
+				if "A/D" in hl.text or "← →" in hl.text:
+					how_ok = false
+				if hl.text == str(main.HOW_CARDS[hp]["body"]):
+					body_found = true
+		if not body_found or main.how_page != hp:
+			how_ok = false
+	check("Cara Main 5 kartu geser tanpa petunjuk keyboard", how_ok)
+	main.show_how(99)
 	await process_frame
-	var how_panel: Panel = null
-	var tips: Label = null
-	var how_inset_ok := true
-	for c in main.ui_layer.get_children():
-		if c is Panel and how_panel == null:
-			how_panel = c
-	for c in main.ui_layer.get_children():
-		if c is Label:
-			var l := c as Label
-			if l.text.begins_with("Tips:"):
-				tips = l
-			if l.position.x < how_panel.position.x + 12.0 \
-					or l.position.x + l.size.x > how_panel.position.x + how_panel.size.x - 12.0:
-				how_inset_ok = false
-	check("Cara Main: tips >=20px dari border bawah panel",
-		tips != null and how_panel.position.y + how_panel.size.y \
-			- (tips.position.y + tips.size.y) >= 20.0)
-	check("Cara Main: semua label inset horiz >=12 dari border", how_inset_ok)
+	check("Cara Main halaman clamp ke kartu terakhir", main.how_page == 4)
 	# Peta: tombol Kunci + panel Berikutnya
 	main.data["unlocked_stage"] = 7
 	main.show_map()
@@ -622,7 +635,7 @@ func _run() -> void:
 		if c is Label and not c.has_meta("draft_count_badge"):
 			var l2 := c as Label
 			if l2.position.x < 56.0 + 12.0 or l2.position.x + l2.size.x > 56.0 + 608.0 - 12.0 \
-					or l2.position.y + l2.size.y > 140.0 + 790.0 - 12.0:
+					or l2.position.y + l2.size.y > 892.0 - 12.0:
 				result_ok = false
 				print("RESULT-PAD ", l2.text.substr(0, 30), " rect=", l2.position, l2.size)
 	check("panel hasil kasus terburuk: label inset >=12 dari border", result_ok)
@@ -735,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.2",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.2")
+	check("versi proyek 0.13.3",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.3")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 16 / 0.13.2 di kedua preset",
-		presets.count("version/code=16") == 2
-		and presets.count('version/name="0.13.2"') == 2
+	check("export presets versionCode 17 / 0.13.3 di kedua preset",
+		presets.count("version/code=17") == 2
+		and presets.count('version/name="0.13.3"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -787,13 +800,11 @@ func _run() -> void:
 	main.stage = GameData.stage_by_id(8)
 	main._show_result(true, "", 3, 120, 60, 2, 2, Callable())
 	await process_frame
-	var result_heri_big := false
+	var result_scene_big := false
 	for c in main.ui_layer.get_children():
-		if c is Sprite2D and (c as Sprite2D).texture \
-				== main.textures_canon.get("heri_idle_isekai_0"):
-			result_heri_big = (c as Sprite2D).scale.y \
-				* float((c as Sprite2D).texture.get_height()) >= 400.0
-	check("result: Heri besar sekelas menu", result_heri_big)
+		if c.name == "result_scene" and c is TextureRect:
+			result_scene_big = (c as TextureRect).size.y >= 380.0
+	check("result: adegan serah terima besar di panel", result_scene_big)
 	main.show_shop()
 	await process_frame
 	var shop_icon_big := false
@@ -970,23 +981,13 @@ func _run() -> void:
 	check("Teleport boss: bola api terlewati, Heri tetap di arena",
 		float(fb["y"]) > main.PLAYER_Y + 110.0
 		and main.player_x == main.LANES[main.lane])
-	# teks Cara Main: beda Teleport + satuan stamina + EXP + draft
-	main.show_how()
-	await process_frame
-	var how_tp := false
-	var how_exp := false
-	for c in main.ui_layer.get_children():
-		if c is Label and "blink lewati" in (c as Label).text \
-				and "40 stamina" in (c as Label).text:
-			how_tp = true
-		if c is Label and "1 dari 3" in (c as Label).text:
-			how_exp = true
-	var how_sweep := false
-	for c in main.ui_layer.get_children():
-		if c is Label and "sapuan tombak pengawal" in (c as Label).text:
-			how_sweep = true
-	check("Cara Main: Teleport blink + stamina + draft + sapuan tombak tercatat",
-		how_tp and how_exp and how_sweep)
+	# teks Cara Main kartu: skill kabur + rating 5 + draft 1 dari 3
+	var how_all := ""
+	for hc in main.HOW_CARDS:
+		how_all += str(hc["title"]) + " " + str(hc["body"]) + " "
+	check("Cara Main kartu: Teleport + rating 5 + pilih 1 dari 3",
+		"Teleportasi" in how_all and "5★" in how_all
+		and "1 dari 3" in how_all and "A/D" not in how_all)
 	# panel hasil menarasikan evolusi saat node teleportasi dipilih
 	main.stage = GameData.stage_by_id(19)
 	main.is_daily = false
@@ -1537,8 +1538,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.2 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.2")
+	check("versi 0.13.3 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.3")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2457,6 +2458,110 @@ func _run() -> void:
 			daily_open_amani = true
 	check("poin1 daily terbuka setelah Stage 4 (unlocked>=5)",
 		daily_open_amani and locked_gone_amani)
+
+	# --- v0.13.3 responsif + rating 5 + CG/bubble + skin ---
+	main.view_offset = Vector2(0, 160)
+	main.safe_raw_t = 60.0
+	main.safe_raw_b = 40.0
+	check("anchor tepi aman: atas -100 bawah +120 di offset 160",
+		main.anchor_top_shift() == -100.0
+		and main.anchor_bottom_shift() == 120.0
+		and main.anchor_dist_shift(0.0) == -100.0
+		and main.anchor_dist_shift(1280.0) == 120.0)
+	main.view_offset = Vector2.ZERO
+	main.safe_raw_t = 0.0
+	main.safe_raw_b = 0.0
+	check("anchor 16:9 tanpa notch = layout lama (geseran 0)",
+		main.anchor_top_shift() == 0.0 and main.anchor_bottom_shift() == 0.0)
+	main.safe_t = 128.0
+	check("font ikut skala kompresi safe-area",
+		main._ui_font_scale() < 0.95 and main._ui_font_scale() >= 0.70)
+	main.safe_t = 0.0
+	check("fit-to-width mengecilkan teks panjang, teks wrap dibiarkan",
+		main._fit_font_size("Kunci", 24, 84.0) == 24
+		and main._fit_font_size("Pilih Skill Sekarang", 30, 180.0) < 30
+		and main._fit_font_size("Kalimat yang memang dimaksudkan membungkus beberapa baris di kartu pilihan", 26, 200.0) == 26)
+	# Ornamen gem inset di dalam rect tombol
+	main.show_map()
+	await process_frame
+	var gem_inside := true
+	var tile_boss_ok := true
+	for c in main.ui_layer.get_children():
+		if c is Panel and c.rotation != 0.0:
+			var gp := (c as Panel).position
+			if gp.x < 40.0 or gp.x > 680.0:
+				gem_inside = false
+		if c is Button and (c as Button).text == "20":
+			if (c as Button).position.y + (c as Button).size.y > 846.0:
+				tile_boss_ok = false
+	check("peta: gem ornamen di dalam layar + tile boss tidak menimpa tombol",
+		gem_inside and tile_boss_ok)
+	# Migrasi bintang lama 0..3 -> 0..5 + skin default
+	var mig_stars := SaveManager.migrate_stars_to_5(
+		{"stars": {"1": 3, "2": 2, "3": 1, "4": 0}})
+	check("migrasi bintang 3->5 2->3 1->2 0->0",
+		int(mig_stars["stars"]["1"]) == 5
+		and int(mig_stars["stars"]["2"]) == 3
+		and int(mig_stars["stars"]["3"]) == 2
+		and int(mig_stars["stars"]["4"]) == 0)
+	check("save version 8 + skin canon default + id invalid -> canon",
+		SaveManager.SAVE_VERSION == 8
+		and str(SaveManager.default_data()["active_skin"]) == "canon"
+		and MetaData.valid_skin_id("tidak-ada") == "canon"
+		and MetaData.skin_skeleton_character("canon") == "heri")
+	# CG intro + gerbang 9 panel + bubble
+	check("CG cutscene v14 termuat 35 panel (kolor, tanpa hoodie)",
+		main.textures_cg.size() == 35
+		and main.textures_cg.has("cg-isekai-kolor-1-bangun-hutan")
+		and main.textures_cg.has("cg-gerbang-kolor-4-paket-pertama")
+		and not main.textures_cg.has("cg-ch7-4-bangun-isekai-papan-status")
+		and not main.textures_cg.has("cg-gerbang-2-dihadang-penjaga"))
+	check("mapping CG kolor isekai 5 + gerbang 9 panel",
+		(main.INTRO_CG["isekai_open"] as Array).size() == 5
+		and str(main.INTRO_CG["isekai_open"][0]) == "cg-isekai-kolor-1-bangun-hutan"
+		and str(main.INTRO_CG["isekai_open"][4]) == "cg-isekai-kolor-4-lari-ke-asap"
+		and (main.INTRO_CG["isekai_gate"] as Array).size() == 9
+		and str(main.INTRO_CG["isekai_gate"][0]) == "cg-gerbang-kolor-1-dicegat-penjaga"
+		and str(main.INTRO_CG["isekai_gate"][7]) == "cg-gerbang-kolor-3-reveal-pakaian-porter"
+		and str(main.INTRO_CG["isekai_gate"][8]) == "cg-gerbang-kolor-4-paket-pertama")
+	check("adegan hasil + paket state termuat",
+		main.textures_result.size() == 6
+		and main.result_anchors.has("adegan-bapak"))
+	var gate_panels: Array = main.INTRO_SEGMENTS["isekai_gate"]["panels"]
+	check("dialog gerbang 9 panel gate1-9 dari locale",
+		gate_panels.size() == 9
+		and str(gate_panels[0][1]) == "@intro.isekai1.gate1"
+		and str(gate_panels[8][1]) == "@intro.isekai1.gate9"
+		and "kolor" in main._intro_text(str(gate_panels[0][1])))
+	main.show_intro("isekai_gate")
+	await process_frame
+	var bubble_found := false
+	for c in main.ui_layer.get_children():
+		if c.name == "intro_bubble":
+			bubble_found = true
+	check("intro bubble tampil di atas CG", bubble_found)
+	# Kostum kolor stage 4 sebelum intro selesai
+	main.data = SaveManager.default_data()
+	main.stage = GameData.stage_by_id(4)
+	check("outfit kolor di stage lari 4, porter sesudah intro",
+		main.heri_outfit() == "bumi_kolor")
+	main.data["intro_done"] = true
+	check("outfit porter sesudah gerbang", main.heri_outfit() == "porter_isekai")
+	# Overlay paket hasil mengikuti bintang
+	main.stage = GameData.stage_by_id(2)
+	main.is_daily = false
+	main.condition = 98.0
+	main.time_left = 18.0
+	main.result_note = ""
+	main._show_result(true, "", 5, 120, 30, 2, 2, Callable())
+	await process_frame
+	var pkg_state := ""
+	for c in main.ui_layer.get_children():
+		if c.has_meta("package_state"):
+			pkg_state = str(c.get_meta("package_state"))
+	check("hasil bintang 5 overlay paket-mulus di adegan bapak",
+		pkg_state == "paket-mulus"
+		and main.result_scene_name() == "adegan-bapak")
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

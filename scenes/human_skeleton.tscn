@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/human_skeleton.gd" id="1_hskel"]
+
+[node name="HumanSkeleton" type="Node2D"]
+script = ExtResource("1_hskel")
+character_name = "heri"

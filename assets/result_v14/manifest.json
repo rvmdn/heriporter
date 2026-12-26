@@ -1,0 +1,39 @@
+{
+  "scene_size": [
+    720,
+    900
+  ],
+  "paket_size": [
+    512,
+    512
+  ],
+  "paket_states": {
+    "paket-rusak": "bintang 1-2",
+    "paket-agak-rusak": "bintang 3-4",
+    "paket-mulus": "bintang 5"
+  },
+  "anchors": {
+    "adegan-bapak": {
+      "paket_center": [
+        372,
+        640
+      ],
+      "paket_width": 300
+    },
+    "adegan-ibu": {
+      "paket_center": [
+        372,
+        640
+      ],
+      "paket_width": 300
+    },
+    "adegan-isekai-party": {
+      "paket_center": [
+        420,
+        652
+      ],
+      "paket_width": 288
+    }
+  },
+  "note": "Gambar paket di atas adegan: skala paket_width, pusat di paket_center (koordinat file adegan 720x900). Adegan tanpa paket terbakar; tangan kosong membingkai slot paket."
+}

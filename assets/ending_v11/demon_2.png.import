@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/demon_2.png-c13aeb9a09b4e9bc203025799ed6f41d.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

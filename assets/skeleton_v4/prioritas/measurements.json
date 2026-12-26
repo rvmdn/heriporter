@@ -1,0 +1,111 @@
+{
+ "heri-kolor": {
+  "bbox": [
+   133,
+   3,
+   381,
+   636
+  ],
+  "coverage_pct": 100.0,
+  "aksesori_px": 0,
+  "part_px": {
+   "head": 28560,
+   "torso": 40893,
+   "arm_r": 10702,
+   "arm_l": 9958,
+   "leg_r": 19815,
+   "leg_l": 20418
+  }
+ },
+ "heri-bumi": {
+  "bbox": [
+   120,
+   3,
+   396,
+   636
+  ],
+  "coverage_pct": 100.0,
+  "aksesori_px": 0,
+  "part_px": {
+   "head": 36862,
+   "torso": 46689,
+   "arm_r": 10809,
+   "arm_l": 13655,
+   "leg_r": 23969,
+   "leg_l": 20934
+  }
+ },
+ "penjaga-desa": {
+  "bbox": [
+   115,
+   3,
+   394,
+   636
+  ],
+  "coverage_pct": 100.0,
+  "aksesori_px": 0,
+  "part_px": {
+   "head": 35308,
+   "torso": 48947,
+   "arm_r": 18581,
+   "arm_l": 14557,
+   "leg_r": 26300,
+   "leg_l": 26009
+  }
+ },
+ "wanita-desa": {
+  "bbox": [
+   104,
+   3,
+   400,
+   636
+  ],
+  "coverage_pct": 100.0,
+  "aksesori_px": 0,
+  "part_px": {
+   "head": 39887,
+   "torso": 51666,
+   "arm_r": 16891,
+   "arm_l": 14221,
+   "leg_r": 19294,
+   "leg_l": 19450
+  }
+ },
+ "anak-desa": {
+  "bbox": [
+   73,
+   3,
+   413,
+   636
+  ],
+  "coverage_pct": 100.0,
+  "aksesori_px": 0,
+  "part_px": {
+   "head": 62364,
+   "torso": 49911,
+   "arm_r": 20845,
+   "arm_l": 18590,
+   "leg_r": 22591,
+   "leg_l": 22180
+  }
+ },
+ "heri-porter": {
+  "bbox": [
+   79,
+   5,
+   432,
+   634
+  ],
+  "coverage_pct": 100.0,
+  "aksesori_px": 0,
+  "part_px": {
+   "head": 39032,
+   "torso": 52163,
+   "arm_r": 27203,
+   "arm_l": 21138,
+   "leg_r": 28881,
+   "leg_l": 28789
+  },
+  "sumber": "full dari skeleton_v4/heri, part dipotong ulang di prioritas"
+ }
+}

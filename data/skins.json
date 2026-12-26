@@ -1,0 +1,503 @@
+{
+  "schema_version": 2,
+  "_meta": {
+    "note": "Skin bebas ganti (Guren 2026-12-27): satu skeleton manusia bersama; id skin kanonis = skins[] (canon, porter_isekai, kurir_bumi, kolor, porter_desa) dipakai runtime load_skin + characters mapping + validator. Kolor sopan kaos+celana pendek dari part prioritas/heri-kolor dipotong ulang zona kanonis. Lihat docs/SKIN-MC.md, validasi tools/validate_skins.py",
+    "runtime_compat": "scripts/metadata.gd hanya membaca skins[] (id, skeleton_character, overrides) dan default_skin; field characters/parts aditif untuk mapping karakter->skin->part, belum dibaca gameplay.",
+    "resolution": "override skin -> aset canon default. Slot/part kosong (null) = pending: runtime fallback canon/placeholder bertanda, BUKAN art final. Skin baru tidak wajib menggambar ulang CG/adegan hasil.",
+    "part_contract": "assets/skeleton_v4/<karakter>[_<skin>]/{head,torso,arm_l,arm_r,leg_l,leg_r}.png, canvas transparan 512x640, center x=256, bbox y 3..637 (docs/skeleton-manusia.md). full.png = referensi utuh, tidak dipakai rig.",
+    "skeleton_parts_note": "Entri selain canon: parts = path res:// kanvas template 512x640 per part, dibaca HumanSkeleton.load_skin(skin_id) — hanya tekstur part yang diganti, bone/animasi identik. status ready = 6 part ada di disk; blocked = art terblokir, fallback placeholder jujur. scale = skala relatif metadata (anak_desa 0.65), pemanggil mengalikan ke scale node."
+  },
+  "default_skin": "canon",
+  "part_names": [
+    "head",
+    "torso",
+    "arm_l",
+    "arm_r",
+    "leg_l",
+    "leg_r"
+  ],
+  "slots": [
+    "skeleton_character",
+    "outfit.bumi",
+    "outfit.piyama_kolor",
+    "outfit.porter_desa",
+    "outfit.isekai",
+    "outfit.bumi_kolor",
+    "outfit.bumi_kurir",
+    "outfit.porter_isekai",
+    "portrait.heri_bumi",
+    "portrait.heri_isekai",
+    "result_scene.bapak",
+    "result_scene.ibu",
+    "result_scene.isekai-party",
+    "cg.*"
+  ],
+  "skins": [
+    {
+      "id": "canon",
+      "label_key": "skin.canon.name",
+      "character": "heri",
+      "outfit": "isekai",
+      "skeleton_character": "heri",
+      "parts_dir": "assets/skeleton_v4/heri",
+      "overrides": {}
+    },
+    {
+      "id": "porter_isekai",
+      "label_id": "Porter Isekai",
+      "label_en": "Isekai Porter",
+      "label_key": "skin.porter_isekai.name",
+      "character": "heri",
+      "skeleton_character": "heri",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/heri/head.png",
+        "torso": "res://assets/skeleton_v4/heri/torso.png",
+        "arm_l": "res://assets/skeleton_v4/heri/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/heri/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/heri/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/heri/leg_r.png"
+      },
+      "palette": [
+        "#7a1f2b",
+        "#f2e4c8",
+        "#6b4423",
+        "#3a2e28",
+        "#1c1c22"
+      ],
+      "hair": {
+        "id": "Rambut hitam acak-acakan, kacamata frame hitam",
+        "en": "Messy black hair, black-framed glasses"
+      },
+      "costume": {
+        "id": "Kemeja krem, harness kulit coklat silang, cape marun, celana coklat gelap, boots coklat",
+        "en": "Cream shirt, crossed brown leather harness, maroon cape, dark brown pants, brown boots"
+      },
+      "accessory": {
+        "id": "Ransel porter dengan gulungan alas tidur, pouch pinggang, sarung tangan fingerless",
+        "en": "Porter backpack with bedroll, waist pouches, fingerless gloves"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "porter_desa",
+      "label_id": "Porter Desa",
+      "label_en": "Village Porter",
+      "label_key": "skin.porter_desa.name",
+      "character": "heri",
+      "skeleton_character": "heri-porter-desa",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/heri-porter-desa/head.png",
+        "torso": "res://assets/skeleton_v4/heri-porter-desa/torso.png",
+        "arm_l": "res://assets/skeleton_v4/heri-porter-desa/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/heri-porter-desa/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/heri-porter-desa/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/heri-porter-desa/leg_r.png"
+      },
+      "palette": [
+        "#7a1f2b",
+        "#f2e4c8",
+        "#6b4423",
+        "#3a2e28",
+        "#1c1c22"
+      ],
+      "hair": {
+        "id": "Rambut hitam acak-acakan, kacamata frame hitam",
+        "en": "Messy black hair, black-framed glasses"
+      },
+      "costume": {
+        "id": "Kemeja krem, harness kulit coklat silang, cape marun, celana coklat gelap, boots coklat",
+        "en": "Cream shirt, crossed brown leather harness, maroon cape, dark brown pants, brown boots"
+      },
+      "accessory": {
+        "id": "Ransel porter dengan gulungan alas tidur, pouch pinggang, sarung tangan fingerless",
+        "en": "Porter backpack with bedroll, waist pouches, fingerless gloves"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "kurir_bumi",
+      "label_id": "Kurir Bumi",
+      "label_en": "Earth Courier",
+      "label_key": "skin.kurir_bumi.name",
+      "character": "heri",
+      "skeleton_character": "heri-kurir",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/heri-kurir/head.png",
+        "torso": "res://assets/skeleton_v4/heri-kurir/torso.png",
+        "arm_l": "res://assets/skeleton_v4/heri-kurir/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/heri-kurir/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/heri-kurir/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/heri-kurir/leg_r.png"
+      },
+      "palette": [
+        "#c1272d",
+        "#1c1c22",
+        "#3a2e28",
+        "#f2f2f2"
+      ],
+      "hair": {
+        "id": "Rambut hitam acak-acakan, kacamata frame hitam",
+        "en": "Messy black hair, black-framed glasses"
+      },
+      "costume": {
+        "id": "Hoodie kurir merah-hitam, celana cargo hitam, sneakers merah-putih",
+        "en": "Red-black courier hoodie, black cargo pants, red-white sneakers"
+      },
+      "accessory": {
+        "id": "Ransel box kurir merah besar",
+        "en": "Large red courier box backpack"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "kolor",
+      "label_id": "Heri Kolor",
+      "label_en": "Heri in Boxers",
+      "label_key": "skin.kolor.name",
+      "character": "heri",
+      "skeleton_character": "heri-kolor",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/heri-kolor/head.png",
+        "torso": "res://assets/skeleton_v4/heri-kolor/torso.png",
+        "arm_l": "res://assets/skeleton_v4/heri-kolor/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/heri-kolor/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/heri-kolor/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/heri-kolor/leg_r.png"
+      },
+      "palette": [
+        "#f2e4c8",
+        "#c94f4f",
+        "#1c1c22"
+      ],
+      "hair": {
+        "id": "Rambut hitam acak-acakan, kacamata frame hitam",
+        "en": "Messy black hair, black-framed glasses"
+      },
+      "costume": {
+        "id": "Kaos krem longgar, celana pendek garis teal-oranye, sandal",
+        "en": "Loose cream t-shirt, teal-orange striped shorts, sandals"
+      },
+      "accessory": {
+        "id": "Tanpa ransel porter",
+        "en": "No porter backpack"
+      },
+      "overrides": {},
+      "notes": "Part dari prioritas/heri-kolor (kaos+celana pendek sopan), dipotong ulang zona kanonis tools/slice_skeleton_parts.py."
+    },
+    {
+      "id": "penjaga",
+      "label_id": "Penjaga Gerbang Desa",
+      "label_en": "Village Gate Guard",
+      "label_key": "skin.penjaga.name",
+      "character": "penjaga",
+      "skeleton_character": "penjaga-gerbang",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/penjaga-gerbang/head.png",
+        "torso": "res://assets/skeleton_v4/penjaga-gerbang/torso.png",
+        "arm_l": "res://assets/skeleton_v4/penjaga-gerbang/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/penjaga-gerbang/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/penjaga-gerbang/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/penjaga-gerbang/leg_r.png"
+      },
+      "palette": [
+        "#14665e",
+        "#6b4423",
+        "#5b3a8e",
+        "#3a2e28"
+      ],
+      "hair": {
+        "id": "Rambut cepak hitam beruban, jenggot tebal",
+        "en": "Short greying black hair, thick beard"
+      },
+      "costume": {
+        "id": "Tunik teal, pauldron kulit coklat, sash ungu di pinggang, celana coklat, boots coklat",
+        "en": "Teal tunic, brown leather pauldrons, purple waist sash, brown pants, brown boots"
+      },
+      "accessory": {
+        "id": "Tombak panjang di tangan kanan, shield kayu bundar emblem matahari di tangan kiri",
+        "en": "Long spear in right hand, round wooden sun-emblem shield in left hand"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "wanita_desa",
+      "label_id": "Wanita Desa",
+      "label_en": "Village Woman",
+      "label_key": "skin.wanita_desa.name",
+      "character": "wanita_desa",
+      "skeleton_character": "wanita-desa",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/wanita-desa/head.png",
+        "torso": "res://assets/skeleton_v4/wanita-desa/torso.png",
+        "arm_l": "res://assets/skeleton_v4/wanita-desa/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/wanita-desa/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/wanita-desa/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/wanita-desa/leg_r.png"
+      },
+      "palette": [
+        "#14665e",
+        "#e07b24",
+        "#f2e4c8",
+        "#6b4423"
+      ],
+      "hair": {
+        "id": "Rambut hitam panjang kepang depan dengan pita oranye",
+        "en": "Long black front braid with orange ribbon"
+      },
+      "costume": {
+        "id": "Gaun teal, blus krem, shawl/cape oranye, boots coklat",
+        "en": "Teal dress, cream blouse, orange shawl/cape, brown boots"
+      },
+      "accessory": {
+        "id": "Pouch kulit di pinggang",
+        "en": "Leather waist pouch"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "anak_desa",
+      "label_id": "Anak Desa",
+      "label_en": "Village Girl",
+      "label_key": "skin.anak_desa.name",
+      "character": "anak_desa",
+      "skeleton_character": "anak-desa",
+      "scale": 0.65,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/anak-desa/head.png",
+        "torso": "res://assets/skeleton_v4/anak-desa/torso.png",
+        "arm_l": "res://assets/skeleton_v4/anak-desa/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/anak-desa/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/anak-desa/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/anak-desa/leg_r.png"
+      },
+      "palette": [
+        "#14665e",
+        "#e07b24",
+        "#f2e4c8",
+        "#6b4423"
+      ],
+      "hair": {
+        "id": "Rambut hitam twintail panjang dengan pita oranye",
+        "en": "Long black twintails with orange ribbons"
+      },
+      "costume": {
+        "id": "Gaun teal, blus krem, kaus kaki putih, sepatu coklat",
+        "en": "Teal dress, cream blouse, white socks, brown shoes"
+      },
+      "accessory": {
+        "id": "Boneka kuda kayu dipeluk di dada",
+        "en": "Wooden toy horse held to chest"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "laras_default",
+      "label_id": "Laras",
+      "label_en": "Laras",
+      "label_key": "skin.laras_default.name",
+      "character": "laras",
+      "skeleton_character": "laras",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/laras/head.png",
+        "torso": "res://assets/skeleton_v4/laras/torso.png",
+        "arm_l": "res://assets/skeleton_v4/laras/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/laras/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/laras/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/laras/leg_r.png"
+      },
+      "palette": [
+        "#14665e",
+        "#f2e4c8",
+        "#6b4423",
+        "#4a2c1a"
+      ],
+      "hair": {
+        "id": "Rambut coklat panjang kepang samping, jepit bunga",
+        "en": "Long brown side braid, flower hairpin"
+      },
+      "costume": {
+        "id": "Kemeja krem, harness kulit coklat silang, cape teal, celana coklat gelap, boots coklat",
+        "en": "Cream shirt, crossed brown leather harness, teal cape, dark brown pants, brown boots"
+      },
+      "accessory": {
+        "id": "Lentera gantung di tangan, pouch pinggang, sarung tangan fingerless",
+        "en": "Hand lantern, waist pouches, fingerless gloves"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "bram_default",
+      "label_id": "Bram",
+      "label_en": "Bram",
+      "label_key": "skin.bram_default.name",
+      "character": "bram",
+      "skeleton_character": "bram",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_v4/bram/head.png",
+        "torso": "res://assets/skeleton_v4/bram/torso.png",
+        "arm_l": "res://assets/skeleton_v4/bram/arm_l.png",
+        "arm_r": "res://assets/skeleton_v4/bram/arm_r.png",
+        "leg_l": "res://assets/skeleton_v4/bram/leg_l.png",
+        "leg_r": "res://assets/skeleton_v4/bram/leg_r.png"
+      },
+      "palette": [
+        "#4a6b8a",
+        "#5b3a8e",
+        "#2e3a42",
+        "#6b4423"
+      ],
+      "hair": {
+        "id": "Rambut hitam acak-acakan, jenggot tipis",
+        "en": "Messy black hair, light beard"
+      },
+      "costume": {
+        "id": "Armor dada biru baja, sash ungu diagonal, celana gelap, boots coklat-biru",
+        "en": "Blue steel chest armor, diagonal purple sash, dark pants, brown-blue boots"
+      },
+      "accessory": {
+        "id": "Shield bundar ungu di lengan kiri, palu kecil di tangan kanan",
+        "en": "Round purple shield on left arm, small hammer in right hand"
+      },
+      "overrides": {}
+    }
+  ],
+  "characters": {
+    "heri": {
+      "default_skin": "canon",
+      "scale": 1.0,
+      "skins": {
+        "canon": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/heri/head.png",
+            "torso": "assets/skeleton_v4/heri/torso.png",
+            "arm_l": "assets/skeleton_v4/heri/arm_l.png",
+            "arm_r": "assets/skeleton_v4/heri/arm_r.png",
+            "leg_l": "assets/skeleton_v4/heri/leg_l.png",
+            "leg_r": "assets/skeleton_v4/heri/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/heri/full.png"
+        },
+        "porter_isekai": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/heri/head.png",
+            "torso": "assets/skeleton_v4/heri/torso.png",
+            "arm_l": "assets/skeleton_v4/heri/arm_l.png",
+            "arm_r": "assets/skeleton_v4/heri/arm_r.png",
+            "leg_l": "assets/skeleton_v4/heri/leg_l.png",
+            "leg_r": "assets/skeleton_v4/heri/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/heri/full.png"
+        },
+        "kurir_bumi": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/heri-kurir/head.png",
+            "torso": "assets/skeleton_v4/heri-kurir/torso.png",
+            "arm_l": "assets/skeleton_v4/heri-kurir/arm_l.png",
+            "arm_r": "assets/skeleton_v4/heri-kurir/arm_r.png",
+            "leg_l": "assets/skeleton_v4/heri-kurir/leg_l.png",
+            "leg_r": "assets/skeleton_v4/heri-kurir/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/heri-kurir/full.png"
+        },
+        "kolor": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/heri-kolor/head.png",
+            "torso": "assets/skeleton_v4/heri-kolor/torso.png",
+            "arm_l": "assets/skeleton_v4/heri-kolor/arm_l.png",
+            "arm_r": "assets/skeleton_v4/heri-kolor/arm_r.png",
+            "leg_l": "assets/skeleton_v4/heri-kolor/leg_l.png",
+            "leg_r": "assets/skeleton_v4/heri-kolor/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/heri-kolor/full.png"
+        },
+        "porter_desa": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/heri-porter-desa/head.png",
+            "torso": "assets/skeleton_v4/heri-porter-desa/torso.png",
+            "arm_l": "assets/skeleton_v4/heri-porter-desa/arm_l.png",
+            "arm_r": "assets/skeleton_v4/heri-porter-desa/arm_r.png",
+            "leg_l": "assets/skeleton_v4/heri-porter-desa/leg_l.png",
+            "leg_r": "assets/skeleton_v4/heri-porter-desa/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/heri-porter-desa/full.png"
+        }
+      }
+    },
+    "penjaga_gerbang": {
+      "default_skin": "desa",
+      "scale": 1.05,
+      "skins": {
+        "desa": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/penjaga-gerbang/head.png",
+            "torso": "assets/skeleton_v4/penjaga-gerbang/torso.png",
+            "arm_l": "assets/skeleton_v4/penjaga-gerbang/arm_l.png",
+            "arm_r": "assets/skeleton_v4/penjaga-gerbang/arm_r.png",
+            "leg_l": "assets/skeleton_v4/penjaga-gerbang/leg_l.png",
+            "leg_r": "assets/skeleton_v4/penjaga-gerbang/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/penjaga-gerbang/full.png"
+        }
+      }
+    },
+    "wanita_desa": {
+      "default_skin": "desa",
+      "scale": 0.95,
+      "skins": {
+        "desa": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/wanita-desa/head.png",
+            "torso": "assets/skeleton_v4/wanita-desa/torso.png",
+            "arm_l": "assets/skeleton_v4/wanita-desa/arm_l.png",
+            "arm_r": "assets/skeleton_v4/wanita-desa/arm_r.png",
+            "leg_l": "assets/skeleton_v4/wanita-desa/leg_l.png",
+            "leg_r": "assets/skeleton_v4/wanita-desa/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/wanita-desa/full.png"
+        }
+      }
+    },
+    "anak_desa": {
+      "default_skin": "desa",
+      "scale": 0.65,
+      "skins": {
+        "desa": {
+          "status": "ready",
+          "parts": {
+            "head": "assets/skeleton_v4/anak-desa/head.png",
+            "torso": "assets/skeleton_v4/anak-desa/torso.png",
+            "arm_l": "assets/skeleton_v4/anak-desa/arm_l.png",
+            "arm_r": "assets/skeleton_v4/anak-desa/arm_r.png",
+            "leg_l": "assets/skeleton_v4/anak-desa/leg_l.png",
+            "leg_r": "assets/skeleton_v4/anak-desa/leg_r.png"
+          },
+          "full_ref": "assets/skeleton_v4/anak-desa/full.png"
+        }
+      }
+    }
+  }
+}

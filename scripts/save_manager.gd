@@ -6,9 +6,12 @@ extends RefCounted
 ## anti-reroll, antrean draft susulan, pity, pengisi, cap EXP per stage.
 ## Migrasi v0.6.0 -> v0.7.0 idempoten: skill lama menjadi node gratis,
 ## level tidak pernah turun, selisih level menjadi draft susulan.
+## v0.13.3 (save_version 8): rating bintang 0..3 -> 0..5 ala kurir.
+## Migrasi sekali: 1->2, 2->3, 3->5 (maks lama = sempurna tetap
+## sempurna; title unlock gte 1 tidak berubah, progres tidak turun).
 
 const DEFAULT_PATH := "user://save.json"
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 
 
 static func _new_seed() -> int:
@@ -23,7 +26,7 @@ static func default_data() -> Dictionary:
 		"coins": 0,
 		"xp": 0,
 		"unlocked_stage": 1,
-		"stars": {},  # "1" -> 0..3
+		"stars": {},  # "1" -> 0..5 (rating kurir)
 		"upgrades": {"tas": 0, "sepatu": 0, "jubah": 0},
 		"muted": false,
 		"settings": {"music_on": true, "music_vol": 0.8, "sfx_on": true,
@@ -48,6 +51,7 @@ static func default_data() -> Dictionary:
 		"stage_dodge_exp": {},
 		"run_seed": _new_seed(),
 		"migration_toast": "",
+		"active_skin": "canon",  # skin MC terpilih (data/skins.json)
 	}
 
 
@@ -62,8 +66,8 @@ static func _old_level_from_xp(xp: int) -> int:
 
 
 static func migrate_v6_to_v7(data: Dictionary) -> Dictionary:
-	# Idempoten: save yang sudah versi 7 dikembalikan apa adanya.
-	if int(data.get("save_version", 0)) >= SAVE_VERSION:
+	# Idempoten: save yang sudah versi 7+ dikembalikan apa adanya.
+	if int(data.get("save_version", 0)) >= 7:
 		return data
 	var xp := maxi(int(data.get("xp", 0)), 0)
 	var old_level := _old_level_from_xp(xp)
@@ -105,6 +109,18 @@ static func migrate_v6_to_v7(data: Dictionary) -> Dictionary:
 	return data
 
 
+static func migrate_stars_to_5(data: Dictionary) -> Dictionary:
+	# Skala bintang lama 0..3 -> rating kurir 0..5, sekali saja
+	# (dipanggil load_data hanya untuk save_version < 8).
+	var stars: Dictionary = data.get("stars", {}) \
+		if data.get("stars", {}) is Dictionary else {}
+	var scale := {0: 0, 1: 2, 2: 3, 3: 5}
+	for k in stars.keys():
+		stars[k] = int(scale.get(clampi(int(stars[k]), 0, 3), 0))
+	data["stars"] = stars
+	return data
+
+
 static func _normalize(data: Dictionary) -> Dictionary:
 	data["coins"] = maxi(int(data.get("coins", 0)), 0)
 	data["xp"] = maxi(int(data.get("xp", 0)), 0)
@@ -140,7 +156,7 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	var stars: Dictionary = data.get("stars", {}) \
 		if data.get("stars", {}) is Dictionary else {}
 	for k in stars.keys():
-		stars[k] = clampi(int(stars[k]), 0, 3)
+		stars[k] = clampi(int(stars[k]), 0, 5)
 	data["stars"] = stars
 	var taught: Dictionary = data.get("skill_taught", {}) \
 		if data.get("skill_taught", {}) is Dictionary else {}
@@ -182,6 +198,9 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	if int(data.get("run_seed", 0)) == 0:
 		data["run_seed"] = _new_seed()
 	data["migration_toast"] = str(data.get("migration_toast", ""))
+	# Skin MC: id tak dikenal (save lama/edit) kembali ke canon.
+	data["active_skin"] = MetaData.valid_skin_id(
+		str(data.get("active_skin", "canon")))
 	var st: Dictionary = data.get("settings", {}) \
 		if data.get("settings", {}) is Dictionary else {}
 	st["music_on"] = bool(st.get("music_on", true))
@@ -229,6 +248,8 @@ static func load_data(path: String = DEFAULT_PATH) -> Dictionary:
 			if not parsed.has("run_seed"):
 				data["run_seed"] = 0
 			data = migrate_v6_to_v7(data)
+			if int(parsed.get("save_version", 0)) < 8:
+				data = migrate_stars_to_5(data)
 	return _normalize(data)
 
 

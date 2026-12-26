@@ -182,6 +182,19 @@ var safe_l := 0.0
 var safe_t := 0.0
 var safe_r := 0.0
 var safe_b := 0.0
+# Margin mentah dari tepi fisik viewport (sebelum dikurangi strip
+# pemusatan view_offset): dipakai anchor tepi agar HUD/dialog/tombol
+# bawah menempel tepi aman nyata di rasio tinggi, bukan melayang.
+var safe_raw_l := 0.0
+var safe_raw_t := 0.0
+var safe_raw_r := 0.0
+var safe_raw_b := 0.0
+# Mode anchor sesaat saat membangun grup UI tepi: _place menggeser
+# rect sebesar ui_anchor_shift_y tanpa kompresi safe-area (anchor
+# sudah memperhitungkan margin mentah, kompresi akan dobel).
+var ui_anchored := false
+var ui_anchor_shift_y := 0.0
+var how_page := 0  # kartu Cara Main aktif (geser/ketuk panah)
 var audio_players: Array[AudioStreamPlayer] = []
 var engine_player: AudioStreamPlayer
 var music_players: Array[AudioStreamPlayer] = []
@@ -203,6 +216,9 @@ var textures_ending := {}  # v0.11 gunung/pasukan/portal detail
 var textures_intro := {}  # v0.12 bg panel + portrait intro
 var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
+var textures_result := {}  # v0.13.3 adegan serah terima + paket state
+var result_anchors := {}  # anchor overlay paket dari manifest result_v14
+var textures_cg := {}  # v0.13.3 CG cutscene intro full-bleed
 var chibi_used := {}  # Rect2 konten alpha per kind (skala+anchor)
 var demon_nodes: Array = []  # sprite pasukan iblis latar boss
 var part_meta := {}  # pivot/origin/center per rig dari parts.json
@@ -529,7 +545,7 @@ func _ready() -> void:
 		data["coins"] = 145
 		data["xp"] = 210
 		data["unlocked_stage"] = 7
-		data["stars"] = {"1": 3, "2": 2, "3": 2, "4": 3, "5": 2, "6": 1}
+		data["stars"] = {"1": 5, "2": 3, "3": 4, "4": 5, "5": 3, "6": 2}
 		data["isekai_started"] = true
 		data["nodes_owned"] = ["dash_porter", "insting_kurir"]
 		data["run_seed"] = 1234567
@@ -655,6 +671,45 @@ func _load_assets() -> void:
 		var op := "res://assets/ui_objective/%s.png" % n
 		if ResourceLoader.exists(op):
 			textures_objective[n] = load(op)
+	# Adegan hasil v14: serah terima di depan rumah/guild + overlay
+	# paket transparan per pita bintang (anchor di manifest.json).
+	for n in ["adegan-bapak", "adegan-ibu", "adegan-isekai-party",
+			"paket-rusak", "paket-agak-rusak", "paket-mulus"]:
+		var rp := "res://assets/result_v14/%s.png" % n
+		if ResourceLoader.exists(rp):
+			textures_result[n] = load(rp)
+	if FileAccess.file_exists("res://assets/result_v14/manifest.json"):
+		var mj: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+			"res://assets/result_v14/manifest.json"))
+		if mj is Dictionary and mj.get("anchors", {}) is Dictionary:
+			result_anchors = mj["anchors"]
+	# CG cutscene intro v14 (35 panel full-bleed 720x1280; bangun/gerbang
+	# versi kolor, CG hoodie lama tidak dimuat/diekspor).
+	for n in ["cg-ch1-1-cek-label", "cg-ch1-2-serah-paket",
+			"cg-ch1-3-motor-gang", "cg-ch1-4-rute-panjang",
+			"cg-ch2-1-warung-tv", "cg-ch2-2-bisik-pengunjung",
+			"cg-ch2-3-heri-menatap-tv", "cg-ch2-4-teh-ibu-warung",
+			"cg-ch3-1-keponakan-menyambut", "cg-ch3-2-makan-keluarga",
+			"cg-ch3-3-kakak-mengingatkan", "cg-ch3-4-sofa-keluarga",
+			"cg-ch4-1-kulkas-tengah-malam", "cg-ch4-2-scroll-berita",
+			"cg-ch4-3-mengetik-sindiran", "cg-ch4-4-menguap-tidur",
+			"cg-ch5-1-gerobak-asing", "cg-ch5-2-pedagang-bertanya",
+			"cg-ch5-3-heri-curiga", "cg-ch5-4-menoleh-pulang",
+			"cg-ch6-1-titik-merah-dada", "cg-ch6-2-laser-mainan",
+			"cg-ch6-3-pertanyaan-anak", "cg-ch6-4-rasa-aman-palsu",
+			"cg-ch7-1-laser-jendela-malam", "cg-ch7-2-laser-jidat-closeup",
+			"cg-ch7-3-burung-beterbangan",
+			"cg-isekai-kolor-1-bangun-hutan",
+			"cg-isekai-kolor-2-papan-status-lv0",
+			"cg-isekai-kolor-3-asap-desa-kejauhan",
+			"cg-isekai-kolor-4-lari-ke-asap",
+			"cg-gerbang-kolor-1-dicegat-penjaga",
+			"cg-gerbang-kolor-2-selendang-wanita-desa",
+			"cg-gerbang-kolor-3-reveal-pakaian-porter",
+			"cg-gerbang-kolor-4-paket-pertama"]:
+		var cgp := "res://assets/cutscene_cg_v14/%s.png" % n
+		if ResourceLoader.exists(cgp):
+			textures_cg[n] = load(cgp)
 	# Part skeleton v8: metadata pivot + tekstur part per rig.
 	if FileAccess.file_exists("res://assets/parts_v8/parts.json"):
 		var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string(
@@ -901,19 +956,25 @@ func safe_margins() -> Vector4:
 	# Android fullscreen: posisi jendela (0,0), margin notch/gesture nyata.
 	var sx := view_size.x / float(win.x)
 	var sy := view_size.y / float(win.y)
-	var m := Vector4(
-		clampf(float(safe.position.x - win_pos.x) * sx, 0.0, 64.0),
-		clampf(float(safe.position.y - win_pos.y) * sy, 0.0, 96.0),
-		clampf(float(win_pos.x + win.x - safe.position.x - safe.size.x) * sx, 0.0, 64.0),
-		clampf(float(win_pos.y + win.y - safe.position.y - safe.size.y) * sy, 0.0, 96.0))
+	# Cap mentah 160 (bukan 96): notch+status bar HP 16:9 bisa
+	# melewati 96px desain; cap hanya menolak nilai mustahil.
+	var raw := Vector4(
+		clampf(float(safe.position.x - win_pos.x) * sx, 0.0, 96.0),
+		clampf(float(safe.position.y - win_pos.y) * sy, 0.0, 160.0),
+		clampf(float(win_pos.x + win.x - safe.position.x - safe.size.x) * sx, 0.0, 96.0),
+		clampf(float(win_pos.y + win.y - safe.position.y - safe.size.y) * sy, 0.0, 160.0))
+	safe_raw_l = raw.x
+	safe_raw_t = raw.y
+	safe_raw_r = raw.z
+	safe_raw_b = raw.w
 	# Strip ekstra hasil pemusatan area desain sudah memberi jarak dari
 	# tepi fisik; margin yang masih dibutuhkan tinggal sisanya, supaya
 	# HUD tidak terkompresi dua kali di HP 20:9 (offset 160 > notch).
-	m.x = clampf(m.x - view_offset.x, 0.0, 64.0)
-	m.y = clampf(m.y - view_offset.y, 0.0, 96.0)
-	m.z = clampf(m.z - view_offset.x, 0.0, 64.0)
-	m.w = clampf(m.w - view_offset.y, 0.0, 96.0)
-	return m
+	return Vector4(
+		clampf(raw.x - view_offset.x, 0.0, 96.0),
+		clampf(raw.y - view_offset.y, 0.0, 160.0),
+		clampf(raw.z - view_offset.x, 0.0, 96.0),
+		clampf(raw.w - view_offset.y, 0.0, 160.0))
 
 
 func _refresh_safe_area() -> void:
@@ -936,9 +997,93 @@ func _safe_map_rect(rect: Rect2) -> Rect2:
 
 
 func _place(ctrl: Control, rect: Rect2) -> void:
+	ctrl.custom_minimum_size = Vector2.ZERO
+	if ui_anchored:
+		# Grup anchor tepi: geser utuh ke tepi viewport aman, ukuran
+		# desain dipertahankan (tanpa kompresi safe-area dobel).
+		ctrl.position = rect.position + Vector2(0.0, ui_anchor_shift_y)
+		ctrl.size = rect.size
+		return
 	var r := _safe_map_rect(rect)
 	ctrl.position = r.position
 	ctrl.size = r.size
+
+
+# --- anchor tepi viewport aman (v0.13.3) ---
+# Elemen didesain di koordinat 720x1280; di viewport lebih tinggi
+# strip ekstra view_offset.y membuat elemen tepi melayang. Grup atas
+# digeser -offset+margin mentah (menempel tepi atas aman), grup
+# bawah +offset-margin mentah. Di 16:9 tanpa notch geseran 0 =
+# layout lama persis. Pemakaian: _anchor_begin(shift) ... bangun
+# grup ... _anchor_end(). Sprite2D/Polygon2D di grup yang sama
+# harus menambah shift manual (bukan Control, tidak lewat _place).
+func anchor_top_shift() -> float:
+	return -view_offset.y + safe_raw_t
+
+
+func anchor_bottom_shift() -> float:
+	return view_offset.y - safe_raw_b
+
+
+func anchor_mid_shift(frac: float) -> float:
+	# Distribusi vertikal parsial: frac -1 = tepi atas, +1 = bawah,
+	# 0 = tetap terpusat desain. Untuk grup tengah layar konten.
+	return view_offset.y * clampf(frac, -1.0, 1.0)
+
+
+func anchor_dist_shift(center_y: float) -> float:
+	# Distribusi proporsional posisi desain: elemen atas naik ke
+	# tepi atas aman, elemen bawah turun ke tepi bawah aman, tengah
+	# tetap. Menghilangkan strip mati tanpa mengubah layout 16:9.
+	var frac := clampf(center_y / H * 2.0 - 1.0, -1.0, 1.0)
+	var shift := view_offset.y * frac
+	if center_y < 220.0:
+		shift += safe_raw_t
+	elif center_y > H - 220.0:
+		shift -= safe_raw_b
+	return shift
+
+
+func _anchor_begin(shift: float) -> void:
+	ui_anchored = true
+	ui_anchor_shift_y = shift
+
+
+func _anchor_end() -> void:
+	ui_anchored = false
+	ui_anchor_shift_y = 0.0
+
+
+func _ui_font_scale() -> float:
+	# Font ikut skala kompresi safe-area: rect menyusut proporsional
+	# tetapi font lama tetap -> teks tembus panel di notch besar.
+	if ui_anchored:
+		return 1.0
+	var kx := (W - safe_l - safe_r) / W
+	var ky := (H - safe_t - safe_b) / H
+	return clampf(minf(kx, ky), 0.70, 1.0)
+
+
+func _fit_font_size(text: String, font_size: int, avail_w: float,
+		avail_h: float = 0.0) -> int:
+	# Fit-to-width: kecilkan font secukupnya agar baris terpanjang
+	# muat lebar tersedia (teks EN/nama panjang tidak tembus tombol).
+	# Teks yang memang dimaksudkan wrap (baris >> lebar) dibiarkan.
+	if text == "" or avail_w <= 0.0:
+		return font_size
+	var font := get_theme_default_font()
+	var widest := 0.0
+	for line in text.split("\n"):
+		widest = maxf(widest, font.get_string_size(line,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	if widest <= avail_w or widest > avail_w * 1.7:
+		return font_size
+	var fitted := int(floor(float(font_size) * avail_w / widest))
+	if avail_h > 0.0:
+		var lines := text.count("\n") + 1
+		fitted = mini(fitted,
+			int(floor(avail_h / (float(lines) * 1.25))))
+	return maxi(fitted, 12)
 
 
 # ------------------------------------------------------- rig animasi karakter
@@ -1186,6 +1331,26 @@ static func motor_pose_state(lean_v: float) -> String:
 	return "back"
 
 
+func heri_outfit() -> String:
+	# Kostum canon mengikuti cerita: kolor sopan sejak bangun isekai
+	# (stage lari 4) sampai diberi pakaian porter di gerbang desa;
+	# dunia nyata jaket kurir; sesudah gerbang pakaian porter.
+	if str(stage.get("world", "")) == "real":
+		return "bumi_kurir"
+	if int(stage.get("id", 0)) == 4 and not intro_done():
+		return "bumi_kolor"
+	return "porter_isekai"
+
+
+func _heri_frame_tex(frame_name: String) -> Texture2D:
+	# Frame Heri lewat slot skin outfit: override skin
+	# "outfit.<kostum>.<frame>" menang, fallback frame canon.
+	# Aset kolor belum ada -> canon porter (jujur, bukan tint palsu).
+	return MetaData.skin_texture(str(data.get("active_skin", "canon")),
+		"outfit.%s.%s" % [heri_outfit(), frame_name],
+		textures_canon.get(frame_name, null))
+
+
 func _pose_canon(rig: Dictionary, mode: String, phase: float,
 		lean_v: float, hit: float, burst: bool) -> void:
 	# Heri canon: run back-3/4 bob/lean/squash + pose dash/hit frame;
@@ -1252,15 +1417,15 @@ func _pose_canon(rig: Dictionary, mode: String, phase: float,
 			elif lean_v < -0.045:
 				side = -1
 		if hit > 0.25:
-			body.texture = textures_canon["heri_hit"]
+			body.texture = _heri_frame_tex("heri_hit")
 		elif burst:
-			body.texture = textures_canon["heri_dash"]
+			body.texture = _heri_frame_tex("heri_dash")
 		elif side != 0:
-			body.texture = textures_canon["heri_run_back"]
+			body.texture = _heri_frame_tex("heri_run_back")
 		else:
 			var straight_seq := [1, 2, 4, 5]
-			body.texture = textures_canon["heri_run_straight_%d" % \
-				straight_seq[int(floor(phase / (TAU / 4.0))) % 4]]
+			body.texture = _heri_frame_tex("heri_run_straight_%d" % \
+				straight_seq[int(floor(phase / (TAU / 4.0))) % 4])
 		body.flip_h = side < 0
 		rig["run_state"] = "hit" if hit > 0.25 else ("dash" if burst \
 			else ("right" if side > 0 else ("left" if side < 0 \
@@ -1274,7 +1439,7 @@ func _pose_canon(rig: Dictionary, mode: String, phase: float,
 	else:
 		var seq := [0, 1, 0, 2, 0, 4, 5, 0, 1, 0, 3, 0]
 		var idx := int(floor(t / 0.42)) % seq.size()
-		body.texture = textures_canon["heri_idle_isekai_%d" % seq[idx]]
+		body.texture = _heri_frame_tex("heri_idle_isekai_%d" % seq[idx])
 		var br := sin(t * 2.1)
 		root.position = base_pos + Vector2(0, br * 2.0)
 		root.rotation = sin(t * 1.05) * 0.010
@@ -1495,7 +1660,8 @@ func label(text: String, pos: Vector2, size: Vector2, font_size: int,
 	_place(l, Rect2(pos, size))
 	l.horizontal_alignment = align
 	l.vertical_alignment = valign
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size",
+		maxi(int(round(float(font_size) * _ui_font_scale())), 10))
 	if font_size >= 36 and font_serif:
 		l.add_theme_font_override("font", font_serif)
 		l.add_theme_color_override("font_outline_color",
@@ -1568,8 +1734,12 @@ func _corak_overlay(rect: Rect2, color: Color, parent: Control = null,
 		parent.add_child(t)
 		if tile_scale < 1.0:
 			# Tile diskala: ukuran node diperbesar kebalikannya agar
-			# hasil akhir persis mengisi inset 5px parent.
-			var inner := rect.size - Vector2(10, 10)
+			# hasil akhir persis mengisi inset 5px parent. Ukuran dari
+			# parent nyata (sudah safe-map/anchor), bukan rect desain:
+			# corak menu dulu meleset dari tombol saat safe-area aktif.
+			var base_size := parent.size if parent.size.x > 0.0 \
+				else rect.size
+			var inner := base_size - Vector2(10, 10)
 			t.position = Vector2(5, 5)
 			t.size = inner / tile_scale
 			t.scale = Vector2(tile_scale, tile_scale)
@@ -1729,7 +1899,8 @@ func pill_label(text: String, rect: Rect2, font_size: int,
 		# sehingga teks selalu di atas corak, bukan tertembus motif.
 		_corak_overlay(rect, Color(0.30, 0.16, 0.42), p, 1.0, true)
 	var l := label(text, rect.position + Vector2(16, 2),
-		rect.size - Vector2(32, 4), font_size, color, align)
+		rect.size - Vector2(32, 4),
+		_fit_font_size(text, font_size, rect.size.x - 36.0), color, align)
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 2)
@@ -1780,11 +1951,14 @@ func ui_v8_circle(tex_name: String, rect: Rect2,
 
 func _ornate_frame(rect: Rect2) -> void:
 	# Bingkai ornate tombol menu/peta (QC siklus 1: rounded-rect polos
-	# belum selevel tree/draft/HUD): rim emas gelap di luar, garis
-	# dalam emas tipis, berlian emas di 4 sudut. Semua mouse-ignore;
-	# digambar mengelilingi tombol tanpa mengubah rect sentuh/teks.
+	# belum selevel tree/draft/HUD): rim emas gelap, garis dalam emas
+	# tipis, berlian emas di 4 sudut. Semua mouse-ignore.
+	# v0.13.3: seluruh ornamen DI DALAM rect tombol. Dulu rim grow(3)
+	# + gem berpusat tepat di sudut (setengah diagonal 9,9px menjorok
+	# keluar) membuat gem antar-tombol rapat saling tumpang tindih
+	# dan gem kanan Pengaturan terbaca terpotong panel.
 	var rim := Panel.new()
-	_place(rim, rect.grow(3))
+	_place(rim, rect)
 	var rsb := StyleBoxFlat.new()
 	rsb.bg_color = Color(0, 0, 0, 0)
 	rsb.border_color = Color(0.45, 0.30, 0.10, 0.95)
@@ -1804,11 +1978,15 @@ func _ornate_frame(rect: Rect2) -> void:
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.z_index = 5
 	ui_layer.add_child(inner)
-	for corner in [rect.position, Vector2(rect.end.x, rect.position.y),
-			Vector2(rect.position.x, rect.end.y), rect.end]:
+	# Gem 12px diputar 45 derajat: setengah diagonal 8,5px; pusat
+	# inset 13px dari sudut -> tepi gem 4,5px di dalam rect.
+	for corner in [rect.position + Vector2(13, 13),
+			Vector2(rect.end.x - 13, rect.position.y + 13),
+			Vector2(rect.position.x + 13, rect.end.y - 13),
+			rect.end - Vector2(13, 13)]:
 		var gem := Panel.new()
-		_place(gem, Rect2(corner - Vector2(7, 7), Vector2(14, 14)))
-		gem.pivot_offset = Vector2(7, 7)
+		_place(gem, Rect2(corner - Vector2(6, 6), Vector2(12, 12)))
+		gem.pivot_offset = Vector2(6, 6)
 		gem.rotation = PI / 4.0
 		var gsb := StyleBoxFlat.new()
 		gsb.bg_color = Color(0.92, 0.72, 0.34)
@@ -1832,7 +2010,15 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 	b.text = text
 	_place(b, rect)
 	b.disabled = disabled
-	b.add_theme_font_size_override("font_size", font_size)
+	# Margin konten adaptif (v0.13.3): tetap 34 memotong teks tile
+	# sempit (tile peta 104px -> area teks 36px, "Kunci" tembus).
+	# 10% lebar, lantai 10, langit 34 untuk tombol lebar.
+	var margin_x := clampf(rect.size.x * 0.10, 10.0, 34.0)
+	var margin_y := clampf(rect.size.y * 0.14, 6.0, 10.0)
+	var fitted := _fit_font_size(text, font_size,
+		rect.size.x - margin_x * 2.0, rect.size.y - margin_y * 2.0)
+	b.add_theme_font_size_override("font_size",
+		maxi(int(round(float(fitted) * _ui_font_scale())), 10))
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 	b.add_theme_constant_override("shadow_offset_x", 1)
@@ -1856,10 +2042,10 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 			tsb.texture_margin_right = 48
 			tsb.texture_margin_top = 34
 			tsb.texture_margin_bottom = 34
-			tsb.content_margin_left = 34
-			tsb.content_margin_right = 34
-			tsb.content_margin_top = 10
-			tsb.content_margin_bottom = 10
+			tsb.content_margin_left = margin_x
+			tsb.content_margin_right = margin_x
+			tsb.content_margin_top = margin_y
+			tsb.content_margin_bottom = margin_y
 			if state == "disabled":
 				tsb.modulate_color = Color(0.55, 0.53, 0.58)
 			elif state == "hover":
@@ -1889,12 +2075,11 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 		sb.shadow_color = Color(0, 0, 0, 0.45)
 		sb.shadow_size = 7
 		sb.shadow_offset = Vector2(0, 3)
-		# Standar padding siklus 2: label tombol >=10px dari tepi tombol
-		# (margin konten 14/10; ukuran tombol & font diaudit terpisah).
-		sb.content_margin_left = 34
-		sb.content_margin_right = 34
-		sb.content_margin_top = 10
-		sb.content_margin_bottom = 10
+		# Padding adaptif di atas: label >=10px dari tepi tombol.
+		sb.content_margin_left = margin_x
+		sb.content_margin_right = margin_x
+		sb.content_margin_top = margin_y
+		sb.content_margin_bottom = margin_y
 		b.add_theme_stylebox_override(state, sb)
 	b.pressed.connect(func() -> void:
 		play_sound("click")
@@ -2001,7 +2186,9 @@ func menu_grid_button(text: String, col: int, row: int, cb: Callable,
 		if sb:
 			sb.content_margin_top = 4
 			sb.content_margin_bottom = 4
-	b.size = rect.size
+	# Tanpa b.size = rect.size (bypass safe-area lama): _place sudah
+	# menolkan custom_minimum_size, jadi min-size teks dua baris
+	# tidak lagi membesarkan sel melewati rect grid.
 	_corak_overlay(rect, color, b, 1.0, true)
 	# Teks tombol asli disembunyikan (tetap ada untuk aksesibilitas/
 	# smoke) dan digambar ulang sebagai label di ATAS corak, agar
@@ -2011,8 +2198,9 @@ func menu_grid_button(text: String, col: int, row: int, cb: Callable,
 		b.add_theme_color_override(state, Color(1, 1, 1, 0))
 	# Label sibling di ui_layer (bukan anak tombol: min-size label
 	# dua baris sempat membesarkan sel Daily 72->74px).
-	var l := label(text, rect.position + Vector2(34, 10),
-		rect.size - Vector2(68, 20), font_size,
+	var l := label(text, rect.position + Vector2(20, 10),
+		rect.size - Vector2(40, 20),
+		_fit_font_size(text, font_size, rect.size.x - 44.0),
 		Color(0.85, 0.85, 0.85) if disabled else Color.WHITE)
 	l.name = "corak_label"
 	l.set_meta("corak_label", true)
@@ -2097,6 +2285,9 @@ func show_menu() -> void:
 	queue_redraw()
 	var unlocked := int(data.get("unlocked_stage", 1))
 	var isekai := bool(data.get("isekai_started", false))
+	# Anchor distribusi v0.13.3: judul ke tepi atas aman, grid/footer
+	# ke tepi bawah aman di rasio tinggi; 16:9 identik layout lama.
+	_anchor_begin(anchor_dist_shift(140.0))
 	# Shadow judul: langit menu_bg terang, teks krem butuh kontras.
 	for spec in [["HERI PORTER", Vector2(20, 64), Vector2(680, 84), 54, C_CREAM],
 			[L("game.subtitle"), Vector2(40, 146), Vector2(640, 64), 52,
@@ -2121,15 +2312,18 @@ func show_menu() -> void:
 		# meta: nama bisa ter-rename bila pill menu sebelumnya
 		# belum ter-free (queue_free), seperti badge draft.
 		title_pill.set_meta("heri_title", true)
+	_anchor_end()
 	# Pill tagline dihapus atas permintaan pengguna 2026-12-26;
 	# judul turun sedikit + Heri naik & membesar mengisi ruangnya.
 	idle_rigs.append(make_rig("heri_porter" if isekai else "heri_motor",
-		Vector2(360, 402), 1.28, true))
+		Vector2(360, 402 + anchor_dist_shift(402.0)), 1.28, true))
+	_anchor_begin(anchor_dist_shift(640.0))
 	panel(Rect2(124, 606, 472, 70), C_PAPER, 32, 1.5, true, true)
 	var lv_text := L("menu.level", {"level": level()}) if isekai else L("menu.role_courier")
 	# label inset 24px dari tepi pill (sebelumnya teks ~12px dari border)
 	label(L("menu.stats", {"coins": int(data.get("coins", 0)), "level_label": lv_text, "stage": unlocked}),
 		Vector2(148, 606), Vector2(424, 70), 29)
+	_anchor_end()
 	var next_id := mini(unlocked, 20)
 	var next_stage := GameData.stage_by_id(next_id)
 	var play_text := L("menu.play", {"stage": next_id})
@@ -2137,9 +2331,12 @@ func show_menu() -> void:
 		play_text = L("menu.play_again")
 	elif not intro_done() and intro_progress() > 0:
 		play_text = L("menu.continue_story")
+	_anchor_begin(anchor_dist_shift(770.0))
 	button(play_text, Rect2(110, 706, 500, 92),
 		func() -> void: _play_pressed(next_id), MetaData.palette_color("accent", C_RED), 38)
 	pill_label(L("stage.%d.title" % next_id), Rect2(110, 802, 500, 42), 26)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(1020.0))
 	# Semua sel grid: ukuran persis sama (menu_grid_rect) + gaya sama.
 	# Font satu baris seragam 24; jumlah draft menunggu tampil sebagai
 	# badge lingkaran sudut (count_badge), bukan sufiks "(1)" di teks.
@@ -2167,8 +2364,11 @@ func show_menu() -> void:
 		settings_return = "menu"
 		reset_armed = false
 		show_settings(), Color(0.35, 0.33, 0.32))
-	pill_label(L("menu.footer", {"version": "0.13.2"}),
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
+	pill_label(L("menu.footer", {"version": "0.13.3"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
+	_anchor_end()
 
 
 func _setting_row(y: float, text: String, value: String,
@@ -2199,7 +2399,12 @@ func show_settings() -> void:
 				children[i].queue_free()
 			pause_child_start = ui_layer.get_child_count()
 	queue_redraw()
-	panel(Rect2(52, 92, 616, 1096), C_PAPER)
+	# Panel memanjang ke tepi aman atas+bawah di rasio tinggi
+	# (anchor top + tinggi += 2*offset); pitch baris ikut membesar
+	# agar tidak ada ruang kosong 116px di dasar panel (audit S3).
+	var extra := view_offset.y * 2.0
+	_anchor_begin(anchor_top_shift())
+	panel(Rect2(52, 92, 616, 1096 + extra), C_PAPER)
 	label(L("settings.title"), Vector2(76, 104), Vector2(568, 56), 42,
 		MetaData.palette_color("accent_dark", C_RED_D))
 	var onoff := func(v: bool) -> String:
@@ -2263,11 +2468,14 @@ func show_settings() -> void:
 				"natal" if str(cfg().get("theme", "medieval")) == "medieval"
 				else "medieval")
 			show_settings()])
+	# Pitch sehat 68 di 16:9 (tombol 54 + celah 14; dulu 60 dan
+	# panel menyisakan 116px kosong), membesar mengikuti extra.
+	var pitch := 68.0 + extra / 12.0
 	for row in rows:
 		_setting_row(y, row[0], row[1], row[2])
-		y += 60
+		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.2"}),
+	label(L("settings.about", {"version": "0.13.3"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -2303,18 +2511,21 @@ func show_settings() -> void:
 			show_pause()
 		else:
 			show_menu(), C_BROWN, 28)
+	_anchor_end()
 
 
 func show_map() -> void:
 	screen = "map"
 	clear_screen()
 	queue_redraw()
+	_anchor_begin(anchor_top_shift())
 	var map_title := label("PETA PERJALANAN HERI", Vector2(20, 36),
 		Vector2(680, 56), 38, C_CREAM)
 	map_title.add_theme_color_override("font_shadow_color",
 		Color(0.10, 0.16, 0.28, 0.85))
 	map_title.add_theme_constant_override("shadow_offset_x", 2)
 	map_title.add_theme_constant_override("shadow_offset_y", 3)
+	_anchor_end()
 	var unlocked := int(data.get("unlocked_stage", 1))
 	var stars: Dictionary = data.get("stars", {})
 	var sections := [
@@ -2322,45 +2533,73 @@ func show_map() -> void:
 		["ISEKAI — Mulai dari Lv.0", 4, 19, Color(0.06, 0.34, 0.36)],
 		["ISTANA RAJA IBLIS", 20, 20, Color(0.30, 0.17, 0.48)],
 	]
-	var y := 112.0
+	# Geometri v0.13.3: tile 104x88 pitch 118x98, seksi rapat agar
+	# tile boss (berakhir y828) tidak menimpa tombol Skill Tree
+	# (dulu tile boss 794..888 vs tombol y886). Baris tak penuh
+	# (Tutorial 3, Stage 19, Stage 20) dipusatkan, tidak berat kiri.
+	# Extra tinggi didistribusikan antar-seksi via anchor_dist_shift.
+	var y := 104.0
 	for sec in sections:
-		# pill alas agar label seksi terbaca di latar peta yang
-		# diterangkan; lebar mengikuti panjang teks seksi
+		_anchor_begin(anchor_dist_shift(y))
 		var pill_w := 44.0 + float(str(sec[0]).length()) * 15.5
 		pill_label(sec[0], Rect2(40, y - 2, pill_w, 44), 28, C_CREAM,
 			HORIZONTAL_ALIGNMENT_LEFT)
-		y += 46
-		var x := 48.0
-		for id in range(int(sec[1]), int(sec[2]) + 1):
-			if x > 600:
-				x = 48.0
-				y += 104
-			var st := int(stars.get(str(id), 0))
-			var star_text := "★".repeat(st) + "☆".repeat(3 - st) if st > 0 else ""
-			var txt := "%d\n%s" % [id, star_text] if id <= unlocked else "Kunci\n%d" % id
-			var sid := id
-			# font 27: "Kunci"/★★★ ~73px di tombol 104 -> pad >=15px;
-			# plain: tekstur btn_primary mencoret angka stage (QC s1),
-			# corak sangat tipis + bingkai ornate sudut tetap ada
-			var tile_btn := button(txt, Rect2(x, y, 104, 94),
-				func() -> void: start_stage(sid), sec[3], 27,
-				id > unlocked, true, true)
-			_corak_overlay(Rect2(x, y, 104, 94), sec[3], tile_btn, 0.50)
-			x += 118
-		y += 116
-	button("Skill Tree", Rect2(52, 886, 300, 58),
+		y += 42.0
+		var ids: Array = range(int(sec[1]), int(sec[2]) + 1)
+		var row_start := 0
+		while row_start < ids.size():
+			var row_ids: Array = ids.slice(row_start,
+				mini(row_start + 5, ids.size()))
+			var row_w := float(row_ids.size()) * 118.0 - 14.0
+			var x := (W - row_w) / 2.0
+			for id in row_ids:
+				var st := clampi(int(stars.get(str(id), 0)), 0, MAX_STARS)
+				var sid := int(id)
+				if sid <= unlocked:
+					var tile_btn := button(str(sid),
+						Rect2(x, y, 104, 88),
+						func() -> void: start_stage(sid), sec[3], 30,
+						false, true, true)
+					_corak_overlay(Rect2(x, y, 104, 88), sec[3],
+						tile_btn, 0.50)
+					if st > 0:
+						# Rating kurir 5 bintang di dasar tile.
+						var sl := label("★".repeat(st)
+							+ "☆".repeat(MAX_STARS - st),
+							Vector2(x + 4, y + 52), Vector2(96, 30),
+							17, Color(1.0, 0.82, 0.32))
+						sl.autowrap_mode = TextServer.AUTOWRAP_OFF
+						sl.add_theme_color_override(
+							"font_shadow_color", Color(0, 0, 0, 0.6))
+						sl.add_theme_constant_override(
+							"shadow_offset_x", 1)
+						sl.add_theme_constant_override(
+							"shadow_offset_y", 1)
+				else:
+					var lock_btn := button("Kunci\n%d" % sid,
+						Rect2(x, y, 104, 88),
+						func() -> void: start_stage(sid), sec[3], 24,
+						true, true, true)
+					_corak_overlay(Rect2(x, y, 104, 88), sec[3],
+						lock_btn, 0.50)
+				x += 118.0
+			row_start += 5
+			y += 98.0
+		y += 10.0
+		_anchor_end()
+	_anchor_begin(anchor_dist_shift(980.0))
+	button("Skill Tree", Rect2(52, 846, 300, 58),
 		func() -> void: show_skill_tree("map"), C_PURPLE, 27)
 	var pending_map := int(data.get("pending_levelups", 0))
-	button(L("menu.choose_skill"), Rect2(368, 886, 300, 58),
+	button(L("menu.choose_skill"), Rect2(368, 846, 300, 58),
 		func() -> void: show_draft("map"), C_GOLD, 27, pending_map <= 0)
-	count_badge(Rect2(368, 886, 300, 58), pending_map)
+	count_badge(Rect2(368, 846, 300, 58), pending_map)
 	var next_stage := GameData.stage_by_id(mini(unlocked, 20))
-	# panel Berikutnya: label inset 28 horiz, detail muat dgn pad >=12
-	panel(Rect2(52, 956, 616, 192), Color(0.08, 0.07, 0.1, 0.85))
+	panel(Rect2(52, 920, 616, 192), Color(0.08, 0.07, 0.1, 0.85))
 	label("Berikutnya: Stage %d" % mini(unlocked, 20),
-		Vector2(80, 966), Vector2(560, 36), 27, C_CREAM)
+		Vector2(80, 930), Vector2(560, 36), 27, C_CREAM)
 	label(str(next_stage["title"]),
-		Vector2(80, 1002), Vector2(560, 36), 27, Color(1, 0.88, 0.55))
+		Vector2(80, 966), Vector2(560, 36), 27, Color(1, 0.88, 0.55))
 	var route := GameData.route_text(next_stage)
 	var detail := (route + "\n" if route != "" else "") \
 		+ star_requirement_text(next_stage)
@@ -2370,14 +2609,17 @@ func show_map() -> void:
 		detail = "Paket %d kg > kapasitas %d kg — upgrade Tas Porter!\n%s" % [
 			int(next_stage["weight"]), capacity(), detail]
 		detail_color = Color(1, 0.75, 0.4)
-	label(detail, Vector2(80, 1040), Vector2(560, 96), 20, detail_color)
+	label(detail, Vector2(80, 1000), Vector2(560, 104), 19, detail_color)
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
 	button("← Kembali", Rect2(210, 1160, 300, 72), show_menu, C_RED, 32)
+	_anchor_end()
 
 
 func star_requirement_text(st: Dictionary) -> String:
 	if str(st.get("world", "")) == "boss":
-		return "Bintang-3: sisa HP Heri ≥70%. Bintang-2: sisa HP ≥40%."
-	var base := "Bintang-3: kondisi ≥80% dan sisa waktu ≥5 detik."
+		return "Rating 5★: sisa HP Heri ≥90%. 4★: ≥70%. 3★: ≥50%."
+	var base := "5★ kondisi ≥95% + sisa ≥10 dtk • 4★ ≥80% + ≥5 dtk"
 	match arena_boss_for_stage(int(st.get("id", 0))):
 		"slime":
 			base += "\nBos kecil di ujung: Slime Besar, hindari lompatannya."
@@ -2388,69 +2630,161 @@ func star_requirement_text(st: Dictionary) -> String:
 	return base
 
 
-func show_how() -> void:
+# Cara Main v0.13.3: 5 kartu geser catchy (ikon + ilustrasi kecil +
+# 1 kalimat), bukan dinding teks. Tanpa petunjuk keyboard A/D di HP.
+const HOW_CARDS := [
+	{"title": "ANTAR PAKETNYA", "color": Color(0.06, 0.34, 0.36),
+		"body": "Antar paket antar desa sebelum waktu habis. Geser atau ketuk kiri-kanan layar untuk pindah lajur."},
+	{"title": "EXP DARI MENGHINDAR", "color": Color(0.30, 0.17, 0.48),
+		"body": "Heri tidak menyerang — ia menghindar. Mengelak +4, nyaris +7, nyaris sempurna +12 EXP!"},
+	{"title": "SKILL KABUR PORTER", "color": Color(0.48, 0.29, 0.10),
+		"body": "Dash, Teleportasi, Perisai, dan Pengalih: semua skill untuk kabur dan menyelamatkan paket."},
+	{"title": "NAIK LEVEL: PILIH 1 DARI 3", "color": Color(0.55, 0.38, 0.08),
+		"body": "Tiap naik level, pilih 1 dari 3 kartu skill dari node yang sudah terbuka di skill tree."},
+	{"title": "RATING 5★ & BOS", "color": Color(0.45, 0.16, 0.14),
+		"body": "Rating penerima 5★: kondisi ≥95% + sisa ≥10 detik. Bos cukup dihindari; di stage 20 bertahan sampai meter Dimensional penuh!"},
+]
+
+
+func show_how(page: int = -1) -> void:
 	screen = "how"
+	if page >= 0:
+		how_page = clampi(page, 0, HOW_CARDS.size() - 1)
 	clear_screen()
 	queue_redraw()
-	panel_wood(Rect2(36, 22, 648, 1124), 24)
-	panel(Rect2(48, 34, 624, 1100), C_PAPER)
-	label("CARA MAIN", Vector2(80, 44), Vector2(560, 54), 44, C_RED_D)  # amber gelap
-	# Blok teks dengan margin seragam 76..644 dan pemenggalan manual agar
-	# tidak ada baris menggantung / teks keluar panel.
-	var blocks := [
-		["TUJUAN & GERAK", "Antar paket antar desa lewat hutan sebelum
-waktu habis, kondisi setinggi mungkin.
-Geser/ketuk kiri-kanan: pindah lajur (← →/A/D)."],
-		["EXP DARI MENGHINDAR", "EXP utama dari menghindari musuh yang
-mengancam lajumu: mengelak +4, nyaris +7,
-nyaris sempurna +12 (slow-mo!), dash/
-teleport menembus musuh +10 x jenjang musuh."],
-		["NAIK LEVEL: PILIH 1 DARI 3", "Tiap naik level pilih 1 dari 3 kartu skill
-dari node yang sudah terbuka di skill tree
-(Kabur Cepat / Licin / Porter Tangguh)."],
-		["SKILL KABUR PORTER", "Heri hanya skill kabur, tanpa serangan.
-Dash 35 stamina kebal sesaat; Teleportasi
-(evolusi Dash) blink lewati rintangan,
-40 stamina cooldown 4 dtk. Perisai 40,
-Pengalih 25. Awas sapuan tombak pengawal!"],
-		["PAKET, EVENT & BINTANG", "Rapuh: tabrakan 2x lebih merusak. COD:
-kumpulkan 3 koin. Hujan licin, pin bergeser,
-pos bendera +3 dtk, gerbang lajur ditandai.
-Bintang-3: kondisi ≥80% + sisa waktu ≥5 dtk."],
-		["BOS 5 / 10 / 15 / 20", "Stage 5 & 15 bos kecil: hindari/dash
-serangannya, tidak perlu teleport.
-Stage 10 Golem menghadang 3 lajur:
-hindari batu, blink melewatinya 3x.
-Stage 20 bertahan sampai meter
-Dimensional Teleport penuh!"],
-	]
-	# ritme heading 28 + baris 31 + jeda 4 (fs21); blok sapuan tombak
-	# v0.8 muat panel dengan tips >=20px dari border bawah.
-	var y := 90.0
-	for block in blocks:
-		label(block[0], Vector2(80, y), Vector2(560, 28), 23, C_TEAL_D,
-			HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
-		y += 28.0
-		var lines := str(block[1]).count("\n") + 1
-		label(block[1], Vector2(80, y), Vector2(560, lines * 31), 21, C_INK,
-			HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
-		y += lines * 31.0 + 6.0
-	label("Tips: upgrade Tas Porter sebelum paket berat.",
-		Vector2(80, y + 4.0), Vector2(560, 34), 22, C_BROWN)
-	button("← Kembali", Rect2(210, 1152, 300, 76), show_menu, C_RED, 32)
+	var card: Dictionary = HOW_CARDS[how_page]
+	var accent: Color = card["color"]
+	_anchor_begin(anchor_top_shift())
+	label("CARA MAIN", Vector2(80, 44), Vector2(560, 60), 46, C_CREAM)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(620.0))
+	# Kartu besar tengah: panel kayu + kertas + pita judul cabang.
+	panel_wood(Rect2(52, 150, 616, 780), 28)
+	panel(Rect2(64, 162, 592, 756), C_PAPER)
+	panel(Rect2(64, 162, 592, 108), accent, 24, 1.0, true, true)
+	label(str(card["title"]), Vector2(88, 186), Vector2(544, 60), 34,
+		C_CREAM)
+	# Ilustrasi kecil per kartu dari aset existing.
+	var illus_rect := Rect2(170, 300, 380, 360)
+	match how_page:
+		0:
+			if textures_canon.has("heri_idle_isekai_0"):
+				var t0 := TextureRect.new()
+				t0.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				t0.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				t0.custom_minimum_size = Vector2.ZERO
+				t0.texture = textures_canon["heri_idle_isekai_0"]
+				_place(t0, illus_rect)
+				t0.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				ui_layer.add_child(t0)
+			if textures_objective.has("paket"):
+				ui_sprite_tex(textures_objective["paket"],
+					Vector2(520, 560), Vector2(120, 120))
+			if textures_objective.has("bendera"):
+				ui_sprite_tex(textures_objective["bendera"],
+					Vector2(200, 560), Vector2(120, 120))
+		1:
+			if textures_chibi.has("slime"):
+				ui_sprite_tex(textures_chibi["slime"],
+					Vector2(250, 480), Vector2(240, 240))
+			if textures_canon.has("heri_dash"):
+				ui_sprite_tex(textures_canon["heri_dash"],
+					Vector2(480, 470), Vector2(260, 260))
+			label("+12", Vector2(430, 320), Vector2(160, 60), 44,
+				Color(0.10, 0.55, 0.50))
+		2:
+			var icons := ["btn_dash_v11", "btn_teleport",
+				"btn_perisai", "btn_pengalih"]
+			var names := ["Dash", "Teleport", "Perisai", "Pengalih"]
+			for i in 4:
+				var cx := 150.0 + float(i) * 140.0
+				if textures_v8.has(icons[i]):
+					ui_v8_circle(icons[i],
+						Rect2(cx - 58, 380, 116, 116))
+				label(names[i], Vector2(cx - 66, 508),
+					Vector2(132, 34), 21, C_INK)
+			label("35 • 40 • 40 • 25 stamina",
+				Vector2(110, 580), Vector2(500, 40), 24, C_BROWN)
+		3:
+			for i in 3:
+				var cx2 := 190.0 + float(i) * 170.0
+				var lift := -26.0 if i == 1 else 0.0
+				panel(Rect2(cx2 - 74, 330 + lift, 148, 240),
+					Color(1.0, 0.82, 0.32) if i == 1 else accent, 18)
+				panel(Rect2(cx2 - 62, 342 + lift, 124, 216),
+					C_PAPER, 12)
+				label("★", Vector2(cx2 - 40, 400 + lift),
+					Vector2(80, 70), 52, Color(0.85, 0.62, 0.15))
+			label("Pilih 1", Vector2(260, 610), Vector2(200, 44), 28,
+				C_TEAL_D)
+		4:
+			for i in MAX_STARS:
+				_star_polygon(Vector2(196 + i * 82,
+					380 + ui_anchor_shift_y), 36.0,
+					Color(1.0, 0.80, 0.28))
+			if textures_result.has("paket-mulus"):
+				ui_sprite_tex(textures_result["paket-mulus"],
+					Vector2(360, 560), Vector2(220, 220))
+	# Satu kalimat penjelasan, besar dan terbaca.
+	label(str(card["body"]), Vector2(104, 700), Vector2(512, 150), 29,
+		C_INK, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP)
+	_anchor_end()
+	# Navigasi: panah + titik halaman, anchor tepi bawah aman.
+	_anchor_begin(anchor_bottom_shift())
+	button("‹", Rect2(64, 1020, 92, 92), func() -> void:
+		show_how(how_page - 1), accent, 44, how_page <= 0)
+	button("›", Rect2(564, 1020, 92, 92), func() -> void:
+		show_how(how_page + 1), accent, 44,
+		how_page >= HOW_CARDS.size() - 1)
+	label("‹", Vector2(64, 1032), Vector2(92, 68), 52,
+		Color(1, 1, 1, 0.35) if how_page <= 0 else C_CREAM)
+	label("›", Vector2(564, 1032), Vector2(92, 68), 52,
+		Color(1, 1, 1, 0.35) if how_page >= HOW_CARDS.size() - 1
+		else C_CREAM)
+	for i in HOW_CARDS.size():
+		var dot := Panel.new()
+		var d := 20.0 if i == how_page else 13.0
+		_place(dot, Rect2(360 + (float(i) - 2.0) * 44.0 - d / 2.0,
+			1066 - d / 2.0, d, d))
+		var dsb := StyleBoxFlat.new()
+		dsb.bg_color = Color(1.0, 0.82, 0.32) if i == how_page \
+			else Color(1, 1, 1, 0.45)
+		dsb.set_corner_radius_all(int(d / 2.0))
+		dot.add_theme_stylebox_override("panel", dsb)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(dot)
+	label("Geser untuk kartu berikutnya", Vector2(160, 1124),
+		Vector2(400, 34), 20, Color(1, 1, 1, 0.85))
+	button("← Kembali", Rect2(210, 1168, 300, 72), show_menu, C_RED, 32)
+	_anchor_end()
+
+
+func ui_sprite_tex(tex: Texture2D, center: Vector2, size: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2.ZERO
+	t.texture = tex
+	_place(t, Rect2(center - size / 2.0, size))
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(t)
+	return t
 
 
 func show_shop() -> void:
 	screen = "shop"
 	clear_screen()
 	queue_redraw()
+	_anchor_begin(anchor_top_shift())
 	label("UPGRADE PORTER", Vector2(20, 44), Vector2(680, 60), 40, C_CREAM)
 	label("Koin: %d    Lv.%d    Kapasitas: %d kg" % [int(data.get("coins", 0)), level(), capacity()],
 		Vector2(40, 108), Vector2(640, 44), 30, C_CREAM)
 	var icons := {"tas": "icon_bag", "sepatu": "icon_boot", "jubah": "icon_cloak"}
 	var icon_fallback := {"tas": "package_reguler", "sepatu": "boot", "jubah": "cloak"}
+	_anchor_end()
 	var y := 190.0
 	for key in ["tas", "sepatu", "jubah"]:
+		_anchor_begin(anchor_dist_shift(y + 108.0))
 		var info: Dictionary = GameData.UPGRADES[key]
 		var lv := upgrade_level(key)
 		panel(Rect2(52, y, 616, 216), C_PAPER)
@@ -2487,7 +2821,9 @@ func show_shop() -> void:
 						if hud_toast:
 							pass,
 				C_GREEN, 24, int(data.get("coins", 0)) < cost)
+		_anchor_end()
 		y += 244
+	_anchor_begin(anchor_dist_shift(1000.0))
 	hud_toast = label("", Vector2(64, 1084), Vector2(592, 48), 30, Color(1, 0.9, 0.6))
 	# panel info nyata mengisi ruang bawah (QC v0.9: kosong bawah shop)
 	panel(Rect2(52, 924, 616, 150), C_PAPER)
@@ -2497,7 +2833,10 @@ func show_shop() -> void:
 	label("Skill tree: %d/15 node dimiliki • 3 cabang\nPilih 1 dari 3 kartu tiap naik level" \
 			% nodes_owned().size(),
 			Vector2(76, 982), Vector2(568, 72), 23, C_BROWN)
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
 	button("← Kembali", Rect2(210, 1150, 300, 76), show_menu, C_RED, 32)
+	_anchor_end()
 
 
 func buy_upgrade(key: String) -> bool:
@@ -2725,6 +3064,10 @@ func _build_hud() -> void:
 	# HUD poin 4+5 Amani (v0.13.1), panel tetap 688x150: judul+koin /
 	# baris objektif tujuan / Kondisi+Stamina bar 20px+persen /
 	# track progres paket->bendera; EXP strip tipis 6px di dasar.
+	# v0.13.3: panel HUD anchor tepi atas aman (tidak melayang di
+	# rasio tinggi), toast anchor bawah, tombol skill distribusi
+	# bawah parsial (jarak jempol tidak berubah drastis).
+	_anchor_begin(anchor_top_shift())
 	panel_wood(Rect2(16, 14, 688, 150), 20)
 	hud_top = label("", Vector2(36, 18), Vector2(424, 36), 26, C_CREAM,
 		HORIZONTAL_ALIGNMENT_LEFT)
@@ -2838,12 +3181,16 @@ func _build_hud() -> void:
 		ui_layer.add_child(boss_bar_fg)
 		boss_bar_label = label("0%", Vector2(596, 179), Vector2(92, 32), 20,
 			Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_anchor_end()
 	# toast bawah: panel 1112..1224, label inset 24 horiz / 12 vert
+	_anchor_begin(anchor_bottom_shift())
 	hud_toast_bg = panel(Rect2(24, 1112, 672, 112), Color(0.08, 0.07, 0.09, 0.95), 18)
 	hud_toast_bg.visible = false
 	hud_toast = label("", Vector2(48, 1124), Vector2(624, 88), 24, C_PAPER)
 	hud_toast.clip_text = true
 	hud_toast.visible = false
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(220.0))
 	var prompt_y := 230.0 if stage["world"] == "boss" else 176.0
 	var prompt_bg := panel(Rect2(52, prompt_y, 616, 86),
 		Color(0.08, 0.07, 0.1, 0.96), 18)
@@ -2853,6 +3200,8 @@ func _build_hud() -> void:
 		Color(1, 0.95, 0.7))
 	hud_prompt.visible = false
 	hud_prompt.set_meta("bg", prompt_bg)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(880.0))
 	# Tombol skill strip kanan x600..700 ikon 88px (poin 6): timpaan
 	# jalan turun 44->36px; alpha kontekstual 0,45 saat lajur kanan
 	# terancam (lihat _update_hud) agar telegraph tidak tertutup.
@@ -2881,6 +3230,7 @@ func _build_hud() -> void:
 				Rect2(20, 692, 100, 104), _use_dash,
 				Color(C_BLUE, 0.92), "btn_dash_v11")
 			skill_buttons["arena_dash"].visible = false
+	_anchor_end()
 	for key in skill_buttons.keys():
 		var sb_btn: Button = skill_buttons[key]
 		sb_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -5707,16 +6057,40 @@ func apply_collision(kind: String, _o: Dictionary = {}) -> void:
 	_update_hud()
 
 
+const MAX_STARS := 5  # rating kurir 1..5 (v0.13.3), total 20 stage = 100
+
+
 func compute_stars() -> int:
+	# Rating kurir dari kondisi paket + sisa waktu. Visual paket di
+	# layar hasil mengikuti pita ini: 1-2 rusak, 3-4 agak rusak,
+	# 5 mulus. Bintang 5 = nyaris tanpa cela DAN cepat; bintang 4 =
+	# ambang bintang-3 lama (80% + sisa 5 dtk: satu tabrakan ringan
+	# goblin 16 masih lolos, dua tabrakan/rapuh kena sekali gagal).
 	if stage["world"] == "boss":
-		return 3 if condition >= 70 else (2 if condition >= 40 else 1)
-	# Bintang-3 feasible tapi menantang: satu tabrakan ringan (goblin 16)
-	# masih lolos di 80%; dua tabrakan / paket rapuh kena sekali = gagal.
+		# Boss tanpa timer rute: sisa HP Heri saja.
+		if condition >= 90.0:
+			return 5
+		if condition >= 70.0:
+			return 4
+		if condition >= 50.0:
+			return 3
+		return 2 if condition >= 30.0 else 1
+	if condition >= 95.0 and time_left >= 10.0:
+		return 5
 	if condition >= 80.0 and time_left >= 5.0:
+		return 4
+	if condition >= 60.0:
 		return 3
-	if condition >= 55.0:
-		return 2
-	return 1
+	return 2 if condition >= 35.0 else 1
+
+
+func package_state_for_stars(stars: int) -> String:
+	# State visual paket result_v14 per pita rating.
+	if stars >= 5:
+		return "paket-mulus"
+	if stars >= 3:
+		return "paket-agak-rusak"
+	return "paket-rusak"
 
 
 func finish_stage(success: bool, reason: String) -> void:
@@ -5848,6 +6222,15 @@ func _node_icon(id: String, center: Vector2, size: float) -> bool:
 	return true
 
 
+func result_scene_name() -> String:
+	# Penerima mengikuti stage: dunia nyata bapak/ibu di depan rumah
+	# (bukan naik motor), isekai/boss party pahlawan di guild.
+	if str(stage.get("world", "")) == "real":
+		return "adegan-ibu" if int(stage.get("id", 0)) in [1, 3] \
+			else "adegan-bapak"
+	return "adegan-isekai-party"
+
+
 func _show_result(success: bool, reason: String, stars: int, reward: int,
 		xp_gain: int, level_before: int, level_after: int, next_cb: Callable) -> void:
 	last_result_success = success
@@ -5861,93 +6244,173 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 	var world := str(stage["world"])
 	clear_screen()
 	queue_redraw()
-	# Panel hasil: Heri besar di kiri (sekelas menu), bintang/reward di
-	# kanan; kartu terisi, semua label inset >=28 dari border kanan dan
-	# kasus terburuk (naik level + skill + COD + nyaris + catatan) muat.
-	# panel dirapatkan (QC v0.9 s1: ruang kosong besar di bawah isi):
-	# 120..880, strip progres di dasar panel, tombol mulai y908
-	panel_wood(Rect2(48, 120, 624, 760), 28)
-	panel(Rect2(56, 128, 608, 744), C_PAPER)
-	# alas pill vertikal di belakang Heri utuh (sebelumnya lingkaran
-	# potret yang diluberi jubah/syal — QC siklus 1)
-	panel(Rect2(84, 318, 216, 428), Color(0.94, 0.90, 0.78), 108)
-	# watermark bintang prosedural mengisi ruang bawah-kanan kartu
-	_star_polygon(Vector2(482, 660), 104.0, Color(1, 0.82, 0.35, 0.16))
-	var res_heri := Sprite2D.new()
-	res_heri.texture = textures_canon.get(
-		"heri_motor" if world == "real" else "heri_idle_isekai_0")
-	res_heri.position = Vector2(192, 532)
-	res_heri.scale = Vector2.ONE * (404.0 /
-		float(res_heri.texture.get_height()))
-	ui_layer.add_child(res_heri)
+	# Panel hasil v0.13.3: adegan serah terima portrait kiri (Heri di
+	# depan rumah/guild menyerahkan paket, overlay paket mengikuti
+	# pita bintang), rating 5 + kutipan + statistik kanan dengan
+	# layout dinamis terukur (kutipan tidak lagi menimpa statistik).
+	# Panel memanjang di rasio tinggi, tombol anchor tepi bawah aman.
+	var extra := view_offset.y * 2.0
+	_anchor_begin(anchor_top_shift())
+	panel_wood(Rect2(48, 104, 624, 788 + extra * 0.72), 28)
+	panel(Rect2(56, 112, 608, 772 + extra * 0.72), C_PAPER)
 	if success:
-		# heading sukses teal gelap (QC s1: hijau luar palet)
 		label("PAKET SAMPAI!" if world != "boss" else "RAJA IBLIS TERTINDIH!",
-			Vector2(84, 150), Vector2(552, 62),
-			46 if world != "boss" else 40, C_TEAL_D)
-		for i in 3:
-			_star_polygon(Vector2(394 + i * 80, 260), 36.0,
+			Vector2(84, 126), Vector2(552, 58),
+			44 if world != "boss" else 38, C_TEAL_D)
+	else:
+		label("GAGAL", Vector2(84, 126), Vector2(552, 58), 46,
+			Color(0.30, 0.17, 0.48))
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(480.0))
+	# --- adegan + overlay paket ---
+	var scene_name := result_scene_name()
+	var scene_tex: Texture2D = MetaData.skin_texture(
+		str(data.get("active_skin", "canon")),
+		"result_scene." + scene_name.trim_prefix("adegan-"),
+		textures_result.get(scene_name, null))
+	var scene_rect := Rect2(80, 196, 308, 385)
+	panel(scene_rect.grow(5), Color(0.45, 0.30, 0.10), 18, 1.0, false)
+	if scene_tex:
+		var st := TextureRect.new()
+		st.name = "result_scene"
+		st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		st.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		st.custom_minimum_size = Vector2.ZERO
+		st.texture = scene_tex
+		st.clip_contents = true
+		if not success:
+			st.modulate = Color(0.72, 0.70, 0.74)
+		_place(st, scene_rect)
+		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(st)
+		# Overlay paket di anchor manifest (koordinat adegan 720x900).
+		var pkg_name := package_state_for_stars(stars if success else 1)
+		var pkg_tex: Texture2D = textures_result.get(pkg_name, null)
+		var anchor: Dictionary = result_anchors.get(scene_name, {})
+		if pkg_tex and not anchor.is_empty():
+			var sc := scene_rect.size.x / 720.0
+			var center: Array = anchor.get("paket_center", [372, 640])
+			var pw := float(anchor.get("paket_width", 300)) * sc
+			var pt := TextureRect.new()
+			pt.name = "result_package"
+			pt.set_meta("package_state", pkg_name)
+			pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pt.custom_minimum_size = Vector2.ZERO
+			pt.texture = pkg_tex
+			_place(pt, Rect2(scene_rect.position
+				+ Vector2(float(center[0]), float(center[1])) * sc
+				- Vector2(pw, pw) / 2.0, Vector2(pw, pw)))
+			pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ui_layer.add_child(pt)
+	else:
+		# Fallback aset belum ada: bust Heri + paket state besar.
+		var fb := Sprite2D.new()
+		fb.texture = textures_canon.get("heri_front_real"
+			if world == "real" else "heri_idle_isekai_0")
+		if fb.texture:
+			fb.position = scene_rect.get_center() \
+				+ Vector2(0, ui_anchor_shift_y)
+			fb.scale = Vector2.ONE * (360.0 / float(fb.texture.get_height()))
+			ui_layer.add_child(fb)
+	# --- kolom kanan: rating, kutipan, statistik (dinamis) ---
+	var col_x := 412.0
+	var col_w := 224.0
+	var cy := 200.0
+	if success:
+		for i in MAX_STARS:
+			_star_polygon(Vector2(col_x + 24 + i * 44, cy + 22
+				+ ui_anchor_shift_y), 21.0,
 				Color(0.75, 0.72, 0.68, 0.40) if i >= stars
 				else Color(1.0, 0.80, 0.28))
-		label(str(stage["outro"]), Vector2(324, 306), Vector2(312, 118), 25, C_INK)
-		# baris pendek eksplisit: bullet tidak pernah menggantung di
-		# akhir baris hasil wrap (QC v0.7 siklus 1)
-		var lines := "Koin +%d  •  Kondisi %d%%" % [reward, int(condition)]
+		cy += 52.0
+		label("Rating penerima %d/5" % stars, Vector2(col_x, cy),
+			Vector2(col_w, 30), 20, C_BROWN)
+		cy += 38.0
+	var font := get_theme_default_font()
+	var quote := str(stage["outro"]) if success else reason
+	var quote_h := ceilf(font.get_multiline_string_size(quote,
+		HORIZONTAL_ALIGNMENT_LEFT, col_w, 22).y)
+	label(quote, Vector2(col_x, cy), Vector2(col_w, quote_h), 22, C_INK,
+		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	cy += quote_h + 14.0
+	if success:
+		var lines := "Koin +%d\nKondisi %d%%" % [reward, int(condition)]
 		if world != "boss":
-			lines += "\nSisa %d dtk  •  EXP +%d" % [int(ceil(time_left)), xp_gain]
+			lines += "\nSisa %d dtk\nEXP +%d" % [int(ceil(time_left)), xp_gain]
 		elif xp_gain > 0:
 			lines += "\nEXP selesai +%d" % xp_gain
-		lines += "\n"
 		if route_dodge_exp > 0:
-			lines += "Menghindar +%d  (Lv.%d)\n" % [route_dodge_exp, level_after]
+			lines += "\nMenghindar +%d (Lv.%d)" % [route_dodge_exp, level_after]
 		elif xp_gain > 0:
-			lines += "Level sekarang Lv.%d\n" % level_after
+			lines += "\nLevel sekarang Lv.%d" % level_after
 		if perfect_dodges > 0 or near_misses > 0:
-			lines += "Sempurna x%d  •  Nyaris x%d\n" % [perfect_dodges, near_misses]
+			lines += "\nSempurna x%d • Nyaris x%d" % [perfect_dodges, near_misses]
 		if level_after > level_before:
-			lines += "NAIK LEVEL! Lv.%d → Lv.%d\n" % [level_before, level_after]
+			lines += "\nNAIK LEVEL! Lv.%d → Lv.%d" % [level_before, level_after]
 		if last_picked_node == "teleportasi":
-			lines += "Dash berevolusi: TELEPORTASI!\n"
+			lines += "\nDash berevolusi: TELEPORTASI!"
 		elif last_picked_node != "":
-			lines += "Skill dipilih: %s\n" % \
+			lines += "\nSkill dipilih: %s" % \
 				str(GameData.node_info(last_picked_node).get("label", last_picked_node))
 		if int(data.get("pending_levelups", 0)) > 0:
-			lines += "Pilih 1 dari 3 skill!\n"
+			lines += "\nPilih 1 dari 3 skill!"
 		if str(stage["event"]) == "cod":
-			lines += "COD %d/3%s\n" % [cod_coins,
+			lines += "\nCOD %d/3%s" % [cod_coins,
 				"" if cod_coins >= 3 else " (dipotong)"]
-		label(lines, Vector2(324, 436), Vector2(312, 216), 23, C_INK)
+		var lines_h := ceilf(font.get_multiline_string_size(lines,
+			HORIZONTAL_ALIGNMENT_LEFT, col_w, 21).y)
+		label(lines, Vector2(col_x, cy), Vector2(col_w, lines_h), 21,
+			C_INK, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+		cy += lines_h + 10.0
 		if result_note != "":
-			label(result_note, Vector2(324, 652), Vector2(312, 100), 20, C_BROWN)
+			# Catatan panjang (kasus terburuk) pindah ke bawah adegan
+			# selebar panel agar tidak menembus strip progres.
+			var note_h := ceilf(font.get_multiline_string_size(result_note,
+				HORIZONTAL_ALIGNMENT_LEFT, col_w, 18).y)
+			if cy + note_h <= 740.0:
+				label(result_note, Vector2(col_x, cy),
+					Vector2(col_w, note_h), 18, C_BROWN,
+					HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+			else:
+				var wide_h := ceilf(font.get_multiline_string_size(
+					result_note, HORIZONTAL_ALIGNMENT_LEFT, 552.0, 19).y)
+				label(result_note, Vector2(84, 604),
+					Vector2(552, wide_h), 19, C_BROWN,
+					HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	else:
-		# heading gagal ungu gelap (QC s1: marun luar palet)
-		label("GAGAL", Vector2(84, 150), Vector2(552, 66), 48,
-			Color(0.30, 0.17, 0.48))
-		label(reason, Vector2(324, 290), Vector2(312, 150), 27, C_INK)
-		label("Tidak apa-apa. Kurir juga manusia.\nCoba lagi, lajurnya dihafal pelan-pelan.",
-			Vector2(324, 464), Vector2(312, 130), 24, Color(0.35, 0.32, 0.3))
+		label("Tidak apa-apa. Kurir juga manusia. Coba lagi, lajurnya dihafal pelan-pelan.",
+			Vector2(col_x, cy), Vector2(col_w, 120), 21,
+			Color(0.35, 0.32, 0.3), HORIZONTAL_ALIGNMENT_LEFT,
+			VERTICAL_ALIGNMENT_TOP)
+	_anchor_end()
+	# --- strip progres dasar panel ---
+	_anchor_begin(anchor_dist_shift(820.0))
 	var total_stars := 0
 	for k in (data.get("stars", {}) as Dictionary).keys():
-		total_stars += int((data["stars"] as Dictionary)[k])
-	# strip progres dasar panel: bintang/antar/Lv + bar EXP nyata
-	panel(Rect2(84, 762, 552, 92), Color(0.93, 0.88, 0.74), 18)
-	label("Bintang %d/60  •  Antar selesai %d  •  Lv.%d" % [total_stars,
-		int(data.get("total_deliveries", 0)), level()],
-		Vector2(108, 770), Vector2(504, 36), 24, Color(0.35, 0.32, 0.3))
+		total_stars += clampi(int((data["stars"] as Dictionary)[k]),
+			0, MAX_STARS)
+	panel(Rect2(84, 756, 552, 92), Color(0.93, 0.88, 0.74), 18)
+	label("Bintang %d/%d  •  Antar selesai %d  •  Lv.%d" % [total_stars,
+		MAX_STARS * 20, int(data.get("total_deliveries", 0)), level()],
+		Vector2(108, 764), Vector2(504, 36), 24, Color(0.35, 0.32, 0.3))
 	var prog_r := GameData.xp_progress(int(data.get("xp", 0)))
 	var exp_track := ColorRect.new()
-	_place(exp_track, Rect2(140, 818, 330, 16))
+	_place(exp_track, Rect2(140, 812, 330, 16))
 	exp_track.color = Color(0.55, 0.47, 0.36, 0.55)
 	ui_layer.add_child(exp_track)
 	var exp_fill := ColorRect.new()
-	_place(exp_fill, Rect2(142, 820, 326.0 * clampf(
+	_place(exp_fill, Rect2(142, 814, 326.0 * clampf(
 		float(prog_r[1]) / float(prog_r[2]), 0.0, 1.0), 12))
 	exp_fill.color = Color(0.95, 0.72, 0.22)
 	ui_layer.add_child(exp_fill)
 	var exp_l := label("EXP %d/%d" % [int(prog_r[1]), int(prog_r[2])],
-		Vector2(482, 808), Vector2(140, 36), 20, Color(0.42, 0.32, 0.18),
+		Vector2(482, 802), Vector2(140, 36), 20, Color(0.42, 0.32, 0.18),
 		HORIZONTAL_ALIGNMENT_LEFT)
 	exp_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_anchor_end()
+	# --- tombol anchor tepi bawah aman ---
+	_anchor_begin(anchor_bottom_shift())
 	var y := 908.0
 	if int(data.get("pending_levelups", 0)) > 0:
 		button(L("menu.choose_skill"),
@@ -5969,7 +6432,7 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 		else:
 			start_stage(int(stage["id"])), C_BLUE, 32)
 	button("Menu", Rect2(380, y, 250, 76), show_menu, C_BROWN, 32)
-
+	_anchor_end()
 
 
 # ------------------------------------------------- draft & skill tree v0.7
@@ -6066,6 +6529,7 @@ func _build_draft_overlay() -> void:
 		title += "  (sisa %d)" % pending
 	# panel latar judul: HUD di belakang overlay tidak menembus judul
 	# (QC v0.7 siklus 1: "Lv.1" dan "0/80" terbaca menimpa judul)
+	_anchor_begin(anchor_top_shift())
 	panel_wood(Rect2(16, 56, 688, 116), 20)
 	var tl := label(title, Vector2(36, 64), Vector2(648, 52), 36, C_CREAM)
 	tl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -6073,6 +6537,8 @@ func _build_draft_overlay() -> void:
 	tl.add_theme_constant_override("shadow_offset_y", 2)
 	label("Ketuk kartu, lalu Ambil Skill. Dua kartu lain kembali ke pool.",
 		Vector2(36, 120), Vector2(648, 36), 21, Color(1, 1, 1, 0.85))
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(500.0))
 	for i in 3:
 		var id := str(offer[i])
 		var info := GameData.node_info(id)
@@ -6164,6 +6630,8 @@ func _build_draft_overlay() -> void:
 			panel(Rect2(x + 44, y - 22, 128, 42), Color(1.0, 0.82, 0.32), 21)
 			label("✓ TERPILIH", Vector2(x + 52, y - 20), Vector2(112, 38), 20,
 				C_INK)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(920.0))
 	if draft_return == "game":
 		# strip info cabang mengisi ruang kosong bawah draft (QC v0.9)
 		panel(Rect2(36, 932, 648, 76), C_PAPER, 18)
@@ -6186,8 +6654,9 @@ func _build_draft_overlay() -> void:
 				show_map()
 			else:
 				show_menu(), Color(0.35, 0.33, 0.32), 28)
-	# Panel bawah: Heri idle canon + tips memilih (draft tidak lagi
-	# separuh layar kosong hitam — QC siklus 1)
+	_anchor_end()
+	# Panel bawah anchor tepi bawah aman: Heri idle + tips memilih.
+	_anchor_begin(anchor_bottom_shift())
 	panel_parchment(Rect2(36, 1024, 648, 216))
 	panel(Rect2(92, 1058, 536, 148), C_PAPER, 12)
 	if textures_canon.has("heri_idle_isekai_0"):
@@ -6205,6 +6674,7 @@ func _build_draft_overlay() -> void:
 	label("Kabur Cepat • Licin • Porter Tangguh",
 		Vector2(262, 1162), Vector2(352, 30), 16, C_BROWN,
 		HORIZONTAL_ALIGNMENT_LEFT)
+	_anchor_end()
 	queue_redraw()
 
 
@@ -6276,6 +6746,7 @@ func show_skill_tree(from: String) -> void:
 	screen = "tree"
 	clear_screen()
 	queue_redraw()
+	_anchor_begin(anchor_top_shift())
 	var title := label("SKILL TREE", Vector2(36, 26), Vector2(460, 56), 40,
 		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
@@ -6285,11 +6756,13 @@ func show_skill_tree(from: String) -> void:
 		% [level(), nodes_owned().size()],
 		Vector2(36, 82), Vector2(640, 34), 21, Color(1, 1, 1, 0.9),
 		HORIZONTAL_ALIGNMENT_LEFT)
-	button("← Kembali", Rect2(516, 22, 180, 64), func() -> void:
+	button("← Kembali", Rect2(492, 22, 204, 64), func() -> void:
 		if tree_return == "map":
 			show_map()
 		else:
-			show_menu(), C_RED, 26)
+			show_menu(), C_RED, 24)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(560.0))
 	var owned := nodes_owned()
 	var eligible := GameData.eligible_nodes(owned, level())
 	var branch_ids := ["kabur", "licin", "tangguh"]
@@ -6395,7 +6868,9 @@ func show_skill_tree(from: String) -> void:
 			short_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			short_l.clip_text = false
 			y += 152.0
+	_anchor_end()
 	# panel detail node terpilih
+	_anchor_begin(anchor_dist_shift(1050.0))
 	var sel: Dictionary = GameData.SKILL_TREE[tree_selected]
 	panel_parchment(Rect2(16, 956, 688, 196))
 	panel(Rect2(64, 982, 592, 140), C_PAPER, 10)
@@ -6424,8 +6899,11 @@ func show_skill_tree(from: String) -> void:
 		foot += "  Membuka: " + ", ".join(unlocks2) + "."
 	label(foot, Vector2(88, 1088), Vector2(544, 24), 15,
 		Color(0.35, 0.3, 0.26), HORIZONTAL_ALIGNMENT_LEFT)
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
 	pill_label("Ketuk node untuk detail • permanen, tanpa respec",
 		Rect2(84, 1168, 552, 46), 19)
+	_anchor_end()
 
 
 # --------------------------------------------------------------------- intro
@@ -6460,7 +6938,7 @@ const INTRO_SEGMENTS := {
 		"world": "real",
 		"summary": "Heri kurir 27 tahun menjalani rute pengiriman hariannya dengan humor khasnya.",
 		"panels": [
-			["Heri", "Semoga yang panjang cuma rute, bukan cicilan.", "heri_bumi", ""]]},
+			["Heri", "Semoga yang panjang cuma rute, bukan cicilan.", "heri_bumi", "thought"]]},
 	"ch2": {"label": "Chapter 2/7 • Warung dan Berita",
 		"bg": "ch2_warung_malam_tv", "world": "real",
 		"summary": "Di warung, berita pembunuhan misterius membuat pengunjung takut bicara.",
@@ -6468,7 +6946,7 @@ const INTRO_SEGMENTS := {
 			["TV warung", "...kasus serupa kembali terjadi. Warga diminta tetap tenang dan tidak menyebarkan kabar yang belum jelas.", "", ""],
 			["Pengunjung 1", "Udah berapa kali ini ya... Kok nggak ada yang berani ngomong?", "", ""],
 			["Pengunjung 2", "Sst. Makan aja. Di sini tembok juga punya kuping.", "", ""],
-			["Heri", "Beritanya muter terus. Yang jelas cuma satu: orang-orang mulai takut.", "heri_bumi", ""],
+			["Heri", "Beritanya muter terus. Yang jelas cuma satu: orang-orang mulai takut.", "heri_bumi", "thought"],
 			["Ibu warung", "Mas Heri, tehnya kurang manis nggak? Tambah gula ya, gratis.", "", ""]]},
 	"ch3": {"label": "Chapter 3/7 • Pulang ke Rumah",
 		"bg": "ch3_ruang_keluarga", "world": "real",
@@ -6484,21 +6962,21 @@ const INTRO_SEGMENTS := {
 		"summary": "Heri membuat unggahan satire ringan soal prosedur yang berbelit.",
 		"panels": [
 			["Heri", "Isi kulkas: telur, sambal, sama harapan. Lengkap sudah.", "heri_bumi", ""],
-			["Heri", "Lagi-lagi berita yang sama. Komentarnya malah lebih seram dari beritanya.", "heri_bumi", ""],
+			["Heri", "Lagi-lagi berita yang sama. Komentarnya malah lebih seram dari beritanya.", "heri_bumi", "thought"],
 			["Heri", "Tulis yang ringan aja. Sindir prosedurnya, bukan orangnya. Pilih unggahannya:", "heri_bumi", "choice"],
 			["Heri", "Udah. Posting, tidur. Besok rute pagi nggak bisa diajak nego.", "heri_bumi", ""]]},
 	"ch5_open": {"label": "Chapter 5/7 • Pedagang Mencurigakan",
 		"bg": "ch5_gang_pedagang_mencurigakan", "world": "real",
 		"summary": "Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi.",
 		"panels": [
-			["Heri", "Tumben ada gerobak di sini. Biasanya yang lewat cuma kucing sama tukang galon.", "heri_bumi", ""],
+			["Heri", "Tumben ada gerobak di sini. Biasanya yang lewat cuma kucing sama tukang galon.", "heri_bumi", "thought"],
 			["Pedagang", "Mas, rumah yang itu penghuninya pulang jam berapa biasanya?", "", ""],
 			["Heri", "Ini jualan apa sensus penduduk?", "heri_bumi", ""]]},
 	"ch5_close": {"label": "Chapter 5/7 • Pedagang Mencurigakan",
 		"bg": "ch5_gang_pedagang_mencurigakan", "world": "real",
 		"summary": "Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi.",
 		"panels": [
-			["Heri", "Dagangannya nggak laku, tapi matanya keliling terus. Aneh.", "heri_bumi", ""]]},
+			["Heri", "Dagangannya nggak laku, tapi matanya keliling terus. Aneh.", "heri_bumi", "thought"]]},
 	"ch6": {"label": "Chapter 6/7 • Titik Merah Mainan",
 		"bg": "ch6_gang_sore_anak_tetangga", "world": "real",
 		"summary": "Titik laser ternyata mainan anak tetangga; Heri merasa aman lagi.",
@@ -6526,15 +7004,69 @@ const INTRO_SEGMENTS := {
 			["Heri", "Itu bukan kucing gang. Lari sekarang, mikirnya nanti di desa.", "heri_isekai", ""]]},
 	"isekai_gate": {"label": "Isekai Ch.1 • Gerbang Desa Pertama",
 		"bg": "ch8_gerbang_desa", "world": "isekai",
-		"summary": "Penjaga menghadang Heri; wanita desa mirip kakaknya menolong dan memberi paket pertama.",
+		"summary": "@intro.isekai1.summary_gate",
 		"panels": [
-			["Penjaga Gerbang", "Berhenti. Orang asing tanpa tanda pengenal tidak boleh masuk. Dari mana kau?", "penjaga", ""],
-			["Heri", "Saya dari jauh. Jauh banget. Identitas saya... ketinggalan. Di dunia lain.", "heri_isekai", ""],
-			["Wanita Desa", "Dia tamuku. Biar dia masuk, urusannya jadi tanggung jawabku.", "wanita_desa", ""],
-			["Anak Desa", "Ibu, bajunya aneh. Dia pengantar dari kota ya? Bawa paket buat aku nggak?", "anak_desa", ""],
-			["Heri", "Wajahnya mirip Kakak... Tenang, Heri. Nangis di gerbang itu bukan layanan prima.", "heri_isekai", ""],
-			["Wanita Desa", "Kau pengantar, kan? Antar ini ke rumah ujung desa. Upahnya makan malam.", "wanita_desa", ""]]},
+			["Penjaga Gerbang", "@intro.isekai1.gate1", "penjaga", ""],
+			["Heri", "@intro.isekai1.gate2", "heri_isekai", ""],
+			["Anak Desa", "@intro.isekai1.gate3", "anak_desa", ""],
+			["Wanita Desa", "@intro.isekai1.gate4", "wanita_desa", ""],
+			["Heri", "@intro.isekai1.gate5", "heri_isekai", ""],
+			["Heri", "@intro.isekai1.gate6", "heri_isekai", "thought"],
+			["Wanita Desa", "@intro.isekai1.gate7", "wanita_desa", ""],
+			["Penjaga Gerbang", "@intro.isekai1.gate8", "penjaga", ""],
+			["Wanita Desa", "@intro.isekai1.gate9", "wanita_desa", ""]]},
 }
+
+
+# CG full-bleed per panel intro (assets/cutscene_cg_v14). Urutan
+# mengikuti INTRO_SEGMENTS; panel tanpa CG jatuh ke BG intro_v12.
+# Kostum: Heri kolor sejak bangun isekai (cg-isekai-kolor-*) sampai
+# reveal pakaian porter di panel gerbang 8 (cg-gerbang-kolor-3),
+# paket pertama panel 9 (cg-gerbang-kolor-4). CG hoodie lama
+# (cg-ch7-4/cg-gerbang-1..4) tidak dipakai + dikecualikan dari export.
+# Slot skin "cg.<nama>" bisa menimpa CG.
+const INTRO_CG := {
+	"ch1_open": ["cg-ch1-1-cek-label", "cg-ch1-2-serah-paket",
+		"cg-ch1-3-motor-gang"],
+	"ch1_close": ["cg-ch1-4-rute-panjang"],
+	"ch2": ["cg-ch2-1-warung-tv", "cg-ch2-2-bisik-pengunjung",
+		"cg-ch2-2-bisik-pengunjung", "cg-ch2-3-heri-menatap-tv",
+		"cg-ch2-4-teh-ibu-warung"],
+	"ch3": ["cg-ch3-1-keponakan-menyambut", "cg-ch3-2-makan-keluarga",
+		"cg-ch3-3-kakak-mengingatkan", "cg-ch3-4-sofa-keluarga",
+		"cg-ch3-4-sofa-keluarga"],
+	"ch4": ["cg-ch4-1-kulkas-tengah-malam", "cg-ch4-2-scroll-berita",
+		"cg-ch4-3-mengetik-sindiran", "cg-ch4-4-menguap-tidur"],
+	"ch5_open": ["cg-ch5-1-gerobak-asing", "cg-ch5-2-pedagang-bertanya",
+		"cg-ch5-3-heri-curiga"],
+	"ch5_close": ["cg-ch5-4-menoleh-pulang"],
+	"ch6": ["cg-ch6-1-titik-merah-dada", "cg-ch6-2-laser-mainan",
+		"cg-ch6-3-pertanyaan-anak", "cg-ch6-4-rasa-aman-palsu",
+		"cg-ch6-4-rasa-aman-palsu"],
+	"ch7": ["cg-ch7-1-laser-jendela-malam",
+		"cg-ch7-2-laser-jidat-closeup", "cg-ch7-3-burung-beterbangan"],
+	"isekai_open": ["cg-isekai-kolor-1-bangun-hutan",
+		"cg-isekai-kolor-2-papan-status-lv0",
+		"cg-isekai-kolor-2-papan-status-lv0",
+		"cg-isekai-kolor-3-asap-desa-kejauhan",
+		"cg-isekai-kolor-4-lari-ke-asap"],
+	"isekai_gate": ["cg-gerbang-kolor-1-dicegat-penjaga",
+		"cg-gerbang-kolor-1-dicegat-penjaga",
+		"cg-gerbang-kolor-2-selendang-wanita-desa",
+		"cg-gerbang-kolor-2-selendang-wanita-desa",
+		"cg-gerbang-kolor-2-selendang-wanita-desa",
+		"cg-gerbang-kolor-2-selendang-wanita-desa",
+		"cg-gerbang-kolor-2-selendang-wanita-desa",
+		"cg-gerbang-kolor-3-reveal-pakaian-porter",
+		"cg-gerbang-kolor-4-paket-pertama"],
+}
+
+
+func intro_cg_name() -> String:
+	var arr: Array = INTRO_CG.get(intro_segment, [])
+	if arr.is_empty():
+		return ""
+	return str(arr[mini(intro_panel, arr.size() - 1)])
 
 
 func intro_done() -> bool:
@@ -6652,9 +7184,14 @@ func _draw_intro_bg() -> void:
 				"dark2": dark = 0.75
 				"dark3": dark = 0.96
 	var tex: Texture2D = null
-	if bg == "menu":
+	var cg_name := intro_cg_name()
+	if cg_name != "":
+		# CG full-bleed cover-crop; slot skin bisa menimpa per CG.
+		tex = MetaData.skin_texture(str(data.get("active_skin", "canon")),
+			"cg." + cg_name, textures_cg.get(cg_name, null))
+	if tex == null and bg == "menu":
 		tex = textures_v8.get("menu_bg", null)
-	elif bg != "":
+	elif tex == null and bg != "":
 		tex = textures_intro.get(bg, null)
 		if tex == null and bg == "ch8_gerbang_desa":
 			# Fallback bila bg gerbang desa belum ada/ter-import.
@@ -6670,6 +7207,11 @@ func _draw_intro_bg() -> void:
 		draw_rect(_full_rect(), Color(0.01, 0.01, 0.03, dark))
 
 
+func _intro_text(raw: String) -> String:
+	# Teks panel "@kunci.locale" diambil dari locale aktif.
+	return L(raw.trim_prefix("@")) if raw.begins_with("@") else raw
+
+
 func _show_intro_panel() -> void:
 	clear_screen()
 	queue_redraw()
@@ -6678,170 +7220,149 @@ func _show_intro_panel() -> void:
 	var panel_data: Array = panels[mini(intro_panel, panels.size() - 1)]
 	var speaker := "Ringkasan" if intro_showing_summary \
 		else str(panel_data[0])
-	var text := str(seg["summary"]) if intro_showing_summary \
-		else str(panel_data[1])
-	var portrait_key := "" if intro_showing_summary \
-		else str(panel_data[2])
+	var text := _intro_text(str(seg["summary"])) if intro_showing_summary \
+		else _intro_text(str(panel_data[1]))
 	var special := "" if intro_showing_summary else str(panel_data[3])
-	# Tombol keluar tengah intro (progres chapter ini belum disimpan;
-	# MAIN melanjutkan dari chapter tersimpan).
+	var is_choice := special == "choice"
+	var is_caption := intro_showing_summary or speaker in \
+		["(Hening)", "(Layar hitam)", "Papan Status", "TV warung"]
+	var is_thought := special == "thought"
+	var side := _intro_speaker_side(speaker)
+	var font := get_theme_default_font()
+	# Bar atas anchor tepi aman; footer + bubble anchor tepi bawah.
+	_anchor_begin(anchor_top_shift())
 	button("✕ Menu", Rect2(548, 36, 136, 54), func() -> void:
 		intro_replay = false
 		show_menu(), Color(0.16, 0.13, 0.20, 0.92), 24, false, false, true)
 	pill_label(str(seg["label"]), Rect2(36, 36, 500, 54), 21,
 		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	# --- Gaya dialog koreksi pengguna 2026-12-26 23:11 ---
-	# Kotak gelap semi-transparan di bawah, latar scene tetap
-	# terlihat; bust kecil pembicara di sudut kotak + label nama
-	# kuning di bawah bust; Heri kiri, lawan bicara kanan.
-	# Pembicara tanpa portrait: chip label nama saja (tanpa bust
-	# palsu). Panel narasi murni: gaya narasi tanpa bust/chip.
-	var is_choice := special == "choice"
-	var is_narration := speaker in ["(Hening)", "(Layar hitam)",
-		"Papan Status", "Ringkasan"]
-	var bust_tex := _intro_bust_tex(portrait_key) \
-		if not is_narration else null
-	var side := _intro_speaker_side(speaker)
-	var font := get_theme_default_font()
-	var box_x := 36.0
-	var box_w := 648.0
-	var pad := 24.0
-	var bust_size := 148.0
-	var text_w := box_w - pad * 2.0 \
-		- (bust_size + 18.0 if bust_tex else 0.0)
-	var text_h := ceilf(font.get_multiline_string_size(text,
-		HORIZONTAL_ALIGNMENT_LEFT, text_w, 28).y)
-	var header_h := 0.0 if bust_tex else 48.0
-	var content_h := maxf(text_h + header_h,
-		bust_size + 40.0 if bust_tex else 0.0)
-	# QC gate 84: tanpa baris kosong khusus indikator ▼ (dulu +30
-	# membuat ruang hampa di bawah teks/label bust); ▼ kini di
-	# baris footer sesudah penghitung panel, tinggi kotak murni
-	# mengikuti isi (teks atau bust+label, mana yang lebih tinggi).
-	# pad atas 18 + konten + jeda 14 + footer 52 + pad bawah 10;
-	# dasar kotak tetap 1182, footer tidak menimpa apa pun.
-	var box_h := 94.0 + content_h
-	var box_y := 1182.0 - box_h
-	var footer_y := 1122.0
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
+	var footer_y := 1182.0
+	# Tap area layar (di bawah bar atas, di atas footer) = lanjut.
+	if not is_choice:
+		var tap := Button.new()
+		_place(tap, Rect2(0, 110, W, footer_y - 110.0))
+		tap.mouse_filter = Control.MOUSE_FILTER_STOP
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var tsb := StyleBoxFlat.new()
+			tsb.bg_color = Color(0, 0, 0, 0)
+			tap.add_theme_stylebox_override(st, tsb)
+		tap.pressed.connect(_intro_advance)
+		ui_layer.add_child(tap)
 	if special == "status":
-		# Papan status Lv.0 melayang di atas kotak narasi.
-		var sy := box_y - 316.0
+		# Papan status Lv.0 melayang di atas bubble narasi.
+		var sy := 560.0
 		panel(Rect2(162, sy, 396, 300), Color(0.17, 0.10, 0.30, 0.96),
 			24, 2.0)
 		label("STATUS", Vector2(194, sy + 22), Vector2(332, 48), 34,
 			Color(1.0, 0.85, 0.45))
 		label("HERI — PORTER\nLevel: 0\nSkill: -\nKapasitas: 10 kg\nStamina: 100",
 			Vector2(194, sy + 80), Vector2(332, 196), 30, C_CREAM)
-	# Kotak dialog: gelap teal/ungu semi-transparan, satu palet
-	# medieval game; padding aman, teks tidak tembus panel.
-	panel(Rect2(box_x, box_y, box_w, box_h),
-		Color(0.06, 0.09, 0.16, 0.90), 24)
-	# Tap area dialog = lanjut (berhenti sebelum baris footer agar
-	# tidak menelan tombol Lanjut/Lewati).
-	var tap := Button.new()
-	_place(tap, Rect2(box_x, box_y, box_w, box_h - 70.0))
-	tap.mouse_filter = Control.MOUSE_FILTER_STOP
-	for st in ["normal", "hover", "pressed", "focus"]:
-		var tsb := StyleBoxFlat.new()
-		tsb.bg_color = Color(0, 0, 0, 0)
-		tap.add_theme_stylebox_override(st, tsb)
-	tap.pressed.connect(_intro_advance)
-	ui_layer.add_child(tap)
-	var text_x := box_x + pad
-	if bust_tex:
-		var bx := box_x + pad if side < 0 \
-			else box_x + box_w - pad - bust_size
-		var by := box_y + 18.0
-		panel(Rect2(bx - 4, by - 4, bust_size + 8, bust_size + 8),
-			Color(0.10, 0.08, 0.14, 0.95), 14, 1.0, false)
-		var pt := TextureRect.new()
-		pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pt.custom_minimum_size = Vector2.ZERO
-		pt.texture = bust_tex
-		pt.clip_contents = true
-		_place(pt, Rect2(bx, by, bust_size, bust_size))
-		pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ui_layer.add_child(pt)
-		# Label nama kuning tepat di bawah bust.
+	# --- bubble komik / caption / kartu ringkasan ---
+	# Lebar mengikuti panjang teks (mapping: <=70 standar 446px,
+	# >70 lebar 560px), font tetap 27 tidak dikecilkan.
+	var bubble_w := 648.0 if is_caption else \
+		(560.0 if text.length() > 70 else 446.0)
+	var pad := 22.0
+	var text_w := bubble_w - pad * 2.0
+	var text_h := ceilf(font.get_multiline_string_size(text,
+		HORIZONTAL_ALIGNMENT_LEFT, text_w, 27).y)
+	var bubble_h := text_h + pad * 2.0 + (34.0 if not is_caption else 0.0)
+	var bubble_x := 36.0 if is_caption or side < 0 \
+		else W - 36.0 - bubble_w
+	var bubble_y := footer_y - 24.0 - bubble_h
+	var bubble := Panel.new()
+	bubble.name = "intro_bubble"
+	_place(bubble, Rect2(bubble_x, bubble_y, bubble_w, bubble_h))
+	var bsb := StyleBoxFlat.new()
+	if is_caption:
+		bsb.bg_color = Color(0.06, 0.09, 0.16, 0.92)
+		bsb.border_color = Color(0.85, 0.64, 0.28)
+		bsb.set_corner_radius_all(16)
+	else:
+		bsb.bg_color = Color(0.99, 0.96, 0.88, 0.97)
+		bsb.border_color = Color(0.45, 0.30, 0.10)
+		bsb.set_corner_radius_all(42 if is_thought else 26)
+	bsb.set_border_width_all(3)
+	bsb.shadow_color = Color(0, 0, 0, 0.40)
+	bsb.shadow_size = 8
+	bsb.shadow_offset = Vector2(0, 4)
+	bubble.add_theme_stylebox_override("panel", bsb)
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(bubble)
+	if not is_caption:
+		# Ekor bubble menunjuk sisi pembicara di CG (Heri kiri,
+		# lawan bicara kanan); thought = lingkaran kecil berurutan.
+		var tail_x := bubble_x + 84.0 if side < 0 \
+			else bubble_x + bubble_w - 84.0
+		if is_thought:
+			for i in 3:
+				var r := 13.0 - float(i) * 3.5
+				var c := Panel.new()
+				_place(c, Rect2(tail_x - r + float(side) * float(i) * 16.0,
+					bubble_y + bubble_h + 4.0 + float(i) * 17.0, r * 2, r * 2))
+				var csb := StyleBoxFlat.new()
+				csb.bg_color = Color(0.99, 0.96, 0.88, 0.97)
+				csb.border_color = Color(0.45, 0.30, 0.10)
+				csb.set_border_width_all(2)
+				csb.set_corner_radius_all(int(r))
+				c.add_theme_stylebox_override("panel", csb)
+				c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				ui_layer.add_child(c)
+		else:
+			var tail := Polygon2D.new()
+			tail.polygon = PackedVector2Array([
+				Vector2(-20, 0), Vector2(20, 0),
+				Vector2(float(side) * 26.0, 34)])
+			tail.color = Color(0.99, 0.96, 0.88, 0.97)
+			tail.position = Vector2(tail_x,
+				bubble_y + bubble_h - 4.0 + ui_anchor_shift_y)
+			ui_layer.add_child(tail)
+		# Chip nama pembicara di tepi atas bubble.
 		var disp: String = {"Penjaga Gerbang": "Penjaga",
 			"Kakak": "Kakak Heri"}.get(speaker, speaker)
-		var name_l := label(disp, Vector2(bx - 14, by + bust_size + 4),
-			Vector2(bust_size + 28, 34), 23,
+		var chip_w := clampf(font.get_string_size(disp,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 36.0, 110.0, 300.0)
+		var chip_x := bubble_x + 18.0 if side < 0 \
+			else bubble_x + bubble_w - 18.0 - chip_w
+		var chip := pill_label(disp,
+			Rect2(chip_x, bubble_y - 18.0, chip_w, 38), 20,
 			Color(1.0, 0.82, 0.30))
-		name_l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		name_l.clip_text = true
-		if side < 0:
-			text_x = bx + bust_size + 18.0
-	elif is_narration:
-		var nl := label(speaker.trim_prefix("(").trim_suffix(")"),
-			Vector2(text_x, box_y + 14), Vector2(400, 36), 22,
-			Color(1.0, 0.82, 0.30), HORIZONTAL_ALIGNMENT_LEFT)
-		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
-		nl.clip_text = true
-	else:
-		# Chip label nama saja, di sisi pembicara (kanan).
-		var role: String = {
-			"Pelanggan": "Pelanggan di depan Heri",
-			"TV warung": "Siaran televisi warung",
-			"Pengunjung 1": "Pengunjung warung",
-			"Pengunjung 2": "Pengunjung warung",
-			"Ibu warung": "Pemilik warung",
-			"Keponakan": "Keponakan Heri",
-			"Kakak": "Kakak Heri",
-			"Kakak ipar": "Kakak ipar Heri",
-			"Pedagang": "Pedagang gerobak",
-			"Anak tetangga": "Suara anak tetangga",
-			"Ibu anak": "Ibu anak tetangga",
-		}.get(speaker, speaker)
-		var chip_text := "●  " + role
-		var chip_w := clampf(font.get_string_size(chip_text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44.0, 210.0, 520.0)
-		var chip_x := box_x + pad if side < 0 \
-			else box_x + box_w - pad - chip_w
-		var chip := pill_label(chip_text,
-			Rect2(chip_x, box_y + 14, chip_w, 42), 21,
-			Color(1.0, 0.82, 0.30), HORIZONTAL_ALIGNMENT_LEFT)
 		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
 		chip.clip_text = true
-	label(text, Vector2(text_x, box_y + 18.0 + header_h),
-		Vector2(text_w, text_h), 28, C_CREAM,
+	label(text, Vector2(bubble_x + pad,
+		bubble_y + pad + (16.0 if not is_caption else 0.0)),
+		Vector2(text_w, text_h), 27,
+		C_CREAM if is_caption else C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	# --- footer: indikator panel + Lewati/Lanjut ---
 	if not is_choice:
-		# Indikator lanjut ▼ di baris footer, sesudah penghitung
-		# panel (termasuk varian "• Ulang") dan jauh dari tombol
-		# Lewati (x372)/Lanjut; tidak lagi memakan baris konten.
-		label("▼", Vector2(box_x + pad + 196, footer_y + 8),
-			Vector2(34, 36), 22, Color(1.0, 0.82, 0.30))
-	# Indikator panel x/y di baris footer.
+		label("▼", Vector2(252, footer_y + 14), Vector2(34, 36), 22,
+			Color(1.0, 0.82, 0.30))
 	var ind := label("Panel %d/%d" % [mini(intro_panel + 1,
 			panels.size()), panels.size()]
 			+ (" • Ulang" if intro_replay else ""),
-		Vector2(box_x + pad, footer_y + 6), Vector2(260, 40), 21,
-		Color(1, 1, 1, 0.78), HORIZONTAL_ALIGNMENT_LEFT)
+		Vector2(60, footer_y + 12), Vector2(190, 40), 21,
+		Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
 	ind.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ind.clip_text = true
 	if is_choice:
-		# Koreksi Ch4: opsi = kartu tombol terpisah bertumpuk
-		# lebar penuh DI LUAR/di atas kotak dialog, jarak
-		# konsisten, tinggi tap >=72, teks 26 terbaca. Lewati
-		# tetap di footer kotak, tidak menimpa sudut/kartu.
+		# Opsi = kartu tombol terpisah bertumpuk di atas bubble.
 		var card_h: Array = []
 		var total_h := 0.0
 		for i in 2:
-			# Lebar teks dikurangi zona chevron › di kanan kartu
-			# (margin konten kanan 70) agar teks tak menimpa penanda.
 			var oh := ceilf(font.get_multiline_string_size(
 				INTRO_CHOICES[i], HORIZONTAL_ALIGNMENT_LEFT,
-				box_w - 104.0, 26).y)
+				648.0 - 104.0, 26).y)
 			var ch := maxf(72.0, oh + 30.0)
 			card_h.append(ch)
 			total_h += ch
-		var card_y := box_y - 18.0 - total_h - 14.0
+		var card_y := bubble_y - 18.0 - total_h - 14.0
 		for i in 2:
 			var opt := i
 			var ob := button(INTRO_CHOICES[i],
-				Rect2(box_x, card_y, box_w, card_h[i]),
+				Rect2(36, card_y, 648, card_h[i]),
 				func() -> void: _intro_pick_choice(opt),
 				Color(0.16, 0.10, 0.28, 0.96) if i == 0 \
 					else Color(0.05, 0.20, 0.22, 0.96),
@@ -6849,16 +7370,11 @@ func _show_intro_panel() -> void:
 			ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ob.clip_text = true
-			ob.custom_minimum_size = Vector2.ZERO
-			ob.size = Vector2(box_w, card_h[i])
 			for st in ["normal", "hover", "pressed", "disabled"]:
-				var sb: StyleBox = ob.get_theme_stylebox(st) \
-					.duplicate()
+				var sb: StyleBox = ob.get_theme_stylebox(st).duplicate()
 				sb.content_margin_right = 70.0
 				ob.add_theme_stylebox_override(st, sb)
-			# Penanda tap: chevron › emas di kanan kartu, vertikal
-			# tengah; label mouse-ignore, tap tetap milik tombol.
-			label("›", Vector2(box_x + box_w - 56,
+			label("›", Vector2(36 + 648 - 56,
 				card_y + card_h[i] / 2.0 - 34),
 				Vector2(40, 68), 62, Color(1.0, 0.82, 0.30))
 			card_y += card_h[i] + 14.0
@@ -6872,6 +7388,7 @@ func _show_intro_panel() -> void:
 			Color(0.30, 0.27, 0.34), 23, false, false, true)
 		button("Lanjut ▶", Rect2(516, footer_y, 132, 52), _intro_advance,
 			C_PURPLE, 24, false, false, true)
+	_anchor_end()
 
 
 func _intro_advance() -> void:
@@ -7168,6 +7685,30 @@ func _input(event: InputEvent) -> void:
 	# pindah lajur yang mulai di atas tombol skill (jempol kanan)
 	# tetap menggerakkan Heri dan tidak memicu skill saat lepas.
 	# Ketuk murni tanpa drag tetap memicu skill (press tidak ditahan).
+	if screen == "how":
+		# Geser horizontal = ganti kartu Cara Main.
+		if event is InputEventScreenTouch:
+			var ht := event as InputEventScreenTouch
+			if ht.pressed:
+				swipe_start = ht.position - view_offset
+				swipe_active = true
+			elif swipe_active:
+				var hdx := (ht.position - view_offset).x - swipe_start.x
+				swipe_active = false
+				if absf(hdx) > 70.0:
+					show_how(how_page + (-1 if hdx > 0 else 1))
+		elif event is InputEventMouseButton:
+			var hm := event as InputEventMouseButton
+			if hm.button_index == MOUSE_BUTTON_LEFT:
+				if hm.pressed:
+					swipe_start = hm.position - view_offset
+					swipe_active = true
+				elif swipe_active:
+					var hdx2 := (hm.position - view_offset).x - swipe_start.x
+					swipe_active = false
+					if absf(hdx2) > 70.0:
+						show_how(how_page + (-1 if hdx2 > 0 else 1))
+		return
 	if screen != "game" or paused or finished:
 		return
 	var pos := Vector2.ZERO
@@ -7452,16 +7993,24 @@ func _draw_vignette() -> void:
 
 
 func _draw_menu_bg(modulate: Color = Color.WHITE) -> bool:
-	if _draw_v8("menu_bg", _full_rect(), modulate):
-		return true
-	return _draw_v6("menu_bg", _full_rect(), modulate)
+	# Cover-crop (v0.13.3), bukan stretch: draw_texture_rect ke
+	# _full_rect mendistorsi +22..31% vertikal di rasio 19,5:9..21:9.
+	var tex: Texture2D = textures_v8.get("menu_bg",
+		textures_v6.get("menu_bg", null))
+	if tex == null:
+		return false
+	_draw_cover(tex, _full_rect(), modulate)
+	return true
 
 
 func _draw_map_bg() -> bool:
 	if _v8tex("isekai_far") != null:
 		# Peta premium: kota tujuan berkabut di atas, rumput emas bawah.
-		_draw_v8("isekai_far", Rect2(-view_offset.x, -view_offset.y,
-			view_size.x, 430.0 + view_offset.y), Color(0.92, 0.92, 0.95))
+		# Cover-crop ke pita atas agar tidak stretch vertikal.
+		_draw_cover(_v8tex("isekai_far"),
+			Rect2(-view_offset.x, -view_offset.y,
+				view_size.x, 430.0 + view_offset.y),
+			Color(0.92, 0.92, 0.95))
 		if _v8tex("isekai_grass_tile") != null:
 			var gy := 400.0
 			while gy < H + view_offset.y:
@@ -8159,7 +8708,9 @@ func _draw_isekai_bg() -> void:
 
 
 func _draw_boss_bg() -> void:
-	if _draw_v8("boss_arena", _full_rect(), Color(1.04, 0.96, 1.06)):
+	if _v8tex("boss_arena") != null:
+		_draw_cover(_v8tex("boss_arena"), _full_rect(),
+			Color(1.04, 0.96, 1.06))
 		draw_circle(Vector2(360, 400), 250, Color(0.62, 0.25, 0.85, 0.12))
 		var ring8 := _v6tex("boss_magic_ring")
 		if ring8:
@@ -8559,6 +9110,32 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			show_intro("isekai_gate")
 			intro_panel = 3
 			_show_intro_panel()
+		"intro_isekai_open":
+			show_intro("isekai_open")
+		"intro_isekai_status":
+			show_intro("isekai_open")
+			intro_panel = 1
+			_show_intro_panel()
+		"intro_isekai_asap":
+			show_intro("isekai_open")
+			intro_panel = 3
+			_show_intro_panel()
+		"intro_isekai_lari":
+			show_intro("isekai_open")
+			intro_panel = 4
+			_show_intro_panel()
+		"intro_gate_selendang":
+			show_intro("isekai_gate")
+			intro_panel = 3
+			_show_intro_panel()
+		"intro_gate_reveal":
+			show_intro("isekai_gate")
+			intro_panel = 7
+			_show_intro_panel()
+		"intro_gate_paket":
+			show_intro("isekai_gate")
+			intro_panel = 8
+			_show_intro_panel()
 		"intro_ch3_heri":
 			show_intro("ch3")
 			intro_panel = 1
@@ -8939,8 +9516,32 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			route_first_clear = true
 			finished = false
 			finish_stage(true, "")
-		"how":
-			show_how()
+		"how", "how0", "how1", "how2", "how3", "how4":
+			show_how(0 if shot == "how" else int(shot.trim_prefix("how")))
+		"result1", "result3", "result5":
+			# Preview rating kurir: 1 rusak, 3 agak rusak, 5 mulus.
+			var rstars := int(shot.trim_prefix("result"))
+			data["xp"] = 560
+			stage = GameData.stage_by_id(2)
+			is_daily = false
+			condition = {1: 28.0, 3: 68.0, 5: 98.0}[rstars]
+			time_left = {1: 3.0, 3: 8.0, 5: 18.0}[rstars]
+			route_dodge_exp = 40
+			perfect_dodges = 1
+			near_misses = 2
+			result_note = ""
+			_show_result(true, "", rstars, 120, 30, 2, 2, Callable())
+		"result_isekai5":
+			data["xp"] = 560
+			stage = GameData.stage_by_id(10)
+			is_daily = false
+			condition = 97.0
+			time_left = 16.0
+			route_dodge_exp = 73
+			perfect_dodges = 2
+			near_misses = 3
+			result_note = ""
+			_show_result(true, "", 5, 182, 60, 3, 3, Callable())
 		"shop":
 			data["coins"] = 620
 			show_shop()
