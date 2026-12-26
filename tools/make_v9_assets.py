@@ -343,6 +343,9 @@ BLUE2TEAL   = [(140, 185, 131)]
 GREEN2PURPLE = [(70, 135, 190)]
 GREEN2TEAL  = [(70, 135, 131)]
 RED2AMBER   = [(-30, 16, 21)]
+GREEN2AMBER = [(52, 140, 24)]   # QC v0.9 s1: perisai hijau -> emas-amber
+AMBER2PURPLE = [(8, 32, 190)]   # QC v0.9 s1: pengalih amber -> ungu (beda dari perisai)
+PURPLE2TEAL = [(155, 220, 131)]  # QC v0.9 s1: Dash teal (tint kode jadi biru, hue-remap benar)
 
 def corak_overlay(im, tile_name, strength=0.35, parchment_guard=True):
     """Overlay corak tile (mode overlay) terklip alpha; dilemahkan di area
@@ -370,12 +373,12 @@ def load8(name):
 def make_variants():
     # (sumber v8, [(nama v9, hue_ranges, tile, strength, sat, val)])
     plan = [
-        ("ribbon_blue",  [("ribbon_blue", BLUE2TEAL, "tile_damask_teal", .30, 1.05, 1.0),
-                          ("ribbon_teal", BLUE2TEAL, "tile_damask_teal", .30, 1.05, 1.0)]),
-        ("ribbon_green", [("ribbon_green", GREEN2PURPLE, "tile_damask_ungu", .30, 1.05, 1.14),
-                          ("ribbon_ungu", GREEN2PURPLE, "tile_damask_ungu", .30, 1.05, 1.14)]),
-        ("ribbon_brown", [("ribbon_brown", [], "tile_tapestry_amber", .28, 1.18, 1.05),
-                          ("ribbon_amber", [], "tile_tapestry_amber", .28, 1.18, 1.05)]),
+        ("ribbon_blue",  [("ribbon_blue", BLUE2TEAL, "tile_damask_teal", .30, 1.05, 0.86),
+                          ("ribbon_teal", BLUE2TEAL, "tile_damask_teal", .30, 1.05, 0.86)]),
+        ("ribbon_green", [("ribbon_green", GREEN2PURPLE, "tile_damask_ungu", .30, 1.05, 0.94),
+                          ("ribbon_ungu", GREEN2PURPLE, "tile_damask_ungu", .30, 1.05, 0.94)]),
+        ("ribbon_brown", [("ribbon_brown", [], "tile_tapestry_amber", .28, 1.10, 0.88),
+                          ("ribbon_amber", [], "tile_tapestry_amber", .28, 1.10, 0.88)]),
         ("draft_card_green", [
             ("draft_card_green", GREEN2PURPLE, "tile_damask_ungu", .32, 1.05, 1.20),
             ("draft_card_ungu", GREEN2PURPLE, "tile_damask_ungu", .32, 1.05, 1.20),
@@ -393,9 +396,10 @@ def make_variants():
                         ("banner_amber", RED2AMBER, "tile_tapestry_amber", .30, 1.05, 1.02)]),
         ("btn_hex_glow", [("btn_hex_glow", BLUE2TEAL, "tile_damask_teal", .26, 1.05, 1.0)]),
         ("btn_pause", [("btn_pause", [], "tile_kayu_ukir", .30, 1.05, 1.0)]),
-        ("btn_teleport", [("btn_teleport", BLUE2TEAL, "tile_damask_teal", .26, 1.05, 1.0)]),
-        ("btn_perisai", [("btn_perisai", [], "tile_tapestry_amber", .26, 1.1, 1.03)]),
-        ("btn_pengalih", [("btn_pengalih", GREEN2PURPLE, "tile_damask_ungu", .26, 1.0, 1.0)]),
+        ("btn_teleport", [("btn_teleport", BLUE2TEAL, "tile_damask_teal", .26, 1.05, 1.0),
+                          ("btn_dash", PURPLE2TEAL, "tile_damask_teal", .26, 1.0, 1.06)]),
+        ("btn_perisai", [("btn_perisai", GREEN2AMBER, "tile_tapestry_amber", .26, 1.0, 1.02)]),
+        ("btn_pengalih", [("btn_pengalih", AMBER2PURPLE, "tile_damask_ungu", .26, 0.82, 1.02)]),
     ]
     for src, outs in plan:
         im0 = load8(src)
@@ -443,8 +447,12 @@ def panel(tile_name, w=720, h=480, margin_note="9-slice 72"):
     fleur(d, w // 2, h - 34, 34, GOLD_L + (255,), GOLD_OLD + (255,))
     return im
 
-def button(tile_name, w=480, h=128):
-    im = tile_fill(tile_name, w, h).convert("RGBA")
+def button(tile_name, w=480, h=128, base=TEAL_D):
+    # QC v0.9 s1: garis corak damask menembus teks tombol (Beli shop) ->
+    # tile di-blend 45% ke warna dasar gelap, motif tetap terbaca sebagai
+    # tekstur tetapi tidak lagi mencoret label di tengah.
+    tile = tile_fill(tile_name, w, h).convert("RGB")
+    im = Image.blend(Image.new("RGB", (w, h), base), tile, 0.55).convert("RGBA")
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([2, 2, w - 3, h - 3], 34, fill=255)
     im.putalpha(mask)
@@ -457,8 +465,8 @@ def button(tile_name, w=480, h=128):
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([3, 3, w - 4, h - 4], 34, outline=GOLD_OLD + (255,), width=6)
     d.rounded_rectangle([13, 13, w - 14, h - 14], 27, outline=GOLD_L + (215,), width=3)
-    for x in (44, w - 44):
-        fleur(d, x, h // 2 + 6, 30, GOLD_L + (255,), GOLD_OLD + (255,))
+    for x in (30, w - 30):  # fleur di tepi, di luar zona teks (QC s1)
+        fleur(d, x, h // 2 + 5, 23, GOLD_L + (255,), GOLD_OLD + (255,))
         d.ellipse([x - 5, 18, x + 5, 28], fill=GOLD_L + (255,))
         d.ellipse([x - 5, h - 28, x + 5, h - 18], fill=GOLD_L + (255,))
     return im
@@ -536,15 +544,25 @@ def make_new():
     save(panel("tile_damask_ungu"), os.path.join(UI9, "panel_damask_ungu.png"))
     save(panel("tile_kayu_ukir"), os.path.join(UI9, "panel_kayu_ukir.png"))
     save(panel("tile_perkamen_watermark"), os.path.join(UI9, "panel_perkamen.png"))
-    save(button("tile_damask_teal"), os.path.join(UI9, "btn_primary_teal.png"))
-    save(button("tile_damask_ungu"), os.path.join(UI9, "btn_primary_ungu.png"))
-    save(button("tile_tapestry_amber"), os.path.join(UI9, "btn_primary_amber.png"))
+    save(button("tile_damask_teal", base=TEAL_D), os.path.join(UI9, "btn_primary_teal.png"))
+    save(button("tile_damask_ungu", base=PURPLE_D), os.path.join(UI9, "btn_primary_ungu.png"))
+    save(button("tile_tapestry_amber", base=AMBER_D), os.path.join(UI9, "btn_primary_amber.png"))
     save(medallion(TEAL_D, TEAL_L, PURPLE), os.path.join(UI9, "medallion_teal.png"))
     save(medallion(PURPLE_D, PURPLE_L, TEAL), os.path.join(UI9, "medallion_ungu.png"))
     save(medallion(AMBER_D, AMBER_L, PURPLE), os.path.join(UI9, "medallion_amber.png"))
     save(divider(), os.path.join(UI9, "divider_filigree.png"))
     save(corner_only(), os.path.join(UI9, "corner_filigree.png"))
     save(screen_frame(), os.path.join(UI9, "frame_layar_kayu.png"))
+
+
+def make_cloak():
+    """QC v0.9 s1: ikon Jubah Pelindung merah terang di luar palet ->
+    hue-remap merah ke amber-cokelat (sewarna jubah canon Heri), disimpan
+    di sprites_v8/ agar loader memprioritaskannya atas sprites_v5/."""
+    src = os.path.join(ROOT, "assets/sprites_v5/icon_cloak.png")
+    im = hue_remap(Image.open(src).convert("RGBA"), RED2AMBER, 0.80, 0.94)
+    out = os.path.join(ROOT, "assets/sprites_v8/icon_cloak.png")
+    save(im, out)
 
 # --- store v9 -----------------------------------------------------------------
 def sprite(path, target_h):
@@ -598,16 +616,28 @@ def make_store():
                            (56, 360, 1, -1), (482, 360, -1, -1)):
         filigree_corner(d, x, y, 52, sx, sy)
     ink = (52, 34, 16)
-    d.text((88, 92), "HERI PORTER", font=font(56), fill=ink)
-    d.text((88, 154), "ANTAR PAKET!", font=font(56), fill=AMBER_D)
-    d.line([(90, 228), (452, 228)], fill=GOLD_OLD + (255,), width=3)
+    # QC v0.9 s1: "ANTAR PAKET!" menempel border -> auto-fit font judul
+    # ke lebar aman x84..456 (border dalam x490, padding >=34px).
+    def fit_font(text, size, max_w, serif=True):
+        while size > 20 and d.textlength(text, font=font(size, serif)) > max_w:
+            size -= 2
+        return font(size, serif)
+    title_size = 56
+    while title_size > 20 and max(
+            d.textlength("HERI PORTER", font=font(title_size)),
+            d.textlength("ANTAR PAKET!", font=font(title_size))) > 372:
+        title_size -= 2
+    d.text((84, 94), "HERI PORTER", font=font(title_size), fill=ink)
+    d.text((84, 156), "ANTAR PAKET!", font=font(title_size), fill=AMBER_D)
+    d.line([(86, 228), (454, 228)], fill=GOLD_OLD + (255,), width=3)
     fleur(d, 264, 240, 26, GOLD_OLD + (255,), AMBER_D + (255,))
     lines = ["Kurir nyata → porter isekai Lv.0",
              "Skill tree + draft 1 dari 3 skill",
              "Kabur dari golem & Raja Iblis!"]
     y = 262
     for ln in lines:
-        d.text((90, y), ln, font=font(22, serif=False), fill=(74, 50, 26))
+        d.text((92, y), ln, font=fit_font(ln, 22, 360, serif=False),
+               fill=(74, 50, 26))
         y += 38
     # bayangan + sprite existing (rasio boss 2,2x Heri dipertahankan)
     for cx, rw in ((600, 130), (872, 290)):
@@ -717,6 +747,7 @@ if __name__ == "__main__":
     make_tiles()
     make_variants()
     make_new()
+    make_cloak()
     make_store()
     make_sheet()
     total = sum(kb for _, _, kb in report)

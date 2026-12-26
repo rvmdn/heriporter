@@ -31,52 +31,28 @@ save lokal `user://save.json`, mute, order harian deterministik per tanggal.
 **Build ini TANPA SDK iklan/IAP dan tanpa tombol monetisasi** — rencana
 monetisasi ada di `docs/PLAY-STORE-CHECKLIST.md`.
 
-Kode saat ini: **v0.8.0 (versionCode 8)** — style premium +
-skala karakter chart (Heri acuan 164 px; slime 0,45 goblin 0,65
-serigala 0,70 bandit/penyihir 0,95 pengawal 1,15 golem 2,60
-Raja Iblis 2,20; perspektif jarak monoton 0,68→1,0, hitbox
-golem satu lajur + penanda strip bahaya selebar hitbox di
-tanah + lengan transparan/terkompres saat mendekat + spawn
-tidak bertumpuk musuh lain), **Heri canon**
-berkacamata hitam persegi (desain lama syal oranye/jaket teal
-dihapus total dari source game/icon/feature graphic, termasuk
-rig + aset sprite lama): gameplay lari **LURUS ke depan dari
-belakang** 6 frame (sprite nyamping hanya pindah lajur kanan,
-mirror untuk kiri; dash/hit pose khusus) + motor, idle depan
-frame animation
-6 frame x2 (isekai jubah marun / dunia nyata hoodie
-merah-hitam; napas, kedip, betulkan kacamata, kibar) di
-menu/result/cutscene, musuh+boss skeleton part per-bagian
-(`assets/parts_v8/`, script `tools/make_parts_v8.py`) dengan
-idle khas tiap musuh. UI ornate konsisten: medallion node
-3 status + ribbon cabang + jalur akar bercahaya di skill
-tree, kartu draft ornate per cabang (teks semua kartu muat,
-latar terisi panel Heri), panel perkamen
-filigree, HUD kayu-emas, tombol skill lingkaran glow,
-LEMPAR SEGEL heksagon ornate + tombol menu/peta berbingkai
-emas-berlian, rune lajur isekai kontras tinggi, popup EXP
-selalu di atas sprite musuh,
-tipografi serif fantasi lokal (Liberation Serif, SIL OFL)
-gradien/outline emas. Background parallax v8 (far kota
-berkabut, tepi hutan/kota, tile jalan rune bercahaya),
-partikel kunang-kunang terbatas (mati saat mute), god rays
-ringan, dunia nyata golden hour, arena boss ungu-emas.
-Sisa QC v0.7 murah ditutup: screenshot perfect/boss segar,
-kontras portal, overlay draft menutup HUD+sprite, fallback
-placeholder trio dihapus, Cara Main menyebut sapuan tombak
-pengawal ke lajur sebelah. Siklus 2 v0.8 menindaklanjuti QC
-independen siklus 1 (84,9, belum lolos gate): keterbacaan
-golem, kontras lajur, teks draft/tree, screenshot canon
-laser/transition/birds segar (laser tepat di jidat, merpati
-tanpa syal oranye), ornate segel/menu/peta, strip musuh
-jenjang akhir, dan koreksi lari lurus pengguna. Smoke
-**187/187**, preview `previews/preview-v08-01..26-*.png`
-(21 lari lurus, 22 golem, 23 draft/tree, 24 cutscene canon,
-25 ornate, 26 musuh jenjang akhir). AAB tetap
-debug-signed, **bukan file siap upload**, uji HP fisik
-belum dilakukan. Skor QC siklus 2 belum ada (reviewer
-independen berikutnya). Riwayat v0.7.0: skill tree/draft/
-EXP, QC independen 88,0, smoke 171/171. Detail:
+Kode saat ini: **v0.9.0 (versionCode 9)** — corak medieval satu
+palet di seluruh UI (`assets/ui_v9/`: tombol, ribbon cabang,
+panel, dan ikon skill dengan bahasa visual yang sama, menggantikan
+campuran gaya ornate v0.8), di atas fondasi v0.8.0 (style premium
+golden hour, skala karakter chart Heri=1,0, Heri canon berkacamata
+lari lurus dari belakang, skill tree hybrid 15 node/draft 1 dari 3,
+Dash berevolusi Teleportasi). Smoke **192/192**, preview
+`previews/preview-v09-01..07-*.png`, screenshot
+`screenshots/v09-*.png`. AAB tetap debug-signed, **bukan file siap
+upload**, uji HP fisik belum dilakukan.
+
+**QC independen v0.9.0: siklus 1 = 82,1; siklus 2 final = 84,6 —
+gate 85 BELUM lolos** (UI 84, art 88, gameplay 84, tutorial 83,
+feedback 83, HUD 84, store 86; tidak ada kategori <75, tetapi
+rata-rata di bawah 85). Batas maksimum 2 siklus sudah habis, jadi
+v0.9.0 ditutup apa adanya tanpa mengubah gameplay/UI lagi dan
+tanpa mengklaim gate lolos. Temuan sisa (kotak hantu bintang
+result, ikon node placeholder Tak Terpegang/Badan Licin/Bayangan
+Paket, clip menu Upgrade Porter, wrap draft, kosong bawah
+draft/shop, pembatas lajur dominan, label LEMPAR SEGEL wrap)
+dijadwalkan ditutup di v0.10. Riwayat: v0.8.0 QC 87,0 lolos gate,
+smoke 187/187; v0.7.0 QC 88,0, smoke 171/171. Detail:
 `docs/SKILL-TREE.md`, `docs/V8-ART-ASSETS.md`,
 `assets/sprites_v8_canon/CATATAN-INTEGRASI.md`,
 `docs/QC-REPORT.md`.
@@ -157,7 +133,7 @@ checklist.
   (`tools/make_assets.py`, `tools/make_assets_isekai.py`), tanpa aset
   pihak ketiga. Palet mengikuti reference sheet Heri (jaket merah-hitam,
   rambut hitam, kacamata, box/ransel cokelat logo kubus).
-- `tests/smoke_test.gd` — 187 pemeriksaan otomatis.
+- `tests/smoke_test.gd` — 192 pemeriksaan otomatis.
 - `screenshots/` — screenshot asli dari render desktop (Xvfb), bukan mockup.
 - `store/` — ikon 512×512 + draft feature graphic 1024×500.
 - `docs/PLAY-STORE-CHECKLIST.md`, `docs/QC-REPORT.md`.

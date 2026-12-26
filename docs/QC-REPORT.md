@@ -1501,3 +1501,72 @@ jalan cerminan berulang, Heri transisi kecil di tepi, pacing EXP
 belum playtest manusia. Blocker rilis lama tidak berubah: uji HP
 fisik, upload key production, privacy policy URL, IARC/Data
 Safety, pendaftaran Play Console + closed test 12 tester/14 hari.
+
+### v0.9.0 — corak medieval satu palet (2026-12-26)
+
+Perubahan v0.9.0: UI diseragamkan ke corak medieval satu palet
+(`assets/ui_v9/` — tombol, ribbon cabang, panel, ikon skill satu
+bahasa visual), di atas fondasi v0.8.0 (style premium, skala
+chart, Heri canon lari lurus, skill tree hybrid). Bukti visual:
+`previews/preview-v09-01..07-*.png`, `screenshots/v09-*.png`
+(menu/map/tree/draft/how/shop/result/isekai/boss/transition).
+Smoke **192/192** (`SMOKE-RESULT pass=192 fail=0`, dijalankan
+ulang saat build final; warning ObjectDB/resource leak saat exit
+tetap minor).
+
+#### Riwayat QC independen v0.9.0 — gate TIDAK lolos
+
+| Kategori | v0.8 siklus 2 | v0.9 siklus 2 final |
+|---|---:|---:|
+| Keterbacaan UI & teks | 87 | **84** |
+| Art direction & konsistensi visual | 88 | **88** |
+| Gameplay feel & pacing | 87 | **84** |
+| Kejelasan tutorial & cutscene | 87 | **83** |
+| Feedback & juice | 86 | **83** |
+| HUD & safe-area | 87 | **84** |
+| Kesiapan store asset | 87 | **86** |
+| **Rata-rata** | **87,0** | **84,6** |
+
+- **Siklus 1: 82,1 — gate GAGAL.**
+- **Siklus 2 final: 84,6 — gate 85 TETAP TIDAK LOLOS** (naik
+  +2,5 dari siklus 1; tidak ada kategori <75, tetapi rata-rata
+  84,6 < 85). Art direction terkuat (88, corak medieval satu
+  palet terbaca konsisten); tutorial dan feedback terlemah (83).
+- **Batas maksimum 2 siklus sudah habis.** v0.9.0 ditutup apa
+  adanya: gameplay/UI tidak diubah lagi di v0.9 dan gate tidak
+  diklaim lolos. Skor v0.9.0 (84,6) berada di bawah v0.8.0
+  (87,0) — dicatat jujur, bukan dibulatkan ke atas.
+
+#### Temuan sisa v0.9.0 (ditutup di v0.10)
+
+1. Kotak hantu bintang di layar result.
+2. Ikon node placeholder: Tak Terpegang, Badan Licin, Bayangan
+   Paket (belum ikon final).
+3. Clip pada menu Upgrade Porter.
+4. Wrap teks pada layar draft.
+5. Ruang kosong di bagian bawah layar draft dan shop.
+6. Pembatas lajur terlalu dominan secara visual.
+7. Label LEMPAR SEGEL wrap (tidak rapi satu/dua baris tetap).
+
+#### Build final v0.9.0
+
+Build ulang via `bash tools/build_android.sh` (timeout 900;
+import Godot headless timeout 300 sebelumnya, exit 0):
+
+| File | Ukuran | SHA256 |
+|---|---|---|
+| `builds/heri-porter-debug.apk` | 50.971.600 byte | `d6db694e190baf2e7277e108976dfc2632fb9b09765322fbd51f9e0fc1b58496` |
+| `builds/heri-porter-debug-signed.aab` | 50.845.584 byte | `545cf94feff75ffc616ef2789b8209793493555ab071849f2ce8af7c93994ae6` |
+
+- aapt2 badging APK: package `com.guren.heriporter.antarpaket`,
+  versionCode 9, versionName 0.9.0, compileSdk 36, minSdk 24,
+  targetSdk 36, label "Heri Porter: Antar Paket!".
+- apksigner verify APK: **Verifies**, v2 true, v3 true
+  (v1/v3.1/v4 false), signer debug.
+- AAB **debug-signed — BUKAN siap upload.** HP fisik tetap
+  **Implemented but Not Verified**. Blocker rilis lama tidak
+  berubah: uji HP fisik, production upload key, privacy policy
+  URL, IARC/Data Safety, pendaftaran Play Console + closed test
+  12 tester/14 hari. Status gate internal v0.9.0: **Blocked**
+  (84,6 < 85) sampai temuan sisa ditutup dan di-review ulang
+  pada v0.10.

@@ -677,12 +677,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.8.0",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.8.0")
+	check("versi proyek 0.9.0",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.9.0")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 8 / 0.8.0 di kedua preset",
-		presets.count("version/code=8") == 2
-		and presets.count('version/name="0.8.0"') == 2
+	check("export presets versionCode 9 / 0.9.0 di kedua preset",
+		presets.count("version/code=9") == 2
+		and presets.count('version/name="0.9.0"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -715,11 +715,12 @@ func _run() -> void:
 				panel_count += 1
 	check("HUD panel opak (alpha >= 0.94)", panel_count >= 3)
 	var dash_btn: Button = main.skill_buttons["move"]
-	var dash_sb := dash_btn.get_theme_stylebox("normal") as StyleBoxFlat
+	var dash_sb := dash_btn.get_theme_stylebox("normal")
 	check("tombol skill lingkaran ikon di strip kanan, label Dash di bawahnya",
 		(main.skill_labels["move"] as Label).text == "Dash"
 		and dash_btn.position.x >= 600.0
-		and dash_sb.corner_radius_top_left >= 48)
+		and (dash_sb is StyleBoxTexture
+			or (dash_sb as StyleBoxFlat).corner_radius_top_left >= 48))
 	check("bar Stamina sama panjang visual dengan Kondisi/HP",
 		absf(main.stamina_full_w - main.bar_full_w) < 0.5)
 	main.spawn_timer = 0.12
@@ -793,8 +794,8 @@ func _run() -> void:
 			skill_edge_ok = false
 	check("tombol skill lingkaran di strip kanan x>=600 (lajur bebas)", skill_edge_ok)
 	var prompt_bg6: Panel = main.hud_prompt.get_meta("bg")
-	check("HUD atas + bar EXP: prompt mulai y<=172, panel 142px",
-		prompt_bg6.position.y <= 172.0 and main.hud_top.position.y <= 24.0
+	check("HUD atas + bar EXP: prompt mulai y<=180, panel 150px (QC s1)",
+		prompt_bg6.position.y <= 180.0 and main.hud_top.position.y <= 24.0
 		and main.hud_exp_fg != null)
 	main.start_stage(20)
 	await process_frame
@@ -803,8 +804,8 @@ func _run() -> void:
 		seal6.position.x >= 12.0 and seal6.position.x + seal6.size.x <= 124.0
 		and seal6.size.x >= 104.0)
 	var prompt_bg_boss: Panel = main.hud_prompt.get_meta("bg")
-	check("HUD boss + bar EXP: prompt mulai y<=226",
-		prompt_bg_boss.position.y <= 226.0)
+	check("HUD boss + bar EXP: prompt mulai y<=234 (QC s1)",
+		prompt_bg_boss.position.y <= 234.0)
 	main.start_story("shot")
 	main.story_step = 1
 	main._show_story_step()
@@ -1476,6 +1477,39 @@ func _run() -> void:
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
 	check("versi 0.9.0 di project settings",
 		str(ProjectSettings.get_setting("application/config/version")) == "0.9.0")
+
+	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
+	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
+	main.data["nodes_owned"] = ["dash_porter", "perisai_paket",
+		"lempar_pengalih"]
+	main.start_stage(11)
+	await process_frame
+	var straight_frames := {}
+	for fi in 16:
+		main.pose_rig(main.player_rig, "run",
+			float(fi) * TAU / 16.0 + 0.01, 0.0)
+		straight_frames[(main.player_rig["parts"]["body"] as Sprite2D).texture] = true
+	var side_frames_absent := not straight_frames.has(
+		main.textures_canon["heri_run_straight_0"]) and not straight_frames.has(
+		main.textures_canon["heri_run_straight_3"])
+	check("QC s1: siklus lurus tanpa frame nyamping 0 & 3 (4 frame belakang)",
+		side_frames_absent and straight_frames.size() == 4)
+	# frame toast/prompt kosong: dekorasi panel ikut tersembunyi
+	main.hud_toast_bg.visible = false
+	check("QC s1: dekorasi panel toast ikut hidden (tanpa frame kosong)",
+		not main.hud_toast_bg.is_visible_in_tree()
+		and main.hud_toast_bg.get_child_count() >= 1
+		and not (main.hud_toast_bg.get_child(0) as Control).is_visible_in_tree())
+	# tombol Beli shop cukup lebar + ikon Dash teal termuat
+	main.data["coins"] = 620
+	main.show_shop()
+	await process_frame
+	var beli_w := 0.0
+	for c in main.ui_layer.get_children():
+		if c is Button and (c as Button).text.begins_with("Beli:"):
+			beli_w = maxf(beli_w, (c as Button).size.x)
+	check("QC s1: tombol Beli shop >=212px + btn_dash teal termuat",
+		beli_w >= 212.0 and main.textures_v8.has("btn_dash"))
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

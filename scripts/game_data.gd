@@ -5,9 +5,10 @@ extends RefCounted
 ## bukan canon terkunci Series Bible animasi.
 ## v0.7.0: skill tree hybrid (15 node, 3 cabang) + draft 1-dari-3 tiap
 ## naik level + EXP menghindar. Spesifikasi: docs/SKILL-TREE.md.
-## Heri HANYA punya skill kabur porter; satu-satunya pengecualian lama
-## adalah lempar paket segel ke boss. Lempar Paket lama menjadi
-## Lempar Pengalih (mengalihkan musuh, tidak menghancurkan).
+## Heri HANYA punya skill kabur porter, tanpa serangan sama sekali
+## (v0.10: lempar segel boss dihapus; final boss pola bertahan +
+## meter Dimensional Teleport). Lempar Paket lama menjadi Lempar
+## Pengalih (mengalihkan musuh, tidak menghancurkan).
 
 const PACKAGE_TYPES := {
 	"reguler": {"label": "Reguler", "reward_mult": 1.0, "time_mult": 1.0, "damage_mult": 1.0,
@@ -42,9 +43,9 @@ const UPGRADES := {
 # pengalih). "desc" = teks kartu draft untuk pemain (angka persis),
 # "short" = ringkasan layar skill tree.
 const BRANCHES := {
-	"kabur": {"label": "Kabur Cepat", "icon": "💨", "color": "3a5fb0",
+	"kabur": {"label": "Kabur Cepat", "icon": "💨", "color": "14707a",
 		"desc": "Kecepatan, Dash, dan evolusi Teleportasi."},
-	"licin": {"label": "Licin / Mengelak", "icon": "🍃", "color": "1e7a6b",
+	"licin": {"label": "Licin / Mengelak", "icon": "🍃", "color": "6e3e96",
 		"desc": "Nyaris, nyaris sempurna, dan slow-mo."},
 	"tangguh": {"label": "Porter Tangguh", "icon": "🎒", "color": "8a5a24",
 		"desc": "Perisai, daya tahan paket, pengalih perhatian."},
@@ -76,7 +77,7 @@ const SKILL_TREE := {
 		"desc": "Nyaris sempurna lebih lebar dan slow-mo-nya lebih lama (0,45 → 0,60 detik). Lebih mudah memicu EXP terbesar.",
 		"short": "Nyaris sempurna lebih lebar"},
 	"badan_licin": {"label": "Badan Licin", "branch": "licin",
-		"prereq": ["insting_kurir"], "level": 3, "type": "pasif", "icon": "🧼",
+		"prereq": ["insting_kurir"], "level": 3, "type": "pasif", "icon": "💧",
 		"desc": "Tabrakan lebih sulit mengenai Heri (ambang 86 → 74 px). Hujan tidak selicin biasanya saat pindah lajur.",
 		"short": "Sulit ditabrak, hujan ringan"},
 	"refleks_nyaris": {"label": "Refleks Nyaris", "branch": "licin",
@@ -85,11 +86,11 @@ const SKILL_TREE := {
 		"short": "Nyaris +8, sempurna +14"},
 	"bayangan_paket": {"label": "Bayangan Paket", "branch": "licin",
 		"prereq": ["badan_licin", "refleks_nyaris"], "level": 6,
-		"type": "pasif", "icon": "👤",
+		"type": "pasif", "icon": "◐",
 		"desc": "Nyaris sempurna memberi kebal 0,60 detik dan kecepatan rute +25% selama 1 detik.",
 		"short": "Sempurna: kebal + ngebut"},
 	"tak_terpegang": {"label": "Tak Terpegang", "branch": "licin",
-		"prereq": ["bayangan_paket"], "level": 8, "type": "pasif", "icon": "🌫️",
+		"prereq": ["bayangan_paket"], "level": 8, "type": "pasif", "icon": "✦",
 		"desc": "3x nyaris sempurna dalam 10 detik: tabrakan berikutnya dinegasikan gratis. Cooldown 25 detik.",
 		"short": "3 sempurna = 1 tabrakan gratis"},
 	"perisai_paket": {"label": "Perisai Paket", "branch": "tangguh", "prereq": [],
@@ -132,6 +133,7 @@ const OBSTACLE_DAMAGE := {
 	"slime": 10.0, "goblin": 16.0, "wolf": 14.0, "bandit": 18.0,
 	"knife": 12.0, "trap": 14.0, "cart": 18.0, "golem": 24.0,
 	"wizard": 16.0, "guard": 22.0, "fireball": 20.0,
+	"rock": 18.0, "rubble": 12.0, "sweep": 18.0, "meteor": 16.0,
 }
 
 const DODGE_EXP := {
@@ -140,7 +142,8 @@ const DODGE_EXP := {
 const ENEMY_EXP_MULT := {
 	"slime": 1.0, "goblin": 1.2, "wolf": 1.35, "bandit": 1.5, "knife": 1.5,
 	"trap": 1.6, "wizard": 1.6, "golem": 1.7, "guard": 1.9,
-	"fireball": 1.5, "cart": 0.6, "hole": 0.6,
+	"fireball": 1.5, "rock": 1.7, "sweep": 1.6, "meteor": 1.5,
+	"cart": 0.6, "hole": 0.6,
 	"car": 0.6, "truck": 0.6, "cone": 0.6,
 }
 const DODGE_SOFT_1 := 80
@@ -285,8 +288,10 @@ static func dodge_exp(category: String, kind: String, route_so_far: int,
 
 
 # Rute stage 4-19 (PROPOSED versi game) + pool spawn berbobot.
-# Jenjang: slime -> goblin -> serigala (9) -> bandit (11) -> golem (13)
+# Jenjang: slime -> goblin -> serigala (9) -> bandit (11)
 # -> penyihir (15) -> pengawal Raja Iblis (17) -> boss (20).
+# v0.10: golem KELUAR dari pool spawn biasa; ia mid-boss menghadang
+# penuh di akhir stage 19 (arena 3 track, lewat hanya via teleport).
 const ROUTES := {
 	4: {"origin": "Desa Embun", "forest": "Jalan Setapak Embun",
 		"destination": "Rumah Ujung Desa Embun",
@@ -317,25 +322,25 @@ const ROUTES := {
 		"enemy_pool": [["goblin", 3], ["bandit", 2], ["wolf", 2]]},
 	13: {"origin": "Kota Menara", "forest": "Hutan Kabut",
 		"destination": "Pondok Pemburu",
-		"enemy_pool": [["bandit", 3], ["wolf", 2], ["trap", 1], ["golem", 1]]},
+		"enemy_pool": [["bandit", 3], ["wolf", 2], ["trap", 2]]},
 	14: {"origin": "Pondok Pemburu", "forest": "Jalan Lampion",
 		"destination": "Gerbang Festival Pasar Lampion",
-		"enemy_pool": [["bandit", 3], ["goblin", 2], ["cart", 1], ["golem", 1]]},
+		"enemy_pool": [["bandit", 3], ["goblin", 2], ["cart", 1], ["trap", 1]]},
 	15: {"origin": "Pasar Lampion", "forest": "Hutan Tambang",
 		"destination": "Desa Tambang",
-		"enemy_pool": [["golem", 2], ["bandit", 2], ["wizard", 1]]},
+		"enemy_pool": [["wizard", 2], ["bandit", 3], ["trap", 1]]},
 	16: {"origin": "Desa Tambang", "forest": "Hutan Danau",
 		"destination": "Danau Cermin",
-		"enemy_pool": [["wizard", 2], ["golem", 2], ["bandit", 2]]},
+		"enemy_pool": [["wizard", 3], ["bandit", 2], ["trap", 1]]},
 	17: {"origin": "Danau Cermin", "forest": "Hutan Pelabuhan",
 		"destination": "Kota Pelabuhan",
 		"enemy_pool": [["wizard", 2], ["bandit", 2], ["guard", 1]]},
 	18: {"origin": "Kota Pelabuhan", "forest": "Jembatan Akar",
 		"destination": "Desa Seberang Akar",
-		"enemy_pool": [["guard", 2], ["golem", 2], ["wizard", 2]]},
+		"enemy_pool": [["guard", 3], ["wizard", 2], ["bandit", 1]]},
 	19: {"origin": "Desa Seberang Akar", "forest": "Hutan Gerbang Istana",
 		"destination": "Gerbang Istana Kerajaan",
-		"enemy_pool": [["guard", 4], ["wizard", 2], ["golem", 2]]},
+		"enemy_pool": [["guard", 4], ["wizard", 3], ["bandit", 1]]},
 }
 
 
@@ -423,7 +428,7 @@ static func stages() -> Array:
 		"Penyihir Muda: \"Pas sekali. Kau menyelamatkan beasiswaku.\""))
 	list.append(_s(13, "Jebakan di Hutan Kabut", "isekai", "rapuh", "rain",
 		1150, 71, 19, 1.15, 150, 46, 13,
-		"Pemburu: \"Lingkaran ungu itu sisa jebakan sihir liar. Dan golem batu mulai berkeliaran — badannya lebar, jangan mepet.\"",
+		"Pemburu: \"Lingkaran ungu itu sisa jebakan sihir liar. Bandit di kabut makin berani, jangan lengah.\"",
 		"Pemburu: \"Bersih. Kau mulai seperti porter sungguhan.\""))
 	list.append(_s(14, "Gerobak Pasar Lampion", "isekai", "reguler", "gate",
 		1250, 74, 20, 1.12, 155, 48, 14,
@@ -445,15 +450,15 @@ static func stages() -> Array:
 		1350, 75, 21, 0.98, 210, 60, 17,
 		"Penjaga Jembatan: \"Sebagian papan sudah lapuk. Ikuti lajur yang aman.\"",
 		"Penjaga Jembatan: \"Lewat dengan selamat. Desa seberang berutang padamu.\""))
-	list.append(_s(19, "Paket Segel Terakhir", "isekai", "rapuh", "gate",
+	list.append(_s(19, "Gerbang Istana", "isekai", "rapuh", "gate",
 		1400, 74, 22, 0.94, 240, 68, 18,
-		"Utusan Kerajaan: \"Paket segel ini satu-satunya yang bisa melukai Raja Iblis. Bawa ke gerbang istana.\"",
-		"Utusan Kerajaan: \"Segelnya utuh. Sekarang, hadapi dia, Porter.\""))
+		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Hati-hati, golem penjaga gerbang tidak kenal kompromi.\"",
+		"Utusan Kerajaan: \"Kau melewati golem itu?! Sekarang, hadapi Raja Iblis, Porter.\""))
 	list.append(_s(20, "Istana Raja Iblis", "boss", "reguler", "none",
 		0, 0, 20, 1.5, 500, 100, 0,
 		"Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka!\"",
-		"Raja Iblis: \"Tidak mungkin... dikalahkan tukang antar paket...\"",
-		"Ambil segel, tunggu inti terbuka, LEMPAR!"))
+		"Raja Iblis: \"Tidak mungkin... ditindih gunung oleh tukang antar paket...\"",
+		"Bertahan! Hindari serangan bertelegraph, isi meter Dimensional Teleport. Nyaris = meter lebih cepat!"))
 	return list
 
 
