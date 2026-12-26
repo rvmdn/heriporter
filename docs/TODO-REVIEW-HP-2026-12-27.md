@@ -15,3 +15,4 @@
 - [x] Rebuild v0.13.3, QC gate 85, preview tiap perubahan, APK
 - [x] Setiap versi selesai terverifikasi: push GitHub + Release APK (aturan tetap pengguna 2026-12-27)
 - [ ] **PRIORITAS TERAKHIR** (hanya setelah semua item di atas selesai terverifikasi, atau perintah eksplisit Guren): Dummy World — riset + prototype dummy guild/plaza NPC jalan sendiri + drag interaksi ambil misi, lalu guild asli, plaza/desa, stage jalan kerajaan (pejalan/kereta kuda). Rincian: `docs/TODO-DUMMY-WORLD-GUILD.md`
+- [ ] v0.14 (setelah v0.13.5): skeleton ke gameplay Heri (skin bumi/kolor/porter, idle/run/hit, lane mirror) + menu/map hub gerak bebas tap/drag (parkiran bumi / rumah wanita desa / guild kota), NPC prioritas idle, interaksi titik misi, stage transisi desa->kota cari kerja; jaga save lama, QC gate85, preview tiap map, smoke, APK, GitHub+Release

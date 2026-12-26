@@ -671,13 +671,19 @@ func _load_assets() -> void:
 		var op := "res://assets/ui_objective/%s.png" % n
 		if ResourceLoader.exists(op):
 			textures_objective[n] = load(op)
-	# Adegan hasil v14: serah terima di depan rumah/guild + overlay
-	# paket transparan per pita bintang (anchor di manifest.json).
-	for n in ["adegan-bapak", "adegan-ibu", "adegan-isekai-party",
+	# Adegan hasil v14: dunia nyata = adegan bapak/ibu + overlay paket
+	# kardus; isekai = LAYER terpisah (koreksi Guren 2026-12-27, bukan
+	# gambar utuh): bg guild + skeleton Heri/penerima + paket kain/kayu.
+	for n in ["adegan-bapak", "adegan-ibu",
 			"paket-rusak", "paket-agak-rusak", "paket-mulus"]:
 		var rp := "res://assets/result_v14/%s.png" % n
 		if ResourceLoader.exists(rp):
 			textures_result[n] = load(rp)
+	for n in ["bg-guild", "paket-isekai-rusak",
+			"paket-isekai-agak-rusak", "paket-isekai-mulus"]:
+		var lp := "res://assets/result_v14/layer-isekai/%s.png" % n
+		if ResourceLoader.exists(lp):
+			textures_result[n] = load(lp)
 	if FileAccess.file_exists("res://assets/result_v14/manifest.json"):
 		var mj: Variant = JSON.parse_string(FileAccess.get_file_as_string(
 			"res://assets/result_v14/manifest.json"))
@@ -2366,7 +2372,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.4"}),
+	pill_label(L("menu.footer", {"version": "0.13.5"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2475,7 +2481,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.4"}),
+	label(L("settings.about", {"version": "0.13.5"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -6084,13 +6090,15 @@ func compute_stars() -> int:
 	return 2 if condition >= 35.0 else 1
 
 
-func package_state_for_stars(stars: int) -> String:
-	# State visual paket result_v14 per pita rating.
+func package_state_for_stars(stars: int, isekai: bool = false) -> String:
+	# State visual paket result_v14 per pita rating. Isekai memakai
+	# varian kain/kayu/tali/segel, dunia nyata kardus modern.
+	var prefix := "paket-isekai-" if isekai else "paket-"
 	if stars >= 5:
-		return "paket-mulus"
+		return prefix + "mulus"
 	if stars >= 3:
-		return "paket-agak-rusak"
-	return "paket-rusak"
+		return prefix + "agak-rusak"
+	return prefix + "rusak"
 
 
 func result_quote(stars: int) -> String:
@@ -6248,6 +6256,131 @@ func _node_icon(id: String, center: Vector2, size: float) -> bool:
 	return true
 
 
+
+# --- Adegan hasil isekai berlayer (koreksi Guren 2026-12-27) ---
+# BUKAN satu gambar utuh: bg guild terpisah + karakter skeleton/skin
+# terpisah (Heri skin aktif porter + Laras penerima, HumanSkeleton)
+# + paket kain/kayu/tali/segel terpisah di anchor tangan + UI Godot.
+# Frame desain 720x900 dipetakan ke scene_rect. Pose: lengan dekat
+# (arm_l) diangkat ke tengah, segmen lengan bawah digambar ulang di
+# ATAS paket agar glove menekan sisi depan-bawah paket (kontak nyata,
+# tidak melayang/dobel). Nilai pose/anchor sama dengan manifest.json
+# "layer_isekai" dan preview tools/make_result_isekai_preview.py.
+const RESULT_ISEKAI_FEET := 852.0
+const RESULT_ISEKAI_CHAR_SCALE := 0.98
+const RESULT_ISEKAI_HERI_X := 190.0
+const RESULT_ISEKAI_LARAS_X := 530.0
+const RESULT_ISEKAI_PAKET_CENTER := Vector2(360, 512)
+const RESULT_ISEKAI_PAKET_WIDTH := 245.0
+
+
+func _result_isekai_skeleton(is_heri: bool, scene_rect: Rect2,
+		lower_arm_only: bool, dim: bool) -> HumanSkeleton:
+	var skel := HumanSkeleton.new()
+	skel.name = ("result_heri" if is_heri else "result_laras") \
+		+ ("_arm_over" if lower_arm_only else "")
+	# z segmen skeleton -3..2 relatif node: tanpa z node, kaki (z -2/-3)
+	# tenggelam di bawah bg. Urutan: bg 0 < bayangan 2 < karakter 5
+	# < paket 8 < lengan-overlay 12.
+	skel.z_index = 12 if lower_arm_only else 5
+	if is_heri:
+		var skin := str(data.get("active_skin", "canon"))
+		# Skin bumi/kolor tidak masuk akal di isekai: pakai porter.
+		if skin in ["kurir_bumi", "kolor"]:
+			skin = "porter_isekai"
+		if not skel.load_skin(skin):
+			skel.load_character("heri")
+	else:
+		skel.load_character("laras")
+	# Pose serah terima: torso condong ke tengah, lengan dekat naik.
+	# Rotasi bone positif = searah jarum jam; arm_l (sisi viewer kanan)
+	# perlu rotasi negatif agar glove bergerak ke tengah/atas. Laras
+	# dimirror (scale.x negatif) sehingga pose sama terbaca berhadapan.
+	skel.bone("torso").rotation = deg_to_rad(3.0)
+	skel.bone("upper_arm_l").rotation = deg_to_rad(-16.0)
+	skel.bone("lower_arm_l").rotation = deg_to_rad(-8.0)
+	if lower_arm_only:
+		for bone_name in skel.bone_names():
+			if bone_name == "lower_arm_l":
+				continue
+			for child in skel.bone(bone_name).get_children():
+				if child is Sprite2D:
+					(child as Sprite2D).visible = false
+	var sc := scene_rect.size.x / 720.0
+	var cx := RESULT_ISEKAI_HERI_X if is_heri else RESULT_ISEKAI_LARAS_X
+	skel.position = scene_rect.position \
+		+ Vector2(cx, RESULT_ISEKAI_FEET) * sc \
+		+ Vector2(0, ui_anchor_shift_y)
+	var cs := RESULT_ISEKAI_CHAR_SCALE * sc
+	skel.scale = Vector2(cs if is_heri else -cs, cs)
+	if dim:
+		skel.modulate = Color(0.72, 0.70, 0.74)
+	ui_layer.add_child(skel)
+	return skel
+
+
+func _build_result_isekai_layers(scene_rect: Rect2, stars: int,
+		success: bool) -> bool:
+	var bg_tex: Texture2D = textures_result.get("bg-guild", null)
+	var pkg_name := package_state_for_stars(stars if success else 1, true)
+	var pkg_tex: Texture2D = textures_result.get(pkg_name, null)
+	if bg_tex == null or pkg_tex == null:
+		return false
+	var sc := scene_rect.size.x / 720.0
+	var dim := not success
+	# Layer 1: background guild kosong.
+	var bg := TextureRect.new()
+	bg.name = "result_layer_bg"
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.custom_minimum_size = Vector2.ZERO
+	bg.texture = bg_tex
+	bg.clip_contents = true
+	if dim:
+		bg.modulate = Color(0.72, 0.70, 0.74)
+	_place(bg, scene_rect)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(bg)
+	# Bayangan tanah di bawah kaki (kontak tanah, bukan melayang).
+	for cx in [RESULT_ISEKAI_HERI_X, RESULT_ISEKAI_LARAS_X]:
+		var shadow := Polygon2D.new()
+		shadow.name = "result_layer_shadow"
+		var pts := PackedVector2Array()
+		for i in 24:
+			var ang := TAU * float(i) / 24.0
+			pts.append(Vector2(cos(ang) * 105.0, sin(ang) * 21.0) * sc)
+		shadow.polygon = pts
+		shadow.z_index = 2
+		shadow.color = Color(0.12, 0.07, 0.03, 0.43)
+		shadow.position = scene_rect.position \
+			+ Vector2(cx, RESULT_ISEKAI_FEET - 5.0) * sc \
+			+ Vector2(0, ui_anchor_shift_y)
+		ui_layer.add_child(shadow)
+	# Layer 2: karakter skeleton/skin terpisah.
+	_result_isekai_skeleton(true, scene_rect, false, dim)
+	_result_isekai_skeleton(false, scene_rect, false, dim)
+	# Layer 3: paket isekai di anchor tangan (pusat 360,512 frame).
+	var pw := RESULT_ISEKAI_PAKET_WIDTH * sc
+	var pt := TextureRect.new()
+	pt.name = "result_package"
+	pt.set_meta("package_state", pkg_name)
+	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pt.custom_minimum_size = Vector2.ZERO
+	pt.texture = pkg_tex
+	pt.z_index = 8
+	if dim:
+		pt.modulate = Color(0.72, 0.70, 0.74)
+	_place(pt, Rect2(scene_rect.position
+		+ RESULT_ISEKAI_PAKET_CENTER * sc - Vector2(pw, pw) / 2.0,
+		Vector2(pw, pw)))
+	pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(pt)
+	# Layer 4: lengan bawah+glove di atas paket = kontak tangan-paket.
+	_result_isekai_skeleton(true, scene_rect, true, dim)
+	_result_isekai_skeleton(false, scene_rect, true, dim)
+	return true
+
 func result_scene_name() -> String:
 	# Penerima mengikuti stage: dunia nyata bapak/ibu di depan rumah
 	# (bukan naik motor), isekai/boss party pahlawan di guild.
@@ -6296,7 +6429,12 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 		textures_result.get(scene_name, null))
 	var scene_rect := Rect2(80, 196, 308, 385)
 	panel(scene_rect.grow(5), Color(0.45, 0.30, 0.10), 18, 1.0, false)
-	if scene_tex:
+	# Isekai: layer terpisah (bg+skeleton+paket), bukan gambar utuh.
+	var layered := scene_name == "adegan-isekai-party" \
+		and _build_result_isekai_layers(scene_rect, stars, success)
+	if layered:
+		pass
+	elif scene_tex:
 		var st := TextureRect.new()
 		st.name = "result_scene"
 		st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -9557,17 +9695,19 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			near_misses = 2
 			result_note = ""
 			_show_result(true, "", rstars, 120, 30, 2, 2, Callable())
-		"result_isekai5":
+		"result_isekai1", "result_isekai3", "result_isekai5":
+			# Preview layer isekai per pita: 1 rusak, 3 agak, 5 mulus.
+			var istars := int(shot.trim_prefix("result_isekai"))
 			data["xp"] = 560
 			stage = GameData.stage_by_id(10)
 			is_daily = false
-			condition = 97.0
-			time_left = 16.0
+			condition = {1: 28.0, 3: 68.0, 5: 97.0}[istars]
+			time_left = {1: 3.0, 3: 8.0, 5: 16.0}[istars]
 			route_dodge_exp = 73
 			perfect_dodges = 2
 			near_misses = 3
 			result_note = ""
-			_show_result(true, "", 5, 182, 60, 3, 3, Callable())
+			_show_result(true, "", istars, 182, 60, 3, 3, Callable())
 		"shop":
 			data["coins"] = 620
 			show_shop()

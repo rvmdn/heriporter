@@ -1,51 +1,57 @@
 # result_v14 — Adegan serah terima layar hasil
 
-Status: **Implemented but Not Verified di engine** (aset + preview komposit
-selesai; integrasi kode layar hasil belum dikerjakan, `main.gd` tidak diubah).
+Status: **Implemented, preview komposit terverifikasi; render engine
+shot `result_isekai{1,3,5}`** (lihat `previews/result-isekai-layer/`).
 
-## Aset
+## Koreksi arsitektur Guren (2026-12-27)
+
+Adegan hasil **isekai bukan lagi satu gambar utuh** dengan paket
+terbakar + overlay ditimpa anchor (penyebab offside/dobel).
+`adegan-isekai-party.png` lama **dihapus dan tidak dimuat lagi**.
+Sekarang pecahan layer digabungkan di `_build_result_isekai_layers`
+(`scripts/main.gd`, hanya bagian adegan hasil):
+
+| Layer | Sumber |
+|---|---|
+| 1. Background guild kosong 720×900 | `layer-isekai/bg-guild.png` |
+| 2. Bayangan tanah | Polygon2D prosedural |
+| 3. Karakter Heri (skin porter aktif) | skeleton/skin `skeleton_v4` via `HumanSkeleton`, x=190 |
+| 4. Karakter penerima Laras (mirror) | skeleton `skeleton_v4/laras`, x=530 |
+| 5. Paket isekai kain/kayu/tali/segel | `layer-isekai/paket-isekai-{rusak,agak-rusak,mulus}.png` 512×512 transparan |
+| 6. Lengan bawah+glove kedua karakter | segmen `lower_arm_l` skeleton yang sama, digambar ulang **di atas** paket |
+| 7. UI/button/teks/bintang | UI Godot terpisah (sudah ada) |
+
+Frame desain 720×900, kaki y=852, skala karakter 0,98, paket pusat
+(360,512) lebar 245, pose bone torso +3°, `upper_arm_l` −16°,
+`lower_arm_l` −8° (Laras dimirror). Glove kedua karakter bertemu di
+sisi bawah paket dan forearm menekan muka depan-bawah paket: kontak
+tangan-paket nyata, tidak melayang, tidak dobel. Spesifikasi yang
+sama tercatat di `manifest.json` → `layer_isekai`.
+
+Pemetaan bintang isekai: 1–2 `paket-isekai-rusak` (kain robek, kayu
+retak, segel pecah), 3–4 `paket-isekai-agak-rusak`, 5
+`paket-isekai-mulus`. Skin Heri `kurir_bumi`/`kolor` diganti
+`porter_isekai` di adegan ini; skin porter lain dipakai apa adanya.
+
+## Dunia nyata (tidak berubah)
 
 | File | Ukuran | Isi |
 |---|---|---|
-| `adegan-bapak.png` | 720×900 | Heri (jaket kurir bumi, kacamata canon) di depan rumah menyerahkan paket dua tangan ke bapak penerima di pintu rumah |
-| `adegan-ibu.png` | 720×900 | Varian ibu penerima (hijab ungu) di depan rumah |
-| `adegan-isekai-party.png` | 720×900 | Heri porter isekai menyerahkan ke ksatria party pahlawan, penyihir rekan di belakang, depan pintu guild/desa |
-| `paket-rusak.png` | 512×512 transparan | Paket hancur/robek/kotor — **bintang 1–2** |
-| `paket-agak-rusak.png` | 512×512 transparan | Penyok ringan, lecet, label terlipat — **bintang 3–4** |
-| `paket-mulus.png` | 512×512 transparan | Mulus + kilau emas — **bintang 5** |
-| `manifest.json` | — | Anchor overlay paket per adegan |
+| `adegan-bapak.png` | 720×900 | Heri kurir bumi menyerahkan paket ke bapak di pintu rumah, tangan membingkai slot |
+| `adegan-ibu.png` | 720×900 | Varian ibu penerima (hijab ungu) |
+| `paket-rusak.png` | 512×512 transparan | Kardus hancur — bintang 1–2 |
+| `paket-agak-rusak.png` | 512×512 transparan | Kardus penyok ringan — bintang 3–4 |
+| `paket-mulus.png` | 512×512 transparan | Kardus mulus + kilau — bintang 5 |
 
-Style §1.8 (CODEX): satu bahasa visual teal-oranye-ungu-emas-krem,
-golden hour, portrait proporsi dewasa detail, penanda identitas Heri
-(kacamata hitam persegi, rambut hitam acak) konsisten dengan
-`intro_v12/portrait-heri-bumi|isekai.png`.
+Anchor overlay dunia nyata (koordinat adegan 720×900, `manifest.json`):
+bapak/ibu pusat (372,640), lebar 300. Paket kardus hanya untuk dunia
+nyata; isekai memakai varian kain/kayu di atas.
 
-## Komposisi panel hasil
+## Regenerasi & preview
 
-- Adegan **portrait 4:5 (720×900)**, bukan full screen 720×1280: muat di
-  dalam panel hasil saat ini (`panel_wood` 624×760 di (48,120)) bila
-  diskala ke lebar panel, menyisakan ruang heading/bintang/tombol di
-  luar adegan — tata letak final keputusan integrator.
-- **Bapak/ibu: paket tidak terbakar di adegan** (tangan kosong
-  membingkai slot). **Isekai-party final Bahlul (v0.13.4): paket utuh
-  terbakar di tangan** Heri–ksatria; overlay state disejajarkan tepat
-  di atasnya agar tertutup penuh, tidak dobel (anchor lama 420,652/288
-  menghasilkan dua paket — jangan dipakai lagi).
-- Anchor (koordinat file adegan 720×900, dari `manifest.json`): gambar
-  paket diskala ke `paket_width`, pusatnya di `paket_center`.
-  - bapak / ibu: pusat (372, 640), lebar 300
-  - isekai-party: pusat (314, 582), lebar 212 (menutupi paket terbakar)
-- Ketiga paket ternormalisasi bbox terpusat di kanvas 512×512 yang sama,
-  jadi tukar state tidak menggeser posisi.
-
-## Catatan integrator
-
-- Pemetaan bintang di atas mengikuti arahan tugas (skala 1–5). Layar
-  hasil saat ini memakai bintang 0–3 (`_show_result`); pemetaan
-  0–3 → state paket perlu keputusan integrator/koordinator, tidak
-  diasumsikan di sini.
-- `_raw/` berisi sheet mentah generate; jangan ikut export.
-- Regenerasi: `python3 tools/make_result_v14.py` (potong panel,
-  chroma-key + despill paket, preview).
-- Preview QC: `previews/preview-result-adeegan.png` (komposit 3 varian
-  dengan state berbeda + paket di atas checker transparansi).
+- Aset layer dari mentah `_raw_isekai_wowo/`: `python3 tools/make_result_isekai_layers.py`
+- Preview breakdown + gabungan 1/3/5: `python3 tools/make_result_isekai_preview.py`
+  → `previews/result-isekai-layer/layer-breakdown.png`,
+  `sheet-gabungan-135.png`
+- Render engine: `--shot=result_isekai1|3|5 --out=<png>`
+- `_raw/` dan `_raw_isekai_wowo/` jangan ikut export.

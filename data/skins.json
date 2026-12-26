@@ -174,7 +174,8 @@
       },
       "palette": [
         "#f2e4c8",
-        "#c94f4f",
+        "#106c70",
+        "#ee9634",
         "#1c1c22"
       ],
       "hair": {
@@ -182,15 +183,15 @@
         "en": "Messy black hair, black-framed glasses"
       },
       "costume": {
-        "id": "Kaos krem longgar, celana pendek garis teal-oranye, sandal",
-        "en": "Loose cream t-shirt, teal-orange striped shorts, sandals"
+        "id": "Kaos krem polos longgar, kolor teal selutut motif bintang oranye dan kubus krem kecil, sandal, tanpa jubah daun",
+        "en": "Loose plain cream t-shirt, knee-length teal boxers with small orange star and cream cube motifs, sandals, no leaf cape"
       },
       "accessory": {
         "id": "Tanpa ransel porter",
         "en": "No porter backpack"
       },
       "overrides": {},
-      "notes": "Part dari prioritas/heri-kolor (kaos+celana pendek sopan), dipotong ulang zona kanonis tools/slice_skeleton_parts.py."
+      "notes": "Part dari prioritas/heri-kolor dipotong ulang zona kanonis tools/slice_skeleton_parts.py; 2026-12-27 kolor disamakan acuan CG isekai/gerbang (teal motif bintang oranye + kubus krem kecil, kaos krem polos, tanpa jubah daun), alpha/pivot part tidak berubah."
     },
     {
       "id": "penjaga",

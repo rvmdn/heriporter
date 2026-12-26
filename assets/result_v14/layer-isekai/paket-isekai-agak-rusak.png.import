@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdela2i15cyho"
-path="res://.godot/imported/adegan-isekai-party.png-a44680b283f52b56dc234d8280f8cec3.ctex"
+uid="uid://dkmvwo4weyeid"
+path="res://.godot/imported/paket-isekai-agak-rusak.png-e99490f2618ae704e6b3b3bd589ee75a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/result_v14/adegan-isekai-party.png"
-dest_files=["res://.godot/imported/adegan-isekai-party.png-a44680b283f52b56dc234d8280f8cec3.ctex"]
+source_file="res://assets/result_v14/layer-isekai/paket-isekai-agak-rusak.png"
+dest_files=["res://.godot/imported/paket-isekai-agak-rusak.png-e99490f2618ae704e6b3b3bd589ee75a.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

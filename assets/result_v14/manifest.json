@@ -26,14 +26,39 @@
         640
       ],
       "paket_width": 300
-    },
-    "adegan-isekai-party": {
-      "paket_center": [
-        314,
-        582
-      ],
-      "paket_width": 212
     }
   },
-  "note": "Gambar paket di atas adegan: skala paket_width, pusat di paket_center (koordinat file adegan 720x900). Bapak/ibu tangan kosong membingkai slot paket; isekai-party (final Bahlul v0.13.4) paket utuh terbakar di tangan, anchor disejajarkan tepat di atasnya (pusat 314,582 lebar 212) agar overlay state menutupinya tanpa paket dobel."
+  "note": "Dunia nyata: paket kardus di atas adegan bapak/ibu (anchor di bawah). Isekai: lihat layer_isekai.",
+  "paket_states_isekai": {
+    "paket-isekai-rusak": "bintang 1-2",
+    "paket-isekai-agak-rusak": "bintang 3-4",
+    "paket-isekai-mulus": "bintang 5"
+  },
+  "layer_isekai": {
+    "note": "Koreksi Guren 2026-12-27: adegan hasil isekai BUKAN gambar utuh. Layer terpisah digabung di _build_result_isekai_layers (main.gd). adegan-isekai-party.png lama tidak dipakai lagi.",
+    "frame": [
+      720,
+      900
+    ],
+    "layers": [
+      "layer-isekai/bg-guild.png (background kosong)",
+      "skeleton Heri skin porter (skeleton_v4, HumanSkeleton) x=190",
+      "skeleton Laras penerima mirror x=530",
+      "layer-isekai/paket-isekai-{rusak,agak-rusak,mulus}.png di anchor tangan",
+      "segmen lower_arm_l kedua karakter digambar ulang di atas paket (kontak glove)",
+      "UI/button/teks Godot terpisah"
+    ],
+    "feet_y": 852,
+    "char_scale": 0.98,
+    "pose_deg": {
+      "torso": 3,
+      "upper_arm_l": -16,
+      "lower_arm_l": -8
+    },
+    "paket_center": [
+      360,
+      512
+    ],
+    "paket_width": 245
+  }
 }

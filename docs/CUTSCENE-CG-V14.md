@@ -98,7 +98,7 @@ Verified** (review Wowo/Fufufafa belum masuk); `main.gd` tidak diubah.
 
 | File | Beat |
 |---|---|
-| `cg-gerbang-kolor-1-dicegat-penjaga` | Heri kaos piyama krem + kolor teal motif bintang oranye selutut (kontinu `cg-isekai-kolor-*`, jubah daun sudah lepas), tangan terangkat, keranjang sayur latar depan menutup sebagian kaki; penjaga menghadang tombak menyamping |
+| `cg-gerbang-kolor-1-dicegat-penjaga` | Heri kaos piyama krem + kolor teal motif bintang oranye selutut (kontinu `cg-isekai-kolor-*`; jubah daun dihapus total 2026-12-27, lihat addendum outfit), tangan terangkat, keranjang sayur latar depan menutup sebagian kaki; penjaga menghadang tombak menyamping |
 | `cg-gerbang-kolor-2-selendang-wanita-desa` | Wanita mirip kakak (kepang samping, dress teal, selempang oranye) menyodorkan selendang merah bertrim emas; anak twin-tails pita oranye mengintip bawa keranjang; Heri tertegun hampir memanggil |
 | `cg-gerbang-kolor-3-reveal-pakaian-porter` | Reveal outfit porter canon (kemeja krem, harness kulit silang, ransel+gulungan tikar), selendang merah kini syal porter; penjaga melunak, tombak tegak istirahat |
 | `cg-gerbang-kolor-4-paket-pertama` | Serah bungkusan pertama di jalan desa, anak melambai, penjaga latar tanpa kacamata (hasil edit lokal; versi awal penjaga ikut berkacamata) |
@@ -111,3 +111,44 @@ bukan menoleh sopan seperti catatan mapping. Humor sopan terjaga:
 kolor selutut longgar, tidak ada tokoh menatap/menertawakan tubuh Heri,
 tanpa teks terbakar. CG gerbang hoodie lama tidak dihapus (acuan
 komposisi), jangan diintegrasikan dengan dialog kolor.
+
+## Addendum 2026-12-27 — Samakan outfit kaos+kolor (Bahlul, review Guren)
+
+Review Guren: kaos+kolor Heri tidak sama antar gambar. Acuan sheet
+isekai/gerbang kiriman Guren: **kaos krem polos longgar + kolor teal
+selutut motif bintang/kubus kecil oranye-krem, tanpa jubah daun**.
+Status: **Implemented but Not Verified** (QC mandiri berdampingan selesai;
+review Wowo/Fufufafa + persetujuan Guren belum masuk). Dialog tidak
+diubah; `scripts/main.gd`, data/skins, skeleton, version, build tidak
+disentuh.
+
+Audit panel kaos/kolor yang dipakai game:
+
+| Panel | Temuan audit | Tindakan |
+|---|---|---|
+| `cg-ch4-1..4` tengah malam | Hoodie merah-hitam + celana panjang, bukan kaos/kolor — tidak kontinu dengan piyama Ch7 | **Diganti**: sheet 2×2 edit ke kaos krem + kolor teal motif bintang/kubus (raw `_raw/media-generation-edit-the-first-image-which-is-0-711fa5b8-*.webp`, seam 1279), slice 720×1280. Beat sama; komposisi bergeser ringan: panel 2 sofa→meja dapur, panel 4 close-up→full-body menguap di pintu kamar |
+| `cg-ch7-1` kamar, `cg-ch7-2` luar jendela | Sudah acuan: kaos krem longgar + kolor teal motif bintang/kubus, titik laser merah di jidat, tanpa gore/penembak | Tidak diubah |
+| `cg-isekai-kolor-1..4` bangun/status/asap/lari | Kaos/kolor benar tetapi **jubah daun hijau** muncul di keempat panel lalu hilang di gerbang | **Diganti**: sheet 2×2 edit menghapus jubah daun total, lengan + kaos krem terbuka, latar hutan terisi seamless (raw `_raw/media-generation-edit-the-first-image-which-is-0-06972d86-*.webp`, seam 1282), slice 720×1280 |
+| `cg-gerbang-kolor-1..2` dicegat/selendang | Sudah acuan, tanpa jubah daun | Tidak diubah |
+| `cg-gerbang-kolor-3..4` | Outfit porter pasca-reveal, di luar scope kaos/kolor | Tidak diubah |
+
+Panel lama (hoodie Ch4 + jubah daun isekai) dibackup di
+`assets/cutscene_cg_v14/_raw/backup-outfit-20261227/`.
+`tools/make_cg_v14.py` diperbarui: sheet `ch4` kini sheet kaos/kolor
+(seam 1279) dan preview `isekai-kolor`/`gerbang-kolor` bisa diregenerasi
+dari panel jadi — regenerasi tidak mengembalikan outfit lama.
+Preview diregenerasi: `previews/preview-cg-ch4.png`,
+`preview-cg-ch7.png` (ch7-1, ch7-2, ch7-3 burung, isekai-kolor-1),
+`preview-cg-isekai-kolor.png`, `preview-cg-gerbang-kolor.png`, plus QC
+berdampingan 12 panel kaos/kolor `previews/preview-cg-outfit-kaos-kolor.png`.
+
+QC mandiri berdampingan: outfit seragam 12/12 panel (kaos krem polos
+longgar, kolor teal selutut motif bintang/kubus oranye-krem), jubah daun
+0 panel, wajah + kacamata hitam persegi + style painterly §1.8 konsisten,
+laser jidat Ch7-1/2 tetap, tanpa gore/penembak.
+Cacat sisa jujur: kepadatan/ukuran motif kolor tidak identik piksel antar
+panel (Ch7 motif lebih kecil-rapat, gerbang-1/2 kubus lebih jarang) —
+jenis motif, warna, dan panjang sama; teks "Lv. 0" terbakar di papan
+status isekai-2 warisan panel lama dipertahankan; Heri gerbang-1 terbaca
+lebih muda/kecil dibanding penjaga (warisan panel lama, tidak diubah);
+kolor ch7-2 hanya terlihat sebagian di bawah frame close-up.

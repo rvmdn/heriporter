@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.4",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.4")
+	check("versi proyek 0.13.5",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.5")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 18 / 0.13.4 di kedua preset",
-		presets.count("version/code=18") == 2
-		and presets.count('version/name="0.13.4"') == 2
+	check("export presets versionCode 19 / 0.13.5 di kedua preset",
+		presets.count("version/code=19") == 2
+		and presets.count('version/name="0.13.5"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -800,11 +800,22 @@ func _run() -> void:
 	main.stage = GameData.stage_by_id(8)
 	main._show_result(true, "", 3, 120, 60, 2, 2, Callable())
 	await process_frame
+	# v0.13.5: hasil isekai berlayer (bg guild + skeleton Heri/Laras
+	# + paket isekai), bukan gambar utuh result_scene.
 	var result_scene_big := false
+	var result_pkg_state := ""
+	var result_skel := 0
 	for c in main.ui_layer.get_children():
-		if c.name == "result_scene" and c is TextureRect:
+		if c.name == "result_layer_bg" and c is TextureRect:
 			result_scene_big = (c as TextureRect).size.y >= 380.0
+		if c.has_meta("package_state"):
+			result_pkg_state = str(c.get_meta("package_state"))
+		if str(c.name).begins_with("result_heri") \
+				or str(c.name).begins_with("result_laras"):
+			result_skel += 1
 	check("result: adegan serah terima besar di panel", result_scene_big)
+	check("result isekai berlayer: paket agak-rusak + skeleton Heri/Laras",
+		result_pkg_state == "paket-isekai-agak-rusak" and result_skel >= 2)
 	main.show_shop()
 	await process_frame
 	var shop_icon_big := false
@@ -1538,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.4 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.4")
+	check("versi 0.13.5 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.5")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2528,7 +2539,12 @@ func _run() -> void:
 		and str(main.INTRO_CG["isekai_gate"][7]) == "cg-gerbang-kolor-3-reveal-pakaian-porter"
 		and str(main.INTRO_CG["isekai_gate"][8]) == "cg-gerbang-kolor-4-paket-pertama")
 	check("adegan hasil + paket state termuat",
-		main.textures_result.size() == 6
+		main.textures_result.size() == 9
+		and main.textures_result.has("bg-guild")
+		and main.textures_result.has("paket-isekai-rusak")
+		and main.textures_result.has("paket-isekai-agak-rusak")
+		and main.textures_result.has("paket-isekai-mulus")
+		and not main.textures_result.has("adegan-isekai-party")
 		and main.result_anchors.has("adegan-bapak"))
 	var gate_panels: Array = main.INTRO_SEGMENTS["isekai_gate"]["panels"]
 	check("dialog gerbang 9 panel gate1-9 dari locale",

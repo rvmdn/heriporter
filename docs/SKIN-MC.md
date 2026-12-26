@@ -29,7 +29,7 @@ Dua lapis, lapis pertama kompatibel runtime lama:
 |---|---|---|---|
 | heri (MC, 1.0) | canon = porter_isekai | **ready** 6/6 | `assets/skeleton_v4/heri/` |
 | heri | kurir_bumi | **ready** 6/6 | `assets/skeleton_v4/heri-kurir/` |
-| heri | kolor (kaos+celana pendek sopan) | **ready** 6/6 | `assets/skeleton_v4/heri-kolor/` |
+| heri | kolor (kaos krem polos + kolor teal selutut motif bintang oranye/kubus krem kecil sesuai CG isekai/gerbang, tanpa jubah daun) | **ready** 6/6 | `assets/skeleton_v4/heri-kolor/` |
 | heri | porter_desa | **ready** 6/6 | `assets/skeleton_v4/heri-porter-desa/` |
 | penjaga_gerbang (1.05) | desa | **ready** 6/6 | `assets/skeleton_v4/penjaga-gerbang/` |
 | wanita_desa (0.95) | desa | **ready** 6/6 | `assets/skeleton_v4/wanita-desa/` |

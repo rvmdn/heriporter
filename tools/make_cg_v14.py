@@ -4,6 +4,16 @@
 Pakai:
   python3 tools/make_cg_v14.py        # slice ch1-ch6 + preview ch7
   python3 tools/make_cg_v14.py ch7    # hanya regenerasi preview ch7
+  python3 tools/make_cg_v14.py isekai-kolor   # preview isekai kolor
+  python3 tools/make_cg_v14.py gerbang-kolor  # preview gerbang kolor
+
+Revisi outfit 2026-12-27 (review Guren): kaos krem polos longgar + kolor
+teal selutut motif bintang/kubus kecil oranye-krem, tanpa jubah daun.
+Sheet ch4 di SHEETS kini sheet edit kaos/kolor (hoodie tengah malam lama
+diganti; backup panel lama di _raw/backup-outfit-20261227/). Panel
+cg-isekai-kolor-1..4 hasil slice sheet edit
+_raw/media-generation-edit-the-first-image-which-is-0-06972d86-*.webp
+seam 1282 (jubah daun dihapus); jangan slice ulang dari sheet lama.
 
 Ch7 TIDAK di-slice dari sheet raw lama: panel 1-2 sudah direvisi Bahlul
 (kaos putih + kolor; panel 2 dari luar jendela, laser di jidat) dan
@@ -28,21 +38,28 @@ SHEETS = {
    ["cg-ch2-1-warung-tv","cg-ch2-2-bisik-pengunjung","cg-ch2-3-heri-menatap-tv","cg-ch2-4-teh-ibu-warung"]),
  "ch3": ("media-generation-create-one-image-that-is-an-ex-0-275eca39-d993-4681-89cf-116e5720243a.webp",
    ["cg-ch3-1-keponakan-menyambut","cg-ch3-2-makan-keluarga","cg-ch3-3-kakak-mengingatkan","cg-ch3-4-sofa-keluarga"]),
- "ch4": ("media-generation-create-one-image-that-is-an-ex-0-03998887-97ae-4a24-ab46-c52cbea00b6f.webp",
+ "ch4": ("media-generation-edit-the-first-image-which-is-0-711fa5b8-8640-4731-9d6a-06a4e215b341.webp",
    ["cg-ch4-1-kulkas-tengah-malam","cg-ch4-2-scroll-berita","cg-ch4-3-mengetik-sindiran","cg-ch4-4-menguap-tidur"]),
  "ch5": ("media-generation-create-one-image-that-is-an-ex-0-07b60aaf-fd6d-4707-a87f-c41aeb731feb.webp",
    ["cg-ch5-1-gerobak-asing","cg-ch5-2-pedagang-bertanya","cg-ch5-3-heri-curiga","cg-ch5-4-menoleh-pulang"]),
  "ch6": ("media-generation-create-one-image-that-is-an-ex-0-dd735373-a1bd-44a8-8d78-712917beafe8.webp",
    ["cg-ch6-1-titik-merah-dada","cg-ch6-2-laser-mainan","cg-ch6-3-pertanyaan-anak","cg-ch6-4-rasa-aman-palsu"]),
 }
-SEAM = {"ch1": 1248, "ch2": 1280, "ch3": 1281, "ch4": 1297, "ch5": 1249,
-        "ch6": 1248}  # seam terukur min(kiri,kanan)
+SEAM = {"ch1": 1248, "ch2": 1280, "ch3": 1281, "ch4": 1279, "ch5": 1249,
+        "ch6": 1248}  # seam terukur min(kiri,kanan); ch4=1279 sheet kaos/kolor 2026-12-27
 # Preview dari panel 720x1280 yang sudah jadi di OUT (bukan slice raw).
 # Urutan ch7 = urutan tampil game: kamar kaos+kolor -> luar jendela ->
 # burung -> bangun isekai kaos+kolor (panel pertama isekai_open).
 PREVIEW_PANELS = {
  "ch7": ["cg-ch7-1-laser-jendela-malam", "cg-ch7-2-laser-jidat-closeup",
          "cg-ch7-3-burung-beterbangan", "cg-isekai-kolor-1-bangun-hutan"],
+ "isekai-kolor": ["cg-isekai-kolor-1-bangun-hutan",
+         "cg-isekai-kolor-2-papan-status-lv0",
+         "cg-isekai-kolor-3-asap-desa-kejauhan", "cg-isekai-kolor-4-lari-ke-asap"],
+ "gerbang-kolor": ["cg-gerbang-kolor-1-dicegat-penjaga",
+         "cg-gerbang-kolor-2-selendang-wanita-desa",
+         "cg-gerbang-kolor-3-reveal-pakaian-porter",
+         "cg-gerbang-kolor-4-paket-pertama"],
 }
 
 
