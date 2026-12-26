@@ -21,6 +21,20 @@ if [ ! -f "$ROOT/android/build/build.gradle" ]; then
   exit 1
 fi
 printf '4.8.stable\n' > "$ROOT/android/.build_version"
+# Template Godot 4.8 meng-hardcode screenOrientation="landscape" di manifest
+# (dataLib/src/main + src/debug) dan menimpa screen/orientation=1 (portrait)
+# dari export_presets.cfg — bug v0.13.1 tampil landscape di HP fisik.
+# Game ini portrait; paksa portrait setiap template dipasang ulang.
+grep -rl 'android:screenOrientation="landscape"' "$ROOT/android/build" \
+  --include='AndroidManifest.xml' | while read -r manifest; do
+  sed -i 's/android:screenOrientation="landscape"/android:screenOrientation="portrait"/g' "$manifest"
+  echo "screenOrientation portrait: ${manifest#$ROOT/}"
+done
+if grep -rq 'android:screenOrientation="landscape"' "$ROOT/android/build" \
+    --include='AndroidManifest.xml'; then
+  echo "Masih ada screenOrientation landscape di template!" >&2
+  exit 1
+fi
 # Pakai distribusi Gradle lokal bila tersedia (wrapper gagal lewat proxy VM).
 GRADLE_ZIP="$HOME/workspace/toolchains/downloads/gradle-8.14.5-bin.zip"
 if [ -s "$GRADLE_ZIP" ]; then

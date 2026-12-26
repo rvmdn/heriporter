@@ -2167,7 +2167,7 @@ func show_menu() -> void:
 		settings_return = "menu"
 		reset_armed = false
 		show_settings(), Color(0.35, 0.33, 0.32))
-	pill_label(L("menu.footer", {"version": "0.13.1"}),
+	pill_label(L("menu.footer", {"version": "0.13.2"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 
 
@@ -2267,7 +2267,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += 60
 	y += 8
-	label(L("settings.about", {"version": "0.13.1"}),
+	label(L("settings.about", {"version": "0.13.2"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100

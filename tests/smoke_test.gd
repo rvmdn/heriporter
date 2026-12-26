@@ -735,12 +735,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.1",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.1")
+	check("versi proyek 0.13.2",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.2")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 15 / 0.13.1 di kedua preset",
-		presets.count("version/code=15") == 2
-		and presets.count('version/name="0.13.1"') == 2
+	check("export presets versionCode 16 / 0.13.2 di kedua preset",
+		presets.count("version/code=16") == 2
+		and presets.count('version/name="0.13.2"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1537,8 +1537,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.1 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.1")
+	check("versi 0.13.2 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.2")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
