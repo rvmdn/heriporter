@@ -65,6 +65,15 @@ Sumber kebenaran canon: `~/workspace/projects/heri-porter/CANON.md`.
   teleport; pola boss akhir boleh menuntutnya. Aturan operasionalnya
   (jarak/cooldown/anchor/massa) di §0.2 — tanpa aturan itu teleportasi
   akan menelan seluruh logika rute, jadi §0.2 mengikat semua bab lain.
+  Pemetaan ke enam tahap canon (ringkasan MC resmi pengguna
+  2026-12-26, `~/workspace/projects/heri-porter/characters/heri-mc-summary-canon.md`
+  §8): Porter = Lv.0 awal isekai; **Transporter = Dash** (manifestasi
+  awal, nama tahap belum tampil di game); Teleporter = Teleportasi
+  Lv.5; Dimensional Teleporter = stage 20; Multiverse Teleporter
+  dan Timeline Traveler **belum di game S1** — season berikutnya
+  sesuai roadmap. Perbedaan kostum canon (syal merah gelap, rompi
+  kulit) vs aset game (jubah marun trim emas, harness menyilang)
+  dicatat di dokumen MC §9, menunggu keputusan pengguna.
 - Skala relatif (Heri = 1,0), ditetapkan pengguna: slime 0,45;
   goblin 0,65; serigala 0,7; bandit/penyihir 0,95; kesatria hitam
   1,15; golem 2,6; Raja Iblis 2,2. Skala entri lain di dokumen ini
@@ -742,7 +751,25 @@ kritis.
 - **Raja** — penguasa yang menua/sakit atau terikat front
   politik sehingga suksesi jadi pertanyaan terbuka; ia yang
   mengakui putri anak selir sebagai pewaris sah, pengakuan yang
-  tidak bisa dicabut Ratu Pertama secara terbuka.
+  tidak bisa dicabut Ratu Pertama secara terbuka. Ciri desain
+  (keputusan pengguna 2026-12-26 22:42, PROPOSED menunggu
+  penguncian): **bertubuh pendek dan gemuk**, wajah orisinal
+  yang tidak teridentifikasi sebagai orang nyata mana pun —
+  yang diambil hanya ciri umum, bukan likeness, tanpa nama
+  tokoh/lembaga nyata (§8.17). Sifat satir kepemimpinannya:
+  **hanya mendengar laporan dari bawahannya**, laporan yang
+  sudah disaring asal raja senang, padahal masih banyak masalah
+  nyata yang perlu diselesaikan dan tidak pernah sampai
+  kepadanya. Ia bukan tiran dan bukan sekutu penyabot; ia
+  pemimpin yang terputus dari lapangan oleh rantai laporan —
+  dan celah itulah yang dimanfaatkan faksi penyabot §1.6:
+  sabotase suplai cukup dilaporkan sebagai "logistik berjalan
+  lancar, Yang Mulia" agar tidak pernah jadi agenda raja.
+  Kontras temanya disengaja: raja di puncak hanya menerima
+  laporan yang sudah dipoles, sedangkan Heri porter di dasar
+  tangga melihat resi, berat, dan rute yang sebenarnya —
+  kebenaran kerajaan justru sampai lewat paket, bukan lewat
+  laporan resmi.
 - **Ratu Pertama** — istri resmi, ibu dari anak yang ia ingin
   jadikan satu-satunya pewaris. Pusat faksi penyabot §1.6:
   sabotase suplai party putri adalah caranya membuat pewaris
@@ -812,6 +839,44 @@ karakter menjadi chibi seperti MC Heri.
   detail, dan keterbacaan penanda identitas di ukuran sprite.
   Karakter yang terlihat seperti tempelan dari game lain ditolak dan
   digambar ulang, bukan ditambal efek.
+
+### 1.9 Pembuka isekai dramatis: lari ke desa, gerbang, wajah yang dikenal **[PROPOSED — arahan pengguna 2026-12-26 22:41]**
+
+Struktur pembuka game setelah prolog bumi 7 chapter (intro panel,
+`docs/INTRO-7-CHAPTER-DIALOG.md`):
+
+1. **Isekai Chapter 1 — lari ke desa terdekat.** Heri bangun Lv.0,
+   langsung dikejar/dihadang monster liar; gameplay pertama isekai
+   adalah lari menghindar menuju desa terdekat (H1 Lembah Embun),
+   bukan bertarung — mengajar inti Porter sejak menit pertama:
+   kabur adalah skill-nya.
+2. **Cutscene gerbang desa.** Penjaga gerbang menghadang Heri:
+   orang asing tanpa identitas, pakaian aneh, dikejar monster —
+   kecurigaan masuk akal di dunia perang. Heri tidak bisa
+   membuktikan apa-apa; drama, bukan komedi semata.
+3. **Wanita desa berwajah kakak.** Heri ditolong wanita desa yang
+   wajahnya mirip kakak Heri di bumi, bersama anaknya yang mirip
+   keponakannya. Nama berbeda (PROPOSED, belum ditentukan),
+   orang yang berbeda — bukan reinkarnasi/kloning, kemiripan saja.
+   Momen ini menanam motivasi pulang (arc Multiverse, canon
+   animasi) sejak awal: rumah yang ia tinggalkan punya wajah di
+   dunia ini. Heri hampir memanggilnya dengan nama kakaknya, lalu
+   menahan diri — beat drama utama pembuka.
+4. Fungsi naratif: desa ini jadi titik awal porter quest (alasan
+   Heri diterima bekerja mengantar paket: ditolong, berutang budi,
+   butuh nafkah), konsisten §1.3.
+
+Catatan: kemiripan wajah adalah kemiripan desain karakter fiktif
+kakak/keponakan (belum didesain final), tunduk cek konsistensi
+style §1.8. Nama wanita + anak PROPOSED menunggu persetujuan
+pengguna (§8.16).
+
+**RAHASIA — jangan tampil di game/intro/materi publik S1:**
+pengguna mengusulkan pelaku pemindahan Heri ke isekai mungkin
+orang pertama yang sudah jadi Multiverse Teleporter (OPEN,
+misteri jangka panjang, terhubung benih pendahulu §1.3.1/§8.13).
+Season 1 hanya menunjukkan Heri dipindahkan, tanpa pelaku,
+tanpa petunjuk yang mengunci jawaban ini.
 
 ---
 
@@ -1948,3 +2013,31 @@ disetujui. Urutan dari yang paling menghalangi pekerjaan berikut:
     orisinal, karakter lain siluet dulu
     (`concepts/siluet-party-istana-v1.png`); dampak gameplay S1
     hanya teks/event, konfrontasi istana materi Season 2.
+16. **Pembuka isekai dramatis (§1.9, arahan pengguna 2026-12-26
+    22:41):** prolog bumi 7 chapter, lalu isekai Chapter 1 Heri
+    lari ke desa terdekat menghindari monster, cutscene dihadang
+    penjaga gerbang, ditolong wanita desa berwajah mirip kakak
+    Heri + anaknya mirip keponakannya (nama berbeda, PROPOSED
+    belum ditentukan; orang berbeda, bukan reinkarnasi); drama
+    ingatan rumah menanam motivasi pulang sejak awal; desa jadi
+    titik awal porter quest. **RAHASIA/OPEN:** pelaku pemindahan
+    Heri mungkin orang pertama yang sudah jadi Multiverse
+    Teleporter — misteri jangka panjang, dilarang tampil/disinggung
+    di intro, game, dan materi publik Season 1.
+17. **Desain raja: cukup ciri-cirinya saja (keputusan pengguna
+    2026-12-26 22:42, PROPOSED menunggu penguncian):** bukan
+    likeness orang nyata. Yang diambil hanya ciri umum: raja
+    **bertubuh pendek dan gemuk**, wajah orisinal yang tidak
+    teridentifikasi sebagai orang tertentu, tanpa nama
+    tokoh/lembaga nyata — konsisten aturan canon dan menutup
+    risiko likeness/hak publisitas yang tercatat sebelumnya.
+    Satir kepemimpinannya (§1.7): raja hanya mendengar laporan
+    dari bawahannya, laporan tersaring asal raja senang,
+    padahal masih banyak masalah nyata yang perlu diselesaikan
+    dan tak pernah sampai kepadanya. Rantai laporan yang
+    disaring ini adalah celah yang dimanfaatkan faksi penyabot
+    §1.6 — sabotase suplai aman selama laporan ke raja berbunyi
+    lancar; bukti resi/rute yang Heri antar adalah jalur
+    kebenaran yang memotong rantai itu. Belum ada aset dibuat
+    untuk raja; desain final tunduk cek style §1.8 dan
+    penguncian pengguna.

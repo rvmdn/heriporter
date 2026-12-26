@@ -1935,3 +1935,113 @@ AAB 55.268.574 byte SHA256
 `35ad31495898290bff6afbbfcc76fbe04496f8d67144eaf3ec585ab60c86b13e`;
 badging versionCode 11/versionName 0.11.0/minSdk 24/targetSdk 36,
 apksigner Verifies v2+v3. Debug-signed — **bukan siap upload Play**.
+
+### v0.11.1 — perbaikan temuan uji HP fisik (2026-12-26)
+
+Temuan uji HP fisik pertama v0.11.0 (audit Fufufafa,
+`docs/QC-HP-FISIK-V011.md`, 2 screenshot HP pengguna): **B1**
+pillarbox hitam 74,7% layar di HP portrait 20:9, **B2** sprite
+motor miring samping sebagai pose default (terbaca melaju
+menyamping), **B3** Play Protect memblokir install sideload APK
+debug. Status v0.11.0 di HP fisik dinyatakan Blocked (visual)
+oleh auditor; v0.11.1 adalah siklus perbaikan temuan itu, bukan
+fitur baru. Gameplay/balancing tidak diubah.
+
+Perbaikan:
+
+1. **Portrait penuh tanpa bar hitam (B1)**: `window/stretch/aspect`
+   `keep` -> `expand`; viewport logis membesar mengikuti rasio HP
+   (720x1600 di 20:9), area desain 720x1280 dipusatkan via
+   `view_offset`/`_full_rect` di `scripts/main.gd`, background
+   diperpanjang mengisi strip ekstra, margin safe-area dikurangi
+   offset pemusatan agar HUD tidak terkompresi dua kali. Rasio
+   16:9 tetap persis 720x1280. Orientasi portrait preset export
+   tetap `screen/orientation=1`. Bukti
+   `previews/preview-v111-02-portrait-*.png` (1080x2400, 1080x1920,
+   720x1600; menu/isekai/real) + Stage 1
+   `previews/preview-v111-03-stage1-portrait-1080x2400.png`:
+   tanpa bar hitam, HUD selebar layar, label "Stamina" utuh.
+2. **Pose motor hadap belakang (B2)**: sprite baru
+   `assets/sprites_v8_canon/heri_motor_back_0.png` + `_1.png`
+   (469x560, konten 273x554 vs miring 463x554, box hitam-merah
+   sama) menjadi pose DEFAULT gameplay Stage 1-3 dengan animasi
+   getaran 2 frame (alternasi 0,13 dtk + vib/bob prosedural).
+   Sprite miring `heri_motor.png` hanya selama transisi pindah
+   lajur ke kanan, mirror horizontal untuk ke kiri — pola dan
+   ambang lean (0,045) sama persis state machine lari isekai
+   v0.8 (`motor_pose_state`). Skala pose back x1,12 dari base
+   (`MOTOR_BACK_SCALE`): tinggi tampil 184px/lebar 91px vs lajur
+   180px, sebanding lebar lari lurus isekai 93px, agar konten
+   yang lebih ramping tidak terasa mengecil; skala pose miring
+   dan cutscene tidak berubah. Cutscene tertembak tetap profil
+   samping diam (Heri berhenti di tepi gang) dan staging laser
+   paket->punggung->jidat (402,398) dipertahankan persis; menu
+   tetap idle depan. Bukti
+   `previews/preview-v111-01-motor-back.png`,
+   `previews/preview-v111-03-motor-pose-strip.png` (render nyata
+   Stage 1: default belakang/kanan miring/kiri mirror) dan
+   `previews/preview-v111-03-laser-cutscene.png`.
+3. **Play Protect (B3)**: bukan bug game; terdokumentasi di
+   `docs/UJI-HP-FISIK.md` (penyebab debug key/developer tak
+   dikenal, jalur "Detail selengkapnya -> Tetap instal", opsi
+   terakhir matikan sementara pemindaian lalu nyalakan lagi, dan
+   catatan closed test Play Store tidak kena dialog ini).
+
+Verifikasi implementer: smoke diperluas 234 -> **248/248 PASS**
+(`timeout 300`): aset back termuat, ambang `motor_pose_state`,
+default belakang + frame getaran berganti, skala back x1,12,
+kanan miring apa adanya, kiri mirror, kembali belakang sesudah
+transisi, cutscene berhenti tetap profil samping, laser tetap
+di jidat, versi 0,11.1/code 12. Preview di atas diperiksa
+visual ukuran penuh sendiri: pose benar per panel, label tidak
+menimpa gameplay, portrait tanpa bar hitam, laser di jidat.
+
+Status jujur: **Implemented but Not Verified di HP fisik** —
+perbaikan B1/B2 baru terverifikasi render desktop Xvfb +
+smoke; konfirmasi di HP pengguna (portrait penuh, pose motor,
+safe-area notch/gesture, rasa swipe) menunggu uji ulang paket
+v0.11.1. **QC gate final v0.11.1 belum dijalankan** (menyusul
+dari Fufufafa) — tidak ada klaim skor/gate untuk versi ini.
+Sisa temuan audit yang belum ditutup siklus ini: M2 panel toast
+kegedean, M3 zona atas jalan washed-out/skyline fantasi di
+stage nyata, M4 bahasa visual lubang, m1-m5 minor; blocker
+rilis lama tidak berubah (uji HP fisik ulang, production
+upload key, privacy policy URL, IARC/Data Safety, pendaftaran
+Play Console + closed test 12 tester/14 hari).
+
+Build v0.11.1 (versionCode 12): `JAVA_HOME=~/workspace/toolchains/jdk-17
+ANDROID_HOME=~/workspace/toolchains/android-sdk timeout 900
+bash tools/build_android.sh`, exit 0 (`BUILD-ANDROID-SELESAI`).
+APK `builds/heri-porter-debug.apk`: 55.704.340 byte, SHA256
+`788b570b3f3620d51742e20c0b79d9d199b08330d38f952bf7fcd3481af62a7a`. AAB `builds/heri-porter-debug-signed.aab`:
+55.578.665 byte, SHA256 `6f163c454b4863c9b4b8fe239604e8625bbb00600b6da1b26589ac5cfdeef106`. Badging versionCode
+12/versionName 0.11.1/minSdk 24/targetSdk 36; apksigner
+Verifies v2+v3. Isi paket terverifikasi: sprite motor_back
+masuk, `store-assets/`/`previews/` tidak masuk (exclude
+`store-assets/*` ditambah ke kedua preset setelah build pertama
+membengkak +11,5MB karena folder aset store itu ikut
+ter-export; build diulang). Keduanya debug-signed — **bukan
+siap upload Play**.
+
+### Menu Pengaturan + hint swipe (v0.11.1, gabungan build final)
+
+Menu Pengaturan dari menu utama + jeda: musik/SFX on-off + volume,
+getar tabrakan, kualitas grafis Rendah/Sedang/Tinggi (partikel),
+sensitivitas swipe, kontrol Swipe/Tap sisi/Swipe+Tap satu tangan
+(tanpa analog — 3 lajur diskret), petunjuk panah samar on/off,
+bahasa Indonesia (teks jujur, bukan tombol palsu), reset progres
+konfirmasi dua langkah (setting dipertahankan), tentang + versi.
+Semua persisten di save, langsung berlaku. Hint panah ghost
+kiri-kanan muncul awal stage + setelah tabrakan, memudar, berhenti
+permanen setelah 10 pindah lajur sukses. Preview
+`preview-v111-04-setting.png`, `preview-v111-05-hint-swipe.png`,
+`preview-v111-06-menu-setting.png`. QC independen Fufufafa:
+**85,9 LOLOS** (UI 85, Art 88, Gameplay 86, Tutorial 84,
+Feedback 85, HUD 87, Store 86); temuan minor judul/istilah
+diperbaiki sesudahnya (PENGATURAN, Swipe+Tap). Smoke 248/248.
+Build final gabungan motor/portrait + setting: APK 70.268.836
+byte SHA256 `4c356b2f263f173fe1d9a16b99a4f74ce7049e346cfc2270a2f4b6f1077cfdf7`;
+AAB debug-signed 70.134.008 byte SHA256
+`af87aeb86d3a87971669285daca0795a9d03915385c7d4be035aae30cebecb27`
+(bukan file upload Play). Getar, rasa swipe/tap, dan hint di HP
+fisik: Implemented but Not Verified.

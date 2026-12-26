@@ -9,14 +9,10 @@ sekali duduk — **10 menit pertama (tanda ★)** yang paling penting.
 | | |
 |---|---|
 | File | `builds/heri-porter-debug.apk` |
-| Versi paket | v0.10 |
-| Ukuran | 51.948.598 byte (±49,5 MB) |
-| SHA256 | `d828d6aafc5a7d8d7da308e7e78899e490c1eccf1f803dade9e2d04ca660966a` |
+| Versi paket | v0.11.0 (versionCode 11) |
+| Ukuran | 55.396.674 byte (±52,8 MiB) |
+| SHA256 | `c375f4e7ba3acd616aa7301a4d798cedc4956dcf5f4db7fb39c60327a263f030` |
 | Jenis | APK **debug** untuk uji langsung di HP — bukan file upload Play Store |
-
-> Catatan: trek art v0.11 berjalan paralel. Paket ini mengacu ke APK v0.10 di
-> atas. Jika nanti APK diganti v0.11, hash akan berbeda dan checklist ini perlu
-> di-refresh (cukup ganti tabel ini; item uji tetap sama).
 
 ## Cara install
 
@@ -29,12 +25,49 @@ sekali duduk — **10 menit pertama (tanda ★)** yang paling penting.
    - Jalur manual: Pengaturan → Aplikasi → Akses khusus → Install aplikasi
      tidak dikenal → pilih aplikasi pembuka file → izinkan.
    - Peringatan Play Protect "aplikasi tidak dikenal" itu wajar untuk APK debug
-     di luar Play Store: ketuk **Tetap install / Install anyway** bila muncul.
+     di luar Play Store: ketuk **Tetap install / Install anyway** bila muncul
+     (detail lengkap di bagian Play Protect di bawah).
 3. **Bila install gagal** dengan pesan konflik tanda tangan / "App not installed"
    dan versi lama Heri Porter sudah terpasang: uninstall versi lama dulu
    (Pengaturan → Aplikasi → Heri Porter → Uninstall), lalu install lagi.
    ⚠️ Uninstall menghapus save lama di HP itu.
 4. Buka game dari ikon **Heri Porter** di layar utama.
+
+## Play Protect memblokir install — ini normal, begini melewatinya
+
+Saat APK ini diinstall langsung (sideload, di luar Play Store), Google Play
+Protect hampir pasti menampilkan peringatan seperti **"Aplikasi diblokir" /
+"Blocked by Play Protect"** atau **"Play Protect tidak mengenali developer
+aplikasi ini"**. Itu **bukan** tanda game ini berbahaya. Penyebabnya:
+
+- APK uji ini ditandatangani *debug key* dan developer-nya belum dikenal
+  Play Protect (belum pernah merilis aplikasi lewat Play Store), jadi
+  Play Protect memperlakukannya sebagai aplikasi dari sumber tak dikenal.
+- Play Protect memang memblokir/memperingatkan install sideload dari
+  developer tak dikenal secara default, apa pun isi aplikasinya.
+
+Kenapa aman diteruskan untuk paket uji ini: file-nya datang langsung dari
+developer-nya sendiri, SHA256-nya bisa dicocokkan dengan tabel di atas, dan
+APK ini tidak meminta izin apa pun (tanpa internet, kontak, lokasi, dll —
+game-nya offline).
+
+Cara melewati peringatan itu:
+
+1. Pada dialog Play Protect, ketuk **Detail selengkapnya / More details**
+   (di sebagian HP tombolnya langsung terlihat).
+2. Ketuk **Tetap instal / Install anyway**, lalu lanjutkan install seperti
+   biasa.
+3. Bila dialognya hanya memberi pilihan **OK/Batal** tanpa "Tetap instal"
+   (tergantung versi Android/HP): buka Play Store → foto profil →
+   **Play Protect** → ikon roda gigi (Setelan) → matikan sementara
+   **Pindai aplikasi dengan Play Protect**, install APK-nya, lalu
+   **nyalakan lagi** pemindaian itu setelah install selesai. Jangan
+   membiarkannya mati.
+
+Catatan distribusi: blokir ini hanya kena install sideload APK debug.
+Nanti tester yang menginstall lewat **closed test Google Play Store**
+tidak akan kena peringatan ini, karena aplikasi di sana sudah melewati
+peninjauan Play dan ditandatangani kunci rilis yang dikenal Play Protect.
 
 ## Info HP (isi sekali)
 
@@ -84,7 +117,7 @@ Salin blok ini ke chat, ganti yang di dalam kurung. Item yang lulus semua cukup
 tulis "sisanya lulus" — fokus ke yang gagal/aneh.
 
 ```text
-UJI HP HERI PORTER v0.10
+UJI HP HERI PORTER v0.11.0
 HP: [merek model, Android berapa]
 Main: [berapa menit, sampai stage berapa]
 Baterai: [awal]% -> [akhir]%, HP [tidak panas / hangat / panas]

@@ -49,7 +49,27 @@ save lokal `user://save.json`, mute, order harian deterministik per tanggal.
 **Build ini TANPA SDK iklan/IAP dan tanpa tombol monetisasi** — rencana
 monetisasi ada di `docs/PLAY-STORE-CHECKLIST.md`.
 
-Kode saat ini: **v0.11.0 (versionCode 11)** — ending art pass
+Kode saat ini: **v0.11.1 (versionCode 12)** — perbaikan temuan
+uji HP fisik pertama v0.11.0 (audit `docs/QC-HP-FISIK-V011.md`):
+portrait penuh tanpa bar hitam di HP 20:9 (`stretch/aspect=expand`
++ `view_offset`, area desain 720×1280 dipusatkan, background
+diperpanjang), pose motor Stage 1–3 default hadap belakang
+(`heri_motor_back_0/1`, getaran 2 frame, skala pose ×1,12) dengan
+sprite miring hanya selama transisi pindah lajur kanan dan mirror
+untuk kiri (pola lari isekai v0.8; cutscene laser jidat tetap
+profil samping), dan dokumentasi Play Protect di
+`docs/UJI-HP-FISIK.md`. Smoke **248/248**, preview
+`previews/preview-v111-01..03-*.png`. Status: **Implemented but
+Not Verified di HP fisik** (baru render desktop + smoke; uji
+ulang di HP pengguna menunggu) dan **QC gate final v0.11.1 belum
+dijalankan** — tidak ada klaim skor untuk versi ini. Build
+v0.11.1: APK debug `builds/heri-porter-debug.apk` 55.704.340
+byte, SHA256 `788b570b3f3620d51742e20c0b79d9d199b08330d38f952bf7fcd3481af62a7a`; AAB debug-signed
+`builds/heri-porter-debug-signed.aab` 55.578.665 byte, SHA256
+`6f163c454b4863c9b4b8fe239604e8625bbb00600b6da1b26589ac5cfdeef106`. Badging versionCode 12, versionName 0.11.1,
+minSdk 24, target/compileSdk 36; apksigner **Verifies** (v2+v3).
+Keduanya debug-signed, **bukan file siap upload Play**.
+Riwayat v0.11.0 (versionCode 11) — ending art pass
 menutup sisa major QC v0.10 (84,9, art 80): gunung/pasukan
 kerajaan/party hero/pasukan iblis/portal sprite detail
 (`assets/ending_v11/`, komposisi berlapis parallax, bendera
@@ -181,7 +201,7 @@ checklist.
   (`tools/make_assets.py`, `tools/make_assets_isekai.py`), tanpa aset
   pihak ketiga. Palet mengikuti reference sheet Heri (jaket merah-hitam,
   rambut hitam, kacamata, box/ransel cokelat logo kubus).
-- `tests/smoke_test.gd` — 192 pemeriksaan otomatis.
+- `tests/smoke_test.gd` — 248 pemeriksaan otomatis.
 - `screenshots/` — screenshot asli dari render desktop (Xvfb), bukan mockup.
 - `store/` — ikon 512×512 + draft feature graphic 1024×500.
 - `docs/PLAY-STORE-CHECKLIST.md`, `docs/QC-REPORT.md`.
@@ -190,7 +210,8 @@ Screenshot QC dapat dibuat ulang:
 `xvfb-run -a $GODOT --path . --resolution 720x1280 -- --shot=boss --out=$PWD/screenshots/boss.png`
 (pilihan: menu, map, tree, draft, real, laser, birds, transition, isekai,
 enemies, enemieslate, perfect, boss, result, how, shop, teleport0-3,
-runstraight0-5, runright, runleft, late0-3). Strip animasi:
+runstraight0-5, runright, runleft, motorback, motorright, motorleft,
+late0-3). Strip animasi:
 `screenshots/anim-heri-run-strip.png`, `anim-boss-strip.png`,
 `anim-obstacle-strip.png`, `anim-teleport-strip.png`,
 `anim-draft-strip.png`, `anim-perfect-strip.png`, `anim-enemy-strip.png`,

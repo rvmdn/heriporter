@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Heri Porter: Antar Paket!"
-config/version="0.11.0"
+config/version="0.11.1"
 config/description="Antar paket sebagai kurir dunia nyata, bangun sebagai porter isekai Lv.0, dan hadapi Raja Iblis."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -19,7 +19,11 @@ window/size/viewport_width=720
 window/size/viewport_height=1280
 window/size/resizable=true
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+; expand (bukan keep): HP portrait lebih tinggi dari 9:16 (mis. 20:9)
+; tidak kena bar hitam letterbox. Viewport logis membesar (720x1600 di
+; 20:9); area desain 720x1280 dipusatkan + background diperpanjang di
+; scripts/main.gd (view_offset/_full_rect). 16:9 tetap persis 720x1280.
+window/stretch/aspect="expand"
 window/handheld/orientation="portrait"
 
 [input_devices]
