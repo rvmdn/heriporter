@@ -1,0 +1,78 @@
+{
+  "id": "medieval",
+  "name_key": "theme.medieval.name",
+  "palette": {
+    "ink": "#211C1C",
+    "paper": "#FCF7EB",
+    "cream": "#F7EDD9",
+    "primary": "#14807A",
+    "primary_mid": "#1A7373",
+    "primary_dark": "#0D5257",
+    "primary_light": "#29BDAD",
+    "accent": "#E08029",
+    "accent_strong": "#CC7026",
+    "accent_dark": "#854717",
+    "secondary": "#572E75",
+    "secondary_blue": "#5C3D94",
+    "secondary_light": "#A880F2",
+    "gold": "#D4A140",
+    "gold_light": "#FFD973",
+    "wood": "#291A12",
+    "wood_light": "#4C301C",
+    "brown": "#6E472B"
+  },
+  "decoration": {
+    "particles": {
+      "type": "fireflies_gold_leaves",
+      "motion": "float_up",
+      "color": "#FFD966",
+      "boss_color": "#FF8C40",
+      "count_quality_low": 12,
+      "count_quality_high": 24
+    },
+    "god_rays": {
+      "enabled": true,
+      "color": "#FFD173",
+      "alphas": [
+        0.1,
+        0.07,
+        0.05
+      ]
+    },
+    "vignette": {
+      "enabled": true,
+      "top_color": "#401F0D",
+      "top_alpha": 0.16,
+      "bottom_color": "#1A0F1A",
+      "bottom_alpha": 0.22
+    },
+    "lane_rune": {
+      "enabled": true,
+      "color": "#FFD973"
+    },
+    "string_lights": {
+      "enabled": false,
+      "colors": [
+        "#FFD973"
+      ]
+    },
+    "ground_overlay": {
+      "type": "none",
+      "color": "#FFFFFF",
+      "alpha": 0.0
+    },
+    "props": [
+      "isekai_lantern",
+      "boss_banner",
+      "isekai_signpost",
+      "isekai_fence"
+    ]
+  },
+  "music_variant": "default",
+  "assets": {
+    "ui_dir": "res://assets/ui_v9",
+    "bg_dir": "res://assets/bg_v8",
+    "tint": "#FFFFFF",
+    "overrides": {}
+  }
+}

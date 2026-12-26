@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "status": "DRAFT_PROPOSED — jangan merge ke data/characters.json apa adanya",
+  "notes": "Draft Masanis 2026-12-26 untuk Wowo. Entri di 'characters' mengikuti skema data/characters.json (portrait/chibi/sprite null = belum diisi, asset_status pending, nama PROPOSED). Wowo tinggal mengisi path aset final (atau memindahkan aset ke portrait_target/chibi_target), palet, dan skala final. Path di asset_candidates_snapshot adalah file yang benar-benar ada saat snapshot 2026-12-26 23:37 WIB, bukan path final yang sudah diputuskan.",
+  "characters": [
+    {
+      "id": "party_healer",
+      "label": "Healer party hero — Laras (nama PROPOSED)",
+      "name_key": "char.party_healer.name",
+      "portrait": null,
+      "portrait_target": "concepts/portrait-party-healer.png",
+      "chibi": null,
+      "chibi_target": "assets/sprites_chibi_karakter/party-healer.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "pending",
+        "chibi": "pending"
+      },
+      "scale": 0.92,
+      "palette": [
+        "belum_ditentukan_wowo"
+      ],
+      "role": "party_hero_healer",
+      "canon_status": "PROPOSED",
+      "notes": "Nama Laras PROPOSED (dari nama file aset Wowo snapshot 2026-12-26 23:37 WIB, belum persetujuan pengguna). Latar cutscene ending bersama party hero; tidak menyerang Heri. Skala/palet usulan, Wowo finalkan dari aset."
+    },
+    {
+      "id": "party_scout",
+      "label": "Scout party hero — Taji (nama PROPOSED)",
+      "name_key": "char.party_scout.name",
+      "portrait": null,
+      "portrait_target": "concepts/portrait-party-scout.png",
+      "chibi": null,
+      "chibi_target": "assets/sprites_chibi_karakter/party-scout.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "pending",
+        "chibi": "pending"
+      },
+      "scale": 0.88,
+      "palette": [
+        "belum_ditentukan_wowo"
+      ],
+      "role": "party_hero_scout",
+      "canon_status": "PROPOSED",
+      "notes": "Nama Taji PROPOSED (dari nama file aset Wowo snapshot 2026-12-26 23:37 WIB, belum persetujuan pengguna). Latar cutscene ending bersama party hero. Skala/palet usulan, Wowo finalkan dari aset."
+    },
+    {
+      "id": "party_heavy",
+      "label": "Heavy party hero — Bram (nama PROPOSED)",
+      "name_key": "char.party_heavy.name",
+      "portrait": null,
+      "portrait_target": "concepts/portrait-party-heavy.png",
+      "chibi": null,
+      "chibi_target": "assets/sprites_chibi_karakter/party-heavy.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "pending",
+        "chibi": "pending"
+      },
+      "scale": 1.18,
+      "palette": [
+        "belum_ditentukan_wowo"
+      ],
+      "role": "party_hero_heavy",
+      "canon_status": "PROPOSED",
+      "notes": "Nama Bram PROPOSED (dari nama file aset Wowo snapshot 2026-12-26 23:37 WIB, belum persetujuan pengguna). Latar cutscene ending bersama party hero; skala >Heri disengaja untuk siluet heavy. Palet usulan, Wowo finalkan dari aset."
+    },
+    {
+      "id": "kapten_penyabot",
+      "label": "Kapten pasukan penyabot (nama belum ditentukan, PROPOSED)",
+      "name_key": "char.kapten_penyabot.name",
+      "portrait": null,
+      "portrait_target": "concepts/portrait-kapten-penyabot.png",
+      "chibi": null,
+      "chibi_target": "assets/sprites_chibi_karakter/kapten-penyabot.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "pending",
+        "chibi": "pending"
+      },
+      "scale": 1.05,
+      "palette": [
+        "belum_ditentukan_wowo"
+      ],
+      "role": "pasukan_penyabot_kapten",
+      "canon_status": "PROPOSED",
+      "notes": "Label peran saja, nama proper belum ditentukan (PROPOSED). Pembicara cutscene sabotase (perintah palsu). Konfirmasi Wowo/Bahlul: aset 'perwira-penyabot' dan 'kapten-pasukan-penyabot' karakter yang sama atau dua orang berbeda sebelum merge."
+    },
+    {
+      "id": "prajurit_penyabot",
+      "label": "Prajurit pasukan penyabot (nama belum ditentukan, PROPOSED)",
+      "name_key": "char.prajurit_penyabot.name",
+      "portrait": null,
+      "portrait_target": "concepts/portrait-prajurit-penyabot.png",
+      "chibi": null,
+      "chibi_target": "assets/sprites_chibi_karakter/prajurit-penyabot.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "pending",
+        "chibi": "pending"
+      },
+      "scale": 1.0,
+      "palette": [
+        "belum_ditentukan_wowo"
+      ],
+      "role": "pasukan_penyabot_prajurit",
+      "canon_status": "PROPOSED",
+      "notes": "Label peran saja (PROPOSED). Prajurit rank-and-file yang ragu di cutscene sabotase — bukan penjahat karikatur. Konfirmasi Wowo/Bahlul: kandidat 'prajurit-loyal' vs 'prajurit-kerajaan' mana yang dipakai."
+    }
+  ],
+  "asset_candidates_snapshot": {
+    "party_healer": [
+      "concepts/karakter-baru/portrait-party-healer-laras.png",
+      "assets/karakter_hidup/bust-party-healer-laras.png",
+      "assets/karakter_hidup/chibi-party-healer-laras.png",
+      "assets/karakter_hidup/chibi-party-healer-laras_idle_strip.png"
+    ],
+    "party_scout": [
+      "concepts/karakter-baru/portrait-party-scout-taji.png",
+      "assets/karakter_hidup/bust-party-scout-taji.png",
+      "assets/karakter_hidup/chibi-party-scout-taji.png",
+      "assets/karakter_hidup/chibi-party-scout-taji_idle_strip.png"
+    ],
+    "party_heavy": [
+      "concepts/karakter-baru/portrait-party-heavy-bram.png",
+      "assets/karakter_hidup/bust-party-heavy-bram.png",
+      "assets/karakter_hidup/chibi-party-heavy-bram.png",
+      "assets/karakter_hidup/chibi-party-heavy-bram_idle_strip.png"
+    ],
+    "kapten_penyabot": [
+      "assets/cutscene_v13/bust-kapten-pasukan-penyabot.png",
+      "concepts/karakter-baru/portrait-perwira-penyabot.png",
+      "assets/karakter_hidup/bust-perwira-penyabot.png",
+      "assets/karakter_hidup/chibi-perwira-penyabot.png"
+    ],
+    "prajurit_penyabot": [
+      "assets/cutscene_v13/bust-prajurit-kerajaan.png",
+      "concepts/karakter-baru/portrait-prajurit-loyal.png",
+      "assets/karakter_hidup/bust-prajurit-loyal.png",
+      "assets/karakter_hidup/chibi-prajurit-loyal.png",
+      "assets/karakter_hidup/chibi-prajurit-loyal_idle_strip.png"
+    ]
+  },
+  "locale_keys_proposed": {
+    "char.party_healer.name": {
+      "id": "Laras",
+      "en": "Laras"
+    },
+    "char.party_scout.name": {
+      "id": "Taji",
+      "en": "Taji"
+    },
+    "char.party_heavy.name": {
+      "id": "Bram",
+      "en": "Bram"
+    },
+    "char.kapten_penyabot.name": {
+      "id": "Kapten Pasukan",
+      "en": "Army Captain"
+    },
+    "char.prajurit_penyabot.name": {
+      "id": "Prajurit",
+      "en": "Soldier"
+    },
+    "_catatan": "Kunci-kunci ini BELUM ada di data/locales/id.json maupun en.json saat draft dibuat. Tambahkan ID+EN bersamaan saat merge, kalau tidak validate_locales/validate_metadata akan gagal resolve name_key."
+  },
+  "merge_checklist_untuk_wowo": [
+    "Konfirmasi nama Laras/Taji/Bram PROPOSED ke koordinator/pengguna; kapten & prajurit tetap label peran sampai nama diputuskan.",
+    "Konfirmasi kapten vs perwira penyabot dan prajurit loyal vs prajurit kerajaan: satu karakter atau dua (lihat notes per entri).",
+    "Isi portrait/chibi (dan sprite bila ada) dengan path file final yang benar-benar ada; asset_status 'ready' hanya bila path == *_target, 'sheet_cek' bila file final belum di path konvensi, 'pending' hanya bila field null (aturan tools/validate_metadata.py).",
+    "Ganti palette ['belum_ditentukan_wowo'] dan skala usulan dengan nilai final dari aset.",
+    "Tambahkan locale_keys_proposed ke id.json + en.json, lalu jalankan python3 tools/validate_metadata.py dan python3 tools/validate_locales.py.",
+    "Baru setelah itu pindahkan entri 'characters' ke data/characters.json (draft ini tidak mengubah file itu)."
+  ]
+}

@@ -9,3 +9,4 @@ builds/
 .env
 .env.*
 export_credentials.cfg
+.tmp-build/

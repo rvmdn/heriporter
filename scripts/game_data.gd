@@ -453,10 +453,10 @@ static func stages() -> Array:
 	list.append(_s(19, "Gerbang Istana", "isekai", "rapuh", "gate",
 		1400, 74, 22, 0.94, 240, 68, 18,
 		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
-		"Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter.\""))
+		"Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter — tapi hati-hati: inti segel di gerbang ini retak, dan polanya berulang persis sama.\""))
 	list.append(_s(20, "Istana Raja Iblis", "boss", "reguler", "none",
 		0, 0, 20, 1.5, 500, 100, 0,
-		"Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka!\"",
+		"Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka! Antar paketmu ke neraka!\"",
 		"Raja Iblis: \"Tidak mungkin... ditindih gunung oleh tukang antar paket...\"",
 		"Bertahan! Hindari serangan bertelegraph, isi meter Dimensional Teleport. Nyaris = meter lebih cepat!"))
 	return list
@@ -491,7 +491,12 @@ static func xp_progress(xp: int) -> Array:
 	return [level, maxi(xp, 0) - base, xp_needed(level)]
 
 
-static func daily_stage(date_str: String) -> Dictionary:
+static func daily_stage(date_str: String,
+		unlocked_stage: int = 20) -> Dictionary:
+	# Order Harian berskala progres (poin 1 Amani, PROPOSED otonom
+	# v0.13.1): terbuka setelah Stage 4, tier pool/jarak/reward
+	# mengikuti jenjang ROUTES, bukan pool boss-akhir untuk semua.
+	# Hash tanggal tetap deterministik per tier.
 	var h := 0
 	for i in date_str.length():
 		h = (h * 31 + date_str.unicode_at(i)) % 1000003
@@ -501,19 +506,52 @@ static func daily_stage(date_str: String) -> Dictionary:
 		"Hutan Pinus", "Kota Menara", "Desa Tambang", "Sungai Jernih"]
 	var dtype: String = types[h % types.size()]
 	var devent: String = events[(h / 7) % events.size()]
-	var dist := 1050.0 + float(h % 5) * 60.0
-	var nominal := dist / 20.0
+	var pool: Array
+	var dist: float
+	var speed := 20.0
+	var spawn := 1.08
+	var reward := 190
+	var xp := 40
+	var weight := 12
+	if unlocked_stage <= 6:
+		pool = [["slime", 3], ["goblin", 2], ["hole", 1]]
+		dist = 760.0 + float(h % 5) * 40.0
+		speed = 17.0
+		spawn = 1.45
+		reward = 90
+		xp = 24
+		weight = 6
+	elif unlocked_stage <= 11:
+		pool = [["slime", 2], ["goblin", 3], ["wolf", 2], ["hole", 1]]
+		dist = 920.0 + float(h % 5) * 40.0
+		speed = 19.0
+		spawn = 1.25
+		reward = 130
+		xp = 30
+		weight = 10
+	elif unlocked_stage <= 16:
+		pool = [["goblin", 3], ["wolf", 2], ["bandit", 2], ["trap", 1]]
+		dist = 1070.0 + float(h % 5) * 40.0
+		speed = 20.0
+		spawn = 1.15
+		reward = 160
+		xp = 36
+		weight = 12
+	else:
+		pool = [["goblin", 3], ["wolf", 2], ["bandit", 2], ["trap", 1]]
+		dist = 1050.0 + float(h % 5) * 60.0
+	var nominal := dist / speed
 	if devent == "pin_shift":
 		nominal *= 1.15
 	nominal /= 0.92
 	var ratio := 1.16 if dtype == "mendesak" else (1.26 if dtype == "rapuh" else 1.20)
 	var limit := nominal * ratio / float(PACKAGE_TYPES[dtype]["time_mult"])
 	var st := _s(101, "Order Harian: " + places[h % places.size()], "isekai",
-		dtype, devent, dist, ceil(limit), 20, 1.08, 190, 40, 12,
+		dtype, devent, dist, ceil(limit), speed, spawn, reward, xp, weight,
 		"Guild Porter: \"Order harian hari ini sudah ditempel di papan. Semangat!\"",
 		"Guild Porter: \"Order harian selesai. Besok ada lagi.\"")
 	st["origin"] = "Guild Porter"
 	st["forest"] = "Hutan Antar Desa"
 	st["destination"] = places[h % places.size()]
-	st["enemy_pool"] = [["goblin", 3], ["wolf", 2], ["bandit", 2], ["trap", 1]]
+	st["enemy_pool"] = pool
 	return st

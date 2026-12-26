@@ -1,0 +1,1317 @@
+{
+  "_meta": {
+    "source": "scripts/game_data.gd stages()/ROUTES + scripts/main.gd (spawn/boss/intro) + docs/CODEX-DUNIA-SEASON-1.md §7 (region PROPOSED)",
+    "extracted": "2026-12-26",
+    "notes": [
+      "Metadata saja: game belum membaca file ini; sumber kebenaran perilaku tetap .gd.",
+      "Region H1/N1..N6 + nama region = PROPOSED codex, belum tentu sama dengan nama rute ROUTES yang terimplementasi (mis. stage 17 rute Danau Cermin→Kota Pelabuhan vs region codex N5).",
+      "Lineup boss terimplementasi 5 Slime Besar/10 Golem/15 Penyihir Liar/20 Raja Iblis BERBEDA dari usulan codex §3.4/§7 (King Slime/Goblin King/Bandit Lord/Raja Iblis) yang belum diimplementasikan.",
+      "Chapter hanya terdefinisi untuk stage 1-4 lewat INTRO_FLOW; stage 5-20 tidak punya pengelompokan chapter di kode (chapter=null).",
+      "Order harian prosedural (id 101, daily_stage()) tidak dimasukkan sebagai stage: tipe/event/tempat dipilih hash tanggal dari pool reguler/mendesak/rapuh x none/cod/rain/checkpoint/gate/pin_shift, pool musuh goblin3/wolf2/bandit2/trap1, reward 190 xp 40.",
+      "Satuan distance/speed tidak dinyatakan di kode (angka mentah)."
+    ],
+    "intro_flow": [
+      "ch1_open",
+      "stage1",
+      "ch1_close",
+      "ch2",
+      "ch3",
+      "ch4",
+      "ch5_open",
+      "stage2",
+      "ch5_close",
+      "ch6",
+      "ch7",
+      "stage3",
+      "shot",
+      "isekai_open",
+      "stage4",
+      "isekai_gate",
+      "done"
+    ]
+  },
+  "intro_chapters": [
+    {
+      "id": "ch1_open",
+      "label_id": "Chapter 1/7 • Kehidupan Kurir",
+      "bg": null,
+      "world": "real",
+      "summary_id": "Heri kurir 27 tahun menjalani rute pengiriman hariannya dengan humor khasnya.",
+      "panel_count": 3,
+      "flow_position": 0
+    },
+    {
+      "id": "ch1_close",
+      "label_id": "Chapter 1/7 • Kehidupan Kurir",
+      "bg": null,
+      "world": "real",
+      "summary_id": "Heri kurir 27 tahun menjalani rute pengiriman hariannya dengan humor khasnya.",
+      "panel_count": 1,
+      "flow_position": 2
+    },
+    {
+      "id": "ch2",
+      "label_id": "Chapter 2/7 • Warung dan Berita",
+      "bg": "ch2_warung_malam_tv",
+      "world": "real",
+      "summary_id": "Di warung, berita pembunuhan misterius membuat pengunjung takut bicara.",
+      "panel_count": 5,
+      "flow_position": 3
+    },
+    {
+      "id": "ch3",
+      "label_id": "Chapter 3/7 • Pulang ke Rumah",
+      "bg": "ch3_ruang_keluarga",
+      "world": "real",
+      "summary_id": "Heri pulang ke rumah kakak, ipar, dan keponakannya; kakak mengingatkan hati-hati.",
+      "panel_count": 5,
+      "flow_position": 4
+    },
+    {
+      "id": "ch4",
+      "label_id": "Chapter 4/7 • Tengah Malam dan Kulkas",
+      "bg": "ch4_dapur_tengah_malam_kulkas",
+      "world": "real",
+      "summary_id": "Heri membuat unggahan satire ringan soal prosedur yang berbelit.",
+      "panel_count": 4,
+      "flow_position": 5
+    },
+    {
+      "id": "ch5_open",
+      "label_id": "Chapter 5/7 • Pedagang Mencurigakan",
+      "bg": "ch5_gang_pedagang_mencurigakan",
+      "world": "real",
+      "summary_id": "Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi.",
+      "panel_count": 3,
+      "flow_position": 6
+    },
+    {
+      "id": "ch5_close",
+      "label_id": "Chapter 5/7 • Pedagang Mencurigakan",
+      "bg": "ch5_gang_pedagang_mencurigakan",
+      "world": "real",
+      "summary_id": "Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi.",
+      "panel_count": 1,
+      "flow_position": 8
+    },
+    {
+      "id": "ch6",
+      "label_id": "Chapter 6/7 • Titik Merah Mainan",
+      "bg": "ch6_gang_sore_anak_tetangga",
+      "world": "real",
+      "summary_id": "Titik laser ternyata mainan anak tetangga; Heri merasa aman lagi.",
+      "panel_count": 5,
+      "flow_position": 9
+    },
+    {
+      "id": "ch7",
+      "label_id": "Chapter 7/7 • Pengiriman Terakhir",
+      "bg": "ch7_gang_senja_sepi",
+      "world": "real",
+      "summary_id": "Titik merah kembali; layar hitam; Heri bangun di isekai sebagai Porter Lv.0.",
+      "panel_count": 3,
+      "flow_position": 10
+    },
+    {
+      "id": "isekai_open",
+      "label_id": "Isekai Ch.1 • Gerbang Desa Pertama",
+      "bg": "menu",
+      "world": "isekai",
+      "summary_id": "Heri bangun sebagai Porter Lv.0 dan lari ke desa terdekat menghindari monster.",
+      "panel_count": 5,
+      "flow_position": 13
+    },
+    {
+      "id": "isekai_gate",
+      "label_id": "Isekai Ch.1 • Gerbang Desa Pertama",
+      "bg": "menu",
+      "world": "isekai",
+      "summary_id": "Penjaga menghadang Heri; wanita desa mirip kakaknya menolong dan memberi paket pertama.",
+      "panel_count": 6,
+      "flow_position": 15
+    }
+  ],
+  "stages": [
+    {
+      "id": 1,
+      "name_key": "stage.1.title",
+      "title_id": "Order Pertama: Gang Melati",
+      "chapter": {
+        "id": "prolog_ch1",
+        "label_id": "Prolog Chapter 1/7 • Kehidupan Kurir",
+        "source": "scripts/main.gd INTRO_FLOW"
+      },
+      "world": "real",
+      "region": {
+        "code": "real",
+        "name_id": "Dunia nyata (tutorial)",
+        "status": "implemented",
+        "source": "scripts/game_data.gd world=real"
+      },
+      "route": null,
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "cone",
+          "weight": 2,
+          "share": 0.6667
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.3333
+        }
+      ],
+      "spawn_interval_s": 1.9,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1000.0,
+      "time_limit_s": 61.0,
+      "time_limit_effective_s": 61.0,
+      "speed": 20.0,
+      "package_weight_kg": 3,
+      "rewards": {
+        "coins_base": 40,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 40,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 0,
+        "xp_completion_replay": 0,
+        "dodge_exp": "0 (tutorial dunia nyata)"
+      },
+      "intro_text_id": "Bu Sari: \"Mas Heri, paketnya titip di pos satpam aja ya, saya lagi di jalan.\"",
+      "outro_text_id": "Bu Sari: \"Makasih ya, Mas. Fotonya sudah masuk.\"",
+      "tutorial_text_id": "Geser / ketuk kiri-kanan layar untuk pindah lajur."
+    },
+    {
+      "id": 2,
+      "name_key": "stage.2.title",
+      "title_id": "Macet di Perempatan",
+      "chapter": {
+        "id": "prolog_ch5",
+        "label_id": "Prolog Chapter 5/7 • Pedagang Mencurigakan",
+        "source": "scripts/main.gd INTRO_FLOW"
+      },
+      "world": "real",
+      "region": {
+        "code": "real",
+        "name_id": "Dunia nyata (tutorial)",
+        "status": "implemented",
+        "source": "scripts/game_data.gd world=real"
+      },
+      "route": null,
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "car",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "cone",
+          "weight": 1,
+          "share": 0.2
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.2
+        },
+        {
+          "enemy_id": "truck",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.55,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1150.0,
+      "time_limit_s": 66.0,
+      "time_limit_effective_s": 66.0,
+      "speed": 21.0,
+      "package_weight_kg": 4,
+      "rewards": {
+        "coins_base": 55,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 55,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 0,
+        "xp_completion_replay": 0,
+        "dodge_exp": "0 (tutorial dunia nyata)"
+      },
+      "intro_text_id": "Pak Dedi: \"Santai aja, Mas, yang penting paketnya utuh.\"",
+      "outro_text_id": "Pak Dedi: \"Nah, masih mulus. Bintang lima buat Mas.\"",
+      "tutorial_text_id": "Tabrakan menurunkan kondisi paket!"
+    },
+    {
+      "id": 3,
+      "name_key": "stage.3.title",
+      "title_id": "Paket Terakhir Sore Ini",
+      "chapter": {
+        "id": "prolog_ch7",
+        "label_id": "Prolog Chapter 7/7 • Pengiriman Terakhir (gameplay sesudah panel ch7)",
+        "source": "scripts/main.gd INTRO_FLOW"
+      },
+      "world": "real",
+      "region": {
+        "code": "real",
+        "name_id": "Dunia nyata (tutorial)",
+        "status": "implemented",
+        "source": "scripts/game_data.gd world=real"
+      },
+      "route": null,
+      "package_id": "mendesak",
+      "event_id": "cod",
+      "enemy_spawns": [
+        {
+          "enemy_id": "car",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "cone",
+          "weight": 1,
+          "share": 0.2
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.2
+        },
+        {
+          "enemy_id": "truck",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.35,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1250.0,
+      "time_limit_s": 75.0,
+      "time_limit_effective_s": 67.5,
+      "speed": 22.0,
+      "package_weight_kg": 5,
+      "rewards": {
+        "coins_base": 80,
+        "package_reward_mult": 1.8,
+        "coins_from_package": 144,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 0,
+        "xp_completion_replay": 0,
+        "dodge_exp": "0 (tutorial dunia nyata)"
+      },
+      "intro_text_id": "Mbak Rina: \"COD ya, Mas. Saya tunggu di depan gang, uangnya sudah saya siapin.\"",
+      "outro_text_id": "Mbak Rina: \"Pas banget. Makasih, Mas Heri.\"",
+      "tutorial_text_id": "Order COD: kumpulkan 3 koin di jalan supaya uangnya pas."
+    },
+    {
+      "id": 4,
+      "name_key": "stage.4.title",
+      "title_id": "Quest Pertama: Desa Embun",
+      "chapter": {
+        "id": "isekai_ch1",
+        "label_id": "Isekai Ch.1 • Gerbang Desa Pertama",
+        "source": "scripts/main.gd INTRO_FLOW"
+      },
+      "world": "isekai",
+      "region": {
+        "code": "H1",
+        "name_id": "Lembah Embun",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Desa Embun",
+        "forest": "Jalan Setapak Embun",
+        "destination": "Rumah Ujung Desa Embun",
+        "text": "Desa Embun → Jalan Setapak Embun → Rumah Ujung Desa Embun"
+      },
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "slime",
+          "weight": 3,
+          "share": 0.75
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.25
+        }
+      ],
+      "spawn_interval_s": 1.7,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 900.0,
+      "time_limit_s": 67.0,
+      "time_limit_effective_s": 67.0,
+      "speed": 16.0,
+      "package_weight_kg": 4,
+      "rewards": {
+        "coins_base": 50,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 50,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 24,
+        "xp_completion_replay": 7,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Kepala Desa: \"Kau porter baru? Antar roti ini ke rumah di ujung desa. Pelan-pelan saja.\"",
+      "outro_text_id": "Kepala Desa: \"Sampai juga. Untuk pemula Lv.0, tidak buruk.\"",
+      "tutorial_text_id": "Di dunia ini kau mulai dari Lv.0: tanpa motor, tanpa skill. Menghindar memberi EXP!"
+    },
+    {
+      "id": 5,
+      "name_key": "stage.5.title",
+      "title_id": "Slime di Jalan Setapak",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "H1",
+        "name_id": "Lembah Embun",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Desa Embun",
+        "forest": "Hutan Pinus Muda",
+        "destination": "Ladang Petani",
+        "text": "Desa Embun → Hutan Pinus Muda → Ladang Petani"
+      },
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "slime",
+          "weight": 4,
+          "share": 0.8
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.5,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": "boss_slime_besar",
+      "distance": 950.0,
+      "time_limit_s": 67.0,
+      "time_limit_effective_s": 67.0,
+      "speed": 17.0,
+      "package_weight_kg": 5,
+      "rewards": {
+        "coins_base": 60,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 60,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 28,
+        "xp_completion_replay": 8,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Petani: \"Hati-hati, di ujung jalan ada Slime Besar. Ia melompat ke arahmu — menghindar saja, jangan dilawan.\"",
+      "outro_text_id": "Petani: \"Kau melewati Slime Besar itu?! Paketnya bersih. Kerja bagus, Nak.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 6,
+      "name_key": "stage.6.title",
+      "title_id": "Obat untuk Kota Batu",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N1",
+        "name_id": "Hutan Pinus Tua",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Ladang Petani",
+        "forest": "Hutan Pinus",
+        "destination": "Kota Batu",
+        "text": "Ladang Petani → Hutan Pinus → Kota Batu"
+      },
+      "package_id": "mendesak",
+      "event_id": "checkpoint",
+      "enemy_spawns": [
+        {
+          "enemy_id": "slime",
+          "weight": 3,
+          "share": 0.6
+        },
+        {
+          "enemy_id": "goblin",
+          "weight": 1,
+          "share": 0.2
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.4,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1000.0,
+      "time_limit_s": 73.0,
+      "time_limit_effective_s": 65.7,
+      "speed": 18.0,
+      "package_weight_kg": 6,
+      "rewards": {
+        "coins_base": 85,
+        "package_reward_mult": 1.8,
+        "coins_from_package": 153,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 32,
+        "xp_completion_replay": 9,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Tabib: \"Obat ini ditunggu sebelum gelap. Lewati pos bendera, mereka akan membantumu.\"",
+      "outro_text_id": "Tabib: \"Tepat waktu. Pasienku bisa tidur nyenyak malam ini.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 7,
+      "name_key": "stage.7.title",
+      "title_id": "Guci dari Hutan Pinus",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N1",
+        "name_id": "Hutan Pinus Tua",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Kota Batu",
+        "forest": "Hutan Pinus Tua",
+        "destination": "Bengkel Pengrajin",
+        "text": "Kota Batu → Hutan Pinus Tua → Bengkel Pengrajin"
+      },
+      "package_id": "rapuh",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "slime",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "goblin",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "cart",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.4,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1000.0,
+      "time_limit_s": 69.0,
+      "time_limit_effective_s": 72.45,
+      "speed": 17.0,
+      "package_weight_kg": 7,
+      "rewards": {
+        "coins_base": 90,
+        "package_reward_mult": 1.5,
+        "coins_from_package": 135,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 34,
+        "xp_completion_replay": 10,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Pengrajin: \"Isinya guci pesanan orang. Tolong, jalannya yang halus saja.\"",
+      "outro_text_id": "Pengrajin: \"Utuh! Tanganku sampai gemetar membukanya.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 8,
+      "name_key": "stage.8.title",
+      "title_id": "Hujan di Sungai Jernih",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N1-N2",
+        "name_id": "Tepi sungai rawa (N1→N2)",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Bengkel Pengrajin",
+        "forest": "Tepi Sungai Jernih",
+        "destination": "Dermaga Nelayan",
+        "text": "Bengkel Pengrajin → Tepi Sungai Jernih → Dermaga Nelayan"
+      },
+      "package_id": "reguler",
+      "event_id": "rain",
+      "enemy_spawns": [
+        {
+          "enemy_id": "slime",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "goblin",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "hole",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.35,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1050.0,
+      "time_limit_s": 69.0,
+      "time_limit_effective_s": 69.0,
+      "speed": 18.0,
+      "package_weight_kg": 8,
+      "rewards": {
+        "coins_base": 95,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 95,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 36,
+        "xp_completion_replay": 10,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Nelayan: \"Hujan begini jembatan licin. Jangan ngebut, Porter.\"",
+      "outro_text_id": "Nelayan: \"Basah kuyup tapi sampai. Ini ikan kering buatmu.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 9,
+      "name_key": "stage.9.title",
+      "title_id": "Bayar di Gerbang Pasar",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N2",
+        "name_id": "Rawa Kabut",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Dermaga Nelayan",
+        "forest": "Hutan Sungai",
+        "destination": "Gerbang Pasar Lampion",
+        "text": "Dermaga Nelayan → Hutan Sungai → Gerbang Pasar Lampion"
+      },
+      "package_id": "reguler",
+      "event_id": "cod",
+      "enemy_spawns": [
+        {
+          "enemy_id": "goblin",
+          "weight": 3,
+          "share": 0.5
+        },
+        {
+          "enemy_id": "slime",
+          "weight": 2,
+          "share": 0.3333
+        },
+        {
+          "enemy_id": "wolf",
+          "weight": 1,
+          "share": 0.1667
+        }
+      ],
+      "spawn_interval_s": 1.3,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": null,
+      "distance": 1100.0,
+      "time_limit_s": 72.0,
+      "time_limit_effective_s": 72.0,
+      "speed": 18.0,
+      "package_weight_kg": 9,
+      "rewards": {
+        "coins_base": 100,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 100,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 38,
+        "xp_completion_replay": 11,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Pedagang: \"Bayarnya di tempat ya. Serigala hutan suka menerjang menyamping — tunggu aba-abanya!\"",
+      "outro_text_id": "Pedagang: \"Pas. Kau porter yang bisa dipercaya.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 10,
+      "name_key": "stage.10.title",
+      "title_id": "Peta yang Bergeser",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N2",
+        "name_id": "Rawa Kabut (benteng akar)",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Pasar Lampion",
+        "forest": "Hutan Kabut Tipis",
+        "destination": "Rumah Penjaga Peta",
+        "text": "Pasar Lampion → Hutan Kabut Tipis → Rumah Penjaga Peta"
+      },
+      "package_id": "rapuh",
+      "event_id": "pin_shift",
+      "enemy_spawns": [
+        {
+          "enemy_id": "goblin",
+          "weight": 3,
+          "share": 0.5
+        },
+        {
+          "enemy_id": "wolf",
+          "weight": 2,
+          "share": 0.3333
+        },
+        {
+          "enemy_id": "trap",
+          "weight": 1,
+          "share": 0.1667
+        }
+      ],
+      "spawn_interval_s": 1.28,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.0,
+      "boss_id": "boss_golem_penjaga",
+      "distance": 950.0,
+      "time_limit_s": 71.0,
+      "time_limit_effective_s": 74.55,
+      "speed": 18.0,
+      "package_weight_kg": 10,
+      "rewards": {
+        "coins_base": 115,
+        "package_reward_mult": 1.5,
+        "coins_from_package": 173,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 40,
+        "xp_completion_replay": 12,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Penjaga Peta: \"Penanda di peta kadang pindah sendiri. Dan hati-hati: Golem raksasa menghadang ujung hutan kabut, menutup semua lajur.\"",
+      "outro_text_id": "Penjaga Peta: \"Kau blink melewati golem itu dan tetap menemukan rumahnya. Hebat.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 11,
+      "name_key": "stage.11.title",
+      "title_id": "Goblin Minta Jatah",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "H2",
+        "name_id": "Jalan Raya & Kota Pasar Lampion",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Rumah Penjaga Peta",
+        "forest": "Bukit Goblin",
+        "destination": "Pos Kurir Senior",
+        "text": "Rumah Penjaga Peta → Bukit Goblin → Pos Kurir Senior"
+      },
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "goblin",
+          "weight": 4,
+          "share": 0.5714
+        },
+        {
+          "enemy_id": "wolf",
+          "weight": 2,
+          "share": 0.2857
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 1,
+          "share": 0.1429
+        }
+      ],
+      "spawn_interval_s": 1.22,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.25,
+      "boss_id": null,
+      "distance": 1150.0,
+      "time_limit_s": 72.0,
+      "time_limit_effective_s": 72.0,
+      "speed": 19.0,
+      "package_weight_kg": 11,
+      "rewards": {
+        "coins_base": 120,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 120,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 42,
+        "xp_completion_replay": 12,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Kurir Senior: \"Bandit mulai bergeser ke lajumu lalu melempar pisau. Pindah sesudah mereka berkomitmen.\"",
+      "outro_text_id": "Kurir Senior: \"Lewat juga. Mereka memang cuma berani gaya.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 12,
+      "name_key": "stage.12.title",
+      "title_id": "Surat untuk Menara",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "H2",
+        "name_id": "Jalan Raya & Kota Pasar Lampion",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Pos Kurir Senior",
+        "forest": "Hutan Menara",
+        "destination": "Kota Menara",
+        "text": "Pos Kurir Senior → Hutan Menara → Kota Menara"
+      },
+      "package_id": "mendesak",
+      "event_id": "checkpoint",
+      "enemy_spawns": [
+        {
+          "enemy_id": "goblin",
+          "weight": 3,
+          "share": 0.4286
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 2,
+          "share": 0.2857
+        },
+        {
+          "enemy_id": "wolf",
+          "weight": 2,
+          "share": 0.2857
+        }
+      ],
+      "spawn_interval_s": 1.18,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.25,
+      "boss_id": null,
+      "distance": 1200.0,
+      "time_limit_s": 78.0,
+      "time_limit_effective_s": 70.2,
+      "speed": 20.0,
+      "package_weight_kg": 12,
+      "rewards": {
+        "coins_base": 140,
+        "package_reward_mult": 1.8,
+        "coins_from_package": 252,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 44,
+        "xp_completion_replay": 13,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Penyihir Muda: \"Surat ini harus sampai sebelum rapat menara dimulai!\"",
+      "outro_text_id": "Penyihir Muda: \"Pas sekali. Kau menyelamatkan beasiswaku.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 13,
+      "name_key": "stage.13.title",
+      "title_id": "Jebakan di Hutan Kabut",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N3",
+        "name_id": "Pegunungan Batu Langit",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Kota Menara",
+        "forest": "Hutan Kabut",
+        "destination": "Pondok Pemburu",
+        "text": "Kota Menara → Hutan Kabut → Pondok Pemburu"
+      },
+      "package_id": "rapuh",
+      "event_id": "rain",
+      "enemy_spawns": [
+        {
+          "enemy_id": "bandit",
+          "weight": 3,
+          "share": 0.4286
+        },
+        {
+          "enemy_id": "wolf",
+          "weight": 2,
+          "share": 0.2857
+        },
+        {
+          "enemy_id": "trap",
+          "weight": 2,
+          "share": 0.2857
+        }
+      ],
+      "spawn_interval_s": 1.15,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.25,
+      "boss_id": null,
+      "distance": 1150.0,
+      "time_limit_s": 71.0,
+      "time_limit_effective_s": 74.55,
+      "speed": 19.0,
+      "package_weight_kg": 13,
+      "rewards": {
+        "coins_base": 150,
+        "package_reward_mult": 1.5,
+        "coins_from_package": 225,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 46,
+        "xp_completion_replay": 13,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Pemburu: \"Lingkaran ungu itu sisa jebakan sihir liar. Bandit di kabut makin berani, jangan lengah.\"",
+      "outro_text_id": "Pemburu: \"Bersih. Kau mulai seperti porter sungguhan.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 14,
+      "name_key": "stage.14.title",
+      "title_id": "Gerobak Pasar Lampion",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N3",
+        "name_id": "Pegunungan Batu Langit",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Pondok Pemburu",
+        "forest": "Jalan Lampion",
+        "destination": "Gerbang Festival Pasar Lampion",
+        "text": "Pondok Pemburu → Jalan Lampion → Gerbang Festival Pasar Lampion"
+      },
+      "package_id": "reguler",
+      "event_id": "gate",
+      "enemy_spawns": [
+        {
+          "enemy_id": "bandit",
+          "weight": 3,
+          "share": 0.4286
+        },
+        {
+          "enemy_id": "goblin",
+          "weight": 2,
+          "share": 0.2857
+        },
+        {
+          "enemy_id": "cart",
+          "weight": 1,
+          "share": 0.1429
+        },
+        {
+          "enemy_id": "trap",
+          "weight": 1,
+          "share": 0.1429
+        }
+      ],
+      "spawn_interval_s": 1.12,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.25,
+      "boss_id": null,
+      "distance": 1250.0,
+      "time_limit_s": 74.0,
+      "time_limit_effective_s": 74.0,
+      "speed": 20.0,
+      "package_weight_kg": 14,
+      "rewards": {
+        "coins_base": 155,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 155,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 48,
+        "xp_completion_replay": 14,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Panitia Festival: \"Aku menunggu di gerbang lampion. Masuk dari lajur yang kutandai ya.\"",
+      "outro_text_id": "Panitia Festival: \"Lampionnya bisa dinyalakan tepat waktu!\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 15,
+      "name_key": "stage.15.title",
+      "title_id": "Besi dari Desa Tambang",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N3",
+        "name_id": "Pegunungan Batu Langit",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Pasar Lampion",
+        "forest": "Hutan Tambang",
+        "destination": "Desa Tambang",
+        "text": "Pasar Lampion → Hutan Tambang → Desa Tambang"
+      },
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "wizard",
+          "weight": 2,
+          "share": 0.3333
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 3,
+          "share": 0.5
+        },
+        {
+          "enemy_id": "trap",
+          "weight": 1,
+          "share": 0.1667
+        }
+      ],
+      "spawn_interval_s": 1.08,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.25,
+      "boss_id": "boss_penyihir_liar",
+      "distance": 1250.0,
+      "time_limit_s": 74.0,
+      "time_limit_effective_s": 74.0,
+      "speed": 20.0,
+      "package_weight_kg": 16,
+      "rewards": {
+        "coins_base": 165,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 165,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 50,
+        "xp_completion_replay": 15,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Pandai Besi: \"Penyihir Liar menghadang ujung hutan tambang. Ia mengisi sihir lalu menembak lajumu — pindah sesudah tanda serunya muncul.\"",
+      "outro_text_id": "Pandai Besi: \"Kau menghindari semua sihirnya. Kuat juga bahumu, ini koin tambahannya.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 16,
+      "name_key": "stage.16.title",
+      "title_id": "Ramuan Danau Cermin",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N4",
+        "name_id": "Lembah Bara",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Desa Tambang",
+        "forest": "Hutan Danau",
+        "destination": "Danau Cermin",
+        "text": "Desa Tambang → Hutan Danau → Danau Cermin"
+      },
+      "package_id": "rapuh",
+      "event_id": "pin_shift",
+      "enemy_spawns": [
+        {
+          "enemy_id": "wizard",
+          "weight": 3,
+          "share": 0.5
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 2,
+          "share": 0.3333
+        },
+        {
+          "enemy_id": "trap",
+          "weight": 1,
+          "share": 0.1667
+        }
+      ],
+      "spawn_interval_s": 1.05,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.35,
+      "boss_id": null,
+      "distance": 1100.0,
+      "time_limit_s": 74.0,
+      "time_limit_effective_s": 77.7,
+      "speed": 20.0,
+      "package_weight_kg": 15,
+      "rewards": {
+        "coins_base": 180,
+        "package_reward_mult": 1.5,
+        "coins_from_package": 270,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 52,
+        "xp_completion_replay": 15,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Alkemis: \"Ramuan ini berubah warna kalau terguncang. Pelan-pelan ya.\"",
+      "outro_text_id": "Alkemis: \"Warnanya tetap jernih. Sempurna.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 17,
+      "name_key": "stage.17.title",
+      "title_id": "Undangan Kota Pelabuhan",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N5",
+        "name_id": "Perbatasan Kelam",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Danau Cermin",
+        "forest": "Hutan Pelabuhan",
+        "destination": "Kota Pelabuhan",
+        "text": "Danau Cermin → Hutan Pelabuhan → Kota Pelabuhan"
+      },
+      "package_id": "mendesak",
+      "event_id": "cod",
+      "enemy_spawns": [
+        {
+          "enemy_id": "wizard",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 2,
+          "share": 0.4
+        },
+        {
+          "enemy_id": "guard",
+          "weight": 1,
+          "share": 0.2
+        }
+      ],
+      "spawn_interval_s": 1.0,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.35,
+      "boss_id": null,
+      "distance": 1300.0,
+      "time_limit_s": 81.0,
+      "time_limit_effective_s": 72.9,
+      "speed": 21.0,
+      "package_weight_kg": 16,
+      "rewards": {
+        "coins_base": 200,
+        "package_reward_mult": 1.8,
+        "coins_from_package": 360,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 56,
+        "xp_completion_replay": 16,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Kapten Kapal: \"Pengawal Raja Iblis patroli — tombaknya menyapu lajur sebelah. Jangan salah berlindung!\"",
+      "outro_text_id": "Kapten Kapal: \"Koin pas, surat sampai. Sampai jumpa, Porter.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 18,
+      "name_key": "stage.18.title",
+      "title_id": "Jembatan Akar Runtuh",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N5",
+        "name_id": "Perbatasan Kelam",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Kota Pelabuhan",
+        "forest": "Jembatan Akar",
+        "destination": "Desa Seberang Akar",
+        "text": "Kota Pelabuhan → Jembatan Akar → Desa Seberang Akar"
+      },
+      "package_id": "reguler",
+      "event_id": "rain",
+      "enemy_spawns": [
+        {
+          "enemy_id": "guard",
+          "weight": 3,
+          "share": 0.5
+        },
+        {
+          "enemy_id": "wizard",
+          "weight": 2,
+          "share": 0.3333
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 1,
+          "share": 0.1667
+        }
+      ],
+      "spawn_interval_s": 0.98,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.35,
+      "boss_id": null,
+      "distance": 1350.0,
+      "time_limit_s": 75.0,
+      "time_limit_effective_s": 75.0,
+      "speed": 21.0,
+      "package_weight_kg": 17,
+      "rewards": {
+        "coins_base": 210,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 210,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 60,
+        "xp_completion_replay": 18,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Penjaga Jembatan: \"Sebagian papan sudah lapuk. Ikuti lajur yang aman.\"",
+      "outro_text_id": "Penjaga Jembatan: \"Lewat dengan selamat. Desa seberang berutang padamu.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 19,
+      "name_key": "stage.19.title",
+      "title_id": "Gerbang Istana",
+      "chapter": null,
+      "world": "isekai",
+      "region": {
+        "code": "N6",
+        "name_id": "Benua Kelam",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": "Desa Seberang Akar",
+        "forest": "Hutan Gerbang Istana",
+        "destination": "Gerbang Istana Kerajaan",
+        "text": "Desa Seberang Akar → Hutan Gerbang Istana → Gerbang Istana Kerajaan"
+      },
+      "package_id": "rapuh",
+      "event_id": "gate",
+      "enemy_spawns": [
+        {
+          "enemy_id": "guard",
+          "weight": 4,
+          "share": 0.5
+        },
+        {
+          "enemy_id": "wizard",
+          "weight": 3,
+          "share": 0.375
+        },
+        {
+          "enemy_id": "bandit",
+          "weight": 1,
+          "share": 0.125
+        }
+      ],
+      "spawn_interval_s": 0.94,
+      "spawn_interval_note": "timer acak interval x randf(0.85,1.2); awal 1.2 dtk",
+      "pair_spawn_chance": 0.35,
+      "boss_id": null,
+      "distance": 1400.0,
+      "time_limit_s": 74.0,
+      "time_limit_effective_s": 77.7,
+      "speed": 22.0,
+      "package_weight_kg": 18,
+      "rewards": {
+        "coins_base": 240,
+        "package_reward_mult": 1.5,
+        "coins_from_package": 360,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 68,
+        "xp_completion_replay": 20,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
+      "outro_text_id": "Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter — tapi hati-hati: inti segel di gerbang ini retak, dan polanya berulang persis sama.\"",
+      "tutorial_text_id": null
+    },
+    {
+      "id": 20,
+      "name_key": "stage.20.title",
+      "title_id": "Istana Raja Iblis",
+      "chapter": null,
+      "world": "boss",
+      "region": {
+        "code": "N6",
+        "name_id": "Benua Kelam (kastil Raja Iblis)",
+        "status": "proposed_codex",
+        "source": "docs/CODEX-DUNIA-SEASON-1.md §1/§7"
+      },
+      "route": {
+        "origin": null,
+        "forest": null,
+        "destination": "Istana Raja Iblis",
+        "text": "Arena istana (tanpa rute antar)"
+      },
+      "package_id": "reguler",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "fireball",
+          "weight": null,
+          "share": null
+        },
+        {
+          "enemy_id": "sweep",
+          "weight": null,
+          "share": null
+        },
+        {
+          "enemy_id": "meteor",
+          "weight": null,
+          "share": null
+        }
+      ],
+      "spawn_interval_s": null,
+      "spawn_interval_note": "serangan boss tiap 2.3 dtk (fase1) / 1.85 dtk (fase2), siklus fire/sweep/fire/meteor",
+      "pair_spawn_chance": 0.0,
+      "boss_id": "boss_raja_iblis",
+      "distance": null,
+      "time_limit_s": null,
+      "time_limit_effective_s": null,
+      "speed": 20.0,
+      "package_weight_kg": 0,
+      "rewards": {
+        "coins_base": 500,
+        "package_reward_mult": 1.0,
+        "coins_from_package": 500,
+        "coins_note": "+ koin pickup terkumpul (3/pickup); event cod gagal (<3) total x0.7",
+        "xp_completion_first_clear": 100,
+        "xp_completion_replay": 30,
+        "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
+      },
+      "intro_text_id": "Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka! Antar paketmu ke neraka!\"",
+      "outro_text_id": "Raja Iblis: \"Tidak mungkin... ditindih gunung oleh tukang antar paket...\"",
+      "tutorial_text_id": "Bertahan! Hindari serangan bertelegraph, isi meter Dimensional Teleport. Nyaris = meter lebih cepat!"
+    }
+  ]
+}

@@ -1,0 +1,481 @@
+{
+  "schema_version": 1,
+  "notes": "Path relatif terhadap root proyek. portrait/chibi/sprite = file yang benar-benar ada, null = belum ada (jangan diganti path karangan). portrait_target/chibi_target = path konvensi final (portrait concepts/portrait-*.png atau concepts/portrait-monster-*.png; chibi assets/sprites_chibi_karakter/*.png atau assets/sprites_chibi_monster/*.png) dan asset_status menyatakan ready (file final ada) / sheet_cek (baru sheet cek konsep di concepts/, sprite final transparan belum ada, codex §1.8) / pending (belum ada). label = label pengembangan, bukan nama canon; nama tampil lewat name_key (locale), nama belum ditentukan tetap PROPOSED. Skala relatif Heri=1.0. Sumber kebenaran skala: tinggi sprite chibi nyata/chart §1.8 (Heri=1,0, bbox 634px); metadata mengikuti sprite, bukan sebaliknya (keputusan sinkronisasi 2026-12-26).",
+  "characters": [
+    {
+      "id": "heri",
+      "label": "Heri",
+      "name_key": "char.heri.name",
+      "portrait": "concepts/portrait-heri-isekai.png",
+      "portrait_target": "concepts/portrait-heri-isekai.png",
+      "chibi": "assets/sprites_v8_canon/heri_front_isekai.png",
+      "chibi_target": "assets/sprites_v8_canon/heri_front_isekai.png",
+      "sprite": "assets/sprites_v8_canon/heri_idle_isekai_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 1.0,
+      "palette": [
+        "teal",
+        "oranye",
+        "emas",
+        "krem",
+        "marun"
+      ],
+      "role": "protagonis_porter",
+      "canon_status": "LOCKED",
+      "notes": "Portrait dunia nyata: concepts/portrait-heri-dunia-nyata.png"
+    },
+    {
+      "id": "wanita_desa",
+      "label": "Wanita desa (mirip kakak Heri)",
+      "name_key": "char.wanita_desa.name",
+      "portrait": "concepts/portrait-wanita-desa.png",
+      "portrait_target": "concepts/portrait-wanita-desa.png",
+      "chibi": "assets/sprites_chibi_karakter/wanita-desa.png",
+      "chibi_target": "assets/sprites_chibi_karakter/wanita-desa.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.95,
+      "palette": [
+        "teal",
+        "krem",
+        "cokelat"
+      ],
+      "role": "npc_desa_penolong",
+      "canon_status": "PROPOSED",
+      "notes": "Nama belum ditentukan (PROPOSED, codex §1.9). Chibi masih sheet bersama trio, belum sprite individu in-game. Skala usulan."
+    },
+    {
+      "id": "anak_desa",
+      "label": "Anak wanita desa (mirip keponakan Heri)",
+      "name_key": "char.anak_desa.name",
+      "portrait": "concepts/portrait-anak-desa.png",
+      "portrait_target": "concepts/portrait-anak-desa.png",
+      "chibi": "assets/sprites_chibi_karakter/anak-desa.png",
+      "chibi_target": "assets/sprites_chibi_karakter/anak-desa.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.65,
+      "palette": [
+        "teal",
+        "oranye",
+        "krem"
+      ],
+      "role": "npc_desa_anak",
+      "canon_status": "PROPOSED",
+      "notes": "Nama belum ditentukan (PROPOSED, codex §1.9). Chibi masih sheet bersama trio, belum sprite individu in-game. Skala usulan. [0.6→0.65] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "penjaga_gerbang",
+      "label": "Penjaga gerbang desa",
+      "name_key": "char.penjaga_gerbang.name",
+      "portrait": "concepts/portrait-penjaga-gerbang.png",
+      "portrait_target": "concepts/portrait-penjaga-gerbang.png",
+      "chibi": "assets/sprites_chibi_karakter/penjaga-gerbang.png",
+      "chibi_target": "assets/sprites_chibi_karakter/penjaga-gerbang.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 1.05,
+      "palette": [
+        "teal",
+        "cokelat",
+        "emas"
+      ],
+      "role": "npc_desa_penjaga_gerbang",
+      "canon_status": "PROPOSED",
+      "notes": "Nama belum ditentukan. Chibi masih sheet bersama trio, belum sprite individu in-game. Skala usulan."
+    },
+    {
+      "id": "slime",
+      "label": "Slime",
+      "name_key": "char.slime.name",
+      "portrait": "concepts/portrait-monster-slime.png",
+      "portrait_target": "concepts/portrait-monster-slime.png",
+      "chibi": "assets/sprites_chibi_monster/slime.png",
+      "chibi_target": "assets/sprites_chibi_monster/slime.png",
+      "sprite": "assets/sprites_v8/slime_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.45,
+      "palette": [
+        "hijau_toska",
+        "mint"
+      ],
+      "role": "musuh_dasar",
+      "canon_status": "PROPOSED",
+      "notes": "Portrait monster + chibi monster pending (target path konvensi); sprite in-game existing di field sprite."
+    },
+    {
+      "id": "goblin",
+      "label": "Goblin",
+      "name_key": "char.goblin.name",
+      "portrait": "concepts/portrait-monster-goblin.png",
+      "portrait_target": "concepts/portrait-monster-goblin.png",
+      "chibi": "assets/sprites_chibi_monster/goblin.png",
+      "chibi_target": "assets/sprites_chibi_monster/goblin.png",
+      "sprite": "assets/sprites_v8/goblin_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.65,
+      "palette": [
+        "hijau_zaitun",
+        "cokelat"
+      ],
+      "role": "musuh_dasar",
+      "canon_status": "PROPOSED",
+      "notes": "Portrait monster + chibi monster pending (target path konvensi); sprite in-game existing di field sprite."
+    },
+    {
+      "id": "serigala",
+      "label": "Serigala",
+      "name_key": "char.serigala.name",
+      "portrait": "concepts/portrait-monster-serigala.png",
+      "portrait_target": "concepts/portrait-monster-serigala.png",
+      "chibi": "assets/sprites_chibi_monster/serigala.png",
+      "chibi_target": "assets/sprites_chibi_monster/serigala.png",
+      "sprite": "assets/sprites_v8/wolf_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.7,
+      "palette": [
+        "cokelat",
+        "abu_cokelat"
+      ],
+      "role": "musuh_cepat",
+      "canon_status": "PROPOSED",
+      "notes": "Portrait monster + chibi monster pending (target path konvensi); sprite in-game existing di field sprite."
+    },
+    {
+      "id": "bandit",
+      "label": "Bandit",
+      "name_key": "char.bandit.name",
+      "portrait": "concepts/portrait-monster-bandit.png",
+      "portrait_target": "concepts/portrait-monster-bandit.png",
+      "chibi": "assets/sprites_chibi_monster/bandit.png",
+      "chibi_target": "assets/sprites_chibi_monster/bandit.png",
+      "sprite": "assets/sprites_v8/bandit_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.95,
+      "palette": [
+        "cokelat_gelap",
+        "hitam"
+      ],
+      "role": "musuh_manusia",
+      "canon_status": "PROPOSED",
+      "notes": "Portrait monster + chibi monster pending (target path konvensi); sprite in-game existing di field sprite."
+    },
+    {
+      "id": "penyihir",
+      "label": "Penyihir liar",
+      "name_key": "char.penyihir.name",
+      "portrait": "concepts/portrait-monster-penyihir-liar.png",
+      "portrait_target": "concepts/portrait-monster-penyihir-liar.png",
+      "chibi": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "chibi_target": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "sprite": "assets/sprites_v8/mage_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.95,
+      "palette": [
+        "ungu_gelap",
+        "hitam",
+        "emas"
+      ],
+      "role": "musuh_penyihir_liar",
+      "canon_status": "PROPOSED",
+      "notes": "Label diselaraskan dengan enemies.json (wizard 'Penyihir (Liar)', bos stage 15 skala arena 1.425); skala entri ini 0.95 = penyihir liar reguler. Portrait/chibi pending."
+    },
+    {
+      "id": "kesatria_hitam",
+      "label": "Kesatria hitam (pengawal Raja Iblis)",
+      "name_key": "char.kesatria_hitam.name",
+      "portrait": "concepts/portrait-monster-kesatria-hitam.png",
+      "portrait_target": "concepts/portrait-monster-kesatria-hitam.png",
+      "chibi": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "chibi_target": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "sprite": "assets/sprites_v8/guard_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 1.15,
+      "palette": [
+        "hitam",
+        "merah_gelap",
+        "abu"
+      ],
+      "role": "musuh_elite_pengawal",
+      "canon_status": "PROPOSED",
+      "notes": "Portrait monster + chibi monster pending (target path konvensi); sprite in-game existing di field sprite."
+    },
+    {
+      "id": "golem",
+      "label": "Golem",
+      "name_key": "char.golem.name",
+      "portrait": "concepts/portrait-monster-golem.png",
+      "portrait_target": "concepts/portrait-monster-golem.png",
+      "chibi": "assets/sprites_chibi_monster/golem.png",
+      "chibi_target": "assets/sprites_chibi_monster/golem.png",
+      "sprite": "assets/sprites_v8/golem_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 2.6,
+      "palette": [
+        "cokelat_batu",
+        "abu",
+        "oranye_bara"
+      ],
+      "role": "musuh_raksasa",
+      "canon_status": "PROPOSED",
+      "notes": "Portrait monster + chibi monster pending (target path konvensi); sprite in-game existing di field sprite."
+    },
+    {
+      "id": "raja_iblis",
+      "label": "Raja Iblis",
+      "name_key": "char.raja_iblis.name",
+      "portrait": "concepts/portrait-monster-raja-iblis.png",
+      "portrait_target": "concepts/portrait-monster-raja-iblis.png",
+      "chibi": "assets/sprites_chibi_monster/raja-iblis.png",
+      "chibi_target": "assets/sprites_chibi_monster/raja-iblis.png",
+      "sprite": "assets/sprites_v8/boss.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 2.2,
+      "palette": [
+        "ungu_gelap",
+        "hitam",
+        "merah_gelap"
+      ],
+      "role": "bos_final",
+      "canon_status": "OPEN",
+      "notes": "Peran bos final stage 20 terkunci; nama pribadi OPEN (codex §3.1), jangan dikunci di metadata."
+    },
+    {
+      "id": "kakak_bumi",
+      "label": "Kakak Heri (bumi)",
+      "name_key": "char.kakak_bumi.name",
+      "portrait": "concepts/portrait-kakak-bumi.png",
+      "portrait_target": "concepts/portrait-kakak-bumi.png",
+      "chibi": "assets/sprites_chibi_karakter/kakak-bumi.png",
+      "chibi_target": "assets/sprites_chibi_karakter/kakak-bumi.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.95,
+      "palette": [
+        "teal",
+        "krem",
+        "cokelat"
+      ],
+      "role": "keluarga_bumi_kakak",
+      "canon_status": "PROPOSED",
+      "notes": "Nama belum ditentukan (PROPOSED); peran keluarga bumi terkunci di timeline, desain/nama belum. Wajah acuan kemiripan wanita desa (§1.9). Chibi masih sheet cek keluarga, belum sprite individu. Skala/palet usulan."
+    },
+    {
+      "id": "kakak_ipar_bumi",
+      "label": "Kakak ipar Heri (bumi)",
+      "name_key": "char.kakak_ipar_bumi.name",
+      "portrait": "concepts/portrait-kakak-ipar-bumi.png",
+      "portrait_target": "concepts/portrait-kakak-ipar-bumi.png",
+      "chibi": "assets/sprites_chibi_karakter/kakak-ipar-bumi.png",
+      "chibi_target": "assets/sprites_chibi_karakter/kakak-ipar-bumi.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 1.0,
+      "palette": [
+        "cokelat",
+        "krem"
+      ],
+      "role": "keluarga_bumi_kakak_ipar",
+      "canon_status": "PROPOSED",
+      "notes": "Nama belum ditentukan (PROPOSED). Chibi masih sheet cek keluarga, belum sprite individu. Skala/palet usulan."
+    },
+    {
+      "id": "keponakan_bumi",
+      "label": "Keponakan Heri (bumi)",
+      "name_key": "char.keponakan_bumi.name",
+      "portrait": "concepts/portrait-keponakan-bumi.png",
+      "portrait_target": "concepts/portrait-keponakan-bumi.png",
+      "chibi": "assets/sprites_chibi_karakter/keponakan-bumi.png",
+      "chibi_target": "assets/sprites_chibi_karakter/keponakan-bumi.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.65,
+      "palette": [
+        "oranye",
+        "krem",
+        "teal"
+      ],
+      "role": "keluarga_bumi_keponakan",
+      "canon_status": "PROPOSED",
+      "notes": "Nama belum ditentukan (PROPOSED). Wajah acuan kemiripan anak desa (§1.9). Chibi masih sheet cek keluarga, belum sprite individu. Skala/palet usulan. [0.6→0.65] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "pemimpin_bumi",
+      "label": "Pemimpin bumi (duda, tanpa istri versi bumi)",
+      "name_key": "char.pemimpin_bumi.name",
+      "portrait": "concepts/portrait-pemimpin-bumi.png",
+      "portrait_target": "concepts/portrait-pemimpin-bumi.png",
+      "chibi": "assets/sprites_chibi_karakter/pemimpin-bumi.png",
+      "chibi_target": "assets/sprites_chibi_karakter/pemimpin-bumi.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.88,
+      "palette": [
+        "abu_gelap",
+        "putih"
+      ],
+      "role": "pemimpin_bumi",
+      "canon_status": "PROPOSED",
+      "notes": "PROPOSED menunggu penguncian (codex §8.18-8.19): fiktif, ciri umum pendek-gemuk saja, bukan likeness/nama tokoh nyata; duda, tidak ada istri pemimpin versi bumi. Chibi pending. Skala (lebih pendek dari Heri)/palet usulan. [0.85→0.88] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "raja_isekai",
+      "label": "Raja isekai",
+      "name_key": "char.raja_isekai.name",
+      "portrait": "concepts/portrait-raja-isekai.png",
+      "portrait_target": "concepts/portrait-raja-isekai.png",
+      "chibi": "assets/sprites_chibi_karakter/raja-isekai.png",
+      "chibi_target": "assets/sprites_chibi_karakter/raja-isekai.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.88,
+      "palette": [
+        "merah_gelap",
+        "emas"
+      ],
+      "role": "raja_isekai",
+      "canon_status": "PROPOSED",
+      "notes": "Nama proper belum ditentukan (PROPOSED, codex §1.7/§8.17): ciri umum pendek-gemuk, wajah orisinal bukan likeness. Chibi masih sheet cek konsep. Skala/palet usulan. [0.85→0.88] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "ratu_isekai",
+      "label": "Ratu Pertama (isekai saja)",
+      "name_key": "char.ratu_isekai.name",
+      "portrait": "concepts/portrait-ratu-isekai.png",
+      "portrait_target": "concepts/portrait-ratu-isekai.png",
+      "chibi": "assets/sprites_chibi_karakter/ratu-isekai.png",
+      "chibi_target": "assets/sprites_chibi_karakter/ratu-isekai.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.95,
+      "palette": [
+        "ungu",
+        "emas"
+      ],
+      "role": "ratu_pertama_isekai",
+      "canon_status": "PROPOSED",
+      "notes": "Nama proper belum ditentukan (PROPOSED, codex §1.7). Hanya karakter isekai, tanpa pasangan wajah bumi (§8.19). Chibi masih sheet cek konsep. Skala/palet usulan. [0.98→0.95] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "heroine_putri",
+      "label": "Heroine / sang putri",
+      "name_key": "char.heroine_putri.name",
+      "portrait": "concepts/portrait-heroine-putri.png",
+      "portrait_target": "concepts/portrait-heroine-putri.png",
+      "chibi": "assets/sprites_chibi_karakter/heroine-putri.png",
+      "chibi_target": "assets/sprites_chibi_karakter/heroine-putri.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.95,
+      "palette": [
+        "putih",
+        "emas",
+        "teal"
+      ],
+      "role": "heroine_putri_party_kelas_s",
+      "canon_status": "PROPOSED",
+      "notes": "Nama/gelar resmi belum ditentukan (PROPOSED, codex §1.6-1.7). Chibi masih sheet cek konsep. Skala/palet usulan. [0.92→0.95] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "istri_muda_raja",
+      "label": "Istri muda raja / selir (ibu sang putri)",
+      "name_key": "char.istri_muda_raja.name",
+      "portrait": "concepts/portrait-istri-muda-raja.png",
+      "portrait_target": "concepts/portrait-istri-muda-raja.png",
+      "chibi": "assets/sprites_chibi_karakter/istri-muda-raja.png",
+      "chibi_target": "assets/sprites_chibi_karakter/istri-muda-raja.png",
+      "sprite": null,
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 0.9,
+      "palette": [
+        "merah_muda",
+        "krem"
+      ],
+      "role": "selir_ibu_putri",
+      "canon_status": "PROPOSED",
+      "notes": "Nama proper belum ditentukan (PROPOSED, codex §1.7). Chibi masih sheet cek konsep. Skala/palet usulan. [0.95→0.9] Skala disinkronkan 2026-12-26 ke tinggi sprite chibi nyata (chart §1.8, bbox alpha vs Heri 634px) sebagai sumber kebenaran; nilai lama warisan usulan. Metadata saja, tidak dibaca gameplay/balance."
+    },
+    {
+      "id": "slime_besar",
+      "label": "Slime Besar (bos kecil stage 5)",
+      "name_key": "char.slime_besar.name",
+      "portrait": "concepts/portrait-monster-slime-besar.png",
+      "portrait_target": "concepts/portrait-monster-slime-besar.png",
+      "chibi": "assets/sprites_chibi_monster/slime-besar.png",
+      "chibi_target": "assets/sprites_chibi_monster/slime-besar.png",
+      "sprite": "assets/sprites_v8/slime_0.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "scale": 1.0575,
+      "palette": [
+        "hijau_toska",
+        "mint"
+      ],
+      "role": "bos_kecil_stage_5",
+      "canon_status": "PROPOSED",
+      "notes": "Terimplementasi sebagai bos kecil stage 5 (enemies.json boss_slime_besar, skala arena efektif 1.0575 = 0.45 x 2.35); sprite masih memakai sprite slime biasa yang diperbesar arena, belum sprite khusus. Nama codex 'King Slime' PROPOSED dan tidak dipakai di game (belum diselaraskan). Portrait/chibi pending."
+    }
+  ]
+}

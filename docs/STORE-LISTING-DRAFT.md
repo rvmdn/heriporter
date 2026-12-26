@@ -1,4 +1,4 @@
-# Draft Store Listing Play Console — Heri Porter: Antar Paket!
+# Draft Store Listing Play Console — Heri Porter: Kang Paket
 
 Status: **DRAFT — menunggu persetujuan pengguna.** Belum diisi ke Play
 Console. Bahasa default listing: Indonesia (id), sesuai pendaftaran
@@ -24,16 +24,30 @@ dihapus, Heri tidak menyerang).
   "terbaik/nomor satu". Tidak ada janji update/mode yang belum ada.
 - Ending gunung disebut sebagai hook cerita, tanpa membuka rahasia
   jangka panjang (siapa yang memindahkan Heri tidak disinggung).
+- **Aturan spoiler ending (keputusan pengguna 2026-12-26 23:31,
+  LOCKED; catatan internal draft ini, bukan teks listing):** boss
+  stage 20 secara cerita hanya clone Raja Iblis dan Raja Iblis asli
+  + 7 jenderal disimpan ekspansi. Teks listing publik di bawah
+  **tidak men-spoiler clone** dan **tidak mengklaim Heri
+  mengalahkan Raja Iblis asli** — kata yang dipakai hanya
+  "menghadapi" dan hook portal gunung; jangan mengubahnya menjadi
+  klaim kemenangan atas Raja Iblis saat pengisian Play Console.
 - Rating konten tidak diklaim di sini; ditentukan kuesioner IARC.
   Catatan untuk kuesioner: kekerasan kartun non-grafis, satu adegan
   tembakan offscreen tanpa penembak/gore di akhir prolog.
 
 ## Judul aplikasi (maks. 30 karakter)
 
-> Heri Porter: Antar Paket!
+> Heri Porter: Kang Paket
 
-25 karakter. Sama dengan nama aplikasi yang sudah terdaftar di Play
-Console — tidak diubah.
+23 karakter. Judul lama "Heri Porter: Antar Paket!" diganti atas
+keputusan pengguna 2026-12-26. Judul ini dipakai di bahasa apa pun
+termasuk EN — bukan "Package Guy". Bila listing EN dibuat, arti
+judul cukup dijelaskan satu kalimat di deskripsi, mis. "Kang Paket
+is Indonesian slang for the package guy." Nama aplikasi di Play
+Console yang sudah terdaftar masih judul lama; diganti saat
+pengisian listing nanti (belum diubah sekarang). Fungsi antar
+paket tetap ditutup deskripsi singkat di bawah.
 
 ## Deskripsi singkat (maks. 80 karakter)
 

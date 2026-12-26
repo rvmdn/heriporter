@@ -1,4 +1,4 @@
-# Checklist Google Play — Heri Porter: Antar Paket!
+# Checklist Google Play — Heri Porter: Kang Paket
 
 Status: **MVP closed-test. BELUM siap upload.** Akun Play Console personal
 pasca-Nov 2023, belum pernah rilis production (terkonfirmasi di konsol
@@ -58,7 +58,20 @@ policy URL publik, pendaftaran aplikasi, rekrutmen tester.
 
 ## Store listing draft
 
-**Nama aplikasi:** Heri Porter: Antar Paket!
+> **USANG (ditandai 2026-12-26):** deskripsi di bawah ini sudah
+> digantikan `docs/STORE-LISTING-DRAFT.md` dan **tidak boleh dipakai**
+> untuk pengisian Play Console — masih menyebut "kalahkan Raja
+> Iblis"/"beat the Demon King" dan "paket segel terakhir", padahal
+> Heri tidak menyerang dan yang tertindih gunung hanya klon Raja
+> Iblis (aturan spoiler LOCKED pengguna 2026-12-26 23:31: teks
+> publik hanya "menghadapi", tanpa klaim mengalahkan Raja Iblis
+> asli, tanpa spoiler klon). Dipertahankan hanya sebagai arsip.
+
+**Nama aplikasi:** Heri Porter: Kang Paket (keputusan pengguna
+2026-12-26, menggantikan "Heri Porter: Antar Paket!"; judul sama
+di semua bahasa termasuk EN). Nama listing di Play Console masih
+judul lama — **diganti saat pengisian listing nanti**, jangan
+diubah sekarang di luar langkah itu.
 **Package:** `com.guren.heriporter.antarpaket` (ganti sebelum upload pertama
 bila ingin domain lain — package tidak bisa diubah setelah publish).
 

@@ -40,7 +40,7 @@ offline). Arc campaign 20 stage:
    Heri mendatangkan party hero + pasukan kerajaan (Heri yang
    mengantar mereka), pasukan menahan pasukan iblis di latar, lalu
    portal terakhir menjatuhkan gunung menindih Raja Iblis tanpa gore.
-   Tidak ada lempar segel. Menang membuka Order Harian + mode bebas.
+   Tidak ada lempar segel. Menang membuka mode bebas; Order Harian terbuka setelah Stage 4 (v0.13.1, PROPOSED otonom) dengan tier pool/reward per progres.
 
 Sistem: 3 tipe paket (reguler/mendesak/rapuh), 5 event pelanggan (pin
 bergeser, COD, hujan, pos bendera, menunggu di gerbang), bintang, koin,
@@ -49,7 +49,7 @@ save lokal `user://save.json`, mute, order harian deterministik per tanggal.
 **Build ini TANPA SDK iklan/IAP dan tanpa tombol monetisasi** — rencana
 monetisasi ada di `docs/PLAY-STORE-CHECKLIST.md`.
 
-Kode saat ini: **v0.11.1 (versionCode 12)** — perbaikan temuan
+Kode saat ini: **v0.13.1 (versionCode 15)** — feedback Amani 6 poin (batas lajur 7px, popup EXP anti-overlap, HUD objektif paket→bendera, tombol skill 88px alpha kontekstual+swipe passthrough, Order Harian unlock Stage 4 tier progres panel terkunci non-Button); smoke 314/314, preview `previews/preview-v131-*.png`. Riwayat sebelumnya: v0.11.1 (versionCode 12) — perbaikan temuan
 uji HP fisik pertama v0.11.0 (audit `docs/QC-HP-FISIK-V011.md`):
 portrait penuh tanpa bar hitam di HP 20:9 (`stretch/aspect=expand`
 + `view_offset`, area desain 720×1280 dipusatkan, background

@@ -1,0 +1,352 @@
+{
+  "branches": [
+    "Kabur Cepat",
+    "Licin-Mengelak",
+    "Porter Tangguh"
+  ],
+  "notes": {
+    "bahu_baja": "Penalti overweight (kecepatan rute x0,92) dihapus sepenuhnya, bukan dikurangi; pengali lambat sesudah tabrakan x0,55 adalah aturan dasar, node ini hanya memangkas durasinya.",
+    "branch_label": "Label cabang di scripts/game_data.gd adalah \"Licin / Mengelak\"; di file ini dipakai \"Licin-Mengelak\" sesuai format tugas metadata.",
+    "icon": "Hanya 3 node punya ikon PNG khusus node (assets/ui_v9/icon_node_*.png, dipakai _node_icon di main.gd). Node lain di UI memakai emoji dari game_data.gd (field icon_emoji), jadi icon null. Aset btn_dash/btn_teleport/btn_perisai/btn_pengalih dan icon_boot/icon_bag/icon_cloak ada, tetapi saat ini bukan ikon node di layar skill tree/draft, jadi tidak dipetakan di sini.",
+    "insting_kurir": "Slow-mo adalah sistem dasar perfect dodge (skala 0,35, cooldown pemicu 3,0 dtk); node ini hanya melebarkan zona bahaya dan memperpanjang durasinya.",
+    "jejak_portal": "Refund 20 stamina hanya bila blink benar-benar menembus minimal 1 musuh se-lajur yang membayar EXP teleport-through, maks 1x per cooldown teleport.",
+    "langkah_seribu": "Potongan biaya Dash (28) hangus setelah Dash berevolusi jadi Teleportasi; bonus pindah lajur tetap berlaku. Semantik kondisional ini tidak bisa dinyatakan angka effects saja.",
+    "lempar_pengalih": "Target teralihkan tidak bisa menabrak dan tidak membayar EXP/koin selama decoy; proyektil harus tiba dulu sebelum status teralihkan aktif. Rentang target y eksklusif: 200 < y < 892 (PLAYER_Y-60).",
+    "locale": "name_key/desc_key mengikuti konvensi data/locales/{id,en}.json: skill.<id>.label / skill.<id>.desc; field label dipertahankan sebagai teks sumber.",
+    "perisai_berlapis": "Tipe di game_data.gd adalah evolusi, tetapi evolves_to tetap null: node ini memodifikasi Perisai Paket (tetap menahan tepat 1 tabrakan), bukan mengganti skill seperti Dash menjadi Teleportasi.",
+    "tak_terpegang": "Negasi dicek sebelum perisai, tanpa biaya stamina; rantai perfect dodge reset bila kena tabrakan sungguhan. Kebal 1,2 dtk sesudah negasi berasal dari apply_collision, tidak tertulis di deskripsi kartu.",
+    "tas_tahan_banting": "Pengali 0,85 multiplikatif dengan upgrade tas/jubah; lantai pengali total 0,55 (maks -45%) adalah aturan global apply_collision, bukan milik node ini saja.",
+    "teleportasi": "Blink dasar 300px diperpanjang sampai maks 460px agar mendarat di belakang rintangan terdekat se-lajur (target mendarat PLAYER_Y+140). Dash biasa tidak lagi tersedia setelah evolusi; pengecualian pinjaman teleport arena golem (teleport_loan_active) adalah aturan arena, bukan efek node."
+  },
+  "schema_version": 1,
+  "skills": [
+    {
+      "branch": "Kabur Cepat",
+      "desc_key": "skill.dash_porter.desc",
+      "effects": {
+        "cooldown_seconds": null,
+        "duration_seconds": 0.65,
+        "entity_speed_multiplier": 1.45,
+        "invuln_seconds": 0.65,
+        "route_speed_multiplier": 1.55,
+        "stamina_cost": 35
+      },
+      "evolves_to": "teleportasi",
+      "icon": null,
+      "icon_emoji": "💨",
+      "id": "dash_porter",
+      "label": "Dash Porter",
+      "name_key": "skill.dash_porter.label",
+      "prerequisites": [],
+      "type": "aktif",
+      "unlock_level": 1
+    },
+    {
+      "branch": "Kabur Cepat",
+      "desc_key": "skill.langkah_seribu.desc",
+      "effects": {
+        "dash_stamina_cost": 28,
+        "dash_stamina_cost_before": 35,
+        "lane_change_base_speed_px_per_second": 1150,
+        "lane_change_speed_multiplier": 1.15
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "👟",
+      "id": "langkah_seribu",
+      "label": "Langkah Seribu",
+      "name_key": "skill.langkah_seribu.label",
+      "prerequisites": [
+        "dash_porter"
+      ],
+      "type": "pasif",
+      "unlock_level": 2
+    },
+    {
+      "branch": "Kabur Cepat",
+      "desc_key": "skill.teleportasi.desc",
+      "effects": {
+        "blink_max_px": 460,
+        "blink_min_px": 300,
+        "cooldown_seconds": 4.0,
+        "invuln_seconds": 0.35,
+        "landing_offset_past_player_px": 140,
+        "max_through_enemies_paid_exp": 3,
+        "stamina_cost": 40
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "🌀",
+      "id": "teleportasi",
+      "label": "Teleportasi",
+      "name_key": "skill.teleportasi.label",
+      "prerequisites": [
+        "dash_porter"
+      ],
+      "type": "evolusi",
+      "unlock_level": 5
+    },
+    {
+      "branch": "Kabur Cepat",
+      "desc_key": "skill.portal_hemat.desc",
+      "effects": {
+        "teleport_cooldown_seconds": 3.2,
+        "teleport_cooldown_seconds_before": 4.0,
+        "teleport_stamina_cost": 32,
+        "teleport_stamina_cost_before": 40
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "🔮",
+      "id": "portal_hemat",
+      "label": "Portal Hemat",
+      "name_key": "skill.portal_hemat.label",
+      "prerequisites": [
+        "teleportasi"
+      ],
+      "type": "pasif",
+      "unlock_level": 7
+    },
+    {
+      "branch": "Kabur Cepat",
+      "desc_key": "skill.jejak_portal.desc",
+      "effects": {
+        "max_refunds_per_teleport_cooldown": 1,
+        "stamina_refund_on_teleport_through": 20,
+        "teleport_invuln_seconds": 0.5,
+        "teleport_invuln_seconds_before": 0.35
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "✨",
+      "id": "jejak_portal",
+      "label": "Jejak Portal",
+      "name_key": "skill.jejak_portal.label",
+      "prerequisites": [
+        "portal_hemat"
+      ],
+      "type": "pasif",
+      "unlock_level": 9
+    },
+    {
+      "branch": "Licin-Mengelak",
+      "desc_key": "skill.insting_kurir.desc",
+      "effects": {
+        "base_slowmo_cooldown_seconds": 3.0,
+        "base_slowmo_time_scale": 0.35,
+        "perfect_dodge_danger_start_px": 190,
+        "perfect_dodge_danger_start_px_before": 150,
+        "slowmo_duration_seconds": 0.6,
+        "slowmo_duration_seconds_before": 0.45
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "👁️",
+      "id": "insting_kurir",
+      "label": "Insting Kurir",
+      "name_key": "skill.insting_kurir.label",
+      "prerequisites": [],
+      "type": "pasif",
+      "unlock_level": 1
+    },
+    {
+      "branch": "Licin-Mengelak",
+      "desc_key": "skill.badan_licin.desc",
+      "effects": {
+        "collision_lateral_threshold_px": 74,
+        "collision_lateral_threshold_px_before": 86,
+        "rain_lane_change_speed_multiplier": 0.8,
+        "rain_lane_change_speed_multiplier_before": 0.65
+      },
+      "evolves_to": null,
+      "icon": "res://assets/ui_v9/icon_node_badan_licin.png",
+      "icon_emoji": "💧",
+      "id": "badan_licin",
+      "label": "Badan Licin",
+      "name_key": "skill.badan_licin.label",
+      "prerequisites": [
+        "insting_kurir"
+      ],
+      "type": "pasif",
+      "unlock_level": 3
+    },
+    {
+      "branch": "Licin-Mengelak",
+      "desc_key": "skill.refleks_nyaris.desc",
+      "effects": {
+        "shared_cooldown_seconds": 2.0,
+        "stamina_refund_near_miss": 8,
+        "stamina_refund_perfect_dodge": 14
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "⚡",
+      "id": "refleks_nyaris",
+      "label": "Refleks Nyaris",
+      "name_key": "skill.refleks_nyaris.label",
+      "prerequisites": [
+        "insting_kurir"
+      ],
+      "type": "pasif",
+      "unlock_level": 4
+    },
+    {
+      "branch": "Licin-Mengelak",
+      "desc_key": "skill.bayangan_paket.desc",
+      "effects": {
+        "perfect_dodge_invuln_seconds": 0.6,
+        "route_speed_duration_seconds": 1.0,
+        "route_speed_multiplier": 1.25
+      },
+      "evolves_to": null,
+      "icon": "res://assets/ui_v9/icon_node_bayangan_paket.png",
+      "icon_emoji": "◐",
+      "id": "bayangan_paket",
+      "label": "Bayangan Paket",
+      "name_key": "skill.bayangan_paket.label",
+      "prerequisites": [
+        "badan_licin",
+        "refleks_nyaris"
+      ],
+      "type": "pasif",
+      "unlock_level": 6
+    },
+    {
+      "branch": "Licin-Mengelak",
+      "desc_key": "skill.tak_terpegang.desc",
+      "effects": {
+        "cooldown_seconds": 25.0,
+        "invuln_seconds_on_negation": 1.2,
+        "negated_collisions": 1,
+        "perfect_dodges_required": 3,
+        "stamina_cost": 0,
+        "window_seconds": 10.0
+      },
+      "evolves_to": null,
+      "icon": "res://assets/ui_v9/icon_node_tak_terpegang.png",
+      "icon_emoji": "✦",
+      "id": "tak_terpegang",
+      "label": "Tak Terpegang",
+      "name_key": "skill.tak_terpegang.label",
+      "prerequisites": [
+        "bayangan_paket"
+      ],
+      "type": "pasif",
+      "unlock_level": 8
+    },
+    {
+      "branch": "Porter Tangguh",
+      "desc_key": "skill.perisai_paket.desc",
+      "effects": {
+        "blocks_collisions": 1,
+        "cooldown_seconds": 8.0,
+        "invuln_seconds_after_break": 1.2,
+        "stamina_cost": 40
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "🛡️",
+      "id": "perisai_paket",
+      "label": "Perisai Paket",
+      "name_key": "skill.perisai_paket.label",
+      "prerequisites": [],
+      "type": "aktif",
+      "unlock_level": 1
+    },
+    {
+      "branch": "Porter Tangguh",
+      "desc_key": "skill.tas_tahan_banting.desc",
+      "effects": {
+        "global_max_total_damage_reduction_percent": 45,
+        "global_min_damage_multiplier_floor": 0.55,
+        "package_damage_multiplier": 0.85,
+        "package_damage_reduction_percent": 15
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "🎒",
+      "id": "tas_tahan_banting",
+      "label": "Tas Tahan Banting",
+      "name_key": "skill.tas_tahan_banting.label",
+      "prerequisites": [
+        "perisai_paket"
+      ],
+      "type": "pasif",
+      "unlock_level": 3
+    },
+    {
+      "branch": "Porter Tangguh",
+      "desc_key": "skill.lempar_pengalih.desc",
+      "effects": {
+        "cooldown_seconds": 6.0,
+        "decoy_duration_seconds": 2.5,
+        "grants_coins": false,
+        "grants_dodge_exp": false,
+        "stamina_cost": 25,
+        "target_y_max_exclusive_px": 892,
+        "target_y_min_exclusive_px": 200
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "📦",
+      "id": "lempar_pengalih",
+      "label": "Lempar Pengalih",
+      "name_key": "skill.lempar_pengalih.label",
+      "prerequisites": [
+        "perisai_paket"
+      ],
+      "type": "aktif",
+      "unlock_level": 5
+    },
+    {
+      "branch": "Porter Tangguh",
+      "desc_key": "skill.bahu_baja.desc",
+      "effects": {
+        "base_post_collision_slow_speed_multiplier": 0.55,
+        "capacity_bonus_kg": 5,
+        "overweight_penalty_removed": true,
+        "overweight_route_speed_multiplier_before": 0.92,
+        "post_collision_slow_seconds": 0.5,
+        "post_collision_slow_seconds_before": 1.0
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "💪",
+      "id": "bahu_baja",
+      "label": "Bahu Baja",
+      "name_key": "skill.bahu_baja.label",
+      "prerequisites": [
+        "tas_tahan_banting"
+      ],
+      "type": "pasif",
+      "unlock_level": 6
+    },
+    {
+      "branch": "Porter Tangguh",
+      "desc_key": "skill.perisai_berlapis.desc",
+      "effects": {
+        "blocks_collisions": 1,
+        "invuln_seconds_after_break": 1.6,
+        "invuln_seconds_after_break_before": 1.2,
+        "shield_cooldown_seconds": 5.0,
+        "shield_cooldown_seconds_before": 8.0,
+        "shield_stamina_cost": 30,
+        "shield_stamina_cost_before": 40,
+        "stamina_refund_on_shield_break": 15
+      },
+      "evolves_to": null,
+      "icon": null,
+      "icon_emoji": "🧥",
+      "id": "perisai_berlapis",
+      "label": "Perisai Berlapis",
+      "name_key": "skill.perisai_berlapis.label",
+      "prerequisites": [
+        "perisai_paket",
+        "bahu_baja"
+      ],
+      "type": "evolusi",
+      "unlock_level": 8
+    }
+  ],
+  "source": "Ekstraksi metadata dari docs/SKILL-TREE.md, scripts/game_data.gd (SKILL_TREE), dan scripts/main.gd (angka efek yang benar-benar dipakai gameplay). Balance tidak diubah; file ini belum dibaca kode game."
+}

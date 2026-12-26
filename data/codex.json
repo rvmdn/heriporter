@@ -1,0 +1,564 @@
+{
+  "schema_version": 1,
+  "notes": "Ringkasan docs/CODEX-DUNIA-SEASON-1.md (dokumen PROPOSED). label = label pengembangan; nama/deskripsi tampil lewat name_key/desc_key (locale). Nama PROPOSED tetap PROPOSED, bukan canon terkunci.",
+  "entries": [
+    {
+      "id": "monster_slime",
+      "category": "monster",
+      "label": "Slime",
+      "name_key": "codex.monster_slime.name",
+      "desc_key": "codex.monster_slime.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "slime",
+      "portrait": "concepts/portrait-monster-slime.png",
+      "portrait_target": "concepts/portrait-monster-slime.png",
+      "chibi": "assets/sprites_chibi_monster/slime.png",
+      "chibi_target": "assets/sprites_chibi_monster/slime.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Varian ladang/racun/es/api/listrik/kabut (codex §5.2)."
+    },
+    {
+      "id": "monster_goblin",
+      "category": "monster",
+      "label": "Goblin",
+      "name_key": "codex.monster_goblin.name",
+      "desc_key": "codex.monster_goblin.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "goblin",
+      "portrait": "concepts/portrait-monster-goblin.png",
+      "portrait_target": "concepts/portrait-monster-goblin.png",
+      "chibi": "assets/sprites_chibi_monster/goblin.png",
+      "chibi_target": "assets/sprites_chibi_monster/goblin.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Warrior/archer/mage/rawa (codex §5.4)."
+    },
+    {
+      "id": "monster_serigala",
+      "category": "monster",
+      "label": "Serigala",
+      "name_key": "codex.monster_serigala.name",
+      "desc_key": "codex.monster_serigala.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "serigala",
+      "portrait": "concepts/portrait-monster-serigala.png",
+      "portrait_target": "concepts/portrait-monster-serigala.png",
+      "chibi": "assets/sprites_chibi_monster/serigala.png",
+      "chibi_target": "assets/sprites_chibi_monster/serigala.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Hutan/kabut/alfa (codex §5.5)."
+    },
+    {
+      "id": "monster_bandit",
+      "category": "monster",
+      "label": "Bandit",
+      "name_key": "codex.monster_bandit.name",
+      "desc_key": "codex.monster_bandit.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "bandit",
+      "portrait": "concepts/portrait-monster-bandit.png",
+      "portrait_target": "concepts/portrait-monster-bandit.png",
+      "chibi": "assets/sprites_chibi_monster/bandit.png",
+      "chibi_target": "assets/sprites_chibi_monster/bandit.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Belati/panah/jaring/perangkap (codex §5.3)."
+    },
+    {
+      "id": "monster_penyihir",
+      "category": "monster",
+      "label": "Penyihir liar",
+      "name_key": "codex.monster_penyihir.name",
+      "desc_key": "codex.monster_penyihir.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "penyihir",
+      "portrait": "concepts/portrait-monster-penyihir-liar.png",
+      "portrait_target": "concepts/portrait-monster-penyihir-liar.png",
+      "chibi": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "chibi_target": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Debut akhir stage 14; bayaran api/petir/gelap (codex §5.10)."
+    },
+    {
+      "id": "monster_kesatria_hitam",
+      "category": "monster",
+      "label": "Kesatria hitam",
+      "name_key": "codex.monster_kesatria_hitam.name",
+      "desc_key": "codex.monster_kesatria_hitam.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "kesatria_hitam",
+      "portrait": "concepts/portrait-monster-kesatria-hitam.png",
+      "portrait_target": "concepts/portrait-monster-kesatria-hitam.png",
+      "chibi": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "chibi_target": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Pengawal tombak/perisai/kapten (codex §5.11)."
+    },
+    {
+      "id": "monster_golem",
+      "category": "monster",
+      "label": "Golem",
+      "name_key": "codex.monster_golem.name",
+      "desc_key": "codex.monster_golem.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "golem",
+      "portrait": "concepts/portrait-monster-golem.png",
+      "portrait_target": "concepts/portrait-monster-golem.png",
+      "chibi": "assets/sprites_chibi_monster/golem.png",
+      "chibi_target": "assets/sprites_chibi_monster/golem.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Batuan/magma/kelam/lumpur (codex §5.6)."
+    },
+    {
+      "id": "monster_makhluk_api",
+      "category": "monster",
+      "label": "Makhluk api",
+      "name_key": "codex.monster_makhluk_api.name",
+      "desc_key": "codex.monster_makhluk_api.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Imp bara/salamander/roh api, N4 (codex §5.7); belum ada sprite khusus."
+    },
+    {
+      "id": "monster_undead",
+      "category": "monster",
+      "label": "Undead & monster kegelapan",
+      "name_key": "codex.monster_undead.name",
+      "desc_key": "codex.monster_undead.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Skeleton/zombie perbekalan/wraith/imp kelam, N5-N6 (codex §5.9); belum ada sprite khusus."
+    },
+    {
+      "id": "monster_wyvern",
+      "category": "monster",
+      "label": "Wyvern",
+      "name_key": "codex.monster_wyvern.name",
+      "desc_key": "codex.monster_wyvern.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Rintangan langit jarang N3; naga bukan bos S1 (codex §5.8)."
+    },
+    {
+      "id": "ras_fairy",
+      "category": "monster",
+      "label": "Fairy danau",
+      "name_key": "codex.ras_fairy.name",
+      "desc_key": "codex.ras_fairy.desc",
+      "canon_status": "PROPOSED",
+      "notes": "FUTURE N7, pemberi buff, tidak bertarung (codex §6.1)."
+    },
+    {
+      "id": "bos_slime_besar",
+      "category": "bos",
+      "label": "Slime Besar",
+      "name_key": "codex.bos_slime_besar.name",
+      "desc_key": "codex.bos_slime_besar.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "slime_besar",
+      "portrait": "concepts/portrait-monster-slime-besar.png",
+      "portrait_target": "concepts/portrait-monster-slime-besar.png",
+      "chibi": "assets/sprites_chibi_monster/slime-besar.png",
+      "chibi_target": "assets/sprites_chibi_monster/slime-besar.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Bos kecil terimplementasi stage 5 (lompatan bertelegraph); nama codex 'King Slime' (bos_king_slime) PROPOSED dan tidak dipakai di game."
+    },
+    {
+      "id": "bos_king_slime",
+      "category": "bos",
+      "label": "King Slime",
+      "name_key": "codex.bos_king_slime.name",
+      "desc_key": "codex.bos_king_slime.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Bos kecil stage 5, monster independen bukan bawahan jenderal (codex §4.1). CATATAN: bos terimplementasi di game adalah Slime Besar (bos_slime_besar); nama King Slime belum diselaraskan/dikunci."
+    },
+    {
+      "id": "bos_goblin_king_grubnak",
+      "category": "bos",
+      "label": "Goblin King Grubnak",
+      "name_key": "codex.bos_goblin_king_grubnak.name",
+      "desc_key": "codex.bos_goblin_king_grubnak.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Bos besar stage 10, letnan Gluttony yang membelot; nama PROPOSED (codex §4.2)."
+    },
+    {
+      "id": "bos_bandit_lord_rovan",
+      "category": "bos",
+      "label": "Bandit Lord Rovan",
+      "name_key": "codex.bos_bandit_lord_rovan.name",
+      "desc_key": "codex.bos_bandit_lord_rovan.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Bos kecil stage 15, letnan Greed; nama PROPOSED (codex §4.3)."
+    },
+    {
+      "id": "bos_raja_iblis",
+      "category": "bos",
+      "label": "Raja Iblis",
+      "name_key": "codex.bos_raja_iblis.name",
+      "desc_key": "codex.bos_raja_iblis.desc",
+      "canon_status": "OPEN",
+      "character_id": "raja_iblis",
+      "portrait": "concepts/portrait-monster-raja-iblis.png",
+      "portrait_target": "concepts/portrait-monster-raja-iblis.png",
+      "chibi": "assets/sprites_chibi_monster/raja-iblis.png",
+      "chibi_target": "assets/sprites_chibi_monster/raja-iblis.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Bos besar final stage 20, menetap di kastil N6; nama pribadi OPEN (codex §3.1)."
+    },
+    {
+      "id": "elite_molo",
+      "category": "bos",
+      "label": "Molo, Kodok Kabut",
+      "name_key": "codex.elite_molo.name",
+      "desc_key": "codex.elite_molo.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Letnan Sloth, penghalang elite opsional stage 9; nama PROPOSED, sprite belum ada (codex §3.3)."
+    },
+    {
+      "id": "elite_brakka",
+      "category": "bos",
+      "label": "Brakka, Palu Kecil Perbatasan",
+      "name_key": "codex.elite_brakka.name",
+      "desc_key": "codex.elite_brakka.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Letnan Wrath, penghalang elite stage 18; nama PROPOSED, sprite belum ada (codex §3.3)."
+    },
+    {
+      "id": "elite_serath",
+      "category": "bos",
+      "label": "Serath, Kapten Gerbang Pertama",
+      "name_key": "codex.elite_serath.name",
+      "desc_key": "codex.elite_serath.desc",
+      "canon_status": "PROPOSED",
+      "character_id": "kesatria_hitam",
+      "portrait": "concepts/portrait-monster-kesatria-hitam.png",
+      "portrait_target": "concepts/portrait-monster-kesatria-hitam.png",
+      "chibi": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "chibi_target": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Letnan Pride, penghalang elite stage 19 memakai pool kapten pengawal; nama PROPOSED (codex §3.3)."
+    },
+    {
+      "id": "region_lembah_embun",
+      "category": "region",
+      "label": "H1 Lembah Embun",
+      "name_key": "codex.region_lembah_embun.name",
+      "desc_key": "codex.region_lembah_embun.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Human, titik tiba, stage 4-5."
+    },
+    {
+      "id": "region_hutan_pinus_tua",
+      "category": "region",
+      "label": "N1 Hutan Pinus Tua",
+      "name_key": "codex.region_hutan_pinus_tua.name",
+      "desc_key": "codex.region_hutan_pinus_tua.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, hutan goblin, stage 6-8."
+    },
+    {
+      "id": "region_rawa_kabut",
+      "category": "region",
+      "label": "N2 Rawa Kabut",
+      "name_key": "codex.region_rawa_kabut.name",
+      "desc_key": "codex.region_rawa_kabut.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, rawa racun, stage 9-10."
+    },
+    {
+      "id": "region_kota_pasar_lampion",
+      "category": "region",
+      "label": "H2 Jalan Raya & Kota Pasar Lampion",
+      "name_key": "codex.region_kota_pasar_lampion.name",
+      "desc_key": "codex.region_kota_pasar_lampion.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Human, kota dagang, stage 11-12."
+    },
+    {
+      "id": "region_pegunungan_batu_langit",
+      "category": "region",
+      "label": "N3 Pegunungan Batu Langit",
+      "name_key": "codex.region_pegunungan_batu_langit.name",
+      "desc_key": "codex.region_pegunungan_batu_langit.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, tambang & celah tol, stage 13-15."
+    },
+    {
+      "id": "region_lembah_bara",
+      "category": "region",
+      "label": "N4 Lembah Bara",
+      "name_key": "codex.region_lembah_bara.name",
+      "desc_key": "codex.region_lembah_bara.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, zona perang rebutan, stage 16."
+    },
+    {
+      "id": "region_perbatasan_kelam",
+      "category": "region",
+      "label": "N5 Perbatasan Kelam",
+      "name_key": "codex.region_perbatasan_kelam.name",
+      "desc_key": "codex.region_perbatasan_kelam.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, hutan mati garis depan, stage 17-18."
+    },
+    {
+      "id": "region_benua_kelam",
+      "category": "region",
+      "label": "N6 Benua Kelam",
+      "name_key": "codex.region_benua_kelam.name",
+      "desc_key": "codex.region_benua_kelam.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, kastil Raja Iblis, stage 19-20."
+    },
+    {
+      "id": "region_danau_cermin",
+      "category": "region",
+      "label": "N7 Danau Cermin",
+      "name_key": "codex.region_danau_cermin.name",
+      "desc_key": "codex.region_danau_cermin.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Non-human, danau fairy, FUTURE cabang selatan."
+    },
+    {
+      "id": "region_kota_pelabuhan",
+      "category": "region",
+      "label": "H3 Kota Pelabuhan",
+      "name_key": "codex.region_kota_pelabuhan.name",
+      "desc_key": "codex.region_kota_pelabuhan.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Human, pelabuhan laut, FUTURE cabang selatan."
+    },
+    {
+      "id": "jenderal_pride",
+      "category": "jenderal",
+      "label": "Pride (Kesombongan) — Vesskar",
+      "name_key": "codex.jenderal_pride.name",
+      "desc_key": "codex.jenderal_pride.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; gerbang kastil N6, bayangan S1."
+    },
+    {
+      "id": "jenderal_greed",
+      "category": "jenderal",
+      "label": "Greed (Keserakahan) — Morvane",
+      "name_key": "codex.jenderal_greed.name",
+      "desc_key": "codex.jenderal_greed.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; tambang & tol N3/H2, bayangan S1."
+    },
+    {
+      "id": "jenderal_lust",
+      "category": "jenderal",
+      "label": "Lust (Hawa Nafsu) — Selith",
+      "name_key": "codex.jenderal_lust.name",
+      "desc_key": "codex.jenderal_lust.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; menyusup H3, codex-only S1."
+    },
+    {
+      "id": "jenderal_envy",
+      "category": "jenderal",
+      "label": "Envy (Iri Hati) — Mirath",
+      "name_key": "codex.jenderal_envy.name",
+      "desc_key": "codex.jenderal_envy.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; N7 Danau Cermin, codex-only FUTURE."
+    },
+    {
+      "id": "jenderal_gluttony",
+      "category": "jenderal",
+      "label": "Gluttony (Kerakusan) — Ghorum",
+      "name_key": "codex.jenderal_gluttony.name",
+      "desc_key": "codex.jenderal_gluttony.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; upeti goblin N1, bayangan S1."
+    },
+    {
+      "id": "jenderal_wrath",
+      "category": "jenderal",
+      "label": "Wrath (Kemarahan) — Kharzag",
+      "name_key": "codex.jenderal_wrath.name",
+      "desc_key": "codex.jenderal_wrath.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; front N5 + bengkel N4, bayangan S1."
+    },
+    {
+      "id": "jenderal_sloth",
+      "category": "jenderal",
+      "label": "Sloth (Kemalasan) — Somniel",
+      "name_key": "codex.jenderal_sloth.name",
+      "desc_key": "codex.jenderal_sloth.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Nama PROPOSED; kabut N2, codex-only S1."
+    },
+    {
+      "id": "party_kelas_s",
+      "category": "party",
+      "label": "Party pahlawan kelas S",
+      "name_key": "codex.party_kelas_s.name",
+      "desc_key": "codex.party_kelas_s.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Satu-satunya party kelas S S1, berisi putri; komposisi/nama PROPOSED."
+    },
+    {
+      "id": "party_putri",
+      "category": "party",
+      "label": "Putri (anggota party kelas S)",
+      "name_key": "codex.party_putri.name",
+      "desc_key": "codex.party_putri.desc",
+      "canon_status": "PROPOSED",
+      "portrait": "concepts/portrait-heroine-putri.png",
+      "portrait_target": "concepts/portrait-heroine-putri.png",
+      "chibi": "assets/sprites_chibi_karakter/heroine-putri.png",
+      "chibi_target": "assets/sprites_chibi_karakter/heroine-putri.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Nama/gelar PROPOSED/OPEN; anak selir, pewaris sah (codex §1.6-§1.7).",
+      "character_id": "heroine_putri"
+    },
+    {
+      "id": "party_kelas_a",
+      "category": "party",
+      "label": "Party kelas A",
+      "name_key": "codex.party_kelas_a.name",
+      "desc_key": "codex.party_kelas_a.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Party elite kerajaan/daerah."
+    },
+    {
+      "id": "party_kelas_b",
+      "category": "party",
+      "label": "Party kelas B",
+      "name_key": "codex.party_kelas_b.name",
+      "desc_key": "codex.party_kelas_b.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Party berpengalaman, patroli & kawal karavan."
+    },
+    {
+      "id": "party_kelas_c",
+      "category": "party",
+      "label": "Party kelas C",
+      "name_key": "codex.party_kelas_c.name",
+      "desc_key": "codex.party_kelas_c.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Party kerja misi desa."
+    },
+    {
+      "id": "party_kelas_d",
+      "category": "party",
+      "label": "Party kelas D",
+      "name_key": "codex.party_kelas_d.name",
+      "desc_key": "codex.party_kelas_d.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Party pemula terdaftar."
+    },
+    {
+      "id": "party_kelas_e",
+      "category": "party",
+      "label": "Party kelas E",
+      "name_key": "codex.party_kelas_e.name",
+      "desc_key": "codex.party_kelas_e.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Party magang/baru terbentuk."
+    },
+    {
+      "id": "party_kelas_f",
+      "category": "party",
+      "label": "Party kelas F",
+      "name_key": "codex.party_kelas_f.name",
+      "desc_key": "codex.party_kelas_f.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Terdaftar tapi belum terbukti."
+    },
+    {
+      "id": "istana_raja",
+      "category": "istana",
+      "label": "Raja",
+      "name_key": "codex.istana_raja.name",
+      "desc_key": "codex.istana_raja.desc",
+      "canon_status": "PROPOSED",
+      "portrait": "concepts/portrait-raja-isekai.png",
+      "portrait_target": "concepts/portrait-raja-isekai.png",
+      "chibi": "assets/sprites_chibi_karakter/raja-isekai.png",
+      "chibi_target": "assets/sprites_chibi_karakter/raja-isekai.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Nama OPEN/PROPOSED; hanya mendengar laporan tersaring bawahan (codex §1.7).",
+      "character_id": "raja_isekai"
+    },
+    {
+      "id": "istana_ratu_pertama",
+      "category": "istana",
+      "label": "Ratu Pertama",
+      "name_key": "codex.istana_ratu_pertama.name",
+      "desc_key": "codex.istana_ratu_pertama.desc",
+      "canon_status": "PROPOSED",
+      "portrait": "concepts/portrait-ratu-isekai.png",
+      "portrait_target": "concepts/portrait-ratu-isekai.png",
+      "chibi": "assets/sprites_chibi_karakter/ratu-isekai.png",
+      "chibi_target": "assets/sprites_chibi_karakter/ratu-isekai.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Nama PROPOSED/OPEN; pusat faksi penyabot suplai (codex §1.6-§1.7).",
+      "character_id": "ratu_isekai"
+    },
+    {
+      "id": "istana_selir",
+      "category": "istana",
+      "label": "Selir (ibu putri)",
+      "name_key": "codex.istana_selir.name",
+      "desc_key": "codex.istana_selir.desc",
+      "canon_status": "PROPOSED",
+      "portrait": "concepts/portrait-istri-muda-raja.png",
+      "portrait_target": "concepts/portrait-istri-muda-raja.png",
+      "chibi": "assets/sprites_chibi_karakter/istri-muda-raja.png",
+      "chibi_target": "assets/sprites_chibi_karakter/istri-muda-raja.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      },
+      "notes": "Nama PROPOSED/OPEN; status rendah di istana (codex §1.7).",
+      "character_id": "istri_muda_raja"
+    },
+    {
+      "id": "istana_pasukan_kerajaan",
+      "category": "istana",
+      "label": "Pasukan kerajaan",
+      "name_key": "codex.istana_pasukan_kerajaan.name",
+      "desc_key": "codex.istana_pasukan_kerajaan.desc",
+      "canon_status": "PROPOSED",
+      "notes": "Faksi loyal vs faksi Ratu Pertama; yang diantar portal ending wajib faksi loyal (codex §1.6-§1.7)."
+    }
+  ]
+}

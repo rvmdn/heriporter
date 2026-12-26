@@ -11,10 +11,17 @@ fairy tidak bertarung, protokol Serath diperbaiki, arah geser slime
 listrik deterministik). Semua isi siklus ini **PROPOSED**. Dokumen
 definisi dunia untuk game *Heri Porter: Antar Paket!* dan penyelarasan
 animasi Season 1. Tidak mengubah kode game dan tidak mengunci canon.
-Semua nama baru di revisi ini **PROPOSED**.
+Semua nama baru di revisi ini **PROPOSED**. Pengecualian status:
+**keputusan pengguna 2026-12-26 23:31 WIB LOCKED** — Season 1 tetap
+20 stage, boss stage 20 hanya **clone Raja Iblis** (bukan aslinya),
+Raja Iblis asli + 7 jenderal disimpan ekspansi 100 stage/season
+berikut (timeline TL-09 menjadi jalur ekspansi, TL-11 keputusan
+clone-nya). Rujukan stage 20 di dokumen ini mengikuti keputusan itu.
 
-> **Penanda revisi 2026-12-26 20:56 WIB.** Raja Iblis menetap di kastil
-> Benua Kelam; 7 Jenderal **tidak** menghadang Heri sendiri karena terikat
+> **Penanda revisi 2026-12-26 20:56 WIB + keputusan LOCKED 23:31.**
+> Sosok Raja Iblis di kastil stage 20 adalah **clone**; Raja Iblis
+> asli tetap di Benua Kelam dan tidak ditemui di Season 1. 7 Jenderal
+> **tidak** menghadang Heri sendiri karena terikat
 > front perang melawan party hero/pasukan kerajaan — yang menghadang rute
 > suplai Heri adalah **wakil/letnan** tiap jenderal. Bagian yang berubah
 > ditandai **[REVISI]** pada judul/paragrafnya: §0 (catatan scope), §1–§2
@@ -31,8 +38,11 @@ Sumber kebenaran canon: `~/workspace/projects/heri-porter/CANON.md`.
   berevolusi Porter → Transporter → Teleporter → Dimensional →
   Multiverse → Timeline; Season 1 = *The Porter*, 12 episode, klimaks
   portal pasukan kerajaan ("Kalau begitu... aku antar kalian semua!");
-  di game klimaks itu ditambah portal gunung menindih Raja Iblis —
-  ditafsirkan di §0.1 sebagai **menjebak/menahan, bukan membunuh**.
+  di game klimaks itu ditambah portal gunung menindih sosok Raja
+  Iblis stage 20 — ditafsirkan di §0.1 sebagai **menjebak/menahan,
+  bukan membunuh**. **LOCKED 2026-12-26 23:31:** struktur 20 stage;
+  sosok itu hanya **clone Raja Iblis**; Raja Iblis asli + 7 jenderal
+  disimpan ekspansi 100 stage/season berikut (timeline TL-09/TL-11).
 - **OPEN** (tetap terbuka): nama dunia fantasi, nama kerajaan manusia,
   nama Raja Iblis. Dokumen ini **tidak** mengunci ketiganya. Usulan
   nama yang muncul selalu bertanda PROPOSED.
@@ -44,7 +54,8 @@ Sumber kebenaran canon: `~/workspace/projects/heri-porter/CANON.md`.
 
 ### Mekanik yang menjadi fondasi codex
 
-- Game 20 stage: 1–3 tutorial dunia nyata, 4–19 isekai, 20 Raja Iblis.
+- Game 20 stage (LOCKED): 1–3 tutorial dunia nyata, 4–19 isekai,
+  20 **clone Raja Iblis** (bukan aslinya).
   Bos kecil stage 5 & 15, bos besar stage 10 & 20.
 - Heri **hanya menghindar**. Tidak ada serangan Heri. EXP berasal dari
   menghindari serangan: mengelak bersih, near-miss, perfect dodge,
@@ -87,24 +98,27 @@ Kontradiksi lama dokumen ini: §0/§4 menyatakan Heri tidak pernah
 membunuh dan menang bukan membunuh, tetapi "portal gunung menindih
 Raja Iblis" terbaca sebagai Heri menjatuhkan gunung untuk membunuhnya.
 Keputusan siklus 1, konsisten dengan keputusan pengguna "gunung
-menindih Raja Iblis" dan dengan canon Heri bukan petarung:
+menindih Raja Iblis" dan dengan canon Heri bukan petarung; identitas
+sosoknya diperjelas keputusan LOCKED 2026-12-26 23:31: yang
+ditindih gunung adalah **clone Raja Iblis**, konstruk segel — bukan
+Raja Iblis asli, yang masih di Benua Kelam bersama 7 jenderalnya:
 
 - **"Menindih" ditafsirkan menjebak/menahan di bawah massa, bukan
   membunuh.** Yang diantar portal adalah satu massa puncak/bongkah
   gunung (bukan seluruh Pegunungan Batu Langit) ke **area halaman
-  kastil tempat Raja Iblis berdiri**: massa itu mendarat menindih
-  area tersebut, memisahkan Raja Iblis dari pasukan dan gerbangnya,
-  dan menjebaknya di rongga di bawah massa — tertahan, tidak bisa
-  bergerak bebas atau merapal sihir besar, tetapi **hidup**. Raja
-  Iblis skala 2,2 dengan tubuh/sihir iblis memang tidak mati tertindih;
-  yang lumpuh adalah mobilitas dan komandonya, bukan nyawanya.
-- **Heri secara eksplisit tidak membunuh Raja Iblis, dan tidak
-  berniat membunuh.** Ia mengantar gunung sebagai *penghalang* —
+  kastil tempat clone berdiri**: massa itu mendarat menindih area
+  tersebut, memisahkan clone dari pasukan dan gerbangnya, dan
+  menjebaknya di rongga di bawah massa — tertahan, tidak bisa
+  bergerak bebas atau merapal sihir besar. Clone skala 2,2 meniru
+  wujud Raja Iblis; yang lumpuh adalah mobilitas dan komando
+  regionalnya.
+- **Heri secara eksplisit tidak membunuh Raja Iblis asli — ia bahkan
+  tidak menemuinya di Season 1 — dan tidak berniat membunuh.** Ia mengantar gunung sebagai *penghalang* —
   pekerjaan porter: memindahkan benda besar ke alamat yang memisahkan
   dua pihak. Penempatan portal disengaja menindih area/posisi, bukan
   menghancurkan tubuhnya. Ini harus terbaca di staging stage 20
-  (gunung mendarat sebagai penutup/pemisah, Raja Iblis terlihat hidup
-  terjebak di bawahnya), bukan sebagai serangan finishing Heri.
+  (gunung mendarat sebagai penutup/pemisah yang menjebak clone),
+  bukan sebagai serangan finishing Heri.
 - **Perang dimenangkan pasukan kerajaan + party hero, bukan Heri.**
   Urutan klimaks game: (1) Heri bertahan menghindar sambil meter
   Dimensional Teleport terisi; (2) **satu aktivasi** Dimensional
@@ -114,19 +128,24 @@ menindih Raja Iblis" dan dengan canon Heri bukan petarung:
   + pasukan kerajaan masuk halaman kastil, lalu, selagi Heri menahan
   jendela itu tetap terbuka dan pasukan kerajaan menahan pasukan
   iblis di latar sementara party hero menghadapi penjaga kastil,
-  konsinyasi kedua/terakhir adalah gunung yang menjebak Raja Iblis
-  dan memutus ia dari pasukan/gerbangnya; sesudah konsinyasi kedua
-  jendela tertutup dan Heri kolaps (§0.2). (3) Party hero yang
-  menyelesaikan konfrontasi dengan Raja Iblis yang terjebak: ia
-  terjepit massa di rongga bawah gunung, tidak bisa keluar dan tidak
-  bisa merapal sihir skala besar, sehingga party bisa bicara,
-  memaksa menyerah, dan/atau menyegel dari tepi rongga — bentuk
-  persisnya keputusan cerita pengguna, bukan codex ini, dan **bukan
-  Heri yang membunuhnya**. Kontribusi Heri adalah rute dan
-  pengantaran; kemenangan militer milik mereka yang memang petarung.
-- Konsekuensi season berikut: Raja Iblis yang hidup terjebak adalah
-  aset cerita (tawanan, segel yang melemah, negosiasi), bukan mayat
-  yang harus dihidupkan ulang dengan alasan tempelan.
+  konsinyasi kedua/terakhir adalah gunung yang menjebak clone dan
+  memutus ia dari pasukan/gerbangnya; sesudah konsinyasi kedua
+  jendela tertutup dan Heri kolaps (§0.2). (3) **Reveal clone
+  (LOCKED):** sesudah portal gunung, **tubuh clone pecah menjadi
+  asap segel** — konstruk segelnya runtuh, bukan makhluk hidup yang
+  dibunuh Heri — dan party sadar **Raja Iblis asli masih berada di
+  Benua Kelam**. Kontribusi Heri adalah rute dan pengantaran;
+  kemenangan militer regional milik mereka yang memang petarung.
+- **Seed clone (LOCKED):** sebelum final, **inti segel clone
+  terlihat retak/rapuh** dan **pola serangannya terbatas/berulang**
+  (repertoar sempit, pengulangan mekanis), ditanam di stage/beat
+  sebelumnya agar reveal terasa adil, bukan tempelan.
+- Konsekuensi season berikut: Raja Iblis asli + 7 jenderal utuh
+  sebagai ancaman ekspansi 100 stage/season berikut (timeline
+  TL-09); kemenangan Season 1 nyata atas ancaman regional clone,
+  tetapi bukan kemenangan atas Raja Iblis asli dan tidak boleh
+  diklaim demikian di materi publik (listing juga tidak men-spoiler
+  clone; hook gunung tetap boleh dipakai).
 
 ### 0.2 Aturan teleportasi operasional **[SIKLUS 1 — PROPOSED]**
 
@@ -250,7 +269,7 @@ pemetaan jenderal tidak dipaksakan 1:1.** Alasannya eksplisit:
 | N3 | Pegunungan Batu Langit | Non-human — tambang & celah gunung | Greed (letnannya Bandit Lord, boss stage 15) | 13–15 |
 | N4 | Lembah Bara | Non-human — wilayah api, zona rebutan | Wrath (bengkel perang, tak menetap) | 16 |
 | N5 | Perbatasan Kelam | Non-human — hutan mati, garis depan | Wrath (front utama vs party hero; letnan elite stage 18) | 17–18 |
-| N6 | Benua Kelam (Dark Continent) | Non-human — kastil Raja Iblis | Pride di gerbang utama + Raja Iblis menetap di kastil (letnan Pride elite stage 19) | 19–20 |
+| N6 | Benua Kelam (Dark Continent) | Non-human — kastil Raja Iblis | Pride di gerbang utama + clone Raja Iblis di kastil stage 20 (LOCKED); Raja Iblis asli tetap di Benua Kelam, tidak ditemui S1 (letnan Pride elite stage 19) | 19–20 |
 | N7 | Danau Cermin | Non-human — danau fairy | Envy | — (FUTURE) |
 | H3 | Kota Pelabuhan | Human — pelabuhan laut | Lust (menyusup) | — (FUTURE) |
 
@@ -347,7 +366,7 @@ dikunci canon; codex hanya memetakan fungsi logistiknya).
 | N3 Pegunungan Batu Langit | **[REVISI]** Menekan front Greed dari sisi timur celah bersama pasukan kerajaan; Greed sendiri terikat mempertahankan tambang & kas tolnya | Heri menyeberangi celah dari barat membawa suku cadang senjata saat party menekan dari timur; yang menghadang Heri di celah adalah letnan Greed, Bandit Lord | Suku cadang & bijih senjata | Kerja sama tidak langsung: party menahan jenderal, Heri melewati letnannya |
 | N4 Lembah Bara | Tidak bisa masuk: panas & bengkel perang | Tidak bertemu; Heri menyusup sendiri menyamar kurir logistik musuh | Perbekalan ke pos kerajaan terakhir | Heri beroperasi sendiri di wilayah musuh |
 | N5 Perbatasan Kelam | **[REVISI]** Tertahan di garis depan melawan Wrath langsung; logistik putus | Rendezvous utama: Heri tiba membawa perbekalan dan kabar rute, menyelinap dari samping front yang diabaikan Wrath | Perbekalan perang + kabar celah logistik musuh | Heri sadar yang kurang bukan kekuatan, melainkan rute; Wrath tidak bisa mengejar porter tanpa melepas front party hero |
-| N6 Benua Kelam | **[REVISI]** Masih tertahan Wrath di N5 dan gerbang Pride di N6; belum ada yang sampai kastil | Heri sampai duluan ke halaman kastil lewat jalur suplai musuh, lalu membuka portal dari sana; party + pasukan diantar masuk | **Mereka sendiri** ("aku antar kalian semua") | Klimaks S1; lalu portal gunung penjebak (versi game, §0.1). Heri duluan bukan karena lebih kuat, tetapi karena rute suplai tidak dijaga jenderal |
+| N6 Benua Kelam | **[REVISI]** Masih tertahan Wrath di N5 dan gerbang Pride di N6; belum ada yang sampai kastil | Heri sampai duluan ke halaman kastil lewat jalur suplai musuh, lalu membuka portal dari sana; party + pasukan diantar masuk | **Mereka sendiri** ("aku antar kalian semua") | Klimaks S1; lalu portal gunung penjebak clone + reveal asap segel (versi game, §0.1, LOCKED). Heri duluan bukan karena lebih kuat, tetapi karena rute suplai tidak dijaga jenderal |
 | N7/H3 (FUTURE) | — | Kandidat rendezvous cabang selatan untuk update/Season 2 | Obat fairy / barang pelabuhan | Ruang tumbuh tanpa mengutak-atik S1 |
 
 
@@ -811,7 +830,11 @@ S1; konfrontasi Ratu Pertama adalah materi Season 2 (§1.6).
 
 Arahan pengguna (2026-12-26): style karakter jangan beda-beda agar
 tidak terasa tempelan. Portrait boleh keren/detail, tetapi in-game
-karakter menjadi chibi seperti MC Heri.
+karakter menjadi chibi seperti MC Heri. Penegasan 2026-12-26 23:02:
+style portrait tidak boleh melenceng jauh dari sheet keluarga
+bumi/isekai yang sudah ada
+(`concepts/portrait-keluarga-cek-bumi-isekai.png`) — sheet itu
+acuan bahasa visualnya.
 
 - **Satu bahasa style untuk semua karakter** — party kelas S–F,
   istana (raja, Ratu Pertama, selir, putri), musuh/monster, dan NPC
@@ -839,6 +862,18 @@ karakter menjadi chibi seperti MC Heri.
   detail, dan keterbacaan penanda identitas di ukuran sprite.
   Karakter yang terlihat seperti tempelan dari game lain ditolak dan
   digambar ulang, bukan ditambal efek.
+- **Ukuran/proporsi portrait vs chibi (arahan pengguna 2026-12-26
+  23:16).** Portrait karakter memakai ukuran/proporsi normal
+  (dewasa, bukan chibi) untuk panel/dialog/codex. Versi chibi
+  mengikuti ukuran/proporsi chibi MC Heri in-game sebagai patokan
+  skala (di atas chart skala relatif di atas), dan chibi **tidak
+  perlu dibuatkan portrait berbingkai juga** — chibi adalah sprite
+  in-game: transparan, tanpa frame portrait, siap pakai di game.
+  Sheet cek portrait-vs-chibi hanya alat QC untuk memeriksa
+  konsistensi desain, bukan aset final; sheet chibi yang sudah ada
+  (trio desa, keluarga bumi, raja, ratu, heroine) statusnya alat
+  cek, dan sprite chibi final dibuat terpisah transparan saat
+  karakter masuk game. Berlaku untuk karakter berikutnya.
 
 ### 1.9 Pembuka isekai dramatis: lari ke desa, gerbang, wajah yang dikenal **[PROPOSED — arahan pengguna 2026-12-26 22:41]**
 
@@ -993,16 +1028,18 @@ tanpa petunjuk yang mengunci jawaban ini.
 - **Penghuni:** monster kegelapan, undead elite, pengawal kastil,
   **[REVISI]** Jenderal Pride di gerbang utama menghadap keluar (menunggu
   party hero yang tidak pernah sampai), letnannya menjaga pos samping
-  jalur logistik, dan Raja Iblis menetap di singgasana — ia tidak pernah
-  meninggalkan kastil di S1.
+  jalur logistik, dan sosok di singgasana adalah **clone Raja Iblis**
+  (LOCKED 2026-12-26 23:31) — Raja Iblis asli masih di Benua Kelam
+  dan tidak ditemui di S1.
 - **Rute paket Heri:** masuk mengikuti jalur logistik musuh sampai
   halaman kastil, membuka Dimensional Teleport: mengantar party hero
   + pasukan kerajaan, terakhir mengantar gunung menindih **area**
-  Raja Iblis untuk menjebak/memutusnya dari pasukan dan gerbang —
-  bukan membunuhnya (§0.1, versi game).
+  clone untuk menjebak/memutusnya dari pasukan dan gerbang; sesudah
+  itu tubuh clone pecah jadi asap segel dan party sadar aslinya
+  masih di Benua Kelam (§0.1, versi game, LOCKED).
 - **Stage:** 19 (pengawal dominan + golem kelam penjaga gerbang +
-  **[REVISI]** letnan Pride sebagai kapten pengawal elite), 20 Raja
-  Iblis. **Animasi:** ep. 11 (menyusup, gerbang Pride,
+  **[REVISI]** letnan Pride sebagai kapten pengawal elite), 20 clone
+  Raja Iblis (LOCKED). **Animasi:** ep. 11 (menyusup, gerbang Pride,
   cooldown portal), ep. 12 (klimaks portal pasukan sesuai outline
   LOCKED; gunung penjebak tambahan versi game, §0.1).
 
@@ -1040,7 +1077,7 @@ tanpa petunjuk yang mengunci jawaban ini.
 
 ## 3. Hierarki iblis: Raja Iblis + 7 Jenderal + letnan **[REVISI]**
 
-### 3.1 Raja Iblis — nama OPEN
+### 3.1 Raja Iblis asli & clone stage 20 — nama OPEN, identitas clone LOCKED
 
 Nama Raja Iblis **tetap OPEN** sesuai CANON; dokumen ini tidak
 menguncinya. Skala 2,2 (lebih kecil dari golem 2,6 — disengaja:
@@ -1050,16 +1087,26 @@ Usulan nama untuk dipilih pengguna, semuanya **PROPOSED**:
 pernah disebut — misteri dipertahankan), (c) *Vorgath*.
 Rekomendasi: (b) untuk S1, nama pribadi dibuka season berikut.
 
-- **Wilayah:** N6 Benua Kelam, kastil pusat. **[REVISI] Ia menetap di
-  satu tempat sepanjang S1** dan memerintah lewat rantai komando:
-  Raja Iblis → 7 Jenderal di front masing-masing → letnan yang menghadang
-  rute suplai → pasukan/monster wilayah. Ia tidak turun menghadang
-  porter karena (a) meninggalkan kastil membuka pusat komando, (b) di
-  matanya ancaman nyata adalah party hero, bukan kurir, dan (c) laporan
-  soal Heri sampai kepadanya terlambat dan diremehkan berjenjang —
-  letnan melapor ke jenderal, jenderal menyaringnya sebagai gangguan
+- **Wilayah & status (LOCKED 2026-12-26 23:31):** Raja Iblis asli
+  berada di **Benua Kelam** dan **tidak ditemui di Season 1**; yang
+  menempati kastil stage 20 dan memimpin ancaman regional adalah
+  **clone**-nya, konstruk segel yang meniru wujud/otoritasnya.
+  Rantai komando S1 yang terasa pemain: clone → letnan/pasukan
+  wilayah, sementara 7 Jenderal terikat front masing-masing dan
+  Raja Iblis asli menyimpan diri bersama mereka untuk ekspansi
+  100 stage/season berikut (timeline TL-09). Clone tidak turun
+  menghadang porter sebelum final karena (a) meninggalkan kastil
+  membuka pusat komando regional, (b) ancaman nyata yang dibaca
+  rantai komando adalah party hero, bukan kurir, dan (c) laporan
+  soal Heri sampai terlambat dan diremehkan berjenjang — letnan
+  melapor ke jenderal, jenderal menyaringnya sebagai gangguan
   logistik kecil. Kesalahan penilaian berjenjang inilah celah Heri.
-- **Gaya serangan (stage 20, bisa dihindari 3 lajur):** fase 1 bola
+- **Seed clone (LOCKED):** **inti segel clone retak/rapuh** terlihat
+  sebelum/selama final dan **pola serangannya terbatas/berulang**
+  secara mekanis — repertoar sempit dengan urutan yang sama, bukan
+  improvisasi penguasa asli. Dua tanda ini ditanam di beat sebelum
+  final agar reveal adil.
+- **Gaya serangan clone (stage 20, bisa dihindari 3 lajur):** fase 1 bola
   api bertelegraph lingkaran lajur (pola boss yang sudah berjalan);
   fase 2 hujan tombak kegelapan 2 lajur bergantian menyisakan 1 lajur
   bebas yang berpindah; fase 3 gelombang kegelapan menyapu lajur
@@ -1067,10 +1114,13 @@ Rekomendasi: (b) untuk S1, nama pribadi dibuka season berikut.
   menyerang: ia bertahan menghindar sambil meter Dimensional
   Teleport terisi, lalu satu jendela Dimensional Teleport mengantar
   dua konsinyasi berurutan — party hero + pasukan kerajaan, terakhir
-  gunung yang menindih area Raja Iblis dan menjebaknya di bawah
-  massa, terpisah dari pasukan dan gerbangnya (§0.1). **Heri tidak
-  membunuh Raja Iblis** — ia hidup terjebak, dan perang dimenangkan
-  pasukan kerajaan + party hero. Menang = pengantaran selesai.
+  gunung yang menindih area clone dan menjebaknya di bawah massa,
+  terpisah dari pasukan dan gerbangnya (§0.1). Sesudah portal
+  gunung, **tubuh clone pecah menjadi asap segel** dan party sadar
+  **Raja Iblis asli masih di Benua Kelam** (reveal LOCKED). **Heri
+  tidak membunuh makhluk hidup dan tidak mengalahkan Raja Iblis
+  asli** — perang regional dimenangkan pasukan kerajaan + party
+  hero. Menang = pengantaran selesai.
 - **Kelemahan porter:** logistik kastilnya sendiri. Pasukan iblis
   terkonsentrasi menjaga gerbang dan front karena menganggap tidak
   ada rute ke halaman kastil; Heri masuk lewat jalur suplai mereka
@@ -1083,7 +1133,10 @@ Rekomendasi: (b) untuk S1, nama pribadi dibuka season berikut.
   mengantar barang melewati celah antar-front — lalu mengantar party
   hero + pasukan masuk lewat portal, membalik posisi: yang tertahan
   di luar tiba-tiba sudah di halaman kastil.
-- **Status S1:** bos besar final stage 20; klimaks animasi ep. 12.
+- **Status S1 (LOCKED):** clone = bos besar final stage 20;
+  Raja Iblis asli + 7 jenderal disimpan ekspansi 100 stage/season
+  berikut. Klimaks animasi ep. 11–12 mengikuti reveal yang sama
+  sejauh staging mediumnya (detail animasi PROPOSED).
 
 ### 3.2 Tujuh Jenderal deadly sins **[REVISI]**
 
@@ -1345,16 +1398,16 @@ Codex-only di S1 bersama region-nya.
 ### 3.4 Lineup boss Season 1 — struktur terpilih dan trade-off **[REVISI]**
 
 Slot boss hanya empat: bos kecil tiap 5 stage (5 & 15), bos besar tiap
-10 stage (10 & 20 Raja Iblis). **Struktur terpilih (PROPOSED): hybrid
-letnan** — dua boss adalah letnan jenderal, satu boss monster liar
-independen, final Raja Iblis sendiri:
+10 stage (10 & 20). **Struktur terpilih: hybrid letnan** (identitas
+final LOCKED 2026-12-26 23:31) — dua boss adalah letnan jenderal,
+satu boss monster liar independen, final **clone Raja Iblis**:
 
 | Stage | Boss | Jenis | Status rantai komando | Alasan penempatan |
 |---|---|---|---|---|
 | 5 | King Slime | Kecil | **Independen** — monster liar H1, bukan bawahan siapa pun | Puncak tangga slime; mengajarkan boss dodge sebelum rantai komando iblis mengenal Heri |
 | 10 | Goblin King Grubnak | Besar | **Letnan Gluttony yang membelot** | Puncak arc goblin N1–N2; 3 fase + negosiasi rute; Heri sudah punya Dash, belum wajib teleport |
 | 15 | Bandit Lord Rovan | Kecil | **Letnan Greed** | Puncak arc bandit H2–N3; penyihir bayarannya menguji mekanik tanda lajur yang debut di akhir stage 14 |
-| 20 | Raja Iblis | Besar (final) | **Puncak rantai komando**, menetap di kastil | Heri sampai duluan lewat rute suplai; klimaks portal pasukan + gunung penjebak (§0.1, Heri tidak membunuh) |
+| 20 | Clone Raja Iblis (LOCKED) | Besar (final) | **Konstruk segel** peniru puncak rantai komando di kastil; aslinya di Benua Kelam | Heri sampai duluan lewat rute suplai; klimaks portal pasukan + gunung penjebak, lalu reveal tubuh pecah asap segel (§0.1, Heri tidak membunuh) |
 
 Catatan pangkat vs ukuran: "besar/kecil" mengukur durasi, jumlah fase,
 dan taruhan naratif, **bukan pangkat**. Bandit Lord secara formal
@@ -1391,7 +1444,9 @@ Kenapa hybrid, bukan dua ekstrem:
 
 Konsekuensi yang diterima: pemain S1 bertemu langsung 2 letnan sebagai
 boss, sampai 3 letnan sebagai elite (2 di antaranya opsional scope),
-dan hanya 1 dari 8 tokoh puncak hierarki (Raja Iblis). Tiga jenderal
+dan **tidak satu pun** dari 8 tokoh puncak hierarki secara langsung —
+finalnya clone Raja Iblis (LOCKED), sedangkan Raja Iblis asli + 7
+jenderal utuh untuk ekspansi 100 stage/season berikut. Tiga jenderal
 tampil sebagai bayangan jelas (Greed, Wrath, Pride), dua terasa lewat
 wilayah/letnannya (Gluttony, Sloth), dua codex-only cabang selatan
 (Envy, Lust). Rantai komando terasa tanpa menghabiskan jenderal
@@ -1425,12 +1480,12 @@ melainkan tiga tekanan bersamaan:
    dengan resi sah" tidak terbaca sebagai ancaman militer sampai
    kabar rendezvous N5 tiba. Saat alarm akhirnya penuh — dibunyikan
    Serath di stage 19 — Heri sudah di halaman kastil dan respons
-   yang tersisa adalah Raja Iblis sendiri di stage 20.
+   yang tersisa adalah clone Raja Iblis di stage 20 (LOCKED).
 
 Responsnya juga **tidak nol**: kepadatan patroli stage 16–19 naik
 (penyihir api/gelap, pengawal dominan, golem kelam — pool §7), elite
 yang dikirim adalah yang terkuat di front-nya, dan alarm Serath
-membuat Raja Iblis siap. Yang tidak terjadi adalah eskalasi yang
+membuat clone di kastil siap. Yang tidak terjadi adalah eskalasi yang
 secara logistik tidak mampu mereka bayar. Konsekuensi moral dua
 celah logistik yang Heri eksploitasi — upeti makanan Gluttony dan
 resi tol Greed — dibahas di detail Grubnak/Rovan §3.3: Heri mengantar
@@ -1558,7 +1613,12 @@ terkunci terbuka dan Rovan tidak lagi punya pilihan.
   membatalkannya tanpa memicu audit Greed. Ia membuka jalan sambil
   menggerutu soal birokrasi. Komedi satir, konsisten dengan tema.
 
-### 4.4 Raja Iblis — bos besar stage 20 (N6)
+### 4.4 Clone Raja Iblis — bos besar stage 20 (N6, LOCKED)
+
+Identitas clone, seed inti segel retak + pola serangan terbatas/
+berulang, dan reveal sesudah portal gunung (tubuh pecah asap segel;
+Raja Iblis asli masih di Benua Kelam) mengikuti §3.1/§0.1 dan
+timeline TL-11 — semuanya LOCKED 2026-12-26 23:31.
 
 Pola dan cara menang di §3.1. **[REVISI]** Stage 19 bukan boss:
 golem kelam penjaga gerbang dan Serath, letnan Pride (§3.3), adalah
@@ -1872,7 +1932,7 @@ naratif untuk membuka rute cabang.
 | 17 | N5 Perbatasan Kelam | Kesatria hitam (debut pengawal), skeleton | — |
 | 18 | N5 hutan mati | Kesatria hitam, penyihir gelap, skeleton/imp kelam (wraith: opsional/codex-only §5.0, bukan pool wajib) | Elite opsional/codex-only: Brakka, letnan Wrath (bukan boss; sprite baru §5.0) |
 | 19 | N6 Benua Kelam, gerbang kastil | Pengawal dominan, golem kelam penjaga gerbang, Serath letnan Pride (elite, bukan boss) | — |
-| 20 | N6 kastil Raja Iblis | Pola boss Raja Iblis (§3.1) | **Bos besar final: Raja Iblis** |
+| 20 | N6 kastil Raja Iblis | Pola boss clone: terbatas/berulang, inti segel retak (§3.1) | **Bos besar final: clone Raja Iblis (LOCKED)** |
 
 Catatan: stage 1–3 mengikuti struktur tutorial yang sudah ada;
 pemetaan stage 4–19 mempertahankan debut musuh build saat ini
@@ -1886,16 +1946,19 @@ stage 9 dan Brakka stage 18 **opsional/codex-only** (butuh sprite
 baru, §5.0/§3.3/§8), Serath stage 19 memakai pool kapten pengawal.
 Entri codex-only di pool stage 13 (bandit perangkap) dan 18 (wraith)
 juga opsional, bukan pool wajib S1 (§5.0).
-Tidak ada jenderal yang dihadapi langsung di stage mana pun S1;
-Raja Iblis stage 20 adalah satu-satunya puncak hierarki yang ditemui,
+Tidak ada jenderal yang dihadapi langsung di stage mana pun S1, dan
+Raja Iblis asli pun tidak ditemui: stage 20 hanya clone-nya (LOCKED),
 karena Heri sampai duluan ke kastilnya lewat rute suplai (§3.1).
+Raja Iblis asli + 7 jenderal disimpan ekspansi 100 stage/season
+berikut (timeline TL-09).
 
 ---
 
 ## 8. Keputusan PROPOSED yang butuh persetujuan pengguna **[REVISI]**
 
 Tidak ada satu pun di bawah ini menjadi canon/implementasi sebelum
-disetujui. Urutan dari yang paling menghalangi pekerjaan berikut:
+disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
+2026-12-26 23:31: butir 20 sebagai jalur ekspansi dan butir 22). Urutan dari yang paling menghalangi pekerjaan berikut:
 
 1. **Struktur rantai komando & lineup boss S1** (§3.3–§3.4, struktur
    terpilih): Raja Iblis menetap di kastil N6; 7 Jenderal terikat
@@ -2041,3 +2104,73 @@ disetujui. Urutan dari yang paling menghalangi pekerjaan berikut:
     kebenaran yang memotong rantai itu. Belum ada aset dibuat
     untuk raja; desain final tunduk cek style §1.8 dan
     penguncian pengguna.
+18. **Pemimpin bumi + rumor makar (arahan pengguna 2026-12-26
+    22:56, PROPOSED menunggu penguncian):** di bumi, pemimpin
+    negara asal Heri (fiktif, tanpa nama tokoh/negara nyata)
+    memerintah saat negara kacau-kacaunya dan kasus penembakan
+    misterius terjadi di mana-mana. Desas-desus publik menyebut
+    korban penembakan mencoba tindakan makar — **rumor**, bukan
+    fakta terkonfirmasi, bukan label resmi; istilah "MAKAR"
+    berstatus rumor/desas-desus. Rumor ini mengarahkan dugaan
+    bahwa Heri dibunuh karena unggahan satire politiknya,
+    padahal ia korban salah sasaran, bukan aktivis/makar.
+    Pemimpin bumi sejajar raja isekai (§1.7/§8.17) dalam ciri
+    umum saja: bertubuh pendek dan gemuk, hanya mendengar
+    laporan bawahannya; wajah orisinal bukan likeness, tanpa
+    nama tokoh/lembaga nyata. Paralel dua penguasa yang terputus
+    dari lapangan oleh rantai laporan disengaja. Canon:
+    `~/workspace/projects/heri-porter/CANON.md` §PROPOSED.
+19. **Koreksi: ratu hanya isekai, pemimpin bumi duda (pengguna
+    2026-12-26 23:02):** ratu/permaisuri pertama (§1.7) hanya
+    karakter isekai; di bumi pemimpinnya (§8.18) adalah duda dan
+    **tidak ada istri pemimpin versi bumi** — tidak ada pasangan
+    wajah bumi untuk ratu, berbeda dari kemiripan kakak/keponakan
+    ↔ wanita/anak desa (§1.9). Sebab duda tidak ditentukan;
+    jangan mengarang latar istri meninggal atau sebab lain.
+    Aset `concepts/portrait-istri-pemimpin-bumi.png` ditolak/tidak
+    dipakai dan `concepts/portrait-ratu-cek-bumi-isekai.png`
+    superseded; keduanya diarsipkan di `concepts/rejected/`
+    (dengan README), bukan dihapus. Portrait ratu isekai +
+    chibi-nya tetap berlaku. Arahan art yang sama: style portrait
+    tidak boleh melenceng jauh dari sheet keluarga bumi/isekai
+    (`concepts/portrait-keluarga-cek-bumi-isekai.png`) sebagai
+    acuan bahasa visual §1.8. Canon: `CANON.md` §PROPOSED.
+20. **Jalur ekspansi 100 stage (usulan pengguna 2026-12-26 23:29;
+    status LOCKED sebagai jalur ekspansi oleh keputusan 23:31):**
+    bukan alternatif Season 1 (yang dikunci 20 stage, butir 22),
+    melainkan **ekspansi/season berikut**: **7 jenderal/pasukan
+    iblis tujuh dosa (§3) tiap 10 stage di 30/40/50/60/70/80/90**;
+    **Raja Iblis asli stage 100**; stage 10 & 20 pada jalur itu
+    boss monster biasa. Lineup boss §8.1/§8.11 dan pemetaan region
+    §2 Season 1 tidak dinilai ulang mengikuti opsi ini.
+    Penambahan/penggeseran stage mengandalkan metadata
+    parameterize (data stage/musuh/event/paket) agar tidak rombak
+    kode — wajib dibuktikan validator/smoke saat implementasi
+    ekspansi. Detail: timeline TL-09.
+21. **Stage sabotase + sandera keluarga desa (arahan pengguna
+    2026-12-26 23:29, PROPOSED):** sabotase faksi istana (§1.6)
+    wajib berwujud stage gameplay: Heri mengantar paket dicegat
+    **pasukan kerajaan faksi penyabot**, dengan **wanita desa +
+    anaknya (§1.9) disandera** sebagai tekanan. Resolusi gaya
+    porter — menghindar, bukti resi/rute membongkar perintah
+    palsu, teleport mengeluarkan sandera/paket — bukan Heri jadi
+    petarung, dan **tanpa kekerasan grafis ke anak**. Penempatan
+    nomor stage di dalam struktur 20 stage yang LOCKED masih
+    PROPOSED. Detail: timeline TL-10.
+22. **Struktur 20 stage, stage 20 hanya clone Raja Iblis
+    (keputusan pengguna 2026-12-26 23:31, LOCKED):** boss stage 20
+    adalah **clone Raja Iblis**, bukan aslinya; **Raja Iblis asli
+    + 7 jenderal (§3) disimpan ekspansi 100 stage/season berikut**
+    (butir 20). Syarat dramaturgi ikut LOCKED: clone **diseed
+    sebelumnya** (**inti segel retak/rapuh**, **pola serangan
+    terbatas/berulang**, petunjuk bukan sumber perintah
+    sebenarnya); **reveal setelah portal gunung** — **tubuh clone
+    pecah menjadi asap segel**, party sadar **Raja Iblis asli
+    masih di Benua Kelam** — sebagai hook, bukan membatalkan
+    kemenangan; ending Season 1 tetap kemenangan nyata atas
+    ancaman regional clone, bukan antiklimaks dan bukan kemenangan
+    atas aslinya. Title **Pahlawan Logistik digeser ke ekspansi**
+    (gelar tanpa kualifikasi tidak dari ending stage 20; gelar
+    antara terimplementasi: Pahlawan Logistik Kerajaan). Materi publik/listing tidak
+    men-spoiler clone dan tidak mengklaim mengalahkan Raja Iblis
+    asli; hook gunung tetap. Detail: timeline TL-11.

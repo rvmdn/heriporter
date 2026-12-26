@@ -75,7 +75,7 @@ def feature():
     d = ImageDraw.Draw(bg)
     d.text((42, 52), "HERI PORTER", font=font(76), fill=(255, 240, 205),
            stroke_width=3, stroke_fill=(40, 20, 4))
-    d.text((46, 140), "Antar Paket!", font=font(58), fill=(255, 190, 84),
+    d.text((46, 140), "KANG PAKET", font=font(58), fill=(255, 190, 84),
            stroke_width=3, stroke_fill=(40, 20, 4))
     tag = "Kurir isekai • Hindari, jangan menyerang!"
     d.rounded_rectangle([238, 222, 238 + d.textlength(tag, font=font(27)) + 36,
@@ -91,7 +91,10 @@ def feature():
 
 
 SHOTS = [
-    ("screenshots/v11-menu.png", "phone-01-menu.png"),
+    # v0.12.0: render menu nyata berjudul KANG PAKET (pill Kurir
+    # Antar Desa, badge skill, Cerita Awal/Pengaturan, footer
+    # v0.12.0) — menggantikan patch judul sementara atas menu v0.11.
+    ("previews/preview-judul-kangpaket-id.png", "phone-01-menu.png"),
     # v0.11.1: render portrait penuh 1080x2400, motor hadap belakang.
     # Di-crop vertikal (tanpa stretch) ke 9:16 di shots() agar rasio
     # screenshot Play <= 2:1 dan seragam dengan 7 screenshot lain.
@@ -106,8 +109,10 @@ SHOTS = [
 ]
 
 
-def shots():
+def shots(only=None):
     for src, dst in SHOTS:
+        if only and dst not in only:
+            continue
         im = Image.open(os.path.join(ROOT, src)).convert("RGB")
         if im.size == (1080, 2400):
             # Crop y=180..2100: HUD utuh di atas, motor+kerucut di

@@ -1,0 +1,91 @@
+{
+  "id": "natal",
+  "name_key": "theme.natal.name",
+  "palette": {
+    "ink": "#1E2420",
+    "paper": "#FFFFFF",
+    "cream": "#FFF6E8",
+    "primary": "#1E6B45",
+    "primary_mid": "#2E7D52",
+    "primary_dark": "#123F2A",
+    "primary_light": "#4FA873",
+    "accent": "#C0392B",
+    "accent_strong": "#A93226",
+    "accent_dark": "#7B241C",
+    "secondary": "#8E2F3C",
+    "secondary_blue": "#2C4A6B",
+    "secondary_light": "#E8B4B8",
+    "gold": "#D4A140",
+    "gold_light": "#FFD973",
+    "wood": "#3A2418",
+    "wood_light": "#5C3A24",
+    "brown": "#6E472B"
+  },
+  "decoration": {
+    "particles": {
+      "type": "snow",
+      "motion": "fall_down",
+      "color": "#FFFFFF",
+      "boss_color": "#FFE9C9",
+      "count_quality_low": 16,
+      "count_quality_high": 32
+    },
+    "god_rays": {
+      "enabled": false,
+      "color": "#EAF2FF",
+      "alphas": [
+        0.05,
+        0.04,
+        0.03
+      ]
+    },
+    "vignette": {
+      "enabled": true,
+      "top_color": "#10233B",
+      "top_alpha": 0.18,
+      "bottom_color": "#0E1E33",
+      "bottom_alpha": 0.24
+    },
+    "lane_rune": {
+      "enabled": true,
+      "color": "#FFD973"
+    },
+    "string_lights": {
+      "enabled": true,
+      "colors": [
+        "#C0392B",
+        "#FFD973",
+        "#2E7D52",
+        "#7FB3E0"
+      ]
+    },
+    "ground_overlay": {
+      "type": "snow_caps",
+      "color": "#FFFFFF",
+      "alpha": 0.2
+    },
+    "props": [
+      "isekai_lantern"
+    ]
+  },
+  "music_variant": "natal",
+  "assets": {
+    "ui_dir": "res://assets/ui_v9",
+    "bg_dir": "res://assets/bg_v8",
+    "tint": "#EAF2FF",
+    "overrides": {
+      "bintang_emas": "res://assets/themes/natal/bintang_emas.png",
+      "kado_natal": "res://assets/themes/natal/kado_natal.png",
+      "karangan_daun": "res://assets/themes/natal/karangan_daun.png",
+      "kaus_kaki_natal": "res://assets/themes/natal/kaus_kaki_natal.png",
+      "kepingan_salju": "res://assets/themes/natal/kepingan_salju.png",
+      "kepingan_salju_kecil": "res://assets/themes/natal/kepingan_salju_kecil.png",
+      "lonceng_emas": "res://assets/themes/natal/lonceng_emas.png",
+      "permen_tongkat": "res://assets/themes/natal/permen_tongkat.png",
+      "pohon_natal": "res://assets/themes/natal/pohon_natal.png",
+      "salju_tepi": "res://assets/themes/natal/salju_tepi.png",
+      "topi_santa": "res://assets/themes/natal/topi_santa.png",
+      "untaian_lampu": "res://assets/themes/natal/untaian_lampu.png"
+    }
+  }
+}

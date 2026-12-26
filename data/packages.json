@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "source": "scripts/game_data.gd PACKAGE_TYPES + scripts/main.gd _start/apply_collision/finish_stage",
+    "note": "name_key/desc_key mengikuti konvensi data/locales/{id,en}.json: package.<id>.label / package.<id>.desc; label_id/desc_id persis teks kode."
+  },
+  "packages": [
+    {
+      "id": "reguler",
+      "name_key": "package.reguler.label",
+      "desc_key": "package.reguler.desc",
+      "label_id": "Reguler",
+      "desc_id": "Paket biasa. Antar sampai, kondisi dijaga.",
+      "traits": {
+        "reward_mult": 1.0,
+        "time_mult": 1.0,
+        "damage_mult": 1.0
+      }
+    },
+    {
+      "id": "mendesak",
+      "name_key": "package.mendesak.label",
+      "desc_key": "package.mendesak.desc",
+      "label_id": "Mendesak",
+      "desc_id": "Timer ketat, bayaran besar.",
+      "traits": {
+        "reward_mult": 1.8,
+        "time_mult": 0.9,
+        "damage_mult": 1.0
+      }
+    },
+    {
+      "id": "rapuh",
+      "name_key": "package.rapuh.label",
+      "desc_key": "package.rapuh.desc",
+      "label_id": "Rapuh",
+      "desc_id": "Tabrakan merusak kondisi jauh lebih besar.",
+      "traits": {
+        "reward_mult": 1.5,
+        "time_mult": 1.05,
+        "damage_mult": 2.2
+      }
+    }
+  ],
+  "application": {
+    "reward": "round(stage.reward x reward_mult) + koin pickup; cod gagal x0.7 sesudahnya",
+    "time_limit": "stage.time x time_mult",
+    "damage": "OBSTACLE_DAMAGE[kind] x damage_mult x reduksi upgrade/skill (maks -45%)"
+  }
+}

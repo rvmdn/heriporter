@@ -1,0 +1,80 @@
+{
+  "_meta": {
+    "note": "Title Heri metadata-based (docs/TITLES-DRAFT.md). Title aktif = tier tertinggi yang unlock-nya terpenuhi, diturunkan dari save; tanpa field current_title. unlock generik: nilai save[field] (atau save[field][key] bila key ada; bool dibaca 0/1) >= gte. Tanpa unlock = selalu terbuka. Label via label_key di data/locales/{id,en}.json; 'Kang Paket' sama di kedua bahasa (keputusan pengguna 2026-12-26). Tier 8 pahlawan_logistik = 'Pahlawan Logistik Kerajaan' (keputusan 2026-12-26: stage 20 hanya klon Raja Iblis, asli+7 jenderal ekspansi 100 stage) — label dipersempit ke kerajaan agar jujur, id/unlock boss_beaten tidak berubah sehingga save lama aman; gelar tanpa kualifikasi dicadangkan untuk ekspansi."
+  },
+  "titles": [
+    {
+      "id": "kang_paket",
+      "tier": 1,
+      "label_key": "title.kang_paket"
+    },
+    {
+      "id": "porter_desa",
+      "tier": 2,
+      "label_key": "title.porter_desa",
+      "unlock": {
+        "field": "stars",
+        "key": "4",
+        "gte": 1
+      }
+    },
+    {
+      "id": "kurir_antar_desa",
+      "tier": 3,
+      "label_key": "title.kurir_antar_desa",
+      "unlock": {
+        "field": "stars",
+        "key": "5",
+        "gte": 1
+      }
+    },
+    {
+      "id": "porter_andalan",
+      "tier": 4,
+      "label_key": "title.porter_andalan",
+      "unlock": {
+        "field": "stars",
+        "key": "10",
+        "gte": 1
+      }
+    },
+    {
+      "id": "kurir_tak_terpegang",
+      "tier": 5,
+      "label_key": "title.kurir_tak_terpegang",
+      "unlock": {
+        "field": "total_perfect_dodges",
+        "gte": 50
+      }
+    },
+    {
+      "id": "kurir_lintas_kerajaan",
+      "tier": 6,
+      "label_key": "title.kurir_lintas_kerajaan",
+      "unlock": {
+        "field": "stars",
+        "key": "15",
+        "gte": 1
+      }
+    },
+    {
+      "id": "porter_kerajaan",
+      "tier": 7,
+      "label_key": "title.porter_kerajaan",
+      "unlock": {
+        "field": "stars",
+        "key": "19",
+        "gte": 1
+      }
+    },
+    {
+      "id": "pahlawan_logistik",
+      "tier": 8,
+      "label_key": "title.pahlawan_logistik",
+      "unlock": {
+        "field": "boss_beaten",
+        "gte": 1
+      }
+    }
+  ]
+}

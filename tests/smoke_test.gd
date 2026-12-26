@@ -271,18 +271,20 @@ func _run() -> void:
 
 	# 17. Regresi siklus 2: daily diskalakan + pola berpasangan selalu ada lajur bebas
 	var daily_ok := true
-	for yy in [2027, 2028]:
-		for mm2 in range(1, 13):
-			for dd in range(1, 29):
-				var ds := GameData.daily_stage("%04d-%02d-%02d" % [yy, mm2, dd])
-				var dnom := float(ds["distance"]) / 20.0
-				if str(ds["event"]) == "pin_shift":
-					dnom *= 1.15
-				dnom /= 0.92
-				var deff := float(ds["time"]) * float(GameData.PACKAGE_TYPES[ds["type"]]["time_mult"])
-				if deff - dnom < 5.0:
-					daily_ok = false
-	check("order harian slack >= 5 dtk untuk 672 tanggal", daily_ok)
+	for tier_unlocked in [5, 8, 13, 20]:
+		for yy in [2027, 2028]:
+			for mm2 in range(1, 13):
+				for dd in range(1, 29):
+					var ds := GameData.daily_stage("%04d-%02d-%02d" % [yy, mm2, dd],
+						tier_unlocked)
+					var dnom := float(ds["distance"]) / float(ds["speed"])
+					if str(ds["event"]) == "pin_shift":
+						dnom *= 1.15
+					dnom /= 0.92
+					var deff := float(ds["time"]) * float(GameData.PACKAGE_TYPES[ds["type"]]["time_mult"])
+					if deff - dnom < 5.0:
+						daily_ok = false
+	check("order harian slack >= 5 dtk 672 tanggal x 4 tier progres", daily_ok)
 	var pair_ok := true
 	for used in 3:
 		var others2: Array = []
@@ -336,6 +338,14 @@ func _run() -> void:
 		mapped.position.y == 60.0 and mapped.size.y == 1180.0)
 	main.safe_t = 0.0
 	main.safe_b = 0.0
+	# portrait fullscreen (aspect expand): area desain 720x1280 terpusat
+	# di viewport logis nyata, tanpa letterbox di HP 20:9.
+	check("view offset 16:9 (1080x1920) = nol",
+		main.compute_view_offset(Vector2(720, 1280)) == Vector2.ZERO)
+	check("view offset 20:9 (1080x2400/720x1600) = (0,160)",
+		main.compute_view_offset(Vector2(720, 1600)) == Vector2(0, 160))
+	check("view offset lebih lebar dari desain = offset x saja",
+		main.compute_view_offset(Vector2(960, 1280)) == Vector2(120, 0))
 	# homing: target berpindah setelah lempar, proyektil tetap mengenai
 	main.data["xp"] = 2000
 	main.data["nodes_owned"] = ["dash_porter", "perisai_paket", "lempar_pengalih"]
@@ -516,22 +526,24 @@ func _run() -> void:
 		main.capacity() == 25 and main.max_stamina() == 130.0
 		and main.player_rig.get("canon", false))
 	main.data["upgrades"] = {"tas": 0, "sepatu": 0, "jubah": 0}
-	# boss skeleton: napas/jubah/lengan/inti bergerak, fase2 tint murka
+	# boss chibi v0.13 (1 pose): napas/rotasi prosedural bergerak
+	# antarframe + fase2 tint murka (pengganti asersi skeleton lama)
 	main.start_stage(20)
 	await process_frame
-	var boss_parts: Dictionary = main.boss_rig["parts_v8"]["demon_king"]["parts"]
 	main.time_alive = 0.0
 	main.pose_boss()
-	var boss_arm_a: float = (boss_parts["arm_l"] as Sprite2D).rotation
+	var boss_rot_a: float = main.boss_node.rotation
+	var boss_scale_a: float = main.boss_node.scale.y
 	main.time_alive = 0.9
 	main.pose_boss()
-	var boss_arm_b: float = (boss_parts["arm_l"] as Sprite2D).rotation
+	var boss_rot_b: float = main.boss_node.rotation
 	main.boss_phase = 2
 	main.pose_boss()
-	check("boss skeleton: lengan bergerak antarframe + fase2 tint murka",
-		absf(boss_arm_b - boss_arm_a) > 0.02
-		and main.boss_node.modulate.r > 1.05
-		and (boss_parts["core"] as Sprite2D).scale.x != 1.0)
+	check("boss chibi: gerak prosedural antarframe + fase2 tint murka",
+		bool(main.boss_rig.get("chibi", false))
+		and (absf(boss_rot_b - boss_rot_a) > 0.01
+		or absf(main.boss_node.scale.y - boss_scale_a) > 0.001)
+		and main.boss_node.modulate.r > 1.05)
 	check("boss tanpa tombol segel; bar meter dimensional tampil",
 		not main.skill_buttons.has("seal") and main.boss_bar_fg != null)
 	# Cara Main: tips jauh dari border bawah, semua label inset panel
@@ -605,7 +617,9 @@ func _run() -> void:
 	await process_frame
 	var result_ok := true
 	for c in main.ui_layer.get_children():
-		if c is Label:
+		# Angka badge draft sengaja menimpa sudut tombol (overlay di
+		# luar panel), bukan teks panel: dikecualikan dari cek inset.
+		if c is Label and not c.has_meta("draft_count_badge"):
 			var l2 := c as Label
 			if l2.position.x < 56.0 + 12.0 or l2.position.x + l2.size.x > 56.0 + 608.0 - 12.0 \
 					or l2.position.y + l2.size.y > 140.0 + 790.0 - 12.0:
@@ -618,10 +632,52 @@ func _run() -> void:
 	# 20. Integrasi v5: motor, obstacle 2 frame, menu/shop/story, versi
 	main.start_stage(2)
 	await process_frame
-	check("motor dunia nyata memakai sprite canon heri_motor",
+	# v0.11.1 (temuan uji HP fisik): pose default motor hadap
+	# belakang, miring hanya transisi lajur kanan, mirror kiri.
+	var motor_body: Sprite2D = main.player_rig["parts"]["body"]
+	check("aset motor back 2 frame termuat",
+		main.textures_canon.has("heri_motor_back_0")
+		and main.textures_canon.has("heri_motor_back_1"))
+	check("motor_pose_state: ambang lean 0,045 sama lari isekai",
+		main.motor_pose_state(0.0) == "back"
+		and main.motor_pose_state(0.045) == "back"
+		and main.motor_pose_state(0.046) == "right"
+		and main.motor_pose_state(-0.045) == "back"
+		and main.motor_pose_state(-0.046) == "left")
+	main.player_rig["phase_off"] = 0.0
+	main.time_alive = 0.0
+	main.pose_rig(main.player_rig, "run", 0.2, 0.0)
+	var back0_ok: bool = motor_body.texture \
+		== main.textures_canon["heri_motor_back_0"]
+	main.time_alive = 0.13
+	main.pose_rig(main.player_rig, "run", 0.2, 0.0)
+	check("motor default hadap belakang + getaran 2 frame berganti",
 		main.player_rig.get("canon", false)
-		and (main.player_rig["parts"]["body"] as Sprite2D).texture \
-			== main.textures_canon["heri_motor"])
+		and str(main.player_rig.get("motor_state", "")) == "back"
+		and back0_ok
+		and motor_body.texture == main.textures_canon["heri_motor_back_1"]
+		and not motor_body.flip_h)
+	check("skala pose back = base x1,12 (tidak mengecil vs lajur)",
+		absf(main.player_node.scale.x
+			- float(main.player_rig["base_scale"]) * 1.12) < 0.001)
+	main.pose_rig(main.player_rig, "run", 0.2, 0.18)
+	check("motor pindah lajur KANAN: sprite miring apa adanya",
+		str(main.player_rig.get("motor_state", "")) == "right"
+		and motor_body.texture == main.textures_canon["heri_motor"]
+		and not motor_body.flip_h
+		and absf(main.player_node.scale.x
+			- float(main.player_rig["base_scale"])) < 0.001)
+	main.pose_rig(main.player_rig, "run", 0.2, -0.18)
+	check("motor pindah lajur KIRI: sprite miring mirror",
+		str(main.player_rig.get("motor_state", "")) == "left"
+		and motor_body.texture == main.textures_canon["heri_motor"]
+		and motor_body.flip_h)
+	main.pose_rig(main.player_rig, "run", 0.2, 0.02)
+	check("motor kembali hadap belakang sesudah transisi lajur",
+		str(main.player_rig.get("motor_state", "")) == "back"
+		and motor_body.texture != main.textures_canon["heri_motor"]
+		and not motor_body.flip_h)
+	main.time_alive = 0.0
 	main.start_stage(11)
 	await process_frame
 	main.spawn_obstacle("slime", 0)
@@ -633,16 +689,16 @@ func _run() -> void:
 	main.time_alive = 0.0
 	main.pose_obstacle(slime_o, 0.0)
 	main.pose_obstacle(goblin_o, 0.0)
-	var slime_sq0: float = ((slime_o["parts"] as Dictionary)["body"] as Sprite2D).scale.y
-	var gob_arm0: float = ((goblin_o["parts"] as Dictionary)["arm_weapon"] as Sprite2D).rotation
+	var slime_sq0: float = (slime_o["node"] as Node2D).scale.y
+	var gob_arm0: float = (goblin_o["node"] as Node2D).rotation
 	main.time_alive = 0.4
 	main.pose_obstacle(slime_o, 0.0)
 	main.pose_obstacle(goblin_o, 0.0)
-	check("slime squash skeleton berubah + half_h tetap 60",
-		absf(((slime_o["parts"] as Dictionary)["body"] as Sprite2D).scale.y - slime_sq0) > 0.02
+	check("slime chibi squash prosedural berubah + half_h tetap 60",
+		absf((slime_o["node"] as Node2D).scale.y - slime_sq0) > 0.002
 		and float(slime_o["half_h"]) == 60.0)
-	check("goblin lengan senjata skeleton berayun + half_h tetap 66",
-		absf(((goblin_o["parts"] as Dictionary)["arm_weapon"] as Sprite2D).rotation - gob_arm0) > 0.02
+	check("goblin chibi bob/miring prosedural + half_h tetap 66",
+		absf((goblin_o["node"] as Node2D).rotation - gob_arm0) > 0.02
 		and float(goblin_o["half_h"]) == 66.0)
 	main.show_menu()
 	await process_frame
@@ -679,12 +735,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.11.0",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.11.0")
+	check("versi proyek 0.13.1",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.1")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 11 / 0.11.0 di kedua preset",
-		presets.count("version/code=11") == 2
-		and presets.count('version/name="0.11.0"') == 2
+	check("export presets versionCode 15 / 0.13.1 di kedua preset",
+		presets.count("version/code=15") == 2
+		and presets.count('version/name="0.13.1"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -718,11 +774,11 @@ func _run() -> void:
 	check("HUD panel opak (alpha >= 0.94)", panel_count >= 3)
 	var dash_btn: Button = main.skill_buttons["move"]
 	var dash_sb := dash_btn.get_theme_stylebox("normal")
-	check("tombol skill lingkaran ikon di strip kanan, label Dash di bawahnya",
+	check("tombol skill lingkaran ikon di strip kanan, label Dash di dasar lingkaran",
 		(main.skill_labels["move"] as Label).text == "Dash"
-		and dash_btn.position.x >= 592.0
+		and dash_btn.position.x >= 600.0
 		and (dash_sb is StyleBoxTexture
-			or (dash_sb as StyleBoxFlat).corner_radius_top_left >= 48))
+			or (dash_sb as StyleBoxFlat).corner_radius_top_left >= 44))
 	check("bar Stamina sama panjang visual dengan Kondisi/HP",
 		absf(main.stamina_full_w - main.bar_full_w) < 0.5)
 	main.boss_attack_timer = 0.1
@@ -784,17 +840,17 @@ func _run() -> void:
 	main.spawn_obstacle("slime", 0)
 	var cart_o: Dictionary = main.obstacles[main.obstacles.size() - 2]
 	var slime_o6: Dictionary = main.obstacles[main.obstacles.size() - 1]
-	check("gerobak isekai v6, slime tetap v5",
+	check("gerobak isekai v6, slime chibi v0.13",
 		str(cart_o["frame"]) == "isekai_cart"
 		and (cart_o["node"] as Sprite2D).texture == main.textures_v6["isekai_cart"]
 		and float(cart_o["half_h"]) == 84.0
-		and str(slime_o6["frame"]).begins_with("slime_"))
+		and str(slime_o6["frame"]) == "chibi_slime")
 	var skill_edge_ok := true
 	for key in main.skill_buttons.keys():
 		var sb6: Button = main.skill_buttons[key]
-		if sb6.position.x < 592.0 or sb6.position.x + sb6.size.x > 700.0:
+		if sb6.position.x < 600.0 or sb6.position.x + sb6.size.x > 700.0:
 			skill_edge_ok = false
-	check("tombol skill strip kanan x>=592, margin tepi >=20 (QC v0.11 s1)", skill_edge_ok)
+	check("tombol skill strip kanan x>=600, margin tepi >=20 (poin 6)", skill_edge_ok)
 	var prompt_bg6: Panel = main.hud_prompt.get_meta("bg")
 	check("HUD atas + bar EXP: prompt mulai y<=180, panel 150px (QC s1)",
 		prompt_bg6.position.y <= 180.0 and main.hud_top.position.y <= 24.0
@@ -812,6 +868,11 @@ func _run() -> void:
 	main.story_timer = 1.7
 	main._update_shot_cutscene()
 	await process_frame
+	check("cutscene berhenti tetap profil samping (bukan back gameplay)",
+		not main.idle_rigs.is_empty()
+		and str(main.idle_rigs[0].get("motor_state", "")) == "stopped"
+		and (main.idle_rigs[0]["parts"]["body"] as Sprite2D).texture \
+			== main.textures_canon["heri_motor"])
 	check("laser berhenti tepat di jidat profil motor (x~402, y~398)",
 		main.laser_node != null
 		and main.laser_node.position.y >= 388.0
@@ -864,7 +925,7 @@ func _run() -> void:
 	var tp_btn: Button = main.skill_buttons["move"]
 	check("tombol berubah label Teleport, lingkaran di strip kanan",
 		(main.skill_labels["move"] as Label).text == "Teleport"
-		and tp_btn.position.x >= 592.0)
+		and tp_btn.position.x >= 600.0)
 	main.spawn_obstacle("goblin", 1)
 	var tp_obs: Dictionary = main.obstacles[main.obstacles.size() - 1]
 	tp_obs["y"] = 790.0
@@ -1308,8 +1369,8 @@ func _run() -> void:
 	var wolf_s: Dictionary = main.obstacles[main.obstacles.size() - 1]
 	main.spawn_obstacle("bandit", 2)
 	var bandit_s: Dictionary = main.obstacles[main.obstacles.size() - 1]
-	var wolf_h0 := float(main.CONTENT_H["wolf_0"]) * float(wolf_s["base_scale"])
-	var bandit_h0 := float(main.CONTENT_H["bandit_0"]) * float(bandit_s["base_scale"])
+	var wolf_h0 := (main.chibi_used["wolf"] as Rect2).size.y * float(wolf_s["base_scale"])
+	var bandit_h0 := (main.chibi_used["bandit"] as Rect2).size.y * float(bandit_s["base_scale"])
 	main.time_alive = 0.4
 	main.pose_obstacle(wolf_s, 0.0)
 	check("wolf/bandit tinggi konten chart 115/156px (0,7/0,95 x Heri)",
@@ -1321,11 +1382,14 @@ func _run() -> void:
 	main.data["pending_draft"] = []
 	main.start_stage(4)
 	await process_frame
-	check("bar EXP HUD berlabel EXP + inset panel (track x118, teks <=688)",
-		"EXP" in main.hud_exp_label.text
-		and main.hud_exp_fg.position.x >= 118.0
-		and main.hud_exp_text.position.x + main.hud_exp_text.size.x <= 688.0
-		and main.hud_exp_label.position.x >= 28.0)
+	check("EXP HUD menyusut strip 6px + Lv saja, tanpa angka x/y (poin 4)",
+		main.hud_exp_label.text.begins_with("Lv.")
+		and main.hud_exp_fg.size.y <= 6.0
+		and main.hud_exp_text.text == ""
+		and main.hud_route_pkg != null
+		and main.hud_route_pkg.size == Vector2(40, 40)
+		and main.hud_route_flag != null
+		and main.hud_route_flag.size == Vector2(40, 40))
 	main.show_draft("game")
 	await process_frame
 	var draft_pad_ok := true
@@ -1386,15 +1450,15 @@ func _run() -> void:
 	var golem8: Dictionary = main.obstacles[main.obstacles.size() - 1]
 	golem8["y"] = main.PLAYER_Y
 	main.pose_obstacle(golem8, 0.0)
-	check("golem sejajar Heri: skala perspektif 1,0, part skeleton ada",
+	check("golem chibi sejajar Heri: skala perspektif 1,0",
 		absf(float(golem8["persp"]) - 1.0) < 0.001
-		and (golem8["parts"] as Dictionary).size() >= 6
+		and str(golem8["frame"]) == "chibi_golem"
 		and float(golem8["half_h"]) == 84.0)
-	var golem_arm0: float = ((golem8["parts"] as Dictionary)["arm_l"] as Sprite2D).rotation
+	var golem_arm0: float = (golem8["node"] as Node2D).rotation
 	main.time_alive += 0.8
 	main.pose_obstacle(golem8, 0.0)
-	check("golem napas berat: lengan bahu bergerak antarframe",
-		absf(((golem8["parts"] as Dictionary)["arm_l"] as Sprite2D).rotation - golem_arm0) > 0.01)
+	check("golem chibi gerak berat prosedural antarframe",
+		absf((golem8["node"] as Node2D).rotation - golem_arm0) > 0.005)
 	check("aset v8 termuat: bg/ui ornate + part musuh/boss >=45 + canon",
 		main.textures_v8.has("isekai_path_tile")
 		and main.textures_v8.has("btn_teleport")
@@ -1434,9 +1498,9 @@ func _run() -> void:
 		main.obstacles.size() == before9)
 	golem9["y"] = main.PLAYER_Y
 	main.pose_obstacle(golem9, 0.0)
-	var arm9: Sprite2D = (golem9["parts"] as Dictionary)["arm_l"]
-	check("lengan golem skala alami tanpa kompres/transparan (QC s1)",
-		arm9.modulate.a >= 0.99 and arm9.scale.x >= 0.99)
+	check("golem chibi skala alami tanpa kompres/transparan (QC s1)",
+		(golem9["node"] as Node2D).modulate.a >= 0.99
+		and str(golem9["frame"]) == "chibi_golem")
 	main.floater("+12 EXP", Vector2(360, 700))
 	var fl9: Label = main.floaters[main.floaters.size() - 1]["node"]
 	check("popup EXP z di atas part musuh (ui 60 + floater 80)",
@@ -1473,8 +1537,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.11.0 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.11.0")
+	check("versi 0.13.1 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.1")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1613,20 +1677,17 @@ func _run() -> void:
 	var band10: Dictionary = main.obstacles[main.obstacles.size() - 1]
 	band10["y"] = 660.0
 	main.pose_obstacle(band10, 0.0)
-	var knife_idle: float = ((band10["parts"] as Dictionary)["arm_knife"]
-		as Sprite2D).rotation
+	var knife_idle: float = (band10["node"] as Node2D).rotation
 	band10["telegraph_timer"] = 0.5
 	main.pose_obstacle(band10, 0.0)
-	var knife_tele: float = ((band10["parts"] as Dictionary)["arm_knife"]
-		as Sprite2D).rotation
+	var knife_tele: float = (band10["node"] as Node2D).rotation
 	band10["telegraph_timer"] = 0.0
 	band10["attack_timer"] = 0.45
 	main.pose_obstacle(band10, 0.0)
-	var knife_atk: float = ((band10["parts"] as Dictionary)["arm_knife"]
-		as Sprite2D).rotation
-	check("animasi bandit: idle/telegraph/serangan pose berbeda jelas",
-		absf(knife_tele - knife_idle) > 0.5
-		and absf(knife_atk - knife_tele) > 0.8)
+	var knife_atk: float = (band10["node"] as Node2D).rotation
+	check("animasi bandit chibi: idle/telegraph/serangan pose beda",
+		absf(knife_tele - knife_idle) > 0.05
+		and absf(knife_atk - knife_tele) > 0.15)
 	band10["attack_timer"] = 0.0
 	band10["react_timer"] = 0.42
 	band10["react_kind"] = "surprise"
@@ -1738,8 +1799,10 @@ func _run() -> void:
 
 	# --- v0.11 ending art + ikon + telegraph golem ---
 	check("aset ending v11 termuat (gunung/portal/pasukan)",
-		main.textures_ending.size() == 14
+		main.textures_ending.size() == 16
 		and main.textures_ending.has("mountain")
+		and main.textures_ending.has("mountain_reveal")
+		and main.textures_ending.has("seal_smoke")
 		and main.textures_ending.has("portal")
 		and main.textures_ending.has("kingdom_1")
 		and main.textures_ending.has("hero_2")
@@ -1809,6 +1872,591 @@ func _run() -> void:
 			frame_ok = false
 	check("pasukan/portal utuh dalam frame (kaki<=1196, x aman)",
 		frame_ok)
+
+	# --- setting + hint swipe (v0.11.1) ---
+	main.data = SaveManager.default_data()
+	main.show_settings()
+	check("menu setting tampil", main.screen == "settings")
+	main.cfg_set("music_vol", 0.4)
+	main.cfg_set("control", "tap")
+	main.cfg_set("swipe_sens", 2.0)
+	check("setting persist di data + kontrol tap saja",
+		float(main.cfg()["music_vol"]) == 0.4
+		and main.control_allows("tap")
+		and not main.control_allows("swipe")
+		and absf(main.swipe_threshold() - 21.0) < 0.01)
+	var norm_meta := SaveManager._normalize({"settings":
+		{"quality": 9, "control": "analog", "music_vol": 5.0}})
+	check("setting rusak dinormalisasi (tanpa analog)",
+		int(norm_meta["settings"]["quality"]) == 2
+		and str(norm_meta["settings"]["control"]) == "both"
+		and float(norm_meta["settings"]["music_vol"]) == 1.0)
+	main.cfg()["lane_moves"] = 0
+	main.cfg()["hint_on"] = true
+	main.show_hint()
+	check("hint samar muncul untuk pemula", main.hint_visible())
+	main.cfg()["lane_moves"] = 10
+	main.show_hint()
+	check("hint berhenti permanen setelah 10 pindah lajur",
+		not main.hint_visible())
+	main.cfg()["lane_moves"] = 0
+	main.cfg()["hint_on"] = false
+	main.show_hint()
+	check("hint bisa dimatikan di setting", not main.hint_visible())
+	check("reset butuh konfirmasi dua langkah (flag awal mati)",
+		not main.reset_armed)
+
+
+	# --- intro panel 7 chapter + isekai Ch.1 (v0.12) ---
+	var idef := SaveManager.default_data()
+	check("intro default: progres 0, belum done, pilihan kosong",
+		int(idef["intro_progress"]) == 0 and not bool(idef["intro_done"])
+		and str(idef["intro_choice"]) == "")
+	var inorm := SaveManager._normalize({"intro_progress": 99,
+		"intro_choice": "z", "unlocked_stage": 1})
+	check("intro normalize clamp progres + pilihan invalid dikosongkan",
+		int(inorm["intro_progress"]) == 16 and bool(inorm["intro_done"])
+		and str(inorm["intro_choice"]) == "")
+	var iold := SaveManager._normalize({"isekai_started": true,
+		"unlocked_stage": 7, "intro_progress": 0, "intro_done": false})
+	var iold2 := SaveManager._normalize({"unlocked_stage": 4,
+		"intro_progress": 0, "intro_done": false})
+	check("pemain lama isekai/unlocked>3 dianggap intro_done",
+		bool(iold["intro_done"]) and bool(iold2["intro_done"]))
+	var imid := SaveManager._normalize({"isekai_started": true,
+		"unlocked_stage": 4, "intro_progress": 13, "intro_done": false})
+	check("pemain tengah intro isekai tidak dipaksa done",
+		not bool(imid["intro_done"]) and int(imid["intro_progress"]) == 13)
+	check("urutan flow intro persis desain",
+		main.INTRO_FLOW == ["ch1_open", "stage1", "ch1_close", "ch2",
+			"ch3", "ch4", "ch5_open", "stage2", "ch5_close", "ch6",
+			"ch7", "stage3", "shot", "isekai_open", "stage4",
+			"isekai_gate", "done"])
+	var summaries_ok := true
+	for seg_id in main.INTRO_REPLAY:
+		var seg: Dictionary = main.INTRO_SEGMENTS[seg_id]
+		if str(seg.get("summary", "")).length() < 20 \
+				or (seg["panels"] as Array).is_empty():
+			summaries_ok = false
+	check("semua segment intro punya panel + ringkasan skip", summaries_ok)
+	check("aset intro termuat (7 bg + 3 portrait + 3 bust solo)",
+		main.textures_intro.size() == 13)
+	# Gaya dialog bust kecil (koreksi 2026-12-26 23:11): 6 bust
+	# (wanita/anak bust solo, Kakak crop portrait bumi), Heri kiri
+	# lawan bicara kanan, pembicara tanpa portrait tanpa bust palsu.
+	var bust_ok := true
+	for bk in ["heri_bumi", "heri_isekai", "wanita_desa",
+			"anak_desa", "kakak", "penjaga"]:
+		if main._intro_bust_tex(bk) == null:
+			bust_ok = false
+	check("bust dialog 6 pembicara ter-crop + tanpa bust palsu",
+		bust_ok and main._intro_bust_tex("") == null
+		and main._intro_speaker_side("Heri") == -1
+		and main._intro_speaker_side("Penjaga Gerbang") == 1
+		and main._intro_speaker_side("Kakak") == 1)
+	# Pilihan Ch4 tersimpan, respons panel berikutnya sama.
+	main.data = SaveManager.default_data()
+	main.intro_replay = false
+	main.show_intro("ch4")
+	main.intro_panel = 2
+	main._show_intro_panel()
+	main._intro_advance()
+	check("tap/Lanjut di panel pilihan tidak melewati pilihan",
+		main.intro_panel == 2)
+	main._intro_pick_choice(1)
+	check("pilihan Ch4 opsi B tersimpan + lanjut panel respons",
+		str(main.data["intro_choice"]) == "b" and main.intro_panel == 3)
+	# Flow penuh pemain baru: panel -> stage -> result -> ... -> menu.
+	main.data = SaveManager.default_data()
+	main._play_pressed(1)
+	check("MAIN pemain baru masuk panel Ch1 pembuka",
+		main.screen == "intro" and main.intro_segment == "ch1_open")
+	var visited: Array = []
+	var guard := 0
+	while main.screen != "menu" and guard < 80:
+		guard += 1
+		if main.screen == "intro":
+			if not visited.has(main.intro_segment):
+				visited.append(main.intro_segment)
+			if main.intro_showing_summary:
+				main._intro_advance()
+			else:
+				main._intro_skip()
+		elif main.screen == "game":
+			if not visited.has("stage%d" % int(main.stage["id"])):
+				visited.append("stage%d" % int(main.stage["id"]))
+			main.finish_stage(true, "")
+		elif main.screen == "result":
+			check("result intro punya tombol Lanjut Cerita",
+				main.last_result_next.is_valid())
+			main.last_result_next.call()
+		elif main.screen == "story":
+			if not visited.has("story_" + main.story_id):
+				visited.append("story_" + main.story_id)
+			main._advance_story()
+		await process_frame
+	check("flow intro penuh sampai menu + intro_done + stage5 terbuka",
+		main.screen == "menu" and main.intro_done()
+		and int(main.data["unlocked_stage"]) >= 5)
+	check("urutan kunjungan flow intro benar",
+		visited == ["ch1_open", "stage1", "ch1_close", "ch2", "ch3",
+			"ch4", "ch5_open", "stage2", "ch5_close", "ch6", "ch7",
+			"stage3", "story_shot", "isekai_open", "stage4",
+			"isekai_gate"])
+	# Replay panel saja tidak mengubah reward/unlocked/progres/pilihan.
+	var snap := [int(main.data["coins"]), int(main.data["unlocked_stage"]),
+		int(main.data["intro_progress"]), str(main.data["intro_choice"])]
+	main.show_intro_replay()
+	guard = 0
+	while main.screen == "intro" and guard < 40:
+		guard += 1
+		if main.intro_showing_summary:
+			main._intro_advance()
+		else:
+			main._intro_skip()
+		await process_frame
+	check("replay Cerita Awal kembali menu tanpa ubah reward/unlocked",
+		main.screen == "menu"
+		and [int(main.data["coins"]), int(main.data["unlocked_stage"]),
+			int(main.data["intro_progress"]),
+			str(main.data["intro_choice"])] == snap)
+	# Replay stage biasa (bukan langkah flow) tidak memicu intro.
+	main.data = SaveManager.default_data()
+	main.data["intro_progress"] = 3  # berikutnya ch2
+	main.start_stage(1)
+	await process_frame
+	main.finish_stage(true, "")
+	await process_frame
+	check("replay stage1 saat progres ch2 tidak memajukan intro",
+		int(main.data["intro_progress"]) == 3
+		and not main.last_result_next.is_valid())
+	# Keluar tengah intro: MAIN lanjut dari chapter tersimpan.
+	main.data = SaveManager.default_data()
+	main.data["intro_progress"] = 4  # ch3
+	main._play_pressed(1)
+	check("MAIN lanjut dari chapter tersimpan (ch3)",
+		main.screen == "intro" and main.intro_segment == "ch3")
+
+	# Metadata: bahasa + tema berfungsi, fallback jujur.
+	main.data = SaveManager.default_data()
+	main.apply_metadata_settings()
+	check("metadata default id/medieval + teks menu id",
+		MetaData.language() == "id" and MetaData.theme_id() == "medieval"
+		and main.L("menu.settings").contains("Pengaturan"))
+	main.cfg_set("language", "en")
+	check("metadata switch en: menu Inggris + placeholder",
+		MetaData.language() == "en"
+		and main.L("menu.settings").contains("Settings")
+		and main.L("menu.play", {"stage": 3}).contains("PLAY")
+		and main.L("menu.play", {"stage": 3}).contains("3"))
+	check("metadata fallback kunci hilang = kunci mentah",
+		main.L("tidak.ada.kunci") == "tidak.ada.kunci")
+	check("metadata kunci data resolve en (skill/codex/tema)",
+		main.L("skill.teleportasi.label") != "skill.teleportasi.label"
+		and main.L("theme.natal.name") != "theme.natal.name"
+		and main.L("codex.monster_slime.desc") != "codex.monster_slime.desc")
+	main.cfg_set("theme", "natal")
+	check("metadata switch tema natal + dekorasi ter-wire",
+		MetaData.theme_id() == "natal"
+		and MetaData.decoration_paths().size() >= 12
+		and MetaData.palette_color("accent", Color.BLACK) != Color.BLACK)
+	main.cfg_set("language", "xx")
+	main.cfg_set("theme", "xx")
+	check("metadata bahasa/tema tak dikenal fallback id/medieval",
+		MetaData.language() == "id" and MetaData.theme_id() == "medieval")
+	var norm_meta2 := SaveManager._normalize({"settings": {"language": "xx",
+		"theme": "xx"}})
+	check("save normalize bahasa/tema rusak -> id/medieval",
+		str(norm_meta2["settings"]["language"]) == "id"
+		and str(norm_meta2["settings"]["theme"]) == "medieval")
+
+	# Grid menu simetris tegas: semua sel ukuran persis sama, dua kolom
+	# cermin terhadap sumbu tengah 360, gap konsisten, teks menu
+	# terpanjang ID/EN muat lebar konten sel (252-68=184) tanpa tembus.
+	var grid_ok := true
+	for r in range(4):
+		var left: Rect2 = main.menu_grid_rect(0, r)
+		var right: Rect2 = main.menu_grid_rect(1, r)
+		grid_ok = grid_ok and left.size == Vector2(252, 72) \
+			and right.size == left.size \
+			and left.position.y == right.position.y \
+			and right.position.x - left.end.x == 20.0 \
+			and left.position.x + right.end.x == 720.0
+		if r > 0:
+			grid_ok = grid_ok and left.position.y \
+				- main.menu_grid_rect(0, r - 1).end.y == 16.0
+	var menu_font: Font = ThemeDB.fallback_font
+	var menu_text_ok := true
+	for lang in ["id", "en"]:
+		main.cfg_set("language", lang)
+		for key in ["menu.stage_map", "menu.how_to_play",
+				"menu.upgrade_porter", "menu.daily_order",
+				"menu.skill_tree", "menu.choose_skill",
+				"menu.opening_story", "menu.settings"]:
+			menu_text_ok = menu_text_ok and menu_font.get_string_size(
+				main.L(key), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x <= 184.0
+		# Jumlah draft bukan sufiks "(1)" di teks (badge sudut saja).
+		menu_text_ok = menu_text_ok \
+			and not main.L("menu.choose_skill").contains("(")
+		for line in main.L("menu.daily_locked").split("\n"):
+			menu_text_ok = menu_text_ok and menu_font.get_string_size(
+				line, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x <= 184.0
+	main.cfg_set("language", "id")
+	check("grid menu simetris: sel 252x72 sama, gap 20/16, cermin sumbu 360",
+		grid_ok)
+	check("teks grid menu ID/EN muat sel (padding tepi >=29px)", menu_text_ok)
+
+	# Badge draft: tampil lingkaran 36x36 + angka bila count>0,
+	# tidak dibuat sama sekali bila count<=0, rect sel tak berubah.
+	var badge: Panel = main.count_badge(main.menu_grid_rect(1, 2), 2)
+	var badge_num: Label = null
+	for c in main.ui_layer.get_children():
+		if c.has_meta("draft_count_badge"):
+			badge_num = c
+	check("badge draft tampil sudut sel + angka, sel tetap 252x72",
+		badge != null and badge.size == Vector2(36, 36)
+		and badge_num != null and badge_num.text == "2"
+		and main.menu_grid_rect(1, 2).size == Vector2(252, 72))
+	check("badge draft sembunyi bila count 0",
+		main.count_badge(main.menu_grid_rect(1, 2), 0) == null)
+
+	# Corak menu (keluhan plain): tombol grid punya overlay corak
+	# alpha terbaca (>=0,25) + label teks di atasnya; pill koin dan
+	# pill title juga bercorak. Geometri sel tidak berubah.
+	main.data["stars"] = {"4": 1}
+	main.data["isekai_started"] = true
+	main.data["unlocked_stage"] = 5
+	main.cfg_set("theme", "medieval")
+	main.cfg_set("language", "id")
+	main.show_menu()
+	await process_frame
+	var corak_btn := 0
+	var corak_pill := 0
+	for c in main.ui_layer.get_children():
+		if c is Button and c.size == Vector2(252, 72):
+			for ch in c.get_children():
+				if ch.has_meta("corak_overlay") and ch.modulate.a >= 0.25:
+					corak_btn += 1
+		if c is Panel:
+			for ch in c.get_children():
+				if ch.has_meta("corak_overlay") and ch.modulate.a >= 0.25:
+					corak_pill += 1
+	var corak_lbl := 0
+	for c in main.ui_layer.get_children():
+		if c.has_meta("corak_label"):
+			corak_lbl += 1
+	check("corak menu: 8 tombol grid + pill koin/title bercorak terbaca",
+		corak_btn == 8 and corak_lbl == 8 and corak_pill >= 2)
+
+	# Title Heri metadata-based (data/titles.json): 8 tier, aktif =
+	# tier tertinggi terpenuhi, diturunkan dari save (retroaktif).
+	var title_defs := MetaData.titles()
+	var tiers_ok := title_defs.size() == 8
+	for i in title_defs.size():
+		tiers_ok = tiers_ok and int(title_defs[i]["tier"]) == i + 1
+	check("title: 8 tier berurutan 1-8 di data/titles.json", tiers_ok)
+	check("title tier1 default kang_paket (save kosong)",
+		MetaData.active_title_id({}) == "kang_paket")
+	check("title tier2 porter_desa stars4",
+		MetaData.active_title_id({"stars": {"4": 1}}) == "porter_desa")
+	check("title tier3 kurir_antar_desa stars5",
+		MetaData.active_title_id({"stars": {"4": 2, "5": 1}})
+			== "kurir_antar_desa")
+	check("title tier4 porter_andalan stars10",
+		MetaData.active_title_id({"stars": {"5": 1, "10": 1}})
+			== "porter_andalan")
+	check("title tier5 kurir_tak_terpegang perfect>=50 (49 belum)",
+		MetaData.active_title_id({"stars": {"10": 1},
+			"total_perfect_dodges": 49}) == "porter_andalan"
+		and MetaData.active_title_id({"stars": {"10": 1},
+			"total_perfect_dodges": 50}) == "kurir_tak_terpegang"
+		and MetaData.active_title_id({"total_perfect_dodges": 50})
+			== "kurir_tak_terpegang")
+	check("title tier6 kurir_lintas_kerajaan stars15",
+		MetaData.active_title_id({"stars": {"15": 1},
+			"total_perfect_dodges": 99}) == "kurir_lintas_kerajaan")
+	check("title tier7 porter_kerajaan stars19",
+		MetaData.active_title_id({"stars": {"15": 1, "19": 1}})
+			== "porter_kerajaan")
+	check("title tier8 pahlawan_logistik boss_beaten",
+		MetaData.active_title_id({"stars": {"19": 3},
+			"boss_beaten": true}) == "pahlawan_logistik"
+		and MetaData.active_title_id({"boss_beaten": true})
+			== "pahlawan_logistik")
+	# Retroaktif: save lama tanpa total_perfect_dodges/current_title.
+	var old_save := {"save_version": 7, "stars": {"4": 3, "5": 2,
+		"10": 1, "15": 1, "19": 2}, "boss_beaten": false}
+	var old_norm := SaveManager._normalize(old_save.duplicate(true))
+	check("title retroaktif save lama + total_perfect_dodges default 0",
+		MetaData.active_title_id(old_save) == "porter_kerajaan"
+		and int(old_norm["total_perfect_dodges"]) == 0
+		and int(SaveManager.default_data()["total_perfect_dodges"]) == 0
+		and int(SaveManager._normalize(
+			{"total_perfect_dodges": -5})["total_perfect_dodges"]) == 0
+		and not old_norm.has("current_title"))
+	# Label ID/EN persis draft; Kang Paket + subtitle sama dua bahasa.
+	var title_saves := [{}, {"stars": {"4": 1}}, {"stars": {"5": 1}},
+		{"stars": {"10": 1}}, {"total_perfect_dodges": 50},
+		{"stars": {"15": 1}}, {"stars": {"19": 1}}, {"boss_beaten": true}]
+	var title_labels := {
+		"id": ["Kang Paket", "Porter Desa", "Kurir Antar Desa",
+			"Porter Andalan", "Kurir Tak Terpegang",
+			"Kurir Lintas Kerajaan", "Porter Kerajaan",
+			"Pahlawan Logistik Kerajaan"],
+		"en": ["Kang Paket", "Village Porter", "Inter-Village Courier",
+			"Trusted Porter", "Untouchable Courier",
+			"Kingdom Courier", "Royal Porter", "Kingdom Logistics Hero"]}
+	var labels_ok := true
+	var title_text_ok := true
+	for lang in ["id", "en"]:
+		main.cfg_set("language", lang)
+		for i in title_saves.size():
+			labels_ok = labels_ok and MetaData.active_title_label(
+				title_saves[i]) == title_labels[lang][i]
+			title_text_ok = title_text_ok and menu_font.get_string_size(
+				title_labels[lang][i], HORIZONTAL_ALIGNMENT_LEFT,
+				-1, 26).x <= 368.0
+		labels_ok = labels_ok and main.L("game.subtitle") == "KANG PAKET" \
+			and main.L("settings.about", {"version": "x"}).contains(
+				"Heri Porter: Kang Paket") \
+			and not main.L("settings.about", {"version": "x"}).contains(
+				"Antar Paket") \
+			and not main.L("settings.about", {"version": "x"}).contains(
+				"Deliver the Package")
+	main.cfg_set("language", "id")
+	check("title label ID/EN persis draft + subtitle KANG PAKET dua bahasa",
+		labels_ok)
+	check("teks title terpanjang ID/EN muat pill 400 (konten 368, font 26)",
+		title_text_ok)
+	# Increment kumulatif di titik perfect existing.
+	main.data["xp"] = 0
+	main.data["nodes_owned"] = []
+	main.start_stage(9)
+	await process_frame
+	main.data["total_perfect_dodges"] = 41
+	main.award_dodge_exp("perfect", {"kind": "slime", "exp_state": "none"})
+	check("total_perfect_dodges increment saat perfect dodge",
+		int(main.data["total_perfect_dodges"]) == 42)
+	# Pill title tier 1 (Kang Paket) disembunyikan di menu pemain
+	# baru agar tidak menduplikasi subtitle KANG PAKET; title-nya
+	# sendiri tetap aktif/tercatat sistem.
+	main.data["stars"] = {}
+	main.data["total_perfect_dodges"] = 0
+	main.data["boss_beaten"] = false
+	main.data["isekai_started"] = false
+	main.show_menu()
+	await process_frame
+	var title_tier1: Label = null
+	var kang_paket_dup := false
+	for c in main.ui_layer.get_children():
+		if c.has_meta("heri_title"):
+			title_tier1 = c
+		if c is Label and c.text == "Kang Paket":
+			kang_paket_dup = true
+	check("pill title sembunyi tier1, title kang_paket tetap aktif",
+		title_tier1 == null and not kang_paket_dup
+		and MetaData.active_title_id(main.data) == "kang_paket")
+	# Pill tampil mulai tier 2 (batas bawah), simetris sumbu 360.
+	main.data["stars"] = {"4": 1}
+	main.data["isekai_started"] = true
+	main.show_menu()
+	await process_frame
+	var title_tier2: Label = null
+	for c in main.ui_layer.get_children():
+		if c.has_meta("heri_title"):
+			title_tier2 = c
+	check("pill title tampil mulai tier2 (Porter Desa) simetris",
+		title_tier2 != null and title_tier2.text == "Porter Desa"
+		and title_tier2.position.x + title_tier2.position.x
+			+ title_tier2.size.x == 720.0)
+	# Pill title tampil di menu, simetris sumbu 360, teks title aktif.
+	main.data["stars"] = {"4": 1, "5": 1, "10": 1}
+	main.data["total_perfect_dodges"] = 50
+	main.data["boss_beaten"] = false
+	main.data["isekai_started"] = true
+	main.show_menu()
+	await process_frame
+	var title_lbl: Label = null
+	for c in main.ui_layer.get_children():
+		if c.has_meta("heri_title"):
+			title_lbl = c
+	check("pill title menu tampil simetris (Kurir Tak Terpegang)",
+		title_lbl != null and title_lbl.text == "Kurir Tak Terpegang"
+		and title_lbl.position.x + title_lbl.position.x
+			+ title_lbl.size.x == 720.0)
+
+	# Chibi monster v0.13: 9 sprite termuat, spawn memakai chibi
+	# dgn tinggi konten tampil = SCALE_CHART, frame lama tidak
+	# menimpa saat pose, arena slime memakai slime-besar, bos
+	# stage 20 rig chibi. Gameplay/telegraph tidak berubah.
+	check("chibi monster 9 sprite termuat",
+		main.textures_chibi.size() == 9)
+	var chibi_ok := true
+	for kind in ["slime", "goblin", "wolf", "bandit", "wizard",
+			"guard", "golem"]:
+		main.start_stage(9)
+		await process_frame
+		main.spawn_obstacle(kind, 1)
+		var o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+		var used_h: float = (main.chibi_used[kind] as Rect2).size.y
+		chibi_ok = chibi_ok and str(o["frame"]) == "chibi_" + kind \
+			and absf(float(o["base_scale"]) * used_h
+			- main.display_h(kind)) < 0.5
+		o["telegraph_timer"] = 0.5
+		main.pose_obstacle(o, 0.0)
+		chibi_ok = chibi_ok and (o["node"] as Sprite2D).texture \
+			== main.textures_chibi[kind]
+	check("spawn musuh chibi skala chart + pose tidak menimpa",
+		chibi_ok)
+	main.start_stage(5)
+	await process_frame
+	main._start_midboss()
+	check("arena stage5 sprite slime-besar chibi",
+		str(main.midboss_golem["frame"]) == "chibi_slime_besar"
+		and (main.midboss_golem["node"] as Sprite2D).texture
+		== main.textures_chibi["slime_besar"])
+	main.start_stage(20)
+	await process_frame
+	check("bos stage20 rig chibi raja-iblis",
+		bool(main.boss_rig.get("chibi", false)))
+
+	# --- Feedback Amani v0.13.1 (6 poin) ---
+	check("poin2 batas lajur 7px alpha>=0,5",
+		main.LANE_MARK_W >= 6.0 and main.LANE_MARK_ALPHA >= 0.5)
+	main.data["xp"] = 800
+	main.data["nodes_owned"] = ["dash_porter", "perisai_paket",
+		"lempar_pengalih", "insting_kurir"]
+	main.data["skill_taught"] = {"dash_porter": true, "perisai_paket": true,
+		"lempar_pengalih": true, "teleportasi": true}
+	main.start_stage(11)
+	await process_frame
+	check("poin4+5 objektif Antar ke Pos Kurir Senior — m lagi, tanpa Reguler/Koin",
+		"Antar ke Pos Kurir Senior" in main.hud_mid.text
+		and " m lagi" in main.hud_mid.text
+		and not ("Reguler" in main.hud_mid.text)
+		and not ("Koin" in main.hud_mid.text)
+		and main.hud_bar_bg.size.y >= 20.0
+		and main.hud_cond_pct.text.ends_with("%"))
+	main.distance_done = float(main.stage["distance"]) * 0.5
+	main._update_hud()
+	check("poin5 ikon paket di tengah track saat fraksi 0,5",
+		absf(main.hud_route_pkg.position.x - 322.0) < 1.0
+		and absf(main.hud_route_fg.size.x - 238.0) < 1.0)
+	main.start_stage(1)
+	await process_frame
+	check("poin5 stage1 destination kosong fallback judul, tetap objektif",
+		"Antar ke" in main.hud_mid.text and " m lagi" in main.hud_mid.text)
+	# poin3 popup kandidat overlap
+	main.start_stage(11)
+	await process_frame
+	main.lane = 1
+	main.player_x = 360.0
+	main.spawn_obstacle("goblin", 1)
+	var gob_amani: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	gob_amani["y"] = 760.0
+	var popup_pos_amani: Vector2 = main.exp_popup_pos("+12 EXP Sempurna!", 34)
+	var tw_amani := ThemeDB.fallback_font.get_string_size("+12 EXP Sempurna!",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	var trect_amani := Rect2(popup_pos_amani.x - tw_amani / 2.0, popup_pos_amani.y - 22.0, tw_amani, 44.0)
+	var gob_h_amani: float = main.display_h("goblin") * main.perspective_factor(760.0)
+	var grect_amani := Rect2(360.0 - gob_h_amani * 0.85 / 2.0, 760.0 - gob_h_amani / 2.0,
+		gob_h_amani * 0.85, gob_h_amani)
+	check("poin3 popup Sempurna tidak overlap rect goblin tengah",
+		not trect_amani.intersects(grect_amani))
+	main.spawn_obstacle("goblin", 0)
+	main.obstacles[main.obstacles.size() - 1]["y"] = 760.0
+	main.spawn_obstacle("goblin", 2)
+	main.obstacles[main.obstacles.size() - 1]["y"] = 760.0
+	var popup_pos3_amani: Vector2 = main.exp_popup_pos("+12 EXP Sempurna!", 34)
+	check("poin3 tiga obstacle sejajar -> kandidat atas overlap minimum",
+		popup_pos3_amani.y < main.PLAYER_Y - 170.0)
+	# poin6 alpha kontekstual + ikon 88
+	var move_icon_amani: TextureRect = main.skill_buttons["move"].get_meta("icon_node")
+	check("poin6 ikon skill 88px rect x600..700",
+		move_icon_amani.size == Vector2(88, 88)
+		and main.skill_buttons["move"].position.x == 600.0
+		and main.skill_buttons["move"].size == Vector2(100, 104))
+	for o in main.obstacles:
+		o["passed"] = true
+	main.spawn_obstacle("goblin", 2)
+	main.obstacles[main.obstacles.size() - 1]["y"] = 800.0
+	for i in 30:
+		main._update_hud()
+	check("poin6 alpha tombol turun saat lajur kanan terancam",
+		main.skill_threat_alpha < 0.5
+		and (main.skill_buttons["move"] as Button).modulate.a < 0.6)
+	main.obstacles[main.obstacles.size() - 1]["passed"] = true
+	for i in 30:
+		main._update_hud()
+	check("poin6 alpha pulih saat lajur kanan bebas",
+		main.skill_threat_alpha > 0.9)
+	# poin6 swipe passthrough dari atas tombol
+	main.cfg()["control"] = "both"
+	main.lane = 1
+	main.player_x = 360.0
+	main.stamina = main.max_stamina()
+	main.dash_timer = 0.0
+	var stam_swipe_amani: float = main.stamina
+	var btn_center_amani: Vector2 = (main.skill_buttons["move"] as Button)\
+		.get_global_rect().get_center()
+	var press_ev_amani := InputEventScreenTouch.new()
+	press_ev_amani.pressed = true
+	press_ev_amani.position = btn_center_amani
+	main._input(press_ev_amani)
+	var drag_ev_amani := InputEventScreenDrag.new()
+	drag_ev_amani.position = btn_center_amani + Vector2(-90, 0)
+	main._input(drag_ev_amani)
+	var rel_ev_amani := InputEventScreenTouch.new()
+	rel_ev_amani.pressed = false
+	rel_ev_amani.position = btn_center_amani + Vector2(-90, 0)
+	main._input(rel_ev_amani)
+	(main.skill_buttons["move"] as Button).pressed.emit()
+	check("poin6 swipe dari tombol pindah lajur tanpa memicu skill",
+		main.lane == 0 and main.stamina == stam_swipe_amani
+		and main.dash_timer == 0.0)
+	main.suppress_skill_until = -1.0
+	(main.skill_buttons["move"] as Button).pressed.emit()
+	check("poin6 ketuk murni tombol tetap memicu skill",
+		main.stamina < stam_swipe_amani or main.dash_timer > 0.0)
+	# poin1 daily tier + panel terkunci
+	var daily_t1_amani := GameData.daily_stage("2026-12-27", 5)
+	var daily_t4_amani := GameData.daily_stage("2026-12-27", 20)
+	var t1_kinds_amani: Array = []
+	for e in daily_t1_amani["enemy_pool"]:
+		t1_kinds_amani.append(str(e[0]))
+	check("poin1 daily tier awal pool slime/goblin, reward/jarak kecil",
+		"wolf" not in t1_kinds_amani and "bandit" not in t1_kinds_amani
+		and int(daily_t1_amani["reward"]) == 90
+		and float(daily_t1_amani["distance"]) < float(daily_t4_amani["distance"])
+		and int(daily_t4_amani["reward"]) == 190)
+	main.data["isekai_started"] = true
+	main.data["unlocked_stage"] = 4
+	main.data["boss_beaten"] = false
+	main.show_menu()
+	await process_frame
+	var locked_panel_amani: Panel = null
+	var locked_is_button_amani := false
+	for c in main.ui_layer.get_children():
+		if c.has_meta("daily_locked_panel"):
+			locked_panel_amani = c
+		if c is Button and (c as Button).position == main.menu_grid_rect(1, 1).position:
+			locked_is_button_amani = true
+	check("poin1 sel daily terkunci panel non-Button rect grid sama",
+		locked_panel_amani != null and not locked_is_button_amani
+		and locked_panel_amani.size == Vector2(252, 72)
+		and locked_panel_amani.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	main.data["unlocked_stage"] = 5
+	main.show_menu()
+	await process_frame
+	var daily_open_amani := false
+	var locked_gone_amani := true
+	for c in main.ui_layer.get_children():
+		if c.has_meta("daily_locked_panel"):
+			locked_gone_amani = false
+		if c is Button and (c as Button).position == main.menu_grid_rect(1, 1).position:
+			daily_open_amani = true
+	check("poin1 daily terbuka setelah Stage 4 (unlocked>=5)",
+		daily_open_amani and locked_gone_amani)
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

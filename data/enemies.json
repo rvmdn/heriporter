@@ -1,0 +1,713 @@
+{
+  "_meta": {
+    "source": "scripts/main.gd SCALE_CHART/_update_obstacle_behavior/arena/boss + scripts/game_data.gd OBSTACLE_DAMAGE/ENEMY_EXP_MULT/DODGE_EXP",
+    "scale_reference": {
+      "heri": 1.0,
+      "heri_display_h_px": 164,
+      "note": "scale = rasio tinggi konten tampil vs Heri pada perspektif 1.0; boss slime/wizard scale efektif = chart x arena_scale_mult"
+    },
+    "dodge_exp_base": {
+      "clean": 4,
+      "near": 7,
+      "perfect": 12,
+      "dash": 10,
+      "teleport": 10
+    },
+    "dodge_exp_formula": "round(base x exp_mult) dengan soft-cap rute 80 (x0.5) / 120 (x0.25), hard cap 130 (boss 60)",
+    "notes": [
+      "scale=null untuk obstacle/proyektil: tidak ada di SCALE_CHART, hanya tinggi tampil px (bila terdefinisi) yang diekstrak.",
+      "bolt tidak ada di ENEMY_EXP_MULT sehingga exp_mult efektif default 1.0 (bukan 1.6 wizard).",
+      "Nama King Slime/Goblin King/Bandit Lord dari codex TIDAK dipakai: boss terimplementasi Slime Besar/Golem Penjaga/Penyihir Liar."
+    ]
+  },
+  "enemies": [
+    {
+      "id": "slime",
+      "name_key": "enemy_slime",
+      "name_id": "Slime",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 0.45,
+      "display_h_px": 74,
+      "damage": 10.0,
+      "exp_mult": 1.0,
+      "debut_stage": 4,
+      "attack_pattern": {
+        "type": "telegraph_di_lajur_sendiri",
+        "trigger": "y >= PLAYER_Y-470",
+        "commit": "tetap di lajurnya, pose serangan 0.45 dtk; tabrakan bila Heri selajur"
+      },
+      "telegraph": {
+        "duration_s": 0.55,
+        "kind": "squash + badge !",
+        "target": "lajur sendiri"
+      },
+      "character_id": "slime",
+      "portrait": "concepts/portrait-monster-slime.png",
+      "portrait_target": "concepts/portrait-monster-slime.png",
+      "chibi": "assets/sprites_chibi_monster/slime.png",
+      "chibi_target": "assets/sprites_chibi_monster/slime.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "goblin",
+      "name_key": "enemy_goblin",
+      "name_id": "Goblin",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 0.65,
+      "display_h_px": 107,
+      "damage": 16.0,
+      "exp_mult": 1.2,
+      "debut_stage": 6,
+      "attack_pattern": {
+        "type": "telegraph_di_lajur_sendiri",
+        "trigger": "y >= PLAYER_Y-470",
+        "commit": "tetap di lajurnya, ayun senjata 0.45 dtk"
+      },
+      "telegraph": {
+        "duration_s": 0.55,
+        "kind": "senjata terangkat + badge !",
+        "target": "lajur sendiri"
+      },
+      "character_id": "goblin",
+      "portrait": "concepts/portrait-monster-goblin.png",
+      "portrait_target": "concepts/portrait-monster-goblin.png",
+      "chibi": "assets/sprites_chibi_monster/goblin.png",
+      "chibi_target": "assets/sprites_chibi_monster/goblin.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "wolf",
+      "name_key": "enemy_wolf",
+      "name_id": "Serigala",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 0.7,
+      "display_h_px": 115,
+      "damage": 14.0,
+      "exp_mult": 1.35,
+      "debut_stage": 9,
+      "attack_pattern": {
+        "type": "terjang_lajur_sebelah",
+        "trigger": "y >= PLAYER_Y-640",
+        "commit": "pindah ke lajur sebelah acak (hanya bila tidak menutup lajur bebas terakhir), lateral 950 px/dtk"
+      },
+      "telegraph": {
+        "duration_s": 0.6,
+        "kind": "menunduk + badge ! + panah arah",
+        "target": "lajur sebelah yang ditandai"
+      },
+      "character_id": "serigala",
+      "portrait": "concepts/portrait-monster-serigala.png",
+      "portrait_target": "concepts/portrait-monster-serigala.png",
+      "chibi": "assets/sprites_chibi_monster/serigala.png",
+      "chibi_target": "assets/sprites_chibi_monster/serigala.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "bandit",
+      "name_key": "enemy_bandit",
+      "name_id": "Bandit",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 0.95,
+      "display_h_px": 156,
+      "damage": 18.0,
+      "exp_mult": 1.5,
+      "debut_stage": 11,
+      "attack_pattern": {
+        "type": "geser_ke_lajur_heri_lalu_lempar_pisau",
+        "trigger": "y >= PLAYER_Y-700",
+        "commit": "saat telegraph habis berkomitmen ke lajur Heri saat itu (bila lajur bebas tetap ada), lalu melempar knife ke lajur Heri saat y >= PLAYER_Y-380",
+        "projectile_id": "knife"
+      },
+      "telegraph": {
+        "duration_s": 0.7,
+        "kind": "pisau terangkat + getar + badge !",
+        "target": "lajur Heri saat komitmen"
+      },
+      "character_id": "bandit",
+      "portrait": "concepts/portrait-monster-bandit.png",
+      "portrait_target": "concepts/portrait-monster-bandit.png",
+      "chibi": "assets/sprites_chibi_monster/bandit.png",
+      "chibi_target": "assets/sprites_chibi_monster/bandit.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "wizard",
+      "name_key": "enemy_wizard",
+      "name_id": "Penyihir (Liar)",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 0.95,
+      "display_h_px": 156,
+      "damage": 16.0,
+      "exp_mult": 1.6,
+      "debut_stage": 15,
+      "attack_pattern": {
+        "type": "cast_proyektil",
+        "trigger": "y >= PLAYER_Y-640",
+        "commit": "charge 0.85 dtk lalu menembak bolt ke lajur Heri saat itu; sesudah cast wizard harmless + EXP void (EXP dari bolt)",
+        "projectile_id": "bolt"
+      },
+      "telegraph": {
+        "duration_s": 0.85,
+        "kind": "cast_timer: tongkat naik, kristal membesar, badge !",
+        "target": "lajur Heri saat cast selesai"
+      },
+      "character_id": "penyihir",
+      "portrait": "concepts/portrait-monster-penyihir-liar.png",
+      "portrait_target": "concepts/portrait-monster-penyihir-liar.png",
+      "chibi": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "chibi_target": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "guard",
+      "name_key": "enemy_guard",
+      "name_id": "Pengawal Raja Iblis / Kesatria Hitam",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 1.15,
+      "display_h_px": 189,
+      "damage": 22.0,
+      "exp_mult": 1.9,
+      "debut_stage": 17,
+      "attack_pattern": {
+        "type": "sapuan_tombak_lajur_sebelah",
+        "trigger": "y >= PLAYER_Y-660",
+        "commit": "lajur sebelah acak berbahaya 0.5 dtk sesudah telegraph; badan tetap di lajurnya"
+      },
+      "telegraph": {
+        "duration_s": 0.6,
+        "kind": "tombak ditarik + badge ! + strip lajur sapuan",
+        "target": "lajur sebelah yang ditandai"
+      },
+      "character_id": "kesatria_hitam",
+      "portrait": "concepts/portrait-monster-kesatria-hitam.png",
+      "portrait_target": "concepts/portrait-monster-kesatria-hitam.png",
+      "chibi": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "chibi_target": "assets/sprites_chibi_monster/kesatria-hitam.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "golem",
+      "name_key": "enemy_golem",
+      "name_id": "Golem",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 2.6,
+      "display_h_px": 426,
+      "damage": 24.0,
+      "exp_mult": 1.7,
+      "debut_stage": 10,
+      "attack_pattern": {
+        "type": "arena_boss_saja",
+        "trigger": "keluar dari pool spawn biasa sejak v0.10; hanya boss stage 10",
+        "commit": "lihat boss_golem_penjaga"
+      },
+      "telegraph": {
+        "duration_s": null,
+        "kind": "lihat boss_golem_penjaga",
+        "target": null
+      },
+      "character_id": "golem",
+      "portrait": "concepts/portrait-monster-golem.png",
+      "portrait_target": "concepts/portrait-monster-golem.png",
+      "chibi": "assets/sprites_chibi_monster/golem.png",
+      "chibi_target": "assets/sprites_chibi_monster/golem.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "demon_king",
+      "name_key": "enemy_demon_king",
+      "name_id": "Raja Iblis",
+      "category": "enemy",
+      "is_boss": false,
+      "scale": 2.2,
+      "display_h_px": 361,
+      "damage": null,
+      "exp_mult": null,
+      "debut_stage": 20,
+      "attack_pattern": {
+        "type": "arena_boss_saja",
+        "trigger": "hanya boss stage 20",
+        "commit": "lihat boss_raja_iblis; tidak ada damage kontak/exp_mult langsung, serangan lewat fireball/sweep/meteor"
+      },
+      "telegraph": {
+        "duration_s": null,
+        "kind": "lihat boss_raja_iblis",
+        "target": null
+      },
+      "character_id": "raja_iblis",
+      "portrait": "concepts/portrait-monster-raja-iblis.png",
+      "portrait_target": "concepts/portrait-monster-raja-iblis.png",
+      "chibi": "assets/sprites_chibi_monster/raja-iblis.png",
+      "chibi_target": "assets/sprites_chibi_monster/raja-iblis.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "boss_slime_besar",
+      "name_key": "boss_slime_besar",
+      "name_id": "Slime Besar",
+      "category": "boss",
+      "is_boss": true,
+      "base_enemy_id": "slime",
+      "scale": 1.0575,
+      "arena_scale_mult": 2.35,
+      "display_h_px": 173,
+      "damage": 10.0,
+      "exp_mult": 1.0,
+      "stage_id": 5,
+      "attack_pattern": {
+        "type": "lompat_ke_lajur_heri",
+        "needed_dodges": 3,
+        "idle_s": 1.15,
+        "commit": "hop 0.45 dtk ke lajur Heri yang dikunci saat telegraph mulai; mendarat = tabrakan bila masih selajur tanpa dash/teleport/kebal; 3 lompatan lalu kelelahan, Heri lewat. Tanpa wajib teleport."
+      },
+      "telegraph": {
+        "duration_s": 0.65,
+        "kind": "squash + badge !",
+        "target": "lajur Heri saat telegraph mulai"
+      },
+      "character_id": "slime_besar",
+      "portrait": "concepts/portrait-monster-slime-besar.png",
+      "portrait_target": "concepts/portrait-monster-slime-besar.png",
+      "chibi": "assets/sprites_chibi_monster/slime-besar.png",
+      "chibi_target": "assets/sprites_chibi_monster/slime-besar.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "boss_golem_penjaga",
+      "name_key": "boss_golem_penjaga",
+      "name_id": "Golem Penjaga",
+      "category": "boss",
+      "is_boss": true,
+      "base_enemy_id": "golem",
+      "scale": 2.6,
+      "arena_scale_mult": 1.0,
+      "display_h_px": 426,
+      "damage": 24.0,
+      "exp_mult": 1.7,
+      "stage_id": 10,
+      "attack_pattern": {
+        "type": "hadang_3_lajur_lempar_batu",
+        "needed_teleports": 3,
+        "throw_interval_s_per_phase": [
+          2.0,
+          1.65,
+          1.35
+        ],
+        "commit": "menghadang ketiga lajur; lewat hanya teleport/blink 3x (pinjaman segel gerbang cooldown 4 dtk bila node Teleportasi belum dimiliki); batu rock ke lajur (62% lajur Heri bila bebas, selalu >=1 lajur bebas), fase 3 peluang 45% lemparan kedua sesudah 0.55 dtk; batu pecah jadi rubble 1.7 dtk",
+        "projectile_id": "rock"
+      },
+      "telegraph": {
+        "duration_s_per_phase": [
+          1.15,
+          1.0,
+          0.85
+        ],
+        "charge_s": 0.55,
+        "kind": "batu terangkat di tangan + bayangan lingkaran target membesar + badge !",
+        "target": "lajur lingkaran target"
+      },
+      "character_id": "golem",
+      "portrait": "concepts/portrait-monster-golem.png",
+      "portrait_target": "concepts/portrait-monster-golem.png",
+      "chibi": "assets/sprites_chibi_monster/golem.png",
+      "chibi_target": "assets/sprites_chibi_monster/golem.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "boss_penyihir_liar",
+      "name_key": "boss_penyihir_liar",
+      "name_id": "Penyihir Liar",
+      "category": "boss",
+      "is_boss": true,
+      "base_enemy_id": "wizard",
+      "scale": 1.425,
+      "arena_scale_mult": 1.5,
+      "display_h_px": 234,
+      "damage": 16.0,
+      "exp_mult": 1.6,
+      "stage_id": 15,
+      "attack_pattern": {
+        "type": "cast_bolt_berulang",
+        "needed_dodges": 4,
+        "idle_s": 1.25,
+        "commit": "bolt ke lajur Heri yang dikunci saat charge mulai; cast ke-3+ peluang 60% bolt kedua ke lajur lain (1 lajur tetap bebas); 4 cast lalu kelelahan. Tanpa wajib teleport.",
+        "projectile_id": "bolt"
+      },
+      "telegraph": {
+        "duration_s": 0.75,
+        "kind": "charge sihir + badge !",
+        "target": "lajur Heri saat charge mulai"
+      },
+      "character_id": "penyihir",
+      "portrait": "concepts/portrait-monster-penyihir-liar.png",
+      "portrait_target": "concepts/portrait-monster-penyihir-liar.png",
+      "chibi": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "chibi_target": "assets/sprites_chibi_monster/penyihir-liar.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "boss_raja_iblis",
+      "name_key": "boss_raja_iblis",
+      "name_id": "Raja Iblis",
+      "category": "boss",
+      "is_boss": true,
+      "base_enemy_id": "demon_king",
+      "scale": 2.2,
+      "arena_scale_mult": 1.0,
+      "display_h_px": 361,
+      "damage": null,
+      "exp_mult": null,
+      "stage_id": 20,
+      "attack_pattern": {
+        "type": "bertahan_meter_dimensional_teleport",
+        "cycle": [
+          "fireball",
+          "sweep",
+          "fireball",
+          "meteor"
+        ],
+        "attack_interval_s": {
+          "phase1": 2.3,
+          "phase2": 1.85
+        },
+        "phase2_at_meter": 50,
+        "meter_passive_per_s": 1.05,
+        "commit": "meter 0-100 terisi pasif + bonus hindaran; fase2 fireball peluang 65% 2 lajur, sweep peluang 55% 2 lajur (selalu 1 bebas), meteor 3 berurutan tiap 0.48 dtk; meter penuh -> portal pasukan kerajaan -> portal gunung menindih (cutscene, bukan serangan Heri)"
+      },
+      "telegraph": {
+        "duration_s": 0.55,
+        "kind": "pose serangan boss; sweep strip 0.95 dtk, meteor lingkaran 0.85 dtk, fireball proyektil dari boss",
+        "target": "lajur bertanda"
+      },
+      "character_id": "raja_iblis",
+      "portrait": "concepts/portrait-monster-raja-iblis.png",
+      "portrait_target": "concepts/portrait-monster-raja-iblis.png",
+      "chibi": "assets/sprites_chibi_monster/raja-iblis.png",
+      "chibi_target": "assets/sprites_chibi_monster/raja-iblis.png",
+      "asset_status": {
+        "portrait": "ready",
+        "chibi": "ready"
+      }
+    },
+    {
+      "id": "car",
+      "name_key": "obstacle_car",
+      "name_id": "Mobil",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 200,
+      "damage": 18.0,
+      "exp_mult": 0.6,
+      "debut_stage": 2,
+      "attack_pattern": {
+        "type": "rintangan_statis_scroll",
+        "commit": "diam di lajur, mendekat secepat scroll"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      }
+    },
+    {
+      "id": "truck",
+      "name_key": "obstacle_truck",
+      "name_id": "Truk",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 228,
+      "damage": 22.0,
+      "exp_mult": 0.6,
+      "debut_stage": 2,
+      "attack_pattern": {
+        "type": "rintangan_statis_scroll",
+        "commit": "diam di lajur"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      }
+    },
+    {
+      "id": "cone",
+      "name_key": "obstacle_cone",
+      "name_id": "Kerucut lalu lintas",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 86,
+      "damage": 8.0,
+      "exp_mult": 0.6,
+      "debut_stage": 1,
+      "attack_pattern": {
+        "type": "rintangan_statis_scroll",
+        "commit": "diam di lajur"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      }
+    },
+    {
+      "id": "hole",
+      "name_key": "obstacle_hole",
+      "name_id": "Lubang",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 142,
+      "damage": 12.0,
+      "exp_mult": 0.6,
+      "debut_stage": 1,
+      "attack_pattern": {
+        "type": "rintangan_statis_scroll",
+        "commit": "diam di lajur"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      }
+    },
+    {
+      "id": "cart",
+      "name_key": "obstacle_cart",
+      "name_id": "Gerobak",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 185,
+      "damage": 18.0,
+      "exp_mult": 0.6,
+      "debut_stage": 7,
+      "attack_pattern": {
+        "type": "rintangan_statis_scroll",
+        "commit": "diam di lajur"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      }
+    },
+    {
+      "id": "trap",
+      "name_key": "obstacle_trap",
+      "name_id": "Jebakan sihir",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": null,
+      "damage": 14.0,
+      "exp_mult": 1.6,
+      "debut_stage": 10,
+      "attack_pattern": {
+        "type": "rintangan_statis_scroll",
+        "commit": "diam di lajur (lingkaran ungu)"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      }
+    },
+    {
+      "id": "knife",
+      "name_key": "projectile_knife",
+      "name_id": "Pisau bandit",
+      "category": "projectile",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 68,
+      "damage": 12.0,
+      "exp_mult": 1.5,
+      "debut_stage": 11,
+      "attack_pattern": {
+        "type": "proyektil",
+        "commit": "bergerak 1.5x kecepatan scroll ke lajur Heri saat dilempar bandit"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "telegraph milik bandit pelempar",
+        "target": "lajur Heri saat lempar"
+      }
+    },
+    {
+      "id": "bolt",
+      "name_key": "projectile_bolt",
+      "name_id": "Proyektil sihir penyihir",
+      "category": "projectile",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": null,
+      "damage": 16.0,
+      "exp_mult": null,
+      "debut_stage": 15,
+      "attack_pattern": {
+        "type": "proyektil",
+        "commit": "1.5x scroll; damage memakai kind bolt=16 (OBSTACLE_DAMAGE), exp_mult tidak terdaftar eksplisit -> default 1.0 di dodge_exp, BUKAN 1.6",
+        "exp_mult_note": "lihat exp_mult_effective"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "charge milik wizard",
+        "target": "lajur Heri saat cast selesai"
+      },
+      "exp_mult_effective": 1.0
+    },
+    {
+      "id": "fireball",
+      "name_key": "projectile_fireball",
+      "name_id": "Bola api Raja Iblis",
+      "category": "projectile",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": null,
+      "damage": 20.0,
+      "exp_mult": 1.5,
+      "debut_stage": 20,
+      "attack_pattern": {
+        "type": "proyektil_boss",
+        "commit": "1.5x scroll dari posisi boss ke lajur acak; fase2 peluang 65% dua bola"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "pose serangan boss 0.55 dtk",
+        "target": "lajur acak"
+      }
+    },
+    {
+      "id": "rock",
+      "name_key": "projectile_rock",
+      "name_id": "Batu golem",
+      "category": "projectile",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": null,
+      "damage": 18.0,
+      "exp_mult": 1.7,
+      "debut_stage": 10,
+      "attack_pattern": {
+        "type": "proyektil_arena",
+        "commit": "trajektori ke lingkaran target lalu pecah jadi rubble"
+      },
+      "telegraph": {
+        "duration_s_per_phase": [
+          1.15,
+          1.0,
+          0.85
+        ],
+        "charge_s": 0.55,
+        "kind": "bayangan lingkaran membesar",
+        "target": "lajur target"
+      }
+    },
+    {
+      "id": "rubble",
+      "name_key": "obstacle_rubble",
+      "name_id": "Puing batu",
+      "category": "obstacle",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": 118,
+      "damage": 12.0,
+      "exp_mult": null,
+      "debut_stage": 10,
+      "attack_pattern": {
+        "type": "rintangan_statis_sesaat",
+        "commit": "diam 1.7 dtk di lajur batu mendarat; EXP void"
+      },
+      "telegraph": {
+        "duration_s": 0,
+        "kind": "tidak ada",
+        "target": null
+      },
+      "exp_mult_effective": null
+    },
+    {
+      "id": "sweep",
+      "name_key": "attack_sweep",
+      "name_id": "Sapuan api Raja Iblis",
+      "category": "boss_attack",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": null,
+      "damage": 18.0,
+      "exp_mult": 1.6,
+      "debut_stage": 20,
+      "attack_pattern": {
+        "type": "strip_lajur",
+        "commit": "aktif 0.45 dtk sesudah telegraph; fase2 peluang 55% dua lajur bersebelahan"
+      },
+      "telegraph": {
+        "duration_s": 0.95,
+        "kind": "strip lajur menyala",
+        "target": "1-2 lajur"
+      }
+    },
+    {
+      "id": "meteor",
+      "name_key": "attack_meteor",
+      "name_id": "Hujan proyektil Raja Iblis",
+      "category": "boss_attack",
+      "is_boss": false,
+      "scale": null,
+      "display_h_px": null,
+      "damage": 16.0,
+      "exp_mult": 1.5,
+      "debut_stage": 20,
+      "attack_pattern": {
+        "type": "hujan_3",
+        "commit": "3 meteor berurutan tiap 0.48 dtk ke lajur acak, aktif 0.30 dtk"
+      },
+      "telegraph": {
+        "duration_s": 0.85,
+        "kind": "lingkaran target membesar",
+        "target": "lajur acak per meteor"
+      }
+    }
+  ]
+}

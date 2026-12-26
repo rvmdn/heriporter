@@ -44,7 +44,11 @@ if [ ! -f "$TC/maven-local/.mirror-complete" ]; then
   python3 -u tools/mirror_maven.py && touch "$TC/maven-local/.mirror-complete"
 fi
 bash tools/install_android_template.sh
-mkdir -p builds
+# /tmp tmpfs kecil (512M) penuh saat apksigner menyalin APK;
+# arahkan temp Java/Godot ke disk workspace.
+export TMPDIR="$ROOT/.tmp-build"
+export _JAVA_OPTIONS="-Djava.io.tmpdir=$ROOT/.tmp-build"
+mkdir -p "$TMPDIR" builds
 echo "== Export APK debug =="
 "$GODOT" --headless --path . --export-debug "Android APK Debug" builds/heri-porter-debug.apk
 echo "== Export AAB (debug-signed, bukan siap upload) =="

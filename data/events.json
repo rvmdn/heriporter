@@ -1,0 +1,81 @@
+{
+  "_meta": {
+    "source": "scripts/game_data.gd EVENTS + scripts/main.gd _update_game/_update_delivery/collect_pickup/finish_stage",
+    "note": "name_key/desc_key mengikuti konvensi data/locales/{id,en}.json: event.<id>.label / event.<id>.desc; label_id/desc_id persis teks kode."
+  },
+  "events": [
+    {
+      "id": "none",
+      "name_key": "event.none.label",
+      "desc_key": "event.none.desc",
+      "label_id": "-",
+      "desc_id": "",
+      "trigger": "tidak ada",
+      "effect": "tidak ada efek"
+    },
+    {
+      "id": "pin_shift",
+      "name_key": "event.pin_shift.label",
+      "desc_key": "event.pin_shift.desc",
+      "label_id": "Pin Bergeser",
+      "desc_id": "Penanda tujuan bergeser di tengah jalan: jarak bertambah.",
+      "trigger": "sekali saat distance_done >= 70% distance stage",
+      "effect": {
+        "distance_mult": 1.15,
+        "once": true
+      }
+    },
+    {
+      "id": "cod",
+      "name_key": "event.cod.label",
+      "desc_key": "event.cod.desc",
+      "label_id": "COD / Bayar di Tempat",
+      "desc_id": "Kumpulkan minimal 3 koin di jalan untuk uang pas.",
+      "trigger": "sepanjang stage; pickup koin di-spawn tiap 2.8-4.2 dtk selama cod_coins < 6",
+      "effect": {
+        "cod_coins_required": 3,
+        "per_coin_pickup": {
+          "cod_coins": 1,
+          "coins_collected": 3
+        },
+        "penalty_if_unmet": "reward akhir x0.7"
+      }
+    },
+    {
+      "id": "rain",
+      "name_key": "event.rain.label",
+      "desc_key": "event.rain.desc",
+      "label_id": "Hujan",
+      "desc_id": "Jalan licin: pindah lajur lebih lambat.",
+      "trigger": "sepanjang stage",
+      "effect": {
+        "lane_speed_mult": 0.65,
+        "lane_speed_mult_with_badan_licin": 0.8
+      }
+    },
+    {
+      "id": "checkpoint",
+      "name_key": "event.checkpoint.label",
+      "desc_key": "event.checkpoint.desc",
+      "label_id": "Paket Mendesak",
+      "desc_id": "Lewati bendera pos untuk +3 detik.",
+      "trigger": "pickup bendera di-spawn tiap 6.5-8.5 dtk di lajur acak",
+      "effect": {
+        "time_bonus_s_per_flag": 3.0
+      },
+      "note": "label kode 'Paket Mendesak' bertabrakan nama dengan tipe paket mendesak, mekaniknya pos bendera"
+    },
+    {
+      "id": "gate",
+      "name_key": "event.gate.label",
+      "desc_key": "event.gate.desc",
+      "label_id": "Menunggu di Gerbang",
+      "desc_id": "Selesaikan di lajur gerbang yang ditandai.",
+      "trigger": "lajur gerbang acak 0-2 dipilih saat stage mulai; dicek saat distance tercapai",
+      "effect": {
+        "wrong_lane_distance_penalty": 120,
+        "repeat_until_correct_lane": true
+      }
+    }
+  ]
+}

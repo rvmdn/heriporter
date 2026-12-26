@@ -26,10 +26,18 @@ static func default_data() -> Dictionary:
 		"stars": {},  # "1" -> 0..3
 		"upgrades": {"tas": 0, "sepatu": 0, "jubah": 0},
 		"muted": false,
+		"settings": {"music_on": true, "music_vol": 0.8, "sfx_on": true,
+			"sfx_vol": 1.0, "vibration": true, "quality": 1,
+			"swipe_sens": 1.0, "control": "both", "hint_on": true,
+			"lane_moves": 0, "language": "id", "theme": "medieval"},
 		"isekai_started": false,
+		"intro_progress": 0,
+		"intro_done": false,
+		"intro_choice": "",
 		"boss_beaten": false,
 		"daily_done_date": "",
 		"total_deliveries": 0,
+		"total_perfect_dodges": 0,
 		"skill_taught": {},
 		"nodes_owned": [],
 		"draft_count": 0,
@@ -102,8 +110,26 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	data["xp"] = maxi(int(data.get("xp", 0)), 0)
 	data["unlocked_stage"] = clampi(int(data.get("unlocked_stage", 1)), 1, 20)
 	data["total_deliveries"] = maxi(int(data.get("total_deliveries", 0)), 0)
+	# Title kurir_tak_terpegang (data/titles.json): save lama tanpa
+	# field ini mulai 0; title lain retroaktif dari stars/boss_beaten.
+	data["total_perfect_dodges"] = maxi(int(data.get("total_perfect_dodges", 0)), 0)
 	data["muted"] = bool(data.get("muted", false))
 	data["isekai_started"] = bool(data.get("isekai_started", false))
+	# Intro v0.12: progres = indeks langkah berikutnya di INTRO_FLOW
+	# main.gd (0..16, 16=done). Pemain lama yang sudah isekai /
+	# unlocked>3 tanpa progres intro dianggap sudah selesai agar
+	# tidak dipaksa mengulang prolog.
+	data["intro_progress"] = clampi(int(data.get("intro_progress", 0)), 0, 16)
+	data["intro_done"] = bool(data.get("intro_done", false))
+	if str(data.get("intro_choice", "")) not in ["", "a", "b"]:
+		data["intro_choice"] = ""
+	if data["intro_progress"] >= 16:
+		data["intro_done"] = true
+	elif not data["intro_done"] and data["intro_progress"] == 0 \
+			and (data["isekai_started"]
+				or int(data.get("unlocked_stage", 1)) > 3):
+		data["intro_done"] = true
+		data["intro_progress"] = 16
 	data["boss_beaten"] = bool(data.get("boss_beaten", false))
 	data["daily_done_date"] = str(data.get("daily_done_date", ""))
 	var up: Dictionary = data.get("upgrades", {}) \
@@ -156,6 +182,24 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	if int(data.get("run_seed", 0)) == 0:
 		data["run_seed"] = _new_seed()
 	data["migration_toast"] = str(data.get("migration_toast", ""))
+	var st: Dictionary = data.get("settings", {}) \
+		if data.get("settings", {}) is Dictionary else {}
+	st["music_on"] = bool(st.get("music_on", true))
+	st["music_vol"] = clampf(float(st.get("music_vol", 0.8)), 0.0, 1.0)
+	st["sfx_on"] = bool(st.get("sfx_on", true))
+	st["sfx_vol"] = clampf(float(st.get("sfx_vol", 1.0)), 0.0, 1.0)
+	st["vibration"] = bool(st.get("vibration", true))
+	st["quality"] = clampi(int(st.get("quality", 1)), 0, 2)
+	st["swipe_sens"] = clampf(float(st.get("swipe_sens", 1.0)), 0.5, 2.0)
+	if str(st.get("control", "both")) not in ["swipe", "tap", "both"]:
+		st["control"] = "both"
+	st["hint_on"] = bool(st.get("hint_on", true))
+	st["lane_moves"] = maxi(int(st.get("lane_moves", 0)), 0)
+	if str(st.get("language", "id")) not in ["id", "en"]:
+		st["language"] = "id"
+	if str(st.get("theme", "medieval")) not in ["medieval", "natal"]:
+		st["theme"] = "medieval"
+	data["settings"] = st
 	data["save_version"] = SAVE_VERSION
 	return data
 
