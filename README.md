@@ -49,37 +49,39 @@ save lokal `user://save.json`, mute, order harian deterministik per tanggal.
 **Build ini TANPA SDK iklan/IAP dan tanpa tombol monetisasi** — rencana
 monetisasi ada di `docs/PLAY-STORE-CHECKLIST.md`.
 
-Kode saat ini: **v0.10.0 (versionCode 10)** — bos kecil 5/15 +
-bos besar golem 10 + ending hybrid gunung stage 20 (lempar segel
-dihapus), perbaikan QC siklus 1 (QC 82,3, art 76): gunung
-bertekstur/berfaset palet + pasukan siluet gelap bervariasi, crop
-golem + batu trajektori, telegraph seragam `!` + bolt penyihir,
-mikro clip menu/tree/label/meter,
-musik loop prosedural 3 track (menu/dunia nyata, isekai,
-boss/mid-boss; crossfade, mute mematikan musik+SFX) + 16 SFX poles
-termasuk batu golem/portal gunung/nyaris sempurna
-(`tools/make_audio_v10.py`, 100% buatan sendiri tanpa aset pihak
-ketiga), poles animasi semua lawan (idle/mendekat, telegraph,
-serangan, reaksi kena/terhindar), dan penutupan sisa mikro QC v0.9
-(bintang result prosedural, ikon node final, clip Upgrade Porter,
-wrap draft, kosong bawah draft/shop, pembatas lajur lembut, teks EXP
-menjauhi musuh), di atas corak medieval satu palet v0.9. Smoke
-**220/220**, preview `previews/preview-v10-01..18-*.png`
-(16 perbaikan QC, 17 lineup bos 5/10/15/20, 18 strip approach
-stage biasa, strip animasi per lawan diperbarui), screenshot
-`screenshots/v10-*.png` + `screenshots/v10fix-*.png`.
-Kualitas audio + uji HP fisik: **Implemented but Not Verified**.
-Build final v0.10.0 selesai 2026-12-26: APK debug
-`builds/heri-porter-debug.apk` 51.948.598 byte, SHA256
-`d828d6aafc5a7d8d7da308e7e78899e490c1eccf1f803dade9e2d04ca660966a`;
-AAB debug-signed `builds/heri-porter-debug-signed.aab` 51.822.461 byte,
-SHA256 `328aa605e6d5db6dc2c0eb41274eb9130726e4a26ed9f9a51b48fc7e511acea8`.
-Badging: `com.guren.heriporter.antarpaket`, versionCode 10,
-versionName 0.10.0, minSdk 24, target/compileSdk 36; apksigner
-**Verifies** (v2+v3 true, v1/v3.1/v4 false). Keduanya debug-signed,
-**bukan file siap upload Play**. Store asset masih versi v9
-(`store/icon-512-v9.png`, `store/feature-graphic-1024x500-v9.png`),
-belum diperbarui ke v0.10.
+Kode saat ini: **v0.11.0 (versionCode 11)** — ending art pass
+menutup sisa major QC v0.10 (84,9, art 80): gunung/pasukan
+kerajaan/party hero/pasukan iblis/portal sprite detail
+(`assets/ending_v11/`, komposisi berlapis parallax, bendera
+ritmis, god rays + debu), telegraph golem badge `!` + arc
+lintasan batu, ikon Dash chevron teal vs Teleport pusaran ungu
+vs Teleport* pinjaman ber-badge segel emas, store asset v11
+(`store/icon-512-v11.png`, `store/feature-graphic-1024x500-v11.png`,
+`store/screenshot-ending-v11.png`). Tanpa fitur/skill/ads/IAP
+baru, gameplay/balancing tidak diubah. **QC independen v0.11
+siklus 1 = 85,4 — gate 85 lolos tipis** (UI 87, art 84,
+gameplay 86, tutorial 85, feedback 85, HUD 86, store 85) dengan
+major wajib fix sebelum listing; fix siklus 1 selesai: alas
+gunung feather+puing+debu (tanpa fragmen cakar/jubah pink,
+retakan jagged), pasukan/portal utuh dalam frame dan Heri
+bebas portal tengah, HUD per fase + strip ending urut 0-1-2-3
+label di atas panel, arc golem menyambung dari batu charge
+berhalo + tombol margin tepi 20px, icon latar sederhana wajah
++kacamata terbaca 48dp. Smoke **231/231**, preview
+`previews/preview-v11-01..07-*.png` (07 = bukti fix QC),
+screenshot `screenshots/v11-*.png`. Re-QC siklus 2 belum
+dijalankan — skor fix tidak diklaim. Kualitas audio + uji HP
+fisik: **Implemented but Not Verified**. Build v0.11.0 fix QC
+siklus 1 2026-12-26: APK debug `builds/heri-porter-debug.apk`
+55.396.674 byte, SHA256
+`c375f4e7ba3acd616aa7301a4d798cedc4956dcf5f4db7fb39c60327a263f030`;
+AAB debug-signed `builds/heri-porter-debug-signed.aab`
+55.268.574 byte, SHA256
+`35ad31495898290bff6afbbfcc76fbe04496f8d67144eaf3ec585ab60c86b13e`.
+Badging versionCode 11, versionName 0.11.0, minSdk 24,
+target/compileSdk 36; apksigner **Verifies** (v2+v3).
+Keduanya debug-signed, **bukan file siap upload Play**.
+Riwayat v0.10.0: smoke 220/220, QC 84,9 gate tidak lolos.
 
 **QC independen v0.9.0: siklus 1 = 82,1; siklus 2 final = 84,6 —
 gate 85 BELUM lolos** (UI 84, art 88, gameplay 84, tutorial 83,

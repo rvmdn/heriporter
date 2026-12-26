@@ -1798,3 +1798,140 @@ gameplay/UI lagi di iterasi final ini dan gate tidak diklaim lolos.
   10, versionName 0.10.0, minSdk 24, target/compileSdk 36, label
   `Heri Porter: Antar Paket!`. apksigner: **Verifies**, v2+v3 true,
   v1/v3.1/v4 false. APK/AAB debug-signed — **bukan siap upload Play**.
+
+## v0.11.0 — Ending art pass + telegraph golem + store v11 (2026-12-26)
+
+Scope sempit menutup sisa major/minor QC v0.10 (84,9, art 80,
+store 82): tanpa fitur/skill/ads/IAP baru, gameplay/balancing
+tidak diubah.
+
+### Yang diimplementasikan
+
+1. **Ending art selevel sprite** (`assets/ending_v11/`, generator
+   `tools/make_ending_v11.py`, sumber `_raw/` di-exclude export):
+   gunung sprite detail bertekstur (strata/retakan/salju krem/
+   pinus/puing, rim oranye + bayangan teal-ungu) menggantikan
+   polygon berfaset; pasukan kerajaan 4 varian + party hero 4
+   (tampak belakang, bendera ritmis tiap 3 prajurit) dan pasukan
+   iblis 4 varian sprite chibi detail menggantikan bidak siluet
+   flat; portal dimensional sprite pusaran berbingkai rune emas.
+   Komposisi berlapis parallax: 3 portal di belakang Heri ->
+   baris belakang pasukan kecil/gelap -> party hero besar ->
+   baris depan pasukan; perang latar dua garis sisi dengan
+   bob/sway/z-order perspektif + god rays krem-emas + debu
+   melayang; gunung jatuh dari portal lebar + puing + debu
+   berlapis + retakan, Raja Iblis tertindih/terperangkap tanpa
+   gore (cakar/jubah menyembul), Heri tidak menyerang.
+2. **Minor golem**: badge telegraph `!` besar di samping kepala
+   golem selama batu charge/terbang + arc lintasan titik-titik
+   oranye berkern putih dari tangan ke ring target (titik yang
+   sudah dilewati batu meredup), di atas bayangan target lama.
+3. **Ikon Dash vs Teleport dibedakan jelas**: Dash = chevron
+   kecepatan teal (`btn_dash_v11`, sebelumnya pusaran portal
+   sama seperti Teleport beda warna), Teleport asli = pusaran
+   ungu, Teleport* pinjaman = pusaran ungu + badge segel emas
+   `*`. Ikon tombol gerak berganti mengikuti fungsi nyata
+   (termasuk arena golem pinjaman), label tetap jujur.
+4. **Store asset v11**: `store/icon-512-v11.png` (Heri canon
+   berkacamata + portal/gunung), `store/feature-graphic-1024x500-v11.png`
+   (komposisi ending gunung + judul + pill), screenshot ending
+   baru `store/screenshot-ending-v11.png` +
+   `store/screenshot-portal-v11.png` (render nyata Xvfb);
+   `icon.png`/`icon-512.png`/`feature-graphic-1024x500.png`
+   diperbarui ke v11 (`tools/make_store_v11.py`).
+
+### Verifikasi
+
+- Smoke diperluas 220 -> **229/229 PASS** (`timeout 300`):
+  aset ending 14 termuat, ikon dash/teleport/loan termuat +
+  ikon tombol benar di 3 keadaan (Dash/Teleport*/Teleport),
+  cutscene portal 16 node -> perang -> gunung sprite + portal
+  lebar + 10 sprite iblis, gunung mendarat pusat y478.
+- Preview berurutan `previews/preview-v11-01..06-*.png`
+  (portal pasukan, perang latar, gunung, golem telegraph+ikon,
+  store, strip ending) + `screenshots/v11-*.png`, diperiksa
+  visual ukuran penuh: teks dalam panel, padding aman, pasukan
+  di depan portal, badge `!` tidak tertutup prompt.
+- QC independen v0.11 siklus 1: **85,4 lolos tipis** +
+  fix major di bawah. Rubrik 7 kategori sama, maks 2 siklus.
+- Kualitas audio + uji HP fisik: **Implemented but Not Verified**.
+- Blocker rilis lama tidak berubah: uji HP fisik, production
+  upload key, privacy policy URL, IARC/Data Safety, pendaftaran
+  Play Console + closed test 12 tester/14 hari.
+
+### Build v0.11.0
+
+- `JAVA_HOME=~/workspace/toolchains/jdk-17
+  ANDROID_HOME=~/workspace/toolchains/android-sdk timeout 900
+  bash tools/build_android.sh`, exit 0 (`BUILD-ANDROID-SELESAI`).
+- APK `builds/heri-porter-debug.apk`: 55.949.634 byte, SHA256
+  `158049fb73db05238b9dd7061e76542fd7392f10a6a043a79f847ee4e5901154`.
+- AAB `builds/heri-porter-debug-signed.aab`: 55.821.012 byte,
+  SHA256 `a21ce7ca146d137b099697f7bb4ed79e15e6fa4f2d2b60bcc5b74e1c3604d6ac`.
+- Badging versionCode 11/versionName 0.11.0/minSdk 24/
+  targetSdk 36; apksigner Verifies v2+v3. Isi paket: 14 aset
+  ending_v11 masuk, `_raw/` tidak masuk. Debug-signed —
+  **bukan siap upload Play**.
+
+### QC independen v0.11 siklus 1 + fix (2026-12-26)
+
+QC independen Fufufafa siklus 1: **85,4 — gate 85 LOLOS tipis**
+(UI 87, art 84, gameplay 86, tutorial 85, feedback 85, HUD 86,
+store 85), tetapi major wajib fix sebelum listing. Fix siklus 1
+hanya temuan itu, tanpa fitur baru, gameplay/balancing tidak
+diubah:
+
+1. **Alas gunung** tidak lagi garis lurus horizontal selebar
+   layar: `assets/ending_v11/mountain.png` diregenerasi dari
+   `_raw` oleh `tools/fix_qc_v11.py` (alpha feather scallop +
+   bayangan kontak + puing + debu melintasi alas), sprite
+   dipersempit 704→680px, runtime menambah bayangan kontak/
+   puing/debu anak `mountain_node`, retakan lantai jagged
+   bercabang menggantikan garis hitam diagonal lurus, dan Raja
+   Iblis tertindih **disembunyikan penuh** (fragmen cakar/jubah
+   pink di bawah alas hilang) — berlaku game,
+   `store/screenshot-ending-v11.png`,
+   `store/feature-graphic-1024x500-v11.png`, dan icon.
+2. **Komposisi pasukan/portal utuh dalam frame**: baris depan
+   kaki y1196 (sebelumnya 1236, kaki terpotong), belakang y1128,
+   party hero kaki y1096, pasukan iblis x78/642 tinggi ≤104
+   (sebelumnya separuh badan terpotong tepi), portal samping
+   y1108 dan portal tengah lebih rendah/kecil (y1148) sehingga
+   Heri tidak menapak oval portal tengah.
+3. **HUD per fase**: portal "Portal terbuka — pasukan kerajaan
+   tiba!", perang "Pasukan kerajaan menahan pasukan iblis!",
+   gunung "Gunung menindih Raja Iblis!" (sebelumnya semua fase
+   "Portal dimensional terbuka!"). Strip
+   `previews/preview-v11-06-ending-strip.png` disusun ulang
+   0-1-2-3, label di bar di atas panel, tidak menimpa HUD.
+4. **Arc golem** garis menyambung tebal ber-outline + titik
+   besar dari posisi batu nyata ke ring target, halo oranye
+   charge + batu lebih hangat/terang kontras dari kaki, badge
+   `!` pindah kiri agar tidak tertutup batu charge. Tombol
+   Dash/Teleport* margin tepi 20px (kanan x592..700, kiri x20).
+5. **Icon disederhanakan**: latar gradasi polos tanpa
+   screenshot/gunung/fragmen pink, Heri bust besar + portal
+   kecil; wajah+kacamata terbaca pada 48dp (bukti 48dp apa
+   adanya + x4 nearest di `previews/preview-v11-05-store.png`).
+
+Verifikasi fix: smoke **231/231 PASS** (229 + HUD fase gunung/
+boss tersembunyi + pasukan utuh dalam frame; assertion tombol
+diperbarui ke margin tepi ≥20px), preview regenerasi
+`previews/preview-v11-01..06-*.png` + baru
+`previews/preview-v11-07-fix-qc.png`
+(`tools/make_preview_v11_fix.py`), screenshot
+`screenshots/v11-bossportal|bosswar|bossmountain|midbossloan.png`
+render nyata Xvfb, store asset diregenerasi
+(`tools/make_store_v11.py`). Audit visual sendiri ukuran penuh:
+alas tidak lurus, tanpa fragmen pink, kaki/badan utuh, label
+tidak menimpa HUD, arc menyambung ke batu charge berhalo.
+Re-QC siklus 2 **belum dijalankan** — skor fix tidak diklaim.
+Audio + uji HP fisik tetap **Implemented but Not Verified**;
+blocker rilis lama tidak berubah.
+Build fix QC siklus 1: `tools/build_android.sh` exit 0
+(`BUILD-ANDROID-SELESAI`); APK 55.396.674 byte SHA256
+`c375f4e7ba3acd616aa7301a4d798cedc4956dcf5f4db7fb39c60327a263f030`,
+AAB 55.268.574 byte SHA256
+`35ad31495898290bff6afbbfcc76fbe04496f8d67144eaf3ec585ab60c86b13e`;
+badging versionCode 11/versionName 0.11.0/minSdk 24/targetSdk 36,
+apksigner Verifies v2+v3. Debug-signed — **bukan siap upload Play**.

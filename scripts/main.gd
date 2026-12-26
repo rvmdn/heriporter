@@ -156,6 +156,8 @@ var v7_missing: Array = []
 var textures_v8 := {}  # bg_v8 + ui_v8 (opsional, fallback v6/prosedural)
 var textures_parts := {}  # part skeleton v8 musuh/boss
 var textures_canon := {}  # Heri canon berkacamata
+var textures_ending := {}  # v0.11 gunung/pasukan/portal detail
+var demon_nodes: Array = []  # sprite pasukan iblis latar boss
 var part_meta := {}  # pivot/origin/center per rig dari parts.json
 var particles_on := true  # kunang-kunang/daun; mati ikut mute (hemat)
 var font_serif: Font  # Liberation Serif Bold lokal (OFL), judul fantasi
@@ -206,7 +208,8 @@ const V9_UI_NAMES := ["tile_damask_teal", "tile_damask_ungu",
 	"medallion_amber", "divider_filigree", "corner_filigree",
 	"frame_layar_kayu", "draft_card_teal", "draft_card_ungu",
 	"draft_card_amber", "ribbon_teal", "ribbon_ungu", "ribbon_amber",
-	"banner_amber", "btn_dash", "icon_node_badan_licin",
+	"banner_amber", "btn_dash", "btn_dash_v11", "btn_teleport_loan",
+	"icon_node_badan_licin",
 	"icon_node_bayangan_paket", "icon_node_tak_terpegang"]
 # Inti boss v5 berada di atas pusat sprite (dada), bukan +(0,8) rig lama.
 const BOSS_CORE_OFF := Vector2(-13, -19)  # inti fraksi (.465,.45) canvas boss, skala v0.8
@@ -327,8 +330,8 @@ var meteor_timer := 0.0
 var boss_cutscene := ""        # ""/portal/war/mountain
 var boss_cutscene_t := 0.0
 var cutscene_nodes: Array = [] # {node, from, to, delay}
-var mountain_node: Polygon2D
-var mountain_snow: Polygon2D
+var mountain_node: Node2D
+var mountain_portal: Node2D
 var elapsed := 0.0
 
 # --- arena bos v0.10 (kecil 5/15, besar golem 10) ---
@@ -513,6 +516,12 @@ func _load_assets() -> void:
 					var pp := "res://assets/parts_v8/%s_%s.png" % [rig_name, part_name]
 					if ResourceLoader.exists(pp):
 						textures_parts["%s_%s" % [rig_name, part_name]] = load(pp)
+	for en in ["mountain", "portal", "kingdom_0", "kingdom_1",
+			"kingdom_2", "kingdom_3", "hero_0", "hero_1", "hero_2",
+			"hero_3", "demon_0", "demon_1", "demon_2", "demon_3"]:
+		var ep := "res://assets/ending_v11/%s.png" % en
+		if ResourceLoader.exists(ep):
+			textures_ending[en] = load(ep)
 	if ResourceLoader.exists("res://assets/fonts/LiberationSerif-Bold.ttf"):
 		font_serif = load("res://assets/fonts/LiberationSerif-Bold.ttf")
 	for n in ["click", "coin", "crash", "horn", "success", "fail", "upgrade",
@@ -1193,7 +1202,8 @@ func clear_screen() -> void:
 	boss_attacks.clear()
 	cutscene_nodes.clear()
 	mountain_node = null
-	mountain_snow = null
+	mountain_portal = null
+	demon_nodes.clear()
 	if engine_player and engine_player.playing:
 		engine_player.stop()
 
@@ -1702,7 +1712,7 @@ func show_menu() -> void:
 		particles_on = not bool(data["muted"])
 		save_game()
 		show_menu(), Color(0.35, 0.33, 0.32), 27)
-	pill_label("v0.10.0 • offline • tanpa iklan & IAP",
+	pill_label("v0.11.0 • offline • tanpa iklan & IAP",
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 
 
@@ -2079,21 +2089,21 @@ func _skill_button(key: String, text: String, rect: Rect2,
 		if sb8:
 			sb8.bg_color = Color(0, 0, 0, 0) if (icon_v8 != "" and \
 				textures_v8.has(icon_v8)) or (key == "move" and \
-				textures_v8.has("btn_dash")) else color
+				textures_v8.has("btn_dash_v11")) else color
 			sb8.set_corner_radius_all(54)
 			sb8.border_color = Color(0.90, 0.68, 0.30, 0.95)
 			sb8.set_border_width_all(0 if (icon_v8 != "" and \
 				textures_v8.has(icon_v8)) or (key == "move" and \
-				textures_v8.has("btn_dash")) else 3)
+				textures_v8.has("btn_dash_v11")) else 3)
 			sb8.content_margin_left = 6
 			sb8.content_margin_right = 6
 	if icon_v8 != "":
 		b.set_meta("icon_node", ui_v8_circle(icon_v8,
 			Rect2(rect.position + Vector2(6, 0), Vector2(96, 96))))
-	elif key == "move" and textures_v8.has("btn_dash"):
-		# Dash: varian teal ikon portal (belum berevolusi; Teleportasi
-		# tetap ungu, QC v0.9 s1 warna biru luar palet)
-		b.set_meta("icon_node", ui_v8_circle("btn_dash",
+	elif key == "move" and textures_v8.has("btn_dash_v11"):
+		# v0.11 Dash: chevron kecepatan teal (bukan pusaran portal,
+		# beda jelas dari Teleport ungu & Teleport* ber-badge segel)
+		b.set_meta("icon_node", ui_v8_circle("btn_dash_v11",
 			Rect2(rect.position + Vector2(6, 0), Vector2(96, 96))))
 	# label kanan digeser 8px dari tepi layar (QC s1: mepet tepi kanan)
 	var lb := label(text, rect.position + Vector2(-8, 84),
@@ -2105,6 +2115,8 @@ func _skill_button(key: String, text: String, rect: Rect2,
 	lb.add_theme_constant_override("shadow_offset_x", 1)
 	lb.add_theme_constant_override("shadow_offset_y", 2)
 	skill_labels[key] = lb
+	b.set_meta("icon_name", icon_v8 if icon_v8 != "" else
+		("btn_dash_v11" if key == "move" else ""))
 	b.set_meta("label_node", lb)
 	b.set_meta("glow_node", glow)
 	return b
@@ -2201,7 +2213,7 @@ func _build_hud() -> void:
 		Color(1, 0.95, 0.7))
 	hud_prompt.visible = false
 	hud_prompt.set_meta("bg", prompt_bg)
-	# Tombol skill v0.6 menempel tepi kanan (x612..716): hanya 24px masuk
+	# Tombol skill strip kanan x592..700 (margin tepi 20px, QC v0.11 s1):
 	# tepi jalan, jadi lajur kanan + obstacle (tepi maks ~614) bebas.
 	# Alpha dinaikkan 0,70->0,88 (QC siklus 1: prop tembus mengganggu
 	# kontras label) dan label dipaksa terpusat dengan margin konten
@@ -2213,16 +2225,16 @@ func _build_hud() -> void:
 	if stage["world"] != "real":
 		var tp := has_teleport()
 		skill_buttons["move"] = _skill_button("move",
-			"Teleport" if tp else "Dash", Rect2(600, 692, 108, 112),
+			"Teleport" if tp else "Dash", Rect2(592, 692, 108, 112),
 			use_move_skill, Color(C_PURPLE, 0.92) if tp else Color(C_BLUE, 0.92),
 			"btn_teleport" if tp else "")
 		skill_buttons["move"].visible = has_skill_node("dash_porter") or tp
 		skill_buttons["shield"] = _skill_button("shield", "Perisai",
-			Rect2(600, 812, 108, 112), use_shield, Color(C_GREEN, 0.92),
+			Rect2(592, 812, 108, 112), use_shield, Color(C_GREEN, 0.92),
 			"btn_perisai")
 		skill_buttons["shield"].visible = has_skill_node("perisai_paket")
 		skill_buttons["decoy"] = _skill_button("decoy", "Pengalih",
-			Rect2(600, 932, 108, 112), use_decoy,
+			Rect2(592, 932, 108, 112), use_decoy,
 			Color(C_BROWN, 0.92), "btn_pengalih")
 		skill_buttons["decoy"].visible = has_skill_node("lempar_pengalih")
 		if int(stage.get("id", 0)) in [5, 10, 15]:
@@ -2230,8 +2242,8 @@ func _build_hud() -> void:
 			# teleport (asli/pinjaman) Heri tetap bisa dash. Muncul
 			# hanya saat arena + punya Dash belum berevolusi.
 			skill_buttons["arena_dash"] = _skill_button("arena_dash", "Dash",
-				Rect2(14, 692, 108, 112), _use_dash,
-				Color(C_BLUE, 0.92), "btn_dash")
+				Rect2(20, 692, 108, 112), _use_dash,
+				Color(C_BLUE, 0.92), "btn_dash_v11")
 			skill_buttons["arena_dash"].visible = false
 	for key in skill_buttons.keys():
 		var sb_btn: Button = skill_buttons[key]
@@ -2250,8 +2262,15 @@ func _update_hud() -> void:
 	var ptype: Dictionary = GameData.PACKAGE_TYPES[stage["type"]]
 	if stage["world"] == "boss":
 		hud_top.text = "Stage 20 — Istana Raja Iblis"
+		# teks fase mengikuti cutscene nyata (QC v0.11 s1: fase
+		# gunung tidak lagi terbaca "portal terbuka")
 		hud_mid.text = "Bertahan! Hindari serangan Raja Iblis" \
-			if boss_cutscene == "" else "Portal dimensional terbuka!"
+			if boss_cutscene == "" else \
+			("Portal terbuka — pasukan kerajaan tiba!" \
+			if boss_cutscene == "portal" else \
+			("Pasukan kerajaan menahan pasukan iblis!" \
+			if boss_cutscene == "war" else \
+			"Gunung menindih Raja Iblis!"))
 		if boss_bar_fg:
 			boss_bar_fg.size.x = boss_bar_full_w \
 				* clampf(dim_meter, 0.0, 100.0) / 100.0
@@ -2293,6 +2312,23 @@ func _update_hud() -> void:
 						else "Teleport %ds" % int(ceil(teleport_cd))) if has_teleport() \
 					else ("Dash" if stamina >= dash_cost() \
 					else "Dash %d" % int(stamina))
+	if skill_buttons.has("move"):
+		# ikon mengikuti fungsi nyata tombol: Dash chevron /
+		# Teleport pusaran / Teleport* pinjaman ber-badge segel emas
+		var want_icon := "btn_teleport_loan" if (midboss_active
+			and arena_kind == "golem" and midboss_loan) else \
+			("btn_teleport" if (has_teleport() or (midboss_active
+				and arena_kind == "golem")) else "btn_dash_v11")
+		var move_btn: Button = skill_buttons["move"]
+		if str(move_btn.get_meta("icon_name", "")) != want_icon \
+				and textures_v8.has(want_icon) \
+				and move_btn.has_meta("icon_node") \
+				and move_btn.get_meta("icon_node") != null:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = textures_v8[want_icon]
+			atlas.region = Rect2(0, 0, 256, 256)
+			(move_btn.get_meta("icon_node") as TextureRect).texture = atlas
+			move_btn.set_meta("icon_name", want_icon)
 	if skill_buttons.has("arena_dash"):
 		var ad_vis := midboss_active and arena_kind == "golem" and has_skill_node("dash_porter") \
 			and not has_teleport()
@@ -3294,7 +3330,7 @@ func _throw_rock() -> void:
 		node.texture = textures_v6["golem_rock"]
 		node.scale = Vector2.ONE * (140.0 / 175.0) * 0.55
 	node.position = Vector2(float(midboss_golem.get("x", 360.0)) + 168.0, 372.0)
-	node.modulate = Color(1.02, 0.96, 0.90)  # aset sudah direcolor hangat
+	node.modulate = Color(1.18, 0.92, 0.72)  # hangat terang, kontras dari kaki golem
 	node.z_index = 6
 	sprite_layer.add_child(node)
 	midboss_rocks.append({"lane": target, "t": -0.55, "dur": dur,
@@ -3522,7 +3558,39 @@ func _boss_attack_resolve(a: Dictionary) -> void:
 			{"kind": str(a["kind"]), "exp_state": "none"})
 
 
+func _sync_demon_army() -> void:
+	# v0.11 pasukan iblis sprite detail di tepi arena, bertambah
+	# seiring meter; bob berlawanan pasukan kerajaan saat perang.
+	if not textures_ending.has("demon_0"):
+		return
+	if demon_nodes.is_empty():
+		for i in 10:
+			var side := -1.0 if i % 2 == 0 else 1.0
+			var row := i / 2
+			# x78/642 + tinggi <=104: badan utuh dalam frame
+			# (QC v0.11 s1: separuh badan terpotong tepi)
+			var node := _silhouette(
+				Vector2(360.0 + side * 282.0, 664.0 + float(row) * 96.0),
+				88.0 + float(row) * 4.0, Color(0.16, 0.10, 0.26),
+				"demon", [0, 1, 2, 3, 0][row] if side < 0 else [3, 2, 1, 0, 3][row])
+			node.z_index = 40 + row
+			if side > 0:
+				node.scale.x = -1.0  # menghadap tengah arena
+			node.visible = false
+			demon_nodes.append(node)
+	var count := 10 if boss_cutscene != "" else int(dim_meter / 10.0)
+	for i in demon_nodes.size():
+		var n := demon_nodes[i] as Node2D
+		n.visible = i < count
+		if n.visible:
+			var row := i / 2
+			n.position.y = 664.0 + float(row) * 96.0 \
+				+ sin(time_alive * 6.0 + float(i) * 1.7) * 3.0
+			n.rotation = sin(time_alive * 4.0 + float(i)) * 0.025
+
+
 func _update_boss(delta: float) -> void:
+	_sync_demon_army()
 	if boss_node:
 		boss_flash = maxf(boss_flash - delta, 0.0)
 		pose_boss()
@@ -3573,6 +3641,35 @@ func _update_boss(delta: float) -> void:
 
 
 func _silhouette(pos: Vector2, h: float, color: Color,
+		kind: String, variant: int = 0) -> Node2D:
+	# v0.11: sprite chibi detail (assets/ending_v11) tampak belakang
+	# kerajaan/party, tampak depan iblis; bayangan kontak + skala
+	# perspektif dari pemanggil. Fallback poligon lama bila aset hilang.
+	var tex_name := "%s_%d" % [kind, variant % 4]
+	if textures_ending.has(tex_name):
+		var root := Node2D.new()
+		root.position = pos
+		var shadow := Polygon2D.new()
+		var spts := PackedVector2Array()
+		for i in 24:
+			var ang := TAU * float(i) / 24.0
+			spts.append(Vector2(cos(ang) * h * 0.30, sin(ang) * h * 0.075))
+		shadow.polygon = spts
+		shadow.color = Color(0, 0, 0, 0.38)
+		root.add_child(shadow)
+		var spr := Sprite2D.new()
+		spr.texture = textures_ending[tex_name]
+		spr.scale = Vector2.ONE * (h / 448.0)
+		spr.position = Vector2(0, -h * 0.5)
+		spr.modulate = Color(0.88, 0.94, 0.96) if kind == "kingdom" \
+			else (Color(0.92, 0.86, 1.0) if kind == "demon" else Color.WHITE)
+		root.add_child(spr)
+		cutscene_layer.add_child(root)
+		return root
+	return _silhouette_poly(pos, h, color, kind, variant)
+
+
+func _silhouette_poly(pos: Vector2, h: float, color: Color,
 		kind: String, variant: int = 0) -> Node2D:
 	# Siluet gelap konsisten (pasukan kerajaan = bahasa visual sama
 	# dengan pasukan iblis: gelap, terbaca dari bentuk, bukan bidak
@@ -3764,38 +3861,56 @@ func _start_boss_cutscene() -> void:
 	shake = 0.5
 	toast("Meter penuh! Portal terbuka di belakang Heri — " \
 		+ "Heri mengantar party hero dan pasukan kerajaan!", 4.0, true)
-	# portal di belakang Heri (bawah layar) + pasukan tiba melaluinya
-	for px in [150.0, 360.0, 570.0]:
-		_spawn_big_portal(Vector2(px, 1105.0), 44.0, 86.0)
-		_spawn_teleport_fx(Vector2(px, 1140.0), Vector2(px, 1090.0))
+	# v0.11 komposisi berlapis: 3 portal sprite di belakang Heri,
+	# baris belakang pasukan (kecil/gelap, parallax) -> party hero
+	# besar di tengah -> baris depan pasukan + bendera ritmis.
+	for spec in [[138.0, 1108.0, 50.0, 84.0],
+			[360.0, 1148.0, 44.0, 64.0],
+			[582.0, 1108.0, 50.0, 84.0]]:
+		_spawn_big_portal(Vector2(spec[0], spec[1]), spec[2], spec[3])
+		_spawn_teleport_fx(Vector2(spec[0], spec[1] + 62.0),
+			Vector2(spec[0], spec[1] + 18.0))
 	var hero_cols := [Color(0.62, 0.44, 0.16), Color(0.10, 0.42, 0.42),
 		Color(0.38, 0.24, 0.58), Color(0.58, 0.30, 0.12)]
 	for i in 4:
-		var hx := 210.0 + float(i) * 100.0
-		var hero := _silhouette(Vector2(hx, 1180.0), 140.0,
+		var hx := 228.0 + float(i) * 88.0
+		var hero := _silhouette(Vector2(hx, 1164.0), 144.0,
 			hero_cols[i], "hero", i)
 		hero.modulate.a = 0.0
-		cutscene_nodes.append({"node": hero, "from": Vector2(hx, 1180.0),
-			"to": Vector2(hx, 1108.0), "delay": float(i) * 0.18,
-			"war_to": Vector2(118.0 + float(i % 2) * 58.0,
-				760.0 + float(i / 2) * 150.0) if i < 2 else
-				Vector2(602.0 - float(i % 2) * 58.0,
-				760.0 + float((i - 2) / 2) * 150.0)})
-	for i in 10:
-		var sx := 90.0 + float(i) * 60.0
-		var soldier := _silhouette(Vector2(sx, 1240.0), 96.0,
-			Color(0.09, 0.30, 0.32), "kingdom", i)
+		cutscene_nodes.append({"node": hero, "from": Vector2(hx, 1164.0),
+			"to": Vector2(hx, 1096.0), "delay": float(i) * 0.16,
+			"war_scale": 0.82,
+			"war_to": Vector2(140.0, 768.0 + float(i) * 112.0) if i < 2 else
+				Vector2(580.0, 768.0 + float(i - 2) * 112.0)})
+	for i in 12:
+		var back_row := i >= 6
+		var col := i % 6
+		var sx := (140.0 + float(col) * 88.0) if back_row \
+			else (92.0 + float(col) * 107.0)
+		# kaki baris depan 1196 / belakang 1128: utuh dalam frame
+		# (QC v0.11 s1: kaki terpotong tepi bawah)
+		var sy := 1128.0 if back_row else 1196.0
+		var sh := 86.0 if back_row else 104.0
+		# bendera tiap 3 prajurit: ritme bendera, bukan karakter unik
+		var variant: int = 1 if col % 3 == 1 else [0, 2, 3, 0, 2, 3][col]
+		var soldier := _silhouette(Vector2(sx, sy + 44.0), sh,
+			Color(0.09, 0.30, 0.32), "kingdom", variant)
 		soldier.modulate.a = 0.0
-		var side_x := 84.0 + float(i % 2) * 54.0 if i < 5 \
-			else 636.0 - float(i % 2) * 54.0
+		if back_row:
+			soldier.modulate = Color(0.72, 0.80, 0.88, 0.0)
+		var left_side := i < 6
+		var row := i % 6
+		var side_x := (122.0 + float(row % 2) * 54.0) if left_side \
+			else (598.0 - float(row % 2) * 54.0)
 		cutscene_nodes.append({"node": soldier,
-			"from": Vector2(sx, 1240.0), "to": Vector2(sx, 1196.0),
-			"delay": 0.25 + float(i) * 0.10,
-			"war_to": Vector2(side_x, 700.0 + float(i % 5) * 104.0)})
+			"from": Vector2(sx, sy + 44.0), "to": Vector2(sx, sy),
+			"delay": 0.22 + float(i) * 0.09, "war_scale": 0.78,
+			"war_to": Vector2(side_x, 648.0 + float(row) * 76.0)})
 	_update_hud()
 
 
 func _update_boss_cutscene(delta: float) -> void:
+	_sync_demon_army()
 	boss_cutscene_t += delta
 	var t := boss_cutscene_t
 	if boss_cutscene == "portal":
@@ -3803,7 +3918,8 @@ func _update_boss_cutscene(delta: float) -> void:
 			var n := cn["node"] as Node2D
 			var lt := clampf((t - float(cn["delay"])) / 0.8, 0.0, 1.0)
 			n.position = (cn["from"] as Vector2).lerp(cn["to"], lt)
-			n.modulate.a = lt
+			n.modulate.a = lt * (0.82 if n.modulate.r < 0.8 else 1.0)
+			n.z_index = 80 + int(n.position.y / 8.0)
 		if t >= 2.3:
 			boss_cutscene = "war"
 			boss_cutscene_t = 0.0
@@ -3812,32 +3928,38 @@ func _update_boss_cutscene(delta: float) -> void:
 			toast("Pasukan kerajaan menahan pasukan iblis di latar! " \
 				+ "Raja Iblis fokus ke Heri...", 3.6, true)
 			play_sound("horn")
+			_update_hud()
 	elif boss_cutscene == "war":
 		for cn in cutscene_nodes:
 			var n := cn["node"] as Node2D
 			var lt := clampf(t / 1.5, 0.0, 1.0)
 			lt = lt * lt * (3.0 - 2.0 * lt)
-			n.scale = Vector2.ONE * lerpf(1.0, 0.86, lt)  # perspektif latar
+			n.scale = Vector2.ONE * lerpf(1.0,
+				float(cn.get("war_scale", 0.86)), lt)  # perspektif latar
 			n.position = (cn["from"] as Vector2).lerp(cn["war_to"], lt) \
-				+ Vector2(0, sin(time_alive * 7.0 + n.position.x) * 2.0)
+				+ Vector2(sin(time_alive * 5.0 + n.position.y) * 2.0,
+					sin(time_alive * 7.0 + n.position.x) * 3.0)
+			n.rotation = sin(time_alive * 5.0 + n.position.y * 0.1) * 0.03
+			n.z_index = int(n.position.y / 8.0)
 		if t >= 2.4:
 			boss_cutscene = "mountain"
 			boss_cutscene_t = 0.0
 			_spawn_mountain()
 			toast("Portal terakhir terbuka di atas Raja Iblis!", 3.2, true)
 			play_sound("portal")
+			_update_hud()
 	elif boss_cutscene == "mountain":
 		var fall := clampf(t / 1.15, 0.0, 1.0)
 		var ease := fall * fall
 		if mountain_node:
-			mountain_node.position.y = lerpf(-420.0, 706.0, ease)
-		if mountain_snow:
-			mountain_snow.position.y = lerpf(-420.0, 706.0, ease)
+			# sprite gunung: pusat jatuh ke y478 (kaki di 706)
+			mountain_node.position.y = lerpf(-240.0, 478.0, ease)
+			mountain_node.rotation = (1.0 - ease) * 0.02
 		if fall >= 1.0 and boss_node:
-			# tertindih/terperangkap tanpa gore: boss tenggelam di
-			# bawah gunung, debu + retakan, hanya jubah menyembul
-			boss_node.position.y = boss_base_y + 120.0
-			boss_node.scale.y = float(boss_rig.get("base_scale", 0.47)) * 0.45
+			# tertindih penuh tanpa gore: boss disembunyikan total
+			# di bawah gunung (QC v0.11 s1: fragmen cakar/jubah
+			# pink menyembul di bawah alas terbaca tempelan)
+			boss_node.visible = false
 			if boss_flash <= 0.0:
 				boss_flash = 0.01
 				shake = 1.0
@@ -3850,138 +3972,121 @@ func _update_boss_cutscene(delta: float) -> void:
 
 
 func _spawn_big_portal(center: Vector2, rx: float, ry: float) -> void:
-	for spec in [[1.25, Color(0.45, 0.75, 1.0, 0.10)],
-			[1.0, Color(0.60, 0.45, 1.0, 0.20)],
-			[0.72, Color(0.75, 0.92, 1.0, 0.30)]]:
+	# v0.11 portal sprite dimensional (pusaran + bingkai rune emas)
+	# di atas glow elips; fallback glow saja bila aset hilang.
+	for spec in [[1.3, Color(0.45, 0.75, 1.0, 0.12)],
+			[1.05, Color(0.60, 0.45, 1.0, 0.20)]]:
 		var glow := Polygon2D.new()
 		var pts := PackedVector2Array()
-		for i in 36:
-			var ang := TAU * float(i) / 36.0
+		for k in 36:
+			var ang := TAU * float(k) / 36.0
 			pts.append(Vector2(cos(ang) * rx * float(spec[0]),
 				sin(ang) * ry * float(spec[0])))
 		glow.polygon = pts
 		glow.color = spec[1]
 		glow.position = center
+		glow.z_index = 1
 		cutscene_layer.add_child(glow)
+	if textures_ending.has("portal"):
+		var spr := Sprite2D.new()
+		spr.texture = textures_ending["portal"]
+		var target_h := ry * 2.35
+		spr.scale = Vector2(target_h / 878.0 * (rx / 62.0),
+			target_h / 878.0)
+		spr.position = center
+		spr.modulate = Color(1, 1, 1, 0.94)
+		spr.z_index = 2
+		cutscene_layer.add_child(spr)
 
 
 func _spawn_mountain() -> void:
 	play_sound("mountain", -2.0)
-	# Portal besar di atas boss + gunung berfaset palet teal/amber/
-	# ungu/emas jatuh menindih: siluet gelap bertepi rune portal,
-	# faset shading, salju krem secukupnya di puncak, retakan+debu.
-	_spawn_big_portal(Vector2(360, 300), 170.0, 82.0)
+	# v0.11: portal lebar di atas boss + sprite gunung detail
+	# bertekstur (strata/retakan/salju krem/pinus/puing, palet
+	# teal-oranye-ungu-emas) jatuh menindih tanpa gore.
+	mountain_portal = Node2D.new()
+	mountain_portal.position = Vector2(360, 292)
+	mountain_portal.z_index = 3
+	cutscene_layer.add_child(mountain_portal)
+	if textures_ending.has("portal"):
+		var pspr := Sprite2D.new()
+		pspr.texture = textures_ending["portal"]
+		pspr.scale = Vector2(0.78, 0.30)  # portal horizontal lebar
+		pspr.modulate = Color(1, 1, 1, 0.92)
+		mountain_portal.add_child(pspr)
 	_spawn_teleport_fx(Vector2(360, 250), Vector2(360, 205))
-	var ridge := PackedVector2Array([
-		Vector2(-318, 0), Vector2(-262, -84), Vector2(-224, -70),
-		Vector2(-178, -168), Vector2(-140, -146), Vector2(-96, -262),
-		Vector2(-58, -228), Vector2(-24, -318), Vector2(6, -282),
-		Vector2(34, -432), Vector2(62, -344), Vector2(96, -362),
-		Vector2(132, -268), Vector2(172, -286), Vector2(214, -176),
-		Vector2(250, -192), Vector2(286, -92), Vector2(318, 0)])
-	mountain_node = Polygon2D.new()
-	mountain_node.polygon = ridge
-	mountain_node.color = Color(0.15, 0.17, 0.28)  # base opak ungu-teal gelap
-	mountain_node.position = Vector2(360, -420)
+	mountain_node = Node2D.new()
+	mountain_node.position = Vector2(360, -240)
+	mountain_node.z_index = 60
 	cutscene_layer.add_child(mountain_node)
-	if textures_v6.has("isekai_rock"):
-		# lapisan tekstur batu di atas base opak (alpha tekstur aman)
-		var tex_layer := Polygon2D.new()
-		tex_layer.polygon = ridge
-		tex_layer.texture = textures_v6["isekai_rock"]
-		tex_layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		var uv := PackedVector2Array()
-		for pt in ridge:
-			uv.append(Vector2(pt.x * 0.9 + 320.0, pt.y * 0.9 + 430.0))
-		tex_layer.uv = uv
-		tex_layer.color = Color(0.55, 0.52, 0.72, 0.85)
-		mountain_node.add_child(tex_layer)
-	# faset shading: kiri teal gelap, tengah ungu, kanan amber kena cahaya
-	var facets := [
-		[PackedVector2Array([Vector2(-318, 0), Vector2(-262, -84),
-			Vector2(-224, -70), Vector2(-178, -168), Vector2(-140, -146),
-			Vector2(-96, -262), Vector2(-70, -120), Vector2(-120, 0)]),
-			Color(0.08, 0.26, 0.30)],
-		[PackedVector2Array([Vector2(-96, -262), Vector2(-58, -228),
-			Vector2(-24, -318), Vector2(6, -282), Vector2(34, -432),
-			Vector2(48, -220), Vector2(10, 0), Vector2(-120, 0),
-			Vector2(-70, -120)]), Color(0.28, 0.20, 0.42)],
-		[PackedVector2Array([Vector2(34, -432), Vector2(62, -344),
-			Vector2(96, -362), Vector2(132, -268), Vector2(172, -286),
-			Vector2(150, -130), Vector2(90, 0), Vector2(10, 0),
-			Vector2(48, -220)]), Color(0.42, 0.28, 0.30)],
-		[PackedVector2Array([Vector2(172, -286), Vector2(214, -176),
-			Vector2(250, -192), Vector2(286, -92), Vector2(318, 0),
-			Vector2(90, 0), Vector2(150, -130)]), Color(0.52, 0.34, 0.20)],
-		[PackedVector2Array([Vector2(-178, -168), Vector2(-96, -262),
-			Vector2(-70, -120), Vector2(-150, -40), Vector2(-210, -60)]),
-			Color(0.12, 0.34, 0.36)],
-		[PackedVector2Array([Vector2(96, -362), Vector2(172, -286),
-			Vector2(150, -130), Vector2(80, -180)]), Color(0.62, 0.42, 0.24)],
-	]
-	for spec in facets:
-		var facet := Polygon2D.new()
-		facet.polygon = spec[0]
-		var fc: Color = spec[1]
-		fc.a = 0.38  # faset shading transparan di atas tekstur batu
-		facet.color = fc
-		mountain_node.add_child(facet)
-	# retakan gelap di faset + garis cahaya amber di punggungan kanan
-	for crack in [[Vector2(-60, -210), Vector2(-38, -140), Vector2(-58, -70)],
-			[Vector2(70, -300), Vector2(96, -220), Vector2(78, -140)],
-			[Vector2(180, -220), Vector2(205, -150), Vector2(188, -80)],
-			[Vector2(-180, -120), Vector2(-155, -60), Vector2(-175, -10)]]:
-		var line := Line2D.new()
-		line.points = PackedVector2Array(crack)
-		line.width = 3.0
-		line.default_color = Color(0.05, 0.05, 0.10, 0.55)
-		mountain_node.add_child(line)
-	# tepi rune portal: garis cyan-emas mengikuti siluet atas
-	var rune := Line2D.new()
-	rune.points = ridge
-	rune.width = 3.0
-	rune.default_color = Color(0.55, 0.90, 0.95, 0.85)
-	mountain_node.add_child(rune)
-	var rune2 := Line2D.new()
-	rune2.points = PackedVector2Array([
-		Vector2(34, -432), Vector2(62, -344), Vector2(96, -362),
-		Vector2(132, -268), Vector2(172, -286), Vector2(214, -176),
-		Vector2(250, -192), Vector2(286, -92), Vector2(318, 0)])
-	rune2.width = 6.0
-	rune2.default_color = Color(1.0, 0.78, 0.38, 0.75)
-	mountain_node.add_child(rune2)
-	# berlian rune kecil melayang di tepi portal gunung
-	for rp in [Vector2(-150, -300), Vector2(150, -330), Vector2(-240, -160),
-			Vector2(240, -180), Vector2(0, -470)]:
-		var dia := Polygon2D.new()
-		dia.polygon = PackedVector2Array([rp + Vector2(0, -13),
-			rp + Vector2(9, 0), rp + Vector2(0, 13), rp + Vector2(-9, 0)])
-		dia.color = Color(0.65, 0.92, 1.0, 0.9)
-		mountain_node.add_child(dia)
-	# puing batu kecil di kaki gunung (palet sama, bukan abu flat)
-	for spec in [[-260.0, 34.0], [-150.0, 46.0], [170.0, 42.0], [262.0, 30.0]]:
+	if textures_ending.has("mountain"):
+		var mspr := Sprite2D.new()
+		mspr.texture = textures_ending["mountain"]
+		mspr.scale = Vector2.ONE * (680.0 / 1100.0)
+		mountain_node.add_child(mspr)
+	else:
+		var poly := Polygon2D.new()
+		poly.polygon = PackedVector2Array([Vector2(-318, 228),
+			Vector2(-96, -34), Vector2(34, -204), Vector2(172, -58),
+			Vector2(318, 228)])
+		poly.color = Color(0.20, 0.18, 0.32)
+		mountain_node.add_child(poly)
+	# alas gunung (QC v0.11 s1): bayangan kontak + puing + debu
+	# melintasi garis alas agar tidak terbaca tempelan lurus;
+	# anak mountain_node sehingga mendarat bersama gunung.
+	# Sprite tampil 680x441, alas lokal y~220.
+	var base_shadow := Polygon2D.new()
+	var bs_pts := PackedVector2Array()
+	for k in 36:
+		var bang := TAU * float(k) / 36.0
+		bs_pts.append(Vector2(cos(bang) * 336.0,
+			222.0 + sin(bang) * 19.0))
+	base_shadow.polygon = bs_pts
+	base_shadow.color = Color(0.05, 0.03, 0.10, 0.36)
+	mountain_node.add_child(base_shadow)
+	for k in 26:
+		var rx2 := -322.0 + float(k) * 25.0 \
+			+ sin(float(k) * 2.7) * 13.0
+		var rs2 := 6.0 + fmod(float(k) * 7.0, 11.0)
+		var ry2 := 208.0 + fmod(float(k) * 13.0, 30.0)
+		var rub2 := Polygon2D.new()
+		rub2.polygon = PackedVector2Array([
+			Vector2(rx2 - rs2, ry2 + rs2 * 0.55),
+			Vector2(rx2 - rs2 * 0.35, ry2 - rs2 * 0.8),
+			Vector2(rx2 + rs2 * 0.55, ry2 - rs2 * 0.55),
+			Vector2(rx2 + rs2, ry2 + rs2 * 0.5),
+			Vector2(rx2 + rs2 * 0.2, ry2 + rs2 * 0.85)])
+		rub2.color = [Color(0.36, 0.28, 0.30, 0.96),
+			Color(0.48, 0.36, 0.30, 0.96),
+			Color(0.28, 0.24, 0.38, 0.96)][k % 3]
+		mountain_node.add_child(rub2)
+	for k in 9:
+		var dust := Polygon2D.new()
+		var dpts := PackedVector2Array()
+		var dcx := -300.0 + float(k) * 74.0 + sin(float(k) * 3.1) * 18.0
+		var dcy := 202.0 + fmod(float(k) * 17.0, 34.0)
+		var drx := 40.0 + fmod(float(k) * 23.0, 34.0)
+		for j in 20:
+			var dang := TAU * float(j) / 20.0
+			dpts.append(Vector2(dcx + cos(dang) * drx,
+				dcy + sin(dang) * drx * 0.30))
+		dust.polygon = dpts
+		dust.color = Color(0.88, 0.78, 0.64,
+			0.09 + fmod(float(k) * 0.037, 0.08))
+		mountain_node.add_child(dust)
+	# puing jatuh mengiringi gunung (partikel fx yang sudah ada)
+	for k in 10:
 		var rub := Polygon2D.new()
-		var rx: float = spec[0]
-		var rs: float = spec[1]
-		rub.polygon = PackedVector2Array([
-			Vector2(rx - rs, 0), Vector2(rx - rs * 0.4, -rs * 0.8),
-			Vector2(rx + rs * 0.5, -rs * 0.6), Vector2(rx + rs, 0)])
-		rub.color = Color(0.30, 0.24, 0.34)
-		mountain_node.add_child(rub)
-	# salju krem secukupnya: hanya cap puncak + sedikit di punggungan
-	mountain_snow = Polygon2D.new()
-	mountain_snow.polygon = PackedVector2Array([
-		Vector2(8, -382), Vector2(34, -432), Vector2(58, -356),
-		Vector2(44, -340), Vector2(28, -368), Vector2(16, -344)])
-	mountain_snow.color = Color(0.97, 0.93, 0.85)
-	mountain_snow.position = Vector2(360, -420)
-	cutscene_layer.add_child(mountain_snow)
-	var snow2 := Polygon2D.new()
-	snow2.polygon = PackedVector2Array([
-		Vector2(-110, -238), Vector2(-96, -262), Vector2(-80, -234),
-		Vector2(-94, -224)])
-	snow2.color = Color(0.97, 0.93, 0.85, 0.9)
-	mountain_node.add_child(snow2)
+		var rs := 7.0 + float(k % 4) * 4.0
+		rub.polygon = PackedVector2Array([Vector2(-rs, rs * 0.6),
+			Vector2(-rs * 0.3, -rs), Vector2(rs, -rs * 0.4),
+			Vector2(rs * 0.6, rs)])
+		rub.color = Color(0.45, 0.34, 0.30, 0.95)
+		rub.position = Vector2(120.0 + float(k) * 52.0, 180.0)
+		rub.z_index = 61
+		cutscene_layer.add_child(rub)
+		teleport_fx.append({"node": rub, "t": 0.0, "kind": "spark",
+			"vel": Vector2(sin(float(k) * 2.1) * 36.0, 300.0)})
 
 
 func _entity_speed() -> float:
@@ -6265,11 +6370,67 @@ func _draw() -> void:
 				draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		if player_node:
 			_soft_shadow(player_node.position + Vector2(0, 84), 58.0, 1.2)
-		if boss_node:
+		if boss_node and boss_node.visible:
 			_soft_shadow(boss_node.position + Vector2(0, 182), 132.0, 1.2)
-		# telegraph batu golem: bayangan lingkaran membesar di lajur
-		# target + ring target tetap, terbaca sebelum batu mendarat
+		# telegraph batu golem v0.11: badge '!' di atas golem + arc
+		# lintasan titik-titik dari tangan ke ring target + bayangan
+		# lingkaran membesar; terbaca sebelum batu mendarat.
 		for r in midboss_rocks:
+			# arc menyambung dari posisi batu NYATA (charge/terbang)
+			# ke ring target: garis tebal ber-outline + titik besar
+			# (QC v0.11 s1: titik kecil terputus dari batu)
+			var rock_node := r.get("node", null) as Node2D
+			var arc_from: Vector2 = rock_node.position \
+				if rock_node and is_instance_valid(rock_node) \
+				else r["from"] + Vector2(0, -46)
+			var arc_to := Vector2(LANES[int(r["lane"])], PLAYER_Y + 26.0)
+			var flown := clampf(float(r["t"]) / float(r["dur"]), 0.0, 1.0)
+			var arc_pts: Array = []
+			for k in 17:
+				var ft := float(k) / 16.0
+				arc_pts.append(arc_from.lerp(arc_to, ft) \
+					+ Vector2(0, -sin(ft * PI) * 92.0
+						* (1.0 - flown * 0.55)))
+			for k in 16:
+				var seg_done := float(k) / 16.0 <= flown \
+					and float(r["t"]) >= 0.0
+				draw_line(arc_pts[k], arc_pts[k + 1],
+					Color(0.30, 0.09, 0.02, 0.35 if seg_done else 0.92), 11.0)
+				draw_line(arc_pts[k], arc_pts[k + 1],
+					Color(1.0, 0.58, 0.16, 0.30 if seg_done else 0.95), 5.5)
+			for k in 17:
+				var ft2 := float(k) / 16.0
+				var ap: Vector2 = arc_pts[k]
+				var done_dot := ft2 <= flown and float(r["t"]) >= 0.0
+				draw_circle(ap, 12.0 - ft2 * 3.0,
+					Color(1.0, 0.55, 0.15, 0.28 if done_dot else 0.95))
+				draw_circle(ap, 5.0, Color(1.0, 0.92, 0.70,
+					0.35 if done_dot else 1.0))
+				draw_arc(ap, 12.0 - ft2 * 3.0, 0, TAU, 16,
+					Color(0.35, 0.10, 0.02, 0.95), 2.5)
+			# halo charge: batu kontras dari kaki golem saat diangkat
+			if float(r["t"]) < 0.0 and rock_node \
+					and is_instance_valid(rock_node):
+				var halo_r := 52.0 + sin(time_alive * 16.0) * 7.0
+				draw_circle(rock_node.position, halo_r,
+					Color(1.0, 0.62, 0.18, 0.30))
+				draw_arc(rock_node.position, halo_r, 0, TAU, 36,
+					Color(1.0, 0.72, 0.25, 0.95), 6.0)
+			if not midboss_golem.is_empty():
+				var bc3 := Vector2(float(midboss_golem.get("x", 360.0)) - 232.0,  # kiri: tidak tertutup batu charge kanan
+					float(midboss_golem.get("y", 600.0)) - 238.0)
+				var pulse3 := 1.0 + 0.12 * sin(time_alive * 18.0)
+				draw_circle(bc3, 34.0 * pulse3, Color(0.45, 0.05, 0.05, 0.88))
+				draw_arc(bc3, 34.0 * pulse3, 0, TAU, 40,
+					Color(1, 0.45, 0.15), 6.0)
+				draw_string_outline(get_theme_default_font(),
+					bc3 + Vector2(-40, 23), "!",
+					HORIZONTAL_ALIGNMENT_CENTER, 80, 64, 10,
+					Color(0.25, 0.05, 0.02))
+				draw_string(get_theme_default_font(),
+					bc3 + Vector2(-40, 23), "!",
+					HORIZONTAL_ALIGNMENT_CENTER, 80, 64,
+					Color(1, 0.72, 0.2))
 			var rt := clampf((float(r["t"]) + 0.55) / (float(r["dur"]) + 0.55), 0.0, 1.0)
 			var rc := Vector2(LANES[int(r["lane"])], PLAYER_Y + 26.0)
 			_ellipse(rc, Vector2(84, 30), Color(0.85, 0.20, 0.10, 0.18))
@@ -6281,28 +6442,6 @@ func _draw() -> void:
 				Color(1.0, 0.45, 0.15, 0.55 + rt * 0.4), 5.0)
 			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		if world == "boss":
-			# pasukan iblis berkumpul di latar tepi arena seiring meter
-			var demon_count := 10 if boss_cutscene != "" \
-				else int(dim_meter / 10.0)
-			for i in demon_count:
-				var side := -1.0 if i % 2 == 0 else 1.0
-				var dx := 360.0 + side * 316.0
-				var dy := 700.0 + float(i / 2) * 104.0
-				var dc := Color(0.16, 0.10, 0.26, 0.92)
-				draw_colored_polygon(PackedVector2Array([
-					Vector2(dx - 26, dy), Vector2(dx - 18, dy - 58),
-					Vector2(dx + 18, dy - 58), Vector2(dx + 26, dy)]), dc)
-				draw_circle(Vector2(dx, dy - 72), 15, dc)
-				draw_colored_polygon(PackedVector2Array([
-					Vector2(dx - 12, dy - 82), Vector2(dx - 26, dy - 102),
-					Vector2(dx - 3, dy - 76)]), dc)
-				draw_colored_polygon(PackedVector2Array([
-					Vector2(dx + 12, dy - 82), Vector2(dx + 26, dy - 102),
-					Vector2(dx + 3, dy - 76)]), dc)
-				draw_circle(Vector2(dx - 6, dy - 72), 2.6,
-					Color(1.0, 0.55, 0.25, 0.9))
-				draw_circle(Vector2(dx + 6, dy - 72), 2.6,
-					Color(1.0, 0.55, 0.25, 0.9))
 			# telegraph sapuan (strip lajur) + meteor (lingkaran membesar)
 			for a in boss_attacks:
 				var at := clampf(float(a["t"]) / float(a["tele"]), 0.0, 1.0)
@@ -6346,21 +6485,62 @@ func _draw() -> void:
 							+ sin(time_alive * 9.0 + float(i)) * 8.0
 						draw_circle(Vector2(sx2, sy), 5.0,
 							Color(1.0, 0.85, 0.40, 0.85))
+			if boss_cutscene in ["war", "mountain"]:
+				# god rays krem-emas dari portal atas + debu melayang
+				var ray_a := 0.10 + 0.05 * sin(time_alive * 2.2)
+				for spec in [[360.0, 120.0, 90.0], [300.0, 60.0, 210.0],
+						[420.0, 660.0, 150.0], [250.0, 20.0, 330.0],
+						[470.0, 700.0, 270.0]]:
+					draw_colored_polygon(PackedVector2Array([
+						Vector2(spec[0] - 26.0, 250.0),
+						Vector2(spec[0] + 26.0, 250.0),
+						Vector2(spec[1] + spec[2] * 0.4, 880.0),
+						Vector2(spec[1] - spec[2] * 0.4, 880.0)]),
+						Color(1.0, 0.88, 0.58, ray_a))
+				for i in 14:
+					var dx3 := fmod(float(i) * 97.0 + time_alive * 22.0, 720.0)
+					var dy3 := 560.0 + fmod(float(i) * 61.0
+						+ sin(time_alive + float(i)) * 14.0, 420.0)
+					draw_circle(Vector2(dx3, dy3), 2.6,
+						Color(1.0, 0.90, 0.66, 0.5))
 			if boss_cutscene == "mountain" and boss_cutscene_t >= 1.15:
 				# retakan lantai + debu di kaki gunung, tanpa gore
-				for spec in [[360.0, 712.0, 180.0, 790.0],
-						[360.0, 712.0, 540.0, 790.0],
-						[360.0, 712.0, 300.0, 830.0],
-						[360.0, 712.0, 430.0, 835.0]]:
-					draw_line(Vector2(spec[0], spec[1]),
-						Vector2(spec[2], spec[3]),
-						Color(0.08, 0.06, 0.10, 0.8), 5.0)
-				for i in 9:
-					var dust_x := 110.0 + float(i) * 62.0
-					_ellipse(Vector2(dust_x, 706.0
-						+ sin(time_alive * 2.0 + float(i)) * 6.0),
-						Vector2(52, 20), Color(0.82, 0.74, 0.62, 0.30))
-		if world == "boss" and boss_node:
+				# retakan jagged bercabang dari bawah alas (QC v0.11
+				# s1: garis hitam diagonal lurus terbaca tempelan)
+				for spec in [[300.0, 706.0, 150.0, 792.0],
+						[430.0, 706.0, 566.0, 786.0],
+						[348.0, 710.0, 292.0, 838.0],
+						[392.0, 710.0, 448.0, 842.0]]:
+					var c_from := Vector2(spec[0], spec[1])
+					var c_to := Vector2(spec[2], spec[3])
+					var c_dir := (c_to - c_from).normalized()
+					var c_perp := Vector2(-c_dir.y, c_dir.x)
+					var c_prev := c_from
+					for seg in range(1, 7):
+						var cf := float(seg) / 6.0
+						var c_pt := c_from.lerp(c_to, cf) + c_perp \
+							* sin(float(seg) * 2.4 + spec[0]) * 13.0 \
+							* (1.0 - cf * 0.5)
+						draw_line(c_prev, c_pt,
+							Color(0.07, 0.05, 0.09, 0.85 - cf * 0.4),
+							6.0 - cf * 3.5)
+						if seg in [2, 4]:
+							draw_line(c_pt, c_pt + c_perp * 34.0 \
+								* (1.0 if seg == 2 else -1.0)
+								+ c_dir * 26.0,
+								Color(0.07, 0.05, 0.09, 0.55), 3.0)
+						c_prev = c_pt
+				for layer in 3:
+					for i in 7:
+						var dust_x := 96.0 + float(i) * 86.0 \
+							+ float(layer) * 30.0 \
+							+ sin(float(i * 3 + layer)) * 16.0
+						_ellipse(Vector2(dust_x, 702.0 + float(layer) * 15.0
+							+ sin(time_alive * 2.0 + float(i + layer)) * 6.0),
+							Vector2(48 - layer * 9
+								+ fmod(float(i) * 11.0, 18.0), 17 - layer * 3),
+							Color(0.86, 0.76, 0.62, 0.17 - layer * 0.04))
+		if world == "boss" and boss_node and boss_node.visible:
 			var core_pos := boss_node.position + BOSS_CORE_OFF
 			var tele := boss_telegraph()
 			if tele > 0.0:
@@ -7009,12 +7189,18 @@ func _setup_screenshot(shot: String, out: String) -> void:
 				rock0["to"] = Vector2(LANES[1], PLAYER_Y)
 				rock0["t"] = float(rock0["dur"]) * 0.62
 				var rn := rock0["node"] as Sprite2D
-				rn.position = Vector2(360, 640)
+				rn.position = Vector2(424, 664)  # titik arc t=0,62, bukan kaki golem
 				rn.rotation = 0.7
+				if shot == "midbossloan":
+					# bukti charge: batu terangkat di samping tangan
+					# golem + halo kontras, arc penuh ke ring target
+					rock0["t"] = -0.25
+					rn.position = Vector2(572, 408)
+					rn.rotation = 0.3
 			anim_phase = TAU / 4.0 + 0.2
 			pose_rig(player_rig, "run", anim_phase, 0.0)
 			_update_hud()
-		"bossportal", "bossmountain":
+		"bossportal", "bossmountain", "bosswar":
 			data["xp"] = 1700
 			data["nodes_owned"] = ["dash_porter", "teleportasi",
 				"perisai_paket", "lempar_pengalih"]
@@ -7026,6 +7212,11 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			_start_boss_cutscene()
 			if shot == "bossportal":
 				for i in 17:
+					_update_boss_cutscene(0.1)
+			elif shot == "bosswar":
+				for i in 24:
+					_update_boss_cutscene(0.1)
+				for i in 16:
 					_update_boss_cutscene(0.1)
 			else:
 				for i in 24:
@@ -7039,7 +7230,7 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			pose_rig(player_rig, "run", anim_phase, 0.0)
 			pose_boss()
 			if boss_cutscene == "mountain" and boss_node:
-				boss_node.position.y = boss_base_y + 120.0
+				boss_node.visible = false
 			_update_hud()
 		"boss5", "boss10", "boss15":
 			data["xp"] = 800

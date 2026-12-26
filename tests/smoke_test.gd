@@ -485,7 +485,7 @@ func _run() -> void:
 	check("padding tombol skill: label >=10px dari tepi", skill_pad_ok)
 	var pause_x := 9999.0
 	for c in main.ui_layer.get_children():
-		if c is Button and (c as Button).position.x >= 600.0 \
+		if c is Button and (c as Button).position.x >= 592.0 \
 				and (c as Button).position.y < 130.0:
 			pause_x = (c as Button).position.x
 	check("HUD atas: teks inset >=16 panel, >=24 dari tombol pause",
@@ -679,12 +679,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.10.0",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.10.0")
+	check("versi proyek 0.11.0",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.11.0")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 10 / 0.10.0 di kedua preset",
-		presets.count("version/code=10") == 2
-		and presets.count('version/name="0.10.0"') == 2
+	check("export presets versionCode 11 / 0.11.0 di kedua preset",
+		presets.count("version/code=11") == 2
+		and presets.count('version/name="0.11.0"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -720,7 +720,7 @@ func _run() -> void:
 	var dash_sb := dash_btn.get_theme_stylebox("normal")
 	check("tombol skill lingkaran ikon di strip kanan, label Dash di bawahnya",
 		(main.skill_labels["move"] as Label).text == "Dash"
-		and dash_btn.position.x >= 600.0
+		and dash_btn.position.x >= 592.0
 		and (dash_sb is StyleBoxTexture
 			or (dash_sb as StyleBoxFlat).corner_radius_top_left >= 48))
 	check("bar Stamina sama panjang visual dengan Kondisi/HP",
@@ -792,9 +792,9 @@ func _run() -> void:
 	var skill_edge_ok := true
 	for key in main.skill_buttons.keys():
 		var sb6: Button = main.skill_buttons[key]
-		if sb6.position.x < 600.0:
+		if sb6.position.x < 592.0 or sb6.position.x + sb6.size.x > 700.0:
 			skill_edge_ok = false
-	check("tombol skill lingkaran di strip kanan x>=600 (lajur bebas)", skill_edge_ok)
+	check("tombol skill strip kanan x>=592, margin tepi >=20 (QC v0.11 s1)", skill_edge_ok)
 	var prompt_bg6: Panel = main.hud_prompt.get_meta("bg")
 	check("HUD atas + bar EXP: prompt mulai y<=180, panel 150px (QC s1)",
 		prompt_bg6.position.y <= 180.0 and main.hud_top.position.y <= 24.0
@@ -864,7 +864,7 @@ func _run() -> void:
 	var tp_btn: Button = main.skill_buttons["move"]
 	check("tombol berubah label Teleport, lingkaran di strip kanan",
 		(main.skill_labels["move"] as Label).text == "Teleport"
-		and tp_btn.position.x >= 600.0)
+		and tp_btn.position.x >= 592.0)
 	main.spawn_obstacle("goblin", 1)
 	var tp_obs: Dictionary = main.obstacles[main.obstacles.size() - 1]
 	tp_obs["y"] = 790.0
@@ -1473,8 +1473,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.10.0 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.10.0")
+	check("versi 0.11.0 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.11.0")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1735,6 +1735,80 @@ func _run() -> void:
 	check("meter % tidak dobel header (bar saja)",
 		not ("%" in main.hud_mid.text)
 		and main.boss_bar_label.text == "42%")
+
+	# --- v0.11 ending art + ikon + telegraph golem ---
+	check("aset ending v11 termuat (gunung/portal/pasukan)",
+		main.textures_ending.size() == 14
+		and main.textures_ending.has("mountain")
+		and main.textures_ending.has("portal")
+		and main.textures_ending.has("kingdom_1")
+		and main.textures_ending.has("hero_2")
+		and main.textures_ending.has("demon_2"))
+	check("ikon dash chevron + teleport loan termuat",
+		main.textures_v8.has("btn_dash_v11")
+		and main.textures_v8.has("btn_teleport_loan")
+		and main.textures_v8.has("btn_teleport"))
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.start_stage(10)
+	await process_frame
+	check("ikon Dash chevron saat belum teleport",
+		str(main.skill_buttons["move"].get_meta("icon_name", ""))
+		== "btn_dash_v11")
+	main._start_midboss()
+	main._update_hud()
+	check("ikon Teleport* pinjaman beda dari Dash (badge segel)",
+		main.midboss_loan
+		and str(main.skill_buttons["move"].get_meta("icon_name", ""))
+		== "btn_teleport_loan"
+		and str(main.skill_buttons["arena_dash"].get_meta(
+			"icon_name", "")) == "btn_dash_v11")
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi"]
+	main.start_stage(10)
+	await process_frame
+	main._start_midboss()
+	main._update_hud()
+	check("ikon Teleport asli pusaran tanpa badge",
+		not main.midboss_loan
+		and str(main.skill_buttons["move"].get_meta("icon_name", ""))
+		== "btn_teleport")
+	main.start_stage(20)
+	await process_frame
+	main.dim_meter = 100.0
+	main._start_boss_cutscene()
+	check("cutscene portal: party 4 + pasukan 12 sprite berlapis",
+		main.boss_cutscene == "portal"
+		and main.cutscene_nodes.size() == 16)
+	for i in 24:
+		main._update_boss_cutscene(0.1)
+	check("cutscene perang: pasukan ke sisi arena",
+		main.boss_cutscene == "war")
+	for i in 25:
+		main._update_boss_cutscene(0.1)
+	check("cutscene gunung sprite + portal lebar",
+		main.boss_cutscene == "mountain"
+		and main.mountain_node != null
+		and main.mountain_portal != null
+		and main.demon_nodes.size() == 10)
+	for i in 12:
+		main._update_boss_cutscene(0.1)
+	check("gunung mendarat kaki di arena (pusat y478)",
+		absf(main.mountain_node.position.y - 478.0) < 1.0)
+	# --- fix QC v0.11 siklus 1 ---
+	main._update_hud()
+	check("fase gunung: HUD gunung + boss tertindih penuh tersembunyi",
+		main.hud_mid.text == "Gunung menindih Raja Iblis!"
+		and main.boss_node != null and not main.boss_node.visible)
+	var frame_ok := true
+	for cn in main.cutscene_nodes:
+		var to_pos: Vector2 = cn["to"]
+		if to_pos.y > 1196.0 or to_pos.x < 80.0 or to_pos.x > 640.0:
+			frame_ok = false
+	for dn in main.demon_nodes:
+		if (dn as Node2D).position.x < 70.0 \
+				or (dn as Node2D).position.x > 650.0:
+			frame_ok = false
+	check("pasukan/portal utuh dalam frame (kaki<=1196, x aman)",
+		frame_ok)
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
