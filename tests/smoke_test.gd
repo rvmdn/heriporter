@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.6",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.6")
+	check("versi proyek 0.13.7",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.7")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 20 / 0.13.6 di kedua preset",
-		presets.count("version/code=20") == 2
-		and presets.count('version/name="0.13.6"') == 2
+	check("export presets versionCode 21 / 0.13.7 di kedua preset",
+		presets.count("version/code=21") == 2
+		and presets.count('version/name="0.13.7"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.6 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.6")
+	check("versi 0.13.7 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.7")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1604,6 +1604,32 @@ func _run() -> void:
 	check("label Teleport* pinjaman + prompt narasi jujur",
 		(main.skill_labels["move"] as Label).text == "Teleport*"
 		and "pinjaman segel gerbang" in main.prompt_text)
+	# QC v0.13.6: label skill di bawah lingkaran ikon 88px,
+	# tidak tertimpa badge koin btn_teleport_loan.
+	var move_lbl := main.skill_labels["move"] as Label
+	var move_btn := main.skill_buttons["move"] as Button
+	check("label Teleport di bawah ikon (tidak tertimpa badge koin)",
+		move_lbl.position.y >= move_btn.position.y + 84.0)
+	# QC v0.13.6: semua judul HUD bos ID+EN (5/10/15/20) muat
+	# lebar label panel 424px sesudah fit font, tanpa elipsis.
+	var boss_titles_ok := true
+	for lang_b in ["id", "en"]:
+		main.cfg_set("language", lang_b)
+		var titles_b: Array = [main.L("hud.boss_stage")]
+		for kind_b in ["slime", "golem", "wizard"]:
+			main.arena_kind = kind_b
+			titles_b.append(main.arena_hud_title())
+		for title_b in titles_b:
+			var fs_b: int = main._fit_font_size(str(title_b), 26, 424.0)
+			if ThemeDB.fallback_font.get_string_size(str(title_b),
+					HORIZONTAL_ALIGNMENT_LEFT, -1, fs_b).x > 424.0:
+				boss_titles_ok = false
+	main.cfg_set("language", "id")
+	main.arena_kind = "golem"
+	main._update_hud()
+	check("judul HUD bos 5/10/15/20 ID+EN muat panel (fit font)",
+		boss_titles_ok
+		and main.hud_top.text == "Stage 10 — Bos Besar: Golem Penjaga")
 	main._throw_rock()
 	var rock10: Dictionary = main.midboss_rocks[0]
 	check("batu golem bertelegraph, selalu ada lajur bebas",
@@ -2559,6 +2585,21 @@ func _run() -> void:
 		if c.name == "intro_bubble":
 			bubble_found = true
 	check("intro bubble tampil di atas CG", bubble_found)
+	# QC v0.13.6: panel anak desa (gate3, teks panjang) bubble
+	# lebar penuh 648px 2 baris, tepi atas di bawah dagu anak
+	# (crop CG terangkat) — tidak menutupi kepala di 720x1280.
+	main.intro_panel = 2
+	main._show_intro_panel()
+	await process_frame
+	# Bubble diidentifikasi dari geometri: nama node berubah
+	# jadi "@Panel@N" bila bubble panel sebelumnya belum
+	# ter-free saat panel diganti (tabrakan nama).
+	var gate_bubble_ok := false
+	for c in main.ui_layer.get_children():
+		if c is Panel and c.size.x >= 648.0 and c.size.y <= 160.0:
+			gate_bubble_ok = true
+	check("bubble gerbang anak desa lebar 648, tinggi 2 baris <=160",
+		gate_bubble_ok)
 	# Kostum kolor stage 4 sebelum intro selesai
 	main.data = SaveManager.default_data()
 	main.stage = GameData.stage_by_id(4)

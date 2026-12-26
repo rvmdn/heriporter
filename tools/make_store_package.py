@@ -56,57 +56,61 @@ def icon():
 
 
 def feature():
+    # v0.13.7 (2026-12-27, Wowo): latar gerbang desa isekai
+    # (intro_v12/ch8) — TANPA gunung/portal ending (spoiler,
+    # temuan QC-V0136 store-readiness 79). Crop pita gerbang+jalan.
     bg = Image.open(os.path.join(
-        ROOT, "screenshots/v11-bossmountain.png")).convert("RGBA")
-    bg = bg.crop((0, 215, 720, 1015)).resize((1024, 500), Image.LANCZOS)
+        ROOT, "assets/intro_v12/ch8_gerbang_desa.png")).convert("RGBA")
+    bg = bg.crop((0, 285, 720, 637)).resize((1024, 500), Image.LANCZOS)
     shade = Image.new("RGBA", (1024, 500), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shade)
-    for x in range(560):
-        sd.line([(x, 0), (x, 500)], fill=(14, 8, 28, int(205 * (1 - x / 560))))
+    for x in range(620):
+        sd.line([(x, 0), (x, 500)], fill=(14, 10, 24, int(190 * (1 - x / 620))))
+    for y in range(500):
+        sd.line([(0, y), (1024, y)], fill=(0, 0, 0, int(70 * max(0, (y - 330) / 170))))
     bg.alpha_composite(shade)
-    # Heri utuh dengan margin kaki 24px dari tepi bawah (fix temuan v0.11)
+    # Heri utuh kiri-bawah, margin kaki 20px dari tepi bawah
     paste_h(bg, os.path.join(
         ROOT, "assets/sprites_v8_canon/heri_front_isekai.png"),
-        112, 476 - 126, 252)
-    paste_h(bg, os.path.join(ROOT, "assets/ending_v11/kingdom_1.png"),
-            262, 476 - 58, 116)
-    paste_h(bg, os.path.join(ROOT, "assets/ending_v11/hero_2.png"),
-            324, 476 - 53, 106)
+        118, 480 - 150, 300)
     d = ImageDraw.Draw(bg)
-    d.text((42, 52), "HERI PORTER", font=font(76), fill=(255, 240, 205),
+    d.text((42, 40), "HERI PORTER", font=font(72), fill=(255, 240, 205),
            stroke_width=3, stroke_fill=(40, 20, 4))
-    d.text((46, 140), "KANG PAKET", font=font(58), fill=(255, 190, 84),
+    d.text((46, 122), "KANG PAKET", font=font(56), fill=(255, 190, 84),
            stroke_width=3, stroke_fill=(40, 20, 4))
-    tag = "Kurir isekai • Hindari, jangan menyerang!"
-    d.rounded_rectangle([238, 222, 238 + d.textlength(tag, font=font(27)) + 36,
-                         272], 25, fill=(10, 40, 44, 225),
+    tag = "Kurir isekai \u2022 Hindari, jangan menyerang!"
+    d.rounded_rectangle([238, 210, 238 + d.textlength(tag, font=font(27)) + 36,
+                         260], 25, fill=(10, 40, 44, 225),
                         outline=(232, 176, 64, 255), width=2)
-    d.text((256, 232), tag, font=font(27), fill=(255, 246, 224))
-    pill = "20 stage • Offline • Tanpa iklan & IAP"
-    d.rounded_rectangle([238, 286, 238 + d.textlength(pill, font=font(24)) + 36,
-                         332], 23, fill=(34, 18, 54, 225),
+    d.text((256, 220), tag, font=font(27), fill=(255, 246, 224))
+    pill = "20 stage \u2022 Offline \u2022 Tanpa iklan & IAP"
+    d.rounded_rectangle([238, 274, 238 + d.textlength(pill, font=font(24)) + 36,
+                         320], 23, fill=(34, 18, 54, 225),
                         outline=(150, 110, 220, 255), width=2)
-    d.text((256, 295), pill, font=font(24), fill=(240, 232, 255))
+    d.text((256, 283), pill, font=font(24), fill=(240, 232, 255))
     bg.convert("RGB").save(os.path.join(OUT, "feature-graphic-1024x500.png"))
 
 
 SHOTS = [
-    # v0.13.5 (2026-12-27, Ganjar): 8 screenshot render nyata shot
-    # mode Godot 720x1280 dari previews/store-v0135/. Set baru:
+    # v0.13.7 finishing (2026-12-27): 8 screenshot render nyata shot
+    # mode Godot 720x1280 dari previews/store-v0137/ build v0.13.7
+    # (footer menu native, judul HUD bos utuh, tanpa gambar ulang). Set:
     # hasil layer isekai + CG kolor masuk; ending portal/gunung
     # KELUAR dari set store (spoiler ending, aturan publik hanya
     # "menghadapi" Raja Iblis). Icon/feature tidak diregenerasi.
-    ("previews/store-v0135/menu.png", "phone-01-menu.png"),
-    ("previews/store-v0135/real.png", "phone-02-tutorial-motor.png"),
-    ("previews/store-v0135/isekai.png", "phone-03-gameplay-isekai.png"),
-    ("previews/store-v0135/result_isekai5.png",
+    ("previews/store-v0137/menu.png", "phone-01-menu.png"),
+    ("previews/store-v0137/real.png", "phone-02-tutorial-motor.png"),
+    ("previews/store-v0137/isekai.png", "phone-03-gameplay-isekai.png"),
+    ("previews/store-v0137/result_isekai5.png",
      "phone-04-hasil-isekai.png"),
-    ("previews/store-v0135/intro_isekai_lari.png",
+    ("previews/store-v0137/intro_isekai_lari.png",
      "phone-05-cg-kolor.png"),
-    ("previews/store-v0135/tree.png", "phone-06-skill-tree.png"),
-    ("previews/store-v0135/boss10.png", "phone-07-bos-golem.png"),
-    ("previews/store-v0135/how0.png", "phone-08-cara-main.png"),
+    ("previews/store-v0137/tree.png", "phone-06-skill-tree.png"),
+    ("previews/store-v0137/boss10.png", "phone-07-bos-golem.png"),
+    ("previews/store-v0137/how0.png", "phone-08-cara-main.png"),
 ]
+
+
 
 
 def shots(only=None):

@@ -12,14 +12,16 @@ policy URL publik, pendaftaran aplikasi, rekrutmen tester.
 
 - [x] Proyek Godot 4.8, target SDK 36, min SDK 24, arm64, AAB via Gradle.
 - [x] Ikon 512×512, feature graphic 1024×500, 8 phone screenshot
-      720×1280 di `store-assets/` — diregenerasi dari v0.13.5
-      2026-12-27 (menu, motor, gameplay isekai, hasil layer isekai
-      5★, CG kolor, skill tree, bos golem, cara main; ending
-      portal/gunung dikeluarkan dari set store karena spoiler).
-      QC dimensi di `store-assets/QC-V0135.md`. Render desktop —
+      720×1280 di `store-assets/` — diregenerasi v0.13.7
+      2026-12-27 Wowo (menu footer v0.13.7, motor, gameplay
+      isekai, hasil layer isekai 5★, CG kolor, skill tree, bos
+      golem, cara main; feature graphic latar gerbang desa —
+      gunung/portal ending keluar dari semua aset store karena
+      spoiler). QC di `store-assets/QC-V0137.md`. Render desktop —
       validasi/ganti screenshot perangkat fisik sebelum listing
-      publik. Feature graphic masih berlatar gunung ending,
-      pertimbangkan regenerasi sebelum upload.
+      publik. Finishing v0.13.7: 8 shot dirender ulang dari
+      build v0.13.7 nyata (footer menu native, judul HUD bos
+      phone-07 utuh); re-QC independen `docs/QC-V0137-INDEPENDEN.md`.
 - [x] Draft store listing ID + EN (di bawah).
 - [x] Draft privacy policy + jawaban Data Safety (di bawah).
 - [x] Game offline, tanpa iklan/IAP/analytics di build ini.

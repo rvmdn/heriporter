@@ -2372,7 +2372,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.6"}),
+	pill_label(L("menu.footer", {"version": "0.13.7"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2481,7 +2481,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.6"}),
+	label(L("settings.about", {"version": "0.13.7"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -3050,7 +3050,11 @@ func _skill_button(key: String, text: String, rect: Rect2,
 		b.set_meta("icon_node", ui_v8_circle("btn_dash_v11",
 			Rect2(rect.position + Vector2(6, 0),
 				Vector2(SKILL_ICON, SKILL_ICON))))
-	var lb := label(text, rect.position + Vector2(0, 64),
+	# Label di BAWAH lingkaran ikon (ikon 88px, label mulai +84):
+	# label di dasar lingkaran (+64) tertimpa badge koin ikon
+	# btn_teleport_loan di bos10 (QC v0.13.6). Outline/shadow
+	# menjaga keterbacaan di atas background jalan.
+	var lb := label(text, rect.position + Vector2(0, 84),
 		Vector2(rect.size.x, 26), 18, C_CREAM)
 	lb.add_theme_color_override("font_outline_color",
 		Color(0.14, 0.08, 0.03, 0.9))
@@ -3283,16 +3287,16 @@ func _update_hud() -> void:
 		return
 	if stage["world"] == "boss":
 		hud_mid.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
-		hud_top.text = "Stage 20 — Istana Raja Iblis"
+		hud_top.text = L("hud.boss_stage")
 		# teks fase mengikuti cutscene nyata (QC v0.11 s1: fase
 		# gunung tidak lagi terbaca "portal terbuka")
-		hud_mid.text = "Bertahan! Hindari serangan Raja Iblis" \
+		hud_mid.text = L("hud.boss_survive") \
 			if boss_cutscene == "" else \
-			("Portal terbuka — pasukan kerajaan tiba!" \
+			(L("hud.boss_portal") \
 			if boss_cutscene == "portal" else \
-			("Pasukan kerajaan menahan pasukan iblis!" \
+			(L("hud.boss_war") \
 			if boss_cutscene == "war" else \
-			"Gunung menindih Raja Iblis!"))
+			L("hud.boss_mountain")))
 		if boss_bar_fg:
 			boss_bar_fg.size.x = boss_bar_full_w \
 				* clampf(dim_meter, 0.0, 100.0) / 100.0
@@ -3303,14 +3307,13 @@ func _update_hud() -> void:
 	elif midboss_active:
 		hud_mid.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
 		hud_top.text = arena_hud_title()
-		hud_mid.text = arena_hud_progress() if arena_kind != "golem" else "Teleport lewati golem: %d/3%s" % [midboss_teleports,
-			"  •  pinjaman*" if midboss_loan else ""]
+		hud_mid.text = arena_hud_progress() if arena_kind != "golem" \
+			else L("hud.golem_progress", {"done": midboss_teleports,
+				"loan": L("hud.golem_loan_suffix") if midboss_loan else ""})
 	else:
 		var remain := maxf(float(stage["distance"]) - distance_done, 0.0)
 		hud_top.text = "%s %s" % ["Harian" if is_daily else "Stage %d" % int(stage["id"]),
 			stage["title"]]
-		hud_top.add_theme_font_size_override("font_size",
-			22 if hud_top.text.length() > 28 else 26)
 		# Baris objektif (poin 5): tujuan nyata dari data rute; stage
 		# real 1-3 destination kosong -> fallback judul stage.
 		var dest := str(stage.get("destination", ""))
@@ -3328,6 +3331,19 @@ func _update_hud() -> void:
 			Color(1.0, 0.42, 0.32) if urgent and int(time_alive * 3.0) % 2 == 0
 			else (Color(1.0, 0.62, 0.45) if urgent
 				else Color(1, 0.88, 0.55)))
+	# Judul + baris objektif di-fit terukur ke lebar label di
+	# dalam panel (424/552px): judul bos ID+EN terpanjang
+	# ("Stage 10 — Bos Besar: Golem Penjaga" /
+	# "Stage 10 — Big Boss: Guardian Golem") tidak terpotong
+	# elipsis lagi (QC v0.13.6). Cache per teks agar _update_hud
+	# per-frame tidak mengukur ulang string yang sama.
+	for fit_pair in [[hud_top, 26], [hud_mid, 22]]:
+		var fit_lbl: Label = fit_pair[0]
+		if str(fit_lbl.get_meta("fit_text", "")) != fit_lbl.text:
+			fit_lbl.set_meta("fit_text", fit_lbl.text)
+			fit_lbl.add_theme_font_size_override("font_size",
+				_fit_font_size(fit_lbl.text, int(fit_pair[1]),
+					fit_lbl.size.x))
 	if hud_coin:
 		hud_coin.text = "🪙 %d" % coins_collected
 	if hud_cond_pct:
@@ -4192,18 +4208,23 @@ func arena_boss_for_stage(id: int) -> String:
 
 
 func arena_hud_title() -> String:
+	# Judul bos dari locale ID+EN (kunci arena.title_*); font
+	# di-fit ke lebar panel di _update_hud agar tidak terpotong
+	# ("Golem Penj…" QC v0.13.6).
 	match arena_kind:
 		"slime":
-			return "Stage 5 — Bos Kecil: Slime Besar"
+			return L("arena.title_slime")
 		"wizard":
-			return "Stage 15 — Bos Kecil: Penyihir Liar"
-	return "Stage 10 — Bos Besar: Golem Penjaga"
+			return L("arena.title_wizard")
+	return L("arena.title_golem")
 
 
 func arena_hud_progress() -> String:
 	if arena_kind == "slime":
-		return "Hindari lompatannya: %d/%d" % [arena_done, arena_needed]
-	return "Hindari proyektil sihir: %d/%d" % [arena_done, arena_needed]
+		return L("arena.progress_leaps",
+			{"done": arena_done, "needed": arena_needed})
+	return L("arena.progress_bolts",
+		{"done": arena_done, "needed": arena_needed})
 
 
 func _start_midboss(kind: String = "") -> void:
@@ -7343,14 +7364,29 @@ func _intro_speaker_side(speaker: String) -> int:
 	return -1 if speaker in ["Heri", "Ringkasan"] else 1
 
 
+# Crop aman per CG intro: [zoom, focal_y] — focal_y 1,0 =
+# crop bawah maksimal (gambar naik). CG gerbang selendang:
+# kepala anak desa y855-1035 di 720x1280 tertutup bubble
+# dialog (QC v0.13.6); zoom 1,12 + focal bawah mengangkat
+# wajah utuh di atas tepi bubble 2 baris (y~1006).
+# Hanya untuk rasio dekat 9:16: di rasio lebih tinggi cover
+# crop sisi sudah mengangkat subjek relatif bubble, zoom
+# tambahan justru memotong wajah tepi.
+const INTRO_CG_CROP := {
+	"cg-gerbang-kolor-2-selendang-wanita-desa": [1.12, 1.0],
+}
+
+
 func _draw_cover(tex: Texture2D, rect: Rect2,
-		modulate: Color = Color.WHITE) -> void:
-	# Cover-crop tengah: bg 720x1280 mengisi viewport expand
-	# (lebih tinggi/lebar) tanpa distorsi dan tanpa bar hitam.
+		modulate: Color = Color.WHITE, zoom: float = 1.0,
+		focal_y: float = 0.5) -> void:
+	# Cover-crop: bg 720x1280 mengisi viewport expand (lebih
+	# tinggi/lebar) tanpa distorsi dan tanpa bar hitam.
 	var ts := Vector2(tex.get_size())
-	var scale_v := maxf(rect.size.x / ts.x, rect.size.y / ts.y)
+	var scale_v := maxf(rect.size.x / ts.x, rect.size.y / ts.y) * zoom
 	var src := rect.size / scale_v
-	var src_pos := (ts - src) / 2.0
+	var src_pos := Vector2((ts.x - src.x) / 2.0,
+		(ts.y - src.y) * focal_y)
 	draw_texture_rect_region(tex, rect, Rect2(src_pos, src), modulate)
 
 
@@ -7379,7 +7415,14 @@ func _draw_intro_bg() -> void:
 			# Fallback bila bg gerbang desa belum ada/ter-import.
 			tex = textures_v8.get("menu_bg", null)
 	if tex:
-		_draw_cover(tex, _full_rect())
+		var full := _full_rect()
+		var crop: Array = INTRO_CG_CROP.get(cg_name, [])
+		if not crop.is_empty() \
+				and full.size.y / full.size.x < 1.9:
+			_draw_cover(tex, full, Color.WHITE,
+				float(crop[0]), float(crop[1]))
+		else:
+			_draw_cover(tex, full)
 	elif str(seg.get("world", "real")) == "isekai":
 		_draw_isekai_bg()
 	else:
@@ -7443,9 +7486,12 @@ func _show_intro_panel() -> void:
 			Vector2(194, sy + 80), Vector2(332, 196), 30, C_CREAM)
 	# --- bubble komik / caption / kartu ringkasan ---
 	# Lebar mengikuti panjang teks (mapping: <=70 standar 446px,
-	# >70 lebar 560px), font tetap 27 tidak dikecilkan.
-	var bubble_w := 648.0 if is_caption else \
-		(560.0 if text.length() > 70 else 446.0)
+	# >70 lebar penuh 648px), font tetap 27 tidak dikecilkan.
+	# Bubble panjang 560px = 3 baris dan tepi atasnya menutupi
+	# kepala anak desa di gerbang 720x1280 (QC v0.13.6); 648px
+	# = 2 baris, tepi atas turun ~34px sehingga wajah bebas.
+	var bubble_w := 648.0 if is_caption or text.length() > 70 \
+		else 446.0
 	var pad := 22.0
 	var text_w := bubble_w - pad * 2.0
 	var text_h := ceilf(font.get_multiline_string_size(text,
@@ -9530,7 +9576,9 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			pose_rig(player_rig, "run", anim_phase, -0.18)
 			_shot_hide_prompt()
 			_update_hud()
-		"boss", "bossmeter":
+		"boss", "bossmeter", "boss_en":
+			if shot == "boss_en":
+				cfg_set("language", "en")
 			data["xp"] = 1700  # Lv.9, node teleportasi di arena boss
 			data["nodes_owned"] = ["dash_porter", "teleportasi",
 				"perisai_paket", "lempar_pengalih"]
@@ -9617,12 +9665,17 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			if boss_cutscene == "mountain" and boss_node:
 				boss_node.visible = false
 			_update_hud()
-		"boss5", "boss10", "boss15":
+		"boss5", "boss10", "boss15", \
+				"boss5_en", "boss10_en", "boss15_en":
+			# Varian _en: bukti judul HUD bos EN muat panel.
+			if shot.ends_with("_en"):
+				cfg_set("language", "en")
 			data["xp"] = 800
 			data["nodes_owned"] = ["dash_porter", "perisai_paket",
 				"lempar_pengalih", "insting_kurir"]
 			data["skill_taught"] = all_taught
-			var boss_stage: int = {"boss5": 5, "boss10": 10, "boss15": 15}[shot]
+			var boss_stage: int = {"boss5": 5, "boss10": 10,
+				"boss15": 15}[shot.trim_suffix("_en")]
 			data["unlocked_stage"] = boss_stage
 			start_stage(boss_stage)
 			distance_done = float(stage["distance"])
