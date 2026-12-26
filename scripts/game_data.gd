@@ -133,7 +133,7 @@ const OBSTACLE_DAMAGE := {
 	"slime": 10.0, "goblin": 16.0, "wolf": 14.0, "bandit": 18.0,
 	"knife": 12.0, "trap": 14.0, "cart": 18.0, "golem": 24.0,
 	"wizard": 16.0, "guard": 22.0, "fireball": 20.0,
-	"rock": 18.0, "rubble": 12.0, "sweep": 18.0, "meteor": 16.0,
+	"rock": 18.0, "rubble": 12.0, "bolt": 16.0, "sweep": 18.0, "meteor": 16.0,
 }
 
 const DODGE_EXP := {
@@ -290,8 +290,8 @@ static func dodge_exp(category: String, kind: String, route_so_far: int,
 # Rute stage 4-19 (PROPOSED versi game) + pool spawn berbobot.
 # Jenjang: slime -> goblin -> serigala (9) -> bandit (11)
 # -> penyihir (15) -> pengawal Raja Iblis (17) -> boss (20).
-# v0.10: golem KELUAR dari pool spawn biasa; ia mid-boss menghadang
-# penuh di akhir stage 19 (arena 3 track, lewat hanya via teleport).
+# v0.10: golem KELUAR dari pool spawn biasa; ia bos besar menghadang
+# bos besar stage 10 (arena 3 track, lewat hanya via blink).
 const ROUTES := {
 	4: {"origin": "Desa Embun", "forest": "Jalan Setapak Embun",
 		"destination": "Rumah Ujung Desa Embun",
@@ -396,8 +396,8 @@ static func stages() -> Array:
 		"Di dunia ini kau mulai dari Lv.0: tanpa motor, tanpa skill. Menghindar memberi EXP!"))
 	list.append(_s(5, "Slime di Jalan Setapak", "isekai", "reguler", "none",
 		950, 67, 17, 1.5, 60, 28, 5,
-		"Petani: \"Hati-hati, slime lagi banyak. Mereka tidak galak, cuma lengket.\"",
-		"Petani: \"Paketnya bersih. Kerja bagus, Nak.\""))
+		"Petani: \"Hati-hati, di ujung jalan ada Slime Besar. Ia melompat ke arahmu — menghindar saja, jangan dilawan.\"",
+		"Petani: \"Kau melewati Slime Besar itu?! Paketnya bersih. Kerja bagus, Nak.\""))
 	list.append(_s(6, "Obat untuk Kota Batu", "isekai", "mendesak", "checkpoint",
 		1000, 73, 18, 1.4, 85, 32, 6,
 		"Tabib: \"Obat ini ditunggu sebelum gelap. Lewati pos bendera, mereka akan membantumu.\"",
@@ -416,8 +416,8 @@ static func stages() -> Array:
 		"Pedagang: \"Pas. Kau porter yang bisa dipercaya.\""))
 	list.append(_s(10, "Peta yang Bergeser", "isekai", "rapuh", "pin_shift",
 		950, 71, 18, 1.28, 115, 40, 10,
-		"Penjaga Peta: \"Penanda di peta kadang pindah sendiri. Lingkaran ungu di hutan itu sisa sihir liar, jangan diinjak.\"",
-		"Penjaga Peta: \"Kau tetap menemukan rumahnya. Hebat.\""))
+		"Penjaga Peta: \"Penanda di peta kadang pindah sendiri. Dan hati-hati: Golem raksasa menghadang ujung hutan kabut, menutup semua lajur.\"",
+		"Penjaga Peta: \"Kau blink melewati golem itu dan tetap menemukan rumahnya. Hebat.\""))
 	list.append(_s(11, "Goblin Minta Jatah", "isekai", "reguler", "none",
 		1150, 72, 19, 1.22, 120, 42, 11,
 		"Kurir Senior: \"Bandit mulai bergeser ke lajumu lalu melempar pisau. Pindah sesudah mereka berkomitmen.\"",
@@ -436,8 +436,8 @@ static func stages() -> Array:
 		"Panitia Festival: \"Lampionnya bisa dinyalakan tepat waktu!\""))
 	list.append(_s(15, "Besi dari Desa Tambang", "isekai", "reguler", "none",
 		1250, 74, 20, 1.08, 165, 50, 16,
-		"Pandai Besi: \"Penyihir liar memasang jebakan di hutan tambang — pindah lajur sesudah lingkarannya muncul.\"",
-		"Pandai Besi: \"Kuat juga bahumu. Ini koin tambahannya.\""))
+		"Pandai Besi: \"Penyihir Liar menghadang ujung hutan tambang. Ia mengisi sihir lalu menembak lajumu — pindah sesudah tanda serunya muncul.\"",
+		"Pandai Besi: \"Kau menghindari semua sihirnya. Kuat juga bahumu, ini koin tambahannya.\""))
 	list.append(_s(16, "Ramuan Danau Cermin", "isekai", "rapuh", "pin_shift",
 		1100, 74, 20, 1.05, 180, 52, 15,
 		"Alkemis: \"Ramuan ini berubah warna kalau terguncang. Pelan-pelan ya.\"",
@@ -452,8 +452,8 @@ static func stages() -> Array:
 		"Penjaga Jembatan: \"Lewat dengan selamat. Desa seberang berutang padamu.\""))
 	list.append(_s(19, "Gerbang Istana", "isekai", "rapuh", "gate",
 		1400, 74, 22, 0.94, 240, 68, 18,
-		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Hati-hati, golem penjaga gerbang tidak kenal kompromi.\"",
-		"Utusan Kerajaan: \"Kau melewati golem itu?! Sekarang, hadapi Raja Iblis, Porter.\""))
+		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
+		"Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter.\""))
 	list.append(_s(20, "Istana Raja Iblis", "boss", "reguler", "none",
 		0, 0, 20, 1.5, 500, 100, 0,
 		"Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka!\"",

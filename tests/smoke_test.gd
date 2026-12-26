@@ -194,34 +194,40 @@ func _run() -> void:
 	# 13. Boss bisa kalah (pemain tumbang)
 	main.start_stage(20)
 	await process_frame
-	check("boss mulai HP 100", main.boss_hp == 100.0 and main.boss_phase == 1)
+	check("boss mulai meter ~0 fase 1", main.dim_meter < 1.0 and main.boss_phase == 1)
 	main.condition = 10.0
 	main.invuln = 0.0
 	main.apply_collision("fireball")
 	await process_frame
 	check("boss: Heri tumbang -> gagal", main.finished and main.screen == "result")
 
-	# 14. Boss bisa menang lewat paket segel (2 fase)
+	# 14. Boss pola bertahan: meter penuh -> portal -> gunung -> menang
 	main.start_stage(20)
 	await process_frame
-	for hit in 4:
-		main.carrying_seal = true
-		main.core_open = true
-		main.throw_seal()
-		main._update_fx(0.6)  # proyektil segel tiba di inti
-		await process_frame
-		if hit == 1:
-			check("boss masuk fase 2 di HP 50", main.boss_phase == 2)
-	check("boss kalah setelah 4 segel", main.boss_hp == 0.0 and main.finished)
-	check("boss_beaten tersimpan", bool(main.data["boss_beaten"]))
+	main.dim_meter = 55.0
+	main.boss_attack_timer = 99.0
+	main._update_boss(0.1)
+	check("boss fase 2 di meter >=50", main.boss_phase == 2)
+	main.dim_meter = 99.9
+	main._update_boss(0.2)
+	check("meter penuh: cutscene portal pasukan mulai",
+		main.boss_cutscene == "portal" and main.cutscene_nodes.size() >= 10)
+	main._update_boss_cutscene(2.5)
+	check("cutscene perang latar", main.boss_cutscene == "war")
+	main._update_boss_cutscene(2.6)
+	check("cutscene portal gunung", main.boss_cutscene == "mountain"
+		and main.mountain_node != null)
+	main._update_boss_cutscene(3.0)
+	await process_frame
+	check("gunung menindih: boss kalah, boss_beaten tersimpan",
+		main.finished and bool(main.data["boss_beaten"]))
 
-	# 15. Lempar segel saat inti tertutup tidak mengurangi HP boss
+	# 15. Lempar segel sudah dihapus total (v0.10)
 	main.start_stage(20)
 	await process_frame
-	main.carrying_seal = true
-	main.core_open = false
-	main.throw_seal()
-	check("inti tertutup: HP boss utuh", main.boss_hp == 100.0)
+	check("tanpa tombol/label lempar segel",
+		not main.skill_buttons.has("seal")
+		and not main.skill_labels.has("seal"))
 
 
 	# 16. Regresi polish: bintang-3 tercapai, pacing, slow tabrakan, lempar berbiaya
@@ -361,16 +367,15 @@ func _run() -> void:
 	main._update_entities(0.001)
 	check("musuh incaran tetap menabrak sebelum proyektil tiba",
 		main.condition < 100.0)
-	# lempar segel: damage hanya saat proyektil tiba
+	# meter dimensional: pasif + bonus menghindar
 	main.start_stage(20)
 	await process_frame
-	main.carrying_seal = true
-	main.core_open = true
-	main.throw_seal()
-	check("segel meluncur: HP boss belum berkurang sebelum tiba",
-		main.boss_hp == 100.0 and main.projectiles.size() == 1)
-	main._update_fx(0.6)
-	check("segel tiba: HP boss berkurang 25", main.boss_hp == 75.0)
+	main.boss_attack_timer = 99.0
+	main._update_boss(1.0)
+	var meter_pasif: float = main.dim_meter
+	main.award_dodge_exp("perfect", {"kind": "sweep", "exp_state": "none"})
+	check("meter pasif jalan + perfect mempercepat (+5)",
+		meter_pasif > 0.9 and main.dim_meter >= meter_pasif + 4.9)
 	# animasi: fase berubah mengikuti kecepatan, lean kembali ke 0
 	main.start_stage(11)
 	await process_frame
@@ -527,12 +532,8 @@ func _run() -> void:
 		absf(boss_arm_b - boss_arm_a) > 0.02
 		and main.boss_node.modulate.r > 1.05
 		and (boss_parts["core"] as Sprite2D).scale.x != 1.0)
-	var boss_btn: Button = main.skill_buttons["seal"]
-	check("label LEMPAR SEGEL 2 baris di strip kiri, tidak mepet tepi",
-		(main.skill_labels["seal"] as Label).position.x >= 0.0
-		and (main.skill_labels["seal"] as Label).size.x <= boss_btn.size.x + 28.0
-		and boss_btn.position.x >= 12.0
-		and boss_btn.has_meta("seal_hex"))
+	check("boss tanpa tombol segel; bar meter dimensional tampil",
+		not main.skill_buttons.has("seal") and main.boss_bar_fg != null)
 	# Cara Main: tips jauh dari border bawah, semua label inset panel
 	main.show_how()
 	await process_frame
@@ -574,7 +575,8 @@ func _run() -> void:
 			if text_w.call(c) > (c as Button).size.x - 20.0 \
 					or (c as Button).position.y + (c as Button).size.y > 190.0 + 216.0 - 12.0 + 488.0:
 				shop_ok = false
-		if c is Label and ("kapasitas" in (c as Label).text or "Stamina" in (c as Label).text \
+		if c is Label and (c as Label).position.y < 900.0 \
+				and ("kapasitas" in (c as Label).text or "Stamina" in (c as Label).text \
 				or "Kerusakan berkurang" in (c as Label).text):
 			if (c as Label).position.x + (c as Label).size.x > 444.0 \
 					or (c as Label).get_line_count() > 3:
@@ -677,12 +679,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.9.0",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.9.0")
+	check("versi proyek 0.10.0",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.10.0")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 9 / 0.9.0 di kedua preset",
-		presets.count("version/code=9") == 2
-		and presets.count('version/name="0.9.0"') == 2
+	check("export presets versionCode 10 / 0.10.0 di kedua preset",
+		presets.count("version/code=10") == 2
+		and presets.count('version/name="0.10.0"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -723,8 +725,8 @@ func _run() -> void:
 			or (dash_sb as StyleBoxFlat).corner_radius_top_left >= 48))
 	check("bar Stamina sama panjang visual dengan Kondisi/HP",
 		absf(main.stamina_full_w - main.bar_full_w) < 0.5)
-	main.spawn_timer = 0.12
-	check("telegraph boss aktif menjelang bola api",
+	main.boss_attack_timer = 0.1
+	check("telegraph boss aktif menjelang serangan",
 		main.boss_telegraph() > 0.7)
 	main.stage = GameData.stage_by_id(8)
 	main._show_result(true, "", 3, 120, 60, 2, 2, Callable())
@@ -746,8 +748,8 @@ func _run() -> void:
 
 	# 22. Integrasi v6: aset bg/prop, obstacle v6, HUD ringkas,
 	# tombol skill di strip sisi, laser berhenti di jidat
-	check("aset bg v6 lengkap termuat (45 nama, tidak ada yang hilang)",
-		main.v6_missing.is_empty() and main.textures_v6.size() == 45)
+	check("aset bg v6 lengkap termuat (46 nama, tidak ada yang hilang)",
+		main.v6_missing.is_empty() and main.textures_v6.size() == 46)
 	var v6_sizes_ok := true
 	for n in main.textures_v6.keys():
 		var tx6: Texture2D = main.textures_v6[n]
@@ -799,10 +801,8 @@ func _run() -> void:
 		and main.hud_exp_fg != null)
 	main.start_stage(20)
 	await process_frame
-	var seal6: Button = main.skill_buttons["seal"]
-	check("tombol LEMPAR SEGEL ornate di strip kiri, inset tepi >=12",
-		seal6.position.x >= 12.0 and seal6.position.x + seal6.size.x <= 124.0
-		and seal6.size.x >= 104.0)
+	check("stage 20 tanpa tombol strip kiri (segel dihapus)",
+		not main.skill_buttons.has("seal"))
 	var prompt_bg_boss: Panel = main.hud_prompt.get_meta("bg")
 	check("HUD boss + bar EXP: prompt mulai y<=234 (QC s1)",
 		prompt_bg_boss.position.y <= 234.0)
@@ -906,8 +906,8 @@ func _run() -> void:
 	fb["y"] = 820.0
 	main.stamina = main.max_stamina()
 	main.use_move_skill()
-	check("Teleport boss: bola api terlewati, HP boss utuh, Heri di arena",
-		float(fb["y"]) > main.PLAYER_Y + 110.0 and main.boss_hp == 100.0
+	check("Teleport boss: bola api terlewati, Heri tetap di arena",
+		float(fb["y"]) > main.PLAYER_Y + 110.0
 		and main.player_x == main.LANES[main.lane])
 	# teks Cara Main: beda Teleport + satuan stamina + EXP + draft
 	main.show_how()
@@ -915,15 +915,14 @@ func _run() -> void:
 	var how_tp := false
 	var how_exp := false
 	for c in main.ui_layer.get_children():
-		if c is Label and "blink seketika" in (c as Label).text \
+		if c is Label and "blink lewati" in (c as Label).text \
 				and "40 stamina" in (c as Label).text:
 			how_tp = true
 		if c is Label and "1 dari 3" in (c as Label).text:
 			how_exp = true
 	var how_sweep := false
 	for c in main.ui_layer.get_children():
-		if c is Label and "sapuan tombaknya" in (c as Label).text \
-				and "lajur sebelah" in (c as Label).text:
+		if c is Label and "sapuan tombak pengawal" in (c as Label).text:
 			how_sweep = true
 	check("Cara Main: Teleport blink + stamina + draft + sapuan tombak tercatat",
 		how_tp and how_exp and how_sweep)
@@ -984,7 +983,7 @@ func _run() -> void:
 	check("rute 4-19 asal->hutan->tujuan + debut musuh berjenjang",
 		routes_ok and int(debut.get("wolf", 0)) == 9
 		and int(debut.get("bandit", 0)) == 11
-		and int(debut.get("golem", 0)) == 13
+		and not debut.has("golem")
 		and int(debut.get("wizard", 0)) == 15
 		and int(debut.get("guard", 0)) == 17)
 	check("EXP dasar x jenjang: bersih slime 4, nyaris goblin 8, sempurna pengawal 23",
@@ -1273,13 +1272,12 @@ func _run() -> void:
 	var wiz_casting := float(wiz_o.get("cast_timer", 0.0)) > 0.0
 	wiz_o["cast_timer"] = 0.01
 	main._update_entities(0.02)
-	var trap_planted := false
+	var bolt_fired := false
 	for o8 in main.obstacles:
-		if str(o8["kind"]) == "trap" and int(o8["lane"]) == 1 \
-				and float(o8.get("inactive_timer", 0.0)) > 0.0:
-			trap_planted = true
-	check("penyihir: berhenti memasang jebakan ber-telegraph di lajur Heri",
-		wiz_casting and trap_planted and bool(wiz_o.get("harmless", false)))
+		if str(o8["kind"]) == "bolt" and int(o8["lane"]) == 1:
+			bolt_fired = true
+	check("penyihir: charge glow lalu proyektil bolt ke lajur Heri",
+		wiz_casting and bolt_fired and bool(wiz_o.get("harmless", false)))
 	main.start_stage(17)
 	await process_frame
 	main.data["stars"] = {}
@@ -1437,8 +1435,8 @@ func _run() -> void:
 	golem9["y"] = main.PLAYER_Y
 	main.pose_obstacle(golem9, 0.0)
 	var arm9: Sprite2D = (golem9["parts"] as Dictionary)["arm_l"]
-	check("lengan golem sejajar Heri transparan + terkompres",
-		arm9.modulate.a <= 0.60 and arm9.scale.x <= 0.80)
+	check("lengan golem skala alami tanpa kompres/transparan (QC s1)",
+		arm9.modulate.a >= 0.99 and arm9.scale.x >= 0.99)
 	main.floater("+12 EXP", Vector2(360, 700))
 	var fl9: Label = main.floaters[main.floaters.size() - 1]["node"]
 	check("popup EXP z di atas part musuh (ui 60 + floater 80)",
@@ -1475,8 +1473,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.9.0 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.9.0")
+	check("versi 0.10.0 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.10.0")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1510,6 +1508,233 @@ func _run() -> void:
 			beli_w = maxf(beli_w, (c as Button).size.x)
 	check("QC s1: tombol Beli shop >=212px + btn_dash teal termuat",
 		beli_w >= 212.0 and main.textures_v8.has("btn_dash"))
+
+	# 27. v0.10: golem mid-boss, teleport pinjaman, meter, audio, animasi
+	var golem_in_pool := false
+	for st10 in GameData.stages():
+		for entry10 in st10.get("enemy_pool", []):
+			if str(entry10[0]) == "golem":
+				golem_in_pool = true
+	check("golem keluar dari semua pool spawn biasa", not golem_in_pool)
+	# arena bos besar stage 10 + pinjaman jujur
+	main.data["xp"] = 900
+	main.data["nodes_owned"] = ["dash_porter", "insting_kurir"]
+	main.start_stage(10)
+	await process_frame
+	main._start_midboss()
+	check("mid-boss arena aktif, golem menghadang, pinjaman aktif",
+		main.midboss_active and not main.midboss_golem.is_empty()
+		and main.teleport_loan_active())
+	check("label Teleport* pinjaman + prompt narasi jujur",
+		(main.skill_labels["move"] as Label).text == "Teleport*"
+		and "pinjaman segel gerbang" in main.prompt_text)
+	main._throw_rock()
+	var rock10: Dictionary = main.midboss_rocks[0]
+	check("batu golem bertelegraph, selalu ada lajur bebas",
+		main.midboss_rocks.size() == 1 and float(rock10["dur"]) > 0.0)
+	main.lane = int(rock10["lane"])
+	main.player_x = main.LANES[main.lane]
+	main.condition = 100.0
+	main.invuln = 0.0
+	main._land_rock(rock10)
+	var rubble10 := false
+	for o10 in main.obstacles:
+		if str(o10["kind"]) == "rubble":
+			rubble10 = true
+	check("batu mendarat: damage + pecah jadi puing rintangan sesaat",
+		main.condition < 100.0 and rubble10)
+	var stam10: float = main.stamina
+	main.teleport_cd = 0.0
+	main.use_move_skill()
+	check("teleport pinjaman: tanpa stamina, cooldown jalan, 1/3",
+		main.stamina == stam10 and main.teleport_cd > 0.0
+		and main.midboss_teleports == 1)
+	for i10 in 2:
+		main.teleport_cd = 0.0
+		main.use_move_skill()
+	check("teleport ke-3: kabur melewati golem (escape)",
+		main.midboss_teleports == 3 and main.midboss_escape_t >= 0.0)
+	main._update_midboss(1.0)
+	await process_frame
+	check("lolos golem: stage 10 selesai", main.finished
+		and main.screen == "result")
+	# dengan node Teleportasi: bukan pinjaman, biaya stamina normal
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi"]
+	main.start_stage(10)
+	await process_frame
+	main._start_midboss()
+	main.stamina = main.max_stamina()
+	var stam11: float = main.stamina
+	main.teleport_cd = 0.0
+	main.use_move_skill()
+	check("teleport asli di arena: bukan pinjaman, stamina berkurang",
+		not main.teleport_loan_active() and main.stamina < stam11
+		and main.midboss_teleports == 1)
+	# serangan boss bertelegraph: sapuan + meteor resolve EXP/meter
+	main.start_stage(20)
+	await process_frame
+	main.boss_attack_cycle = 1
+	main._boss_launch_attack()
+	check("serangan sapuan boss bertelegraph 3 lajur",
+		main.boss_attacks.size() == 1
+		and str(main.boss_attacks[0]["kind"]) == "sweep")
+	main.boss_attack_cycle = 3
+	main._boss_launch_attack()
+	check("hujan meteor boss terantre", main.meteor_queue == 3)
+	# audio: file ada/ter-load + state musik per layar + mute
+	var audio_ok := true
+	for an in ["music_menu", "music_isekai", "music_boss", "rock",
+			"mountain", "perfect", "swipe", "portal", "click", "coin",
+			"crash", "horn", "success", "fail", "upgrade", "engine",
+			"shot", "throw", "boss_hit"]:
+		if not ResourceLoader.exists("res://assets/audio/%s.wav" % an) \
+				or not main.sounds.has(an) or main.sounds[an] == null:
+			audio_ok = false
+	check("audio v0.10: 3 musik + 16 SFX ada dan ter-load", audio_ok)
+	check("state musik per layar/world",
+		main.music_state_for("menu", "", false) == "music_menu"
+		and main.music_state_for("game", "real", false) == "music_menu"
+		and main.music_state_for("game", "isekai", false) == "music_isekai"
+		and main.music_state_for("game", "isekai", true) == "music_boss"
+		and main.music_state_for("game", "boss", false) == "music_boss"
+		and main.music_state_for("shop", "", false) == "music_menu")
+	main.data["muted"] = true
+	main._refresh_music(0.1)
+	var music_muted := true
+	for mp10 in main.music_players:
+		if mp10.playing:
+			music_muted = false
+	check("mute mematikan musik", music_muted)
+	main.data["muted"] = false
+	# animasi lawan: telegraph/attack/react mengubah pose part
+	main.start_stage(13)
+	await process_frame
+	main.spawn_obstacle("bandit", 1)
+	var band10: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	band10["y"] = 660.0
+	main.pose_obstacle(band10, 0.0)
+	var knife_idle: float = ((band10["parts"] as Dictionary)["arm_knife"]
+		as Sprite2D).rotation
+	band10["telegraph_timer"] = 0.5
+	main.pose_obstacle(band10, 0.0)
+	var knife_tele: float = ((band10["parts"] as Dictionary)["arm_knife"]
+		as Sprite2D).rotation
+	band10["telegraph_timer"] = 0.0
+	band10["attack_timer"] = 0.45
+	main.pose_obstacle(band10, 0.0)
+	var knife_atk: float = ((band10["parts"] as Dictionary)["arm_knife"]
+		as Sprite2D).rotation
+	check("animasi bandit: idle/telegraph/serangan pose berbeda jelas",
+		absf(knife_tele - knife_idle) > 0.5
+		and absf(knife_atk - knife_tele) > 0.8)
+	band10["attack_timer"] = 0.0
+	band10["react_timer"] = 0.42
+	band10["react_kind"] = "surprise"
+	main.pose_obstacle(band10, 0.0)
+	check("animasi reaksi terhindar: loncat kaget + goyang",
+		absf(band10["node"].rotation) > 0.01)
+	# mikro QC: ikon node baru + bintang prosedural
+	check("ikon node Tak Terpegang/Badan Licin/Bayangan Paket termuat",
+		main.textures_v8.has("icon_node_tak_terpegang")
+		and main.textures_v8.has("icon_node_badan_licin")
+		and main.textures_v8.has("icon_node_bayangan_paket"))
+	check("bintang result prosedural 10 titik (tanpa kotak hantu)",
+		main._star_polygon(Vector2.ZERO, 30.0, Color.GOLD).polygon.size() == 10)
+
+	# 28. QC s1 v0.10: lineup bos 5/10/15/20 + lawan diam + telegraph
+	check("lineup bos: kecil 5/15, besar 10 golem, 5 bukan golem",
+		main.arena_boss_for_stage(5) == "slime"
+		and main.arena_boss_for_stage(10) == "golem"
+		and main.arena_boss_for_stage(15) == "wizard"
+		and main.arena_boss_for_stage(19) == ""
+		and main.arena_boss_for_stage(20) == "")
+	main.data["xp"] = 200
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.start_stage(5)
+	await process_frame
+	main._start_midboss()
+	var slime_boss_ok: bool = main.arena_kind == "slime" \
+		and not main.teleport_loan_active()
+	for hop_i in 3:
+		main.lane = 1
+		main.player_x = main.LANES[1]
+		main.arena_state = "idle"
+		main.arena_state_t = 0.01
+		main._update_midboss(0.02)  # -> telegraph target lajur 1
+		main.lane = 0
+		main.player_x = main.LANES[0]
+		main.arena_state_t = 0.01
+		main._update_midboss(0.02)  # -> hop
+		main.arena_state_t = 0.01
+		main._update_midboss(0.02)  # mendarat, terhindar
+	check("bos kecil 5: 3 lompatan dihindari tanpa teleport -> lewat",
+		slime_boss_ok and main.arena_done == 3
+		and main.midboss_escape_t >= 0.0)
+	main._update_midboss(1.0)
+	await process_frame
+	check("bos kecil 5 selesai: stage 5 tuntas", main.finished)
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi"]
+	main.start_stage(15)
+	await process_frame
+	main._start_midboss()
+	main.lane = 2
+	main.player_x = main.LANES[2]
+	main.arena_state = "idle"
+	main.arena_state_t = 0.01
+	main._update_midboss(0.02)  # -> charge
+	var wiz_charge: bool = main.arena_state == "charge" \
+		and float(main.midboss_golem.get("cast_timer", 0.0)) > 0.0
+	main.arena_state_t = 0.01
+	main._update_midboss(0.02)  # -> cast bolt
+	var wiz_bolt := false
+	for ob in main.obstacles:
+		if str(ob["kind"]) == "bolt" and int(ob["lane"]) == 2:
+			wiz_bolt = true
+	check("bos kecil 15: charge glow -> bolt, lajur bebas ada",
+		wiz_charge and wiz_bolt and main.arena_done == 1)
+	main.start_stage(11)
+	await process_frame
+	main.spawn_obstacle("goblin", 1)
+	var gob_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	gob_o["y"] = main.PLAYER_Y - 460.0
+	var gob_y0 := float(gob_o["y"])
+	main._update_entities(0.1)
+	check("lawan diam tertarik scroll + goblin telegraph ancang",
+		absf(float(gob_o["y"]) - gob_y0 - main._entity_speed() * 0.1) < 1.0
+		and float(gob_o.get("telegraph_timer", 0.0)) > 0.0)
+	main.spawn_obstacle("slime", 0)
+	var sli_o: Dictionary = main.obstacles[main.obstacles.size() - 1]
+	sli_o["y"] = main.PLAYER_Y - 460.0
+	main._update_entities(0.02)
+	check("slime telegraph ancang squash + ikon seragam",
+		float(sli_o.get("telegraph_timer", 0.0)) > 0.0)
+	main.data["nodes_owned"] = ["dash_porter"]
+	main.start_stage(10)
+	await process_frame
+	main._start_midboss()
+	main._throw_rock()
+	var rock_charge: bool = float(main.midboss_rocks[0]["t"]) < 0.0
+	main.midboss_rocks[0]["t"] = 0.3
+	main._update_midboss(0.02)
+	var rock_node: Sprite2D = main.midboss_rocks[0]["node"]
+	check("batu golem: charge terangkat lalu trajektori ke target",
+		rock_charge and rock_node.position.y < main.PLAYER_Y
+		and bool(main.midboss_rocks[0].get("launched", false)))
+	main.show_menu()
+	await process_frame
+	var menu_texts := ""
+	for c in main.ui_layer.get_children():
+		if c is Label:
+			menu_texts += (c as Label).text + " "
+	check("label menu netral tanpa MVP closed-test",
+		not ("MVP" in menu_texts) and not ("closed-test" in menu_texts))
+	main.start_stage(20)
+	await process_frame
+	main.dim_meter = 42.0
+	main._update_hud()
+	check("meter % tidak dobel header (bar saja)",
+		not ("%" in main.hud_mid.text)
+		and main.boss_bar_label.text == "42%")
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

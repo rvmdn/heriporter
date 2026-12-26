@@ -5,6 +5,15 @@ integrasi kode adalah tugas berikutnya (dokumen ini tidak mengubah gameplay).
 Acuan: `concepts/media-generation-edit-this-premium-fantasy-mobi-0-*.webp`
 (golden hour god rays, kota berkabut di ujung rute, rune lajur bercahaya,
 kunang-kunang/lentera, palet teal-oranye-ungu, HUD kayu-emas, tombol lingkaran).
+
+> **Aturan konsistensi style karakter (pengguna, 2026-12-26)** — detail di
+> `CODEX-DUNIA-SEASON-1.md` §1.8: satu bahasa style untuk semua karakter
+> (party, istana, musuh, NPC) agar tidak terasa tempelan; portrait boleh
+> detail/keren, sprite in-game chibi mengikuti proporsi Heri canon;
+> portrait dan sprite adalah dua render desain yang sama (siluet, palet,
+> kostum, penanda identitas konsisten); skala relatif tetap chart yang ada;
+> karakter baru wajib lolos cek konsistensi berdampingan dengan Heri
+> sebelum masuk game.
 Generate: `media.image_gen` 4 plate kosong (isekai, dunia nyata, boss, UI kit
 green-screen) → potong/tile/chroma-key/tint lokal `tools/make_v8_assets.py`
 (PIL, reproducible), audit `tools/make_v8_preview.py`.

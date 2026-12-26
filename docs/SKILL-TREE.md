@@ -11,7 +11,9 @@ Keputusan pengguna yang menjadi fondasi (2026-12-26):
 2. Penghalang berjenjang: slime → goblin → serigala → bandit → golem →
    penyihir → pengawal Raja Iblis → boss (stage 20).
 3. Heri **hanya** punya skill kabur porter. Tidak ada serangan baru.
-   Satu-satunya pengecualian lama: lempar paket segel ke boss.
+   Pengecualian lama (lempar paket segel ke boss) **dihapus di
+   v0.10**: final boss pola bertahan + meter Dimensional Teleport,
+   mid-boss golem akhir stage 19 dilewati via teleport.
 4. EXP terutama dari **menghindari serangan musuh**, bukan membunuh.
 5. Skill **hybrid**: skill tree sebagai tulang punggung; tiap naik level,
    pemain memilih 1 dari 3 kartu acak dari node yang sudah terbuka

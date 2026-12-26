@@ -71,7 +71,7 @@ Deskripsi lengkap:
 > Heri cuma kurir motor biasa — sampai satu order terakhir mengubah
 > segalanya. Terbangun di dunia lain sebagai porter level 0, dia harus
 > mengantar paket antar desa, naik level dari nol, dan akhirnya menghadapi
-> Raja Iblis dengan satu paket segel terakhir.
+> Raja Iblis — bertahan menghindar sampai portal dimensional terbuka.
 >
 > • 20 stage cerita lengkap: tutorial kota Indonesia → isekai → boss final
 > • Kontrol satu tangan: geser untuk pindah lajur

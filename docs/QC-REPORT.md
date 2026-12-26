@@ -1570,3 +1570,231 @@ import Godot headless timeout 300 sebelumnya, exit 0):
   12 tester/14 hari. Status gate internal v0.9.0: **Blocked**
   (84,6 < 85) sampai temuan sisa ditutup dan di-review ulang
   pada v0.10.
+
+---
+
+## v0.10.0 — Mid-boss golem + ending gunung + audio + animasi lawan (2026-12-26)
+
+Implementasi penuh `docs/V10-GOLEM-DAN-ENDING-GUNUNG.md` +
+tambahan scope pengguna 20:08 (musik/SFX) dan 20:09 (animasi
+lawan). Versi 0.10.0/versionCode 10. **QC independen v0.10 belum
+dijalankan — gate 85 tidak diklaim.** APK/AAB final tidak dibuild
+di iterasi ini (koordinator).
+
+### Yang diimplementasikan
+
+1. **Golem mid-boss akhir stage 19** (keputusan: stage 19, bukan
+   stage khusus — Teleportasi Lv.5 sudah lama terbuka, pacing EXP
+   cukup, latihan sebelum stage 20; timer dibekukan selama arena).
+   Golem keluar dari semua pool spawn biasa. Arena 3 lajur
+   menghadang penuh; batu bertelegraph bayangan lingkaran membesar
+   (selalu ada lajur bebas), pecah jadi puing rintangan 1,7 dtk;
+   3 fase lemparan makin rapat (interval 2,0→1,65→1,35 dtk, fase 3
+   batu kedua); lewat hanya via teleport 3x, teleport final kabur.
+   Teleport pinjaman segel gerbang bila node Teleportasi belum
+   dimiliki: label `Teleport*`, cooldown 4 dtk, tanpa stamina,
+   dinyatakan di prompt + HUD. EXP menghindar jalan (near/perfect
+   batu, dash-through puing, teleport). Heri tidak menyerang.
+2. **Ending hybrid stage 20**: lempar segel dihapus total (tombol,
+   proyektil, pickup). Pola bertahan: bola api/sapuan api/hujan
+   meteor bertelegraph 3 lajur (selalu 1 lajur bebas), pasukan
+   iblis siluet bertambah di tepi arena mengikuti meter. Meter
+   Dimensional Teleport pasif 1,05/dtk + bonus menghindar
+   (bersih +1, nyaris +2,5, sempurna +5, dash/teleport +3); fase 2
+   di meter ≥50 (serangan lebih rapat). Meter penuh → portal di
+   belakang Heri, party hero (4 siluet) + pasukan kerajaan (10)
+   tiba karena Heri mengantar mereka → perang latar → portal di
+   atas Raja Iblis → gunung jatuh menindih tanpa gore (debu,
+   retakan). Ending screen + Cara Main pola bertahan tanpa spoiler
+   gunung/pasukan.
+3. **Sisa mikro QC v0.9 ditutup**: bintang result prosedural (tanpa
+   kotak hantu), ikon PNG final Tak Terpegang/Badan Licin/Bayangan
+   Paket, judul Upgrade Porter tidak clip, wrap draft Akar satu
+   baris, strip info cabang mengisi kosong bawah draft, panel info
+   nyata mengisi kosong bawah shop, pembatas lajur putus-putus
+   alpha rendah + titik rune (bukan pagar), floater EXP digeser
+   menjauhi musuh terdekat.
+4. **Audio**: musik loop prosedural buatan sendiri 3 track
+   (`music_menu` menu/dunia nyata ringan, `music_isekai`
+   petualangan, `music_boss` mid-boss/boss tegang), volume rendah
+   (-17 dB), crossfade 1,2 dtk antar state, mute mematikan
+   musik+SFX. 16 SFX dipoles (peak konsisten 0,45–0,88, tanpa
+   clipping, envelope anti-klik) + baru `rock` (batu golem),
+   `mountain` (portal gunung), `perfect` (nyaris sempurna);
+   near-miss `swipe`, teleport `portal`. Generator
+   `tools/make_audio_v10.py`, tanpa aset/sampel pihak ketiga
+   (lisensi milik proyek). Kualitas audio HP fisik:
+   **Implemented but Not Verified**.
+5. **Animasi semua lawan** (slime, goblin, serigala, bandit,
+   penyihir, kesatria hitam, golem, Raja Iblis): amplitudo
+   idle/mendekat diperbesar (anti-subtil v0.8), telegraph senjata
+   terangkat + getar, pose serangan ekstrem per pola, reaksi
+   kena (goyang + tint merah) / terhindar sempurna (loncat kaget).
+   Skala chart + keterbacaan lajur dijaga. Strip frame per lawan:
+   `previews/preview-v10-07..14-*-strip.png`.
+
+### Verifikasi
+
+- Smoke diperluas (mid-boss state, teleport pinjaman vs asli,
+  meter dimensional, ending cutscene portal→perang→gunung, lempar
+  segel hilang, audio ada/ter-load + state musik + mute, animasi
+  pose, ikon node, bintang prosedural): **211/211 PASS**,
+  `timeout 300 godot --headless --path . --script
+  tests/smoke_test.gd`, exit 0.
+- Preview berurutan `previews/preview-v10-01..15-*.png`
+  (mid-boss, telegraph batu pinjaman, meter, portal pasukan,
+  gunung, mikro QC, strip animasi 8 lawan, strip final) +
+  `screenshots/v10-*.png`, diperiksa visual satu per satu
+  (teks dalam panel, HUD tidak wrap, telegraph terbaca).
+- Tidak regresi: corak satu palet, skala chart, Heri canon
+  berkacamata, lari lurus + nyamping mirror, idle depan, skill
+  hybrid/EXP (cek lama smoke tetap hijau).
+
+### Temuan sisa / batas jujur
+
+- Siluet party hero/pasukan masih bentuk datar sederhana
+  (sesuai desain "siluet/sederhana"), bukan sprite final.
+- Gunung prosedural polygon berfaset; terbaca, tetapi gaya flat
+  berbeda dari sprite detail (jurang gaya lama).
+- Kualitas audio + performa/rasa main HP fisik **Implemented but
+  Not Verified**; safe-area HP fisik belum teruji.
+- QC independen v0.10 belum dijalankan; gate 85 belum diklaim.
+- Blocker rilis lama tidak berubah: uji HP fisik, production
+  upload key, privacy policy URL, IARC/Data Safety, pendaftaran
+  Play Console + closed test 12 tester/14 hari.
+
+## v0.10.0 perbaikan QC siklus 1 (QC 82,3, art 76) + lineup bos final (2026-12-26)
+
+Keputusan pengguna 20:39–20:40 WIB menggantikan penempatan golem
+akhir stage 19: **bos kecil tiap 5 stage, bos besar tiap 10 stage**
+— 5 Slime Besar, 10 Golem, 15 Penyihir Liar, 20 Raja Iblis.
+Stage biasa ditegaskan: Heri auto-maju (kamera tetap, dunia/lajur
+berjalan secepat pendekatan lawan), lawan diam tertarik mendekat +
+membesar perspektif, animasi idle/telegraph/serangan (bukan lari
+mengejar; kaki idle diperkecil, kecepatan lawan = scroll dunia,
+hanya proyektil lebih cepat). Arena bos: Heri dodge di tempat,
+dunia berhenti.
+
+### Perbaikan
+
+1. **Ending art**: gunung polygon abu flat → base opak ungu-teal +
+   lapisan tekstur batu + faset shading transparan palet
+   teal/amber/ungu/emas, tepi rune portal cyan-emas + berlian rune,
+   salju krem hanya cap puncak, retakan tipis + puing kaki.
+   Pasukan kerajaan bidak flat → siluet gelap konsisten seperti
+   pasukan iblis (kaki terpisah, helm jambul/tudung/helm datar/
+   lingkaran emas, tombak, perisai kite, pembawa bendera
+   teal-emas, rim teal, skala perspektif latar); party hero lebih
+   besar berjubah warna palet + penutup kepala khas, tetap terbaca.
+   Tanpa gore.
+2. **Golem**: crop garis lurus pundak/kepala diperbaiki di sumber
+   part (`tools/make_parts_v8.py` poligon torso/arm/head sampai
+   y=0, part digenerate ulang); stretch/kompres/transparan lengan
+   dihapus (skala alami); batu charge terangkat di tangan 0,55 dtk
+   (bayangan target membesar sejak charge) → trajektori parabola
+   ke lingkaran target → puing; aset batu baru
+   `assets/bg_v6/golem_rock.png` (crop bongkahan tunggal, recolor
+   hangat, masker feather) menggantikan gugusan biru jenuh.
+3. **Telegraph seragam**: satu bahasa ikon `!` lingkaran merah-oranye
+   + panah arah lajur + ring target tanah oranye membesar untuk
+   semua lawan (serigala ▼▼ dihapus). Penyihir wajib charge glow
+   (lingkaran ungu-oranye di kristal + `!`) lalu proyektil bolt
+   biru-ungu ke lajur target (jebakan statis penyihir dihapus;
+   trap pool tetap). Slime/goblin ancang squash/senjata naik + `!`
+   saat Heri mendekat. Bandit/kesatria/boss dipertahankan.
+4. **Mikro clip**: tombol menu grid (Peta Stage/Cara Main/Upgrade
+   Porter/Skill Tree/Pilih Skill) plain + corak tipis + bingkai
+   ornate (ornamen tekstur tidak lagi mencoret teks), lebar 252 +
+   padding konten 34; panel detail tree diperlebar/dinaikkan,
+   baris Butuh bebas ornamen; label menu `MVP closed-test` →
+   netral `v0.10.0 • offline • tanpa iklan & IAP`; % meter
+   dimensional hanya di bar (header tanpa % dobel).
+5. **Lineup bos**: stage 5 Slime Besar (skala arena 2,35x dari
+   chart slime, lompatan bertelegraph ke lajur Heri 3x, selesai =
+   kelelahan lalu Heri lewat; **tanpa teleport/pinjaman**, dash/
+   pindah lajur cukup, tidak menutup penuh), stage 10 Golem 2,6x
+   menghadang 3 track (blink 3x, pinjaman jujur bila belum punya
+   node), stage 15 Penyihir Liar (skala arena 1,5x, charge →
+   bolt 1–2 lajur selalu ada lajur bebas, 4 cast), stage 20 Raja
+   Iblis ending hybrid tetap. Teks intro/outro 5/10/15/19, Cara
+   Main, detail peta, HUD arena disesuaikan; stage 19 kembali
+   stage biasa gerbang istana.
+
+### Verifikasi
+
+- Smoke **220/220 PASS** (`timeout 300`, exit 0): cek baru lineup
+  5/10/15/19, bos kecil 5 selesai tanpa teleport, bos kecil 15
+  charge→bolt, lawan diam = kecepatan scroll, telegraph
+  slime/goblin, batu charge→trajektori, label menu netral, %
+  meter tidak dobel; cek lama wizard trap→bolt dan lengan golem
+  diperbarui sesuai desain baru. Sistem/corak/skala chart/canon
+  tidak regresi (cek lama hijau).
+- Preview baru `previews/preview-v10-16-fix-qc.png`,
+  `preview-v10-17-boss-lineup.png` (tiap boss 5/10/15/20),
+  `preview-v10-18-approach-strip.png` (background/lajur bergerak
+  + lawan membesar mendekat + telegraph), strip golem/penyihir/
+  slime/goblin/serigala diperbarui; screenshot final dirender
+  ulang `screenshots/v10-*.png` + `v10fix-*.png`, diperiksa visual.
+- APK/AAB final **tidak dibuild** di siklus ini (instruksi).
+  QC ulang independen belum dijalankan — gate tidak diklaim.
+  Uji HP fisik tetap **Implemented but Not Verified**.
+
+## v0.10.0 final — QC siklus 2 = 84,9, gate 85 TIDAK lolos (2026-12-26)
+
+QC independen naik dari **82,3 (siklus 1) → 84,9 (siklus 2)**, tetapi
+**belum lolos gate 85**. Skor siklus 2: UI 88, art 80, gameplay 87,
+tutorial 85, feedback 84, HUD 88, store 82. Batas maksimum 2 siklus
+sudah habis, jadi v0.10.0 ditutup apa adanya: tidak ada perubahan
+gameplay/UI lagi di iterasi final ini dan gate tidak diklaim lolos.
+
+### Isi final v0.10.0
+
+- **Lineup bos**: stage 5 Slime Besar (bos kecil, lompatan
+  bertelegraph, selesai tanpa wajib teleport/pinjaman), stage 10
+  Golem (bos besar menghadang 3 lajur, blink/teleport 3x, pinjaman
+  `Teleport*` dinyatakan jujur bila node belum dimiliki), stage 15
+  Penyihir Liar (bos kecil, charge glow → proyektil bolt), stage 20
+  Raja Iblis dengan ending hybrid: Heri bertahan menghindar sambil
+  meter Dimensional Teleport terisi, portal di belakang Heri
+  mendatangkan party hero + pasukan kerajaan yang ia antar, pasukan
+  menahan pasukan iblis di latar, lalu portal gunung menindih Raja
+  Iblis tanpa gore (lempar segel dihapus).
+- **Audio prosedural**: musik loop 3 track (menu/dunia nyata, isekai,
+  boss/mid-boss) dengan crossfade + 16 SFX poles termasuk batu
+  golem, portal gunung, nyaris sempurna (`tools/make_audio_v10.py`,
+  100% buatan sendiri); mute mematikan musik+SFX.
+- **Animasi lawan**: idle/mendekat, telegraph, serangan, reaksi
+  kena/terhindar untuk slime, goblin, serigala, bandit, penyihir,
+  kesatria hitam, golem, dan Raja Iblis; stage biasa lawan diam
+  tertarik mendekat + membesar perspektif (Heri auto-maju).
+
+### Temuan sisa (jujur, belum ditutup)
+
+- **Major**: art ending gunung/pasukan masih terlemah (art 80) —
+  gunung prosedural berfaset dan siluet pasukan belum setara sprite
+  detail.
+- **Minor**: telegraph `!`/trajektori batu golem; pembedaan ikon
+  Dash vs Teleport\* (pinjaman) masih bisa membingungkan.
+- **Store asset masih v9** (`store/icon-512-v9.png`,
+  `store/feature-graphic-1024x500-v9.png`), belum diperbarui ke
+  v0.10 (store 82).
+- Kualitas audio + uji HP fisik: **Implemented but Not Verified**.
+- Blocker rilis lama tidak berubah: uji HP fisik, production upload
+  key, privacy policy URL, IARC/Data Safety, pendaftaran Play
+  Console + closed test 12 tester/14 hari.
+
+### Build + verifikasi final
+
+- Smoke ulang: **220/220 PASS** (`timeout 300 godot --headless
+  --path . --script tests/smoke_test.gd`, exit 0).
+- Build: `JAVA_HOME=~/workspace/toolchains/jdk-17
+  ANDROID_HOME=~/workspace/toolchains/android-sdk timeout 900 bash
+  tools/build_android.sh`, exit 0 (`BUILD-ANDROID-SELESAI`).
+- APK `builds/heri-porter-debug.apk`: 51.948.598 byte, SHA256
+  `d828d6aafc5a7d8d7da308e7e78899e490c1eccf1f803dade9e2d04ca660966a`.
+- AAB `builds/heri-porter-debug-signed.aab`: 51.822.461 byte, SHA256
+  `328aa605e6d5db6dc2c0eb41274eb9130726e4a26ed9f9a51b48fc7e511acea8`.
+- Badging: package `com.guren.heriporter.antarpaket`, versionCode
+  10, versionName 0.10.0, minSdk 24, target/compileSdk 36, label
+  `Heri Porter: Antar Paket!`. apksigner: **Verifies**, v2+v3 true,
+  v1/v3.1/v4 false. APK/AAB debug-signed — **bukan siap upload Play**.
