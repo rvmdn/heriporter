@@ -88,6 +88,29 @@ def main():
         canvas.save(OUT / f"{name}.png")
         print(name, "bbox", canvas.getchannel("A").getbbox())
 
+    # --- agak-rusak: edit robekan dipertegas (2026-12-27) ---
+    # Sheet asal robekannya terlalu kecil, bintang 3 terbaca sama dengan
+    # mulus di lebar tampil 245. Edit dari paket agak-rusak di atas
+    # magenta, siluet sama, flap robek besar + retak segel + sudut kayu
+    # splinter. Normalisasi sama: bbox lebar 440, pusat di kanvas 512.
+    edited = sorted(glob.glob(str(RAW / "media-generation-edit-the-first-image-keep-the-0-*.webp")))
+    if edited:
+        keyed = chroma_key(Image.open(edited[-1]).convert("RGB"))
+        bbox = largest_bbox(keyed)
+        scale = 440.0 / (bbox[2] - bbox[0])
+        resized = keyed.resize(
+            (round(keyed.width * scale), round(keyed.height * scale)), Image.LANCZOS
+        )
+        cx = (bbox[0] + bbox[2]) / 2 * scale
+        cy = (bbox[1] + bbox[3]) / 2 * scale
+        canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+        canvas.alpha_composite(resized, (round(256 - cx), round(256 - cy)))
+        alpha = canvas.getchannel("A").point(lambda v: 0 if v < 12 else v)
+        canvas.putalpha(alpha.filter(ImageFilter.GaussianBlur(0.4)))
+        canvas.save(OUT / "paket-isekai-agak-rusak.png")
+        print("paket-isekai-agak-rusak (edit robekan) bbox",
+              canvas.getchannel("A").getbbox())
+
 
 if __name__ == "__main__":
     main()

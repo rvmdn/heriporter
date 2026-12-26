@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn346a34w4l7v"
-path="res://.godot/imported/phone-06-portal-pasukan.png-5d52c4f2de453caf5c60b35d79f097d5.ctex"
+uid="uid://cmojj16slj0d6"
+path="res://.godot/imported/menu.png-50c23d0b83c1dc64153898aee8f3e50a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://store-assets/phone-06-portal-pasukan.png"
-dest_files=["res://.godot/imported/phone-06-portal-pasukan.png-5d52c4f2de453caf5c60b35d79f097d5.ctex"]
+source_file="res://previews/store-v0135/menu.png"
+dest_files=["res://.godot/imported/menu.png-50c23d0b83c1dc64153898aee8f3e50a.ctex"]
 
 [params]
 

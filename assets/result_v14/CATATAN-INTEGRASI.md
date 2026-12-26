@@ -22,15 +22,27 @@ Sekarang pecahan layer digabungkan di `_build_result_isekai_layers`
 | 7. UI/button/teks/bintang | UI Godot terpisah (sudah ada) |
 
 Frame desain 720×900, kaki y=852, skala karakter 0,98, paket pusat
-(360,512) lebar 245, pose bone torso +3°, `upper_arm_l` −16°,
-`lower_arm_l` −8° (Laras dimirror). Glove kedua karakter bertemu di
+(360,530) lebar 245, pose bone torso +3°, `upper_arm_l` −16°,
+`lower_arm_l` −14° (Laras dimirror). Glove kedua karakter bertemu di
 sisi bawah paket dan forearm menekan muka depan-bawah paket: kontak
-tangan-paket nyata, tidak melayang, tidak dobel. Spesifikasi yang
+tangan-paket nyata, tidak melayang, tidak dobel. Anchor y=530 +
+`lower_arm_l` −14° (perbaikan minor 2026-12-27, sebelumnya y=512/−8°):
+ujung jari glove tepat mencapai tepi bawah paket, tidak lagi
+menggantung melewatinya — tanpa skeleton/part baru. Spesifikasi yang
 sama tercatat di `manifest.json` → `layer_isekai`.
 
 Pemetaan bintang isekai: 1–2 `paket-isekai-rusak` (kain robek, kayu
 retak, segel pecah), 3–4 `paket-isekai-agak-rusak`, 5
-`paket-isekai-mulus`. Skin Heri `kurir_bumi`/`kolor` diganti
+`paket-isekai-mulus`. Robekan agak-rusak dipertegas 2026-12-27 (flap
+kain depan-kiri terbuka memperlihatkan lining krem, robekan kecil
+kedua dekat label, retak rambut segel, sudut bawah kayu splinter):
+sebelumnya hanya goresan kecil sehingga bintang 3 terbaca sama dengan
+mulus di lebar tampil 245. Bentuk paket tetap utuh, beda jelas dari
+rusak bintang 1–2. Edit mentah di `_raw_isekai_wowo/`
+(`media-generation-edit-the-first-image-keep-the-0-*.webp`, versi
+sebelumnya `paket-agak-rusak-sebelum-robekan.png`); regenerasi
+`tools/make_result_isekai_layers.py` memakai edit itu untuk
+agak-rusak. Skin Heri `kurir_bumi`/`kolor` diganti
 `porter_isekai` di adegan ini; skin porter lain dipakai apa adanya.
 
 ## Dunia nyata (tidak berubah)

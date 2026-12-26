@@ -4,8 +4,8 @@
 Replika komposit Python dari pose/anchor yang sama dengan
 _build_result_isekai_layers di scripts/main.gd (frame 720x900,
 kaki y=852, skala karakter 0.98, Heri x=190, Laras mirror x=530,
-paket pusat (360,512) lebar 245, upper_arm_l -16deg/lower -8deg
-Godot = +16/+8 CCW di PIL). Bukti render engine: shot
+paket pusat (360,530) lebar 245, upper_arm_l -16deg/lower -14deg
+Godot = +16/+14 CCW di PIL (ujung jari glove di tepi bawah paket)). Bukti render engine: shot
 --shot=result_isekai{1,3,5} di previews/result-isekai-layer/.
 Output: previews/result-isekai-layer/layer-breakdown.png dan
 sheet-gabungan-135.png. Jalankan dari root proyek.
@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "previews/result-isekai-layer"
 OUT.mkdir(parents=True, exist_ok=True)
 FEET, SCALE, HX, LX = 852, 0.98, 190, 530
-PAKET_CENTER, PAKET_W = (360, 512), 245
-UPPER_DEG, LOWER_DEG = 16, 8  # CCW PIL = rotasi bone Godot negatif
+PAKET_CENTER, PAKET_W = (360, 530), 245
+UPPER_DEG, LOWER_DEG = 16, 14  # CCW PIL = rotasi bone Godot negatif
 
 
 def part(char, name):

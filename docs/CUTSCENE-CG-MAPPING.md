@@ -213,7 +213,7 @@ Bust anak tetangga + ibu anak di `assets/karakter_hidup/`.
 
 ### Chapter 7 — Pengiriman Terakhir (`ch7` → stage3 → shot)
 
-CG/BG: `assets/intro_v12/ch7_gang_senja_sepi.png` (ada). Chapter ini
+CG/BG: `assets/cutscene_cg_v14/cg-ch7-1-laser-jendela-malam.png` dkk. (ada; BG gang senja lama superseded untuk chapter ini). Chapter ini
 sengaja minimal: **tidak ada bubble percakapan sesudah panel 1.**
 
 Mapping CG terimplementasi (v0.13.4, `INTRO_CG["ch7"]` di
@@ -228,9 +228,9 @@ direferensikan code dan dikecualikan dari export. Sheet preview
 
 | Panel | Kunci | Pembicara | Kar. | Format | Catatan |
 |---|---|---|---|---|---|
-| 1 | `intro.ch7.line1` | Heri (kiri) | 40/41 | **CG-FULL** + bubble terpotong | Ulangi komposisi titik merah Ch6 panel 1, tapi gang kosong/senja. Bubble berakhir "—" terpotong; tidak ada bubble balasan. |
-| 2 | `intro.ch7.line2` | (Hening) | 83/75 | **CG-FULL** + CAPTION | CG sama tanpa anak/suara permainan; caption narasi lebar di bawah, bukan bubble. Beri jeda tap minimum (±1,5 dtk) agar hening terasa — jangan bisa di-skip-tap secepat panel biasa, tapi tombol skip chapter tetap ada. |
-| 3 | `intro.ch7.line3` | (Layar hitam) | 68/48 | **CG-FULL hitam** + CAPTION | Layar hitam penuh; caption putih kecil. Suara tembakan offscreen + burung (audio existing `shot.wav`); tanpa gore, tanpa penembak terlihat, tanpa bubble. |
+| 1 | `intro.ch7.line1` | Heri (kiri) | 54/61 | **CG-FULL** + bubble terpotong | `cg-ch7-1-laser-jendela-malam`: Heri kaos+kolor di kamar menoleh ke jendela, titik merah di jidat (bukan gang — gang hanya Ch6 sore). Bubble berakhir "—" terpotong; tidak ada bubble balasan. |
+| 2 | `intro.ch7.line2` | (Hening) | 118/119 | **CG-FULL** + CAPTION | `cg-ch7-2-laser-jidat-closeup` dari luar jendela; tidak ada anak di luar jendela. Caption narasi lebar di bawah, bukan bubble. Beri jeda tap minimum (±1,5 dtk) agar hening terasa — jangan bisa di-skip-tap secepat panel biasa, tapi tombol skip chapter tetap ada. |
+| 3 | `intro.ch7.line3` | (Layar hitam) | 78/64 | **CG-FULL hitam** + CAPTION | `cg-ch7-3-burung-beterbangan` (burung dari atap) lalu fade hitam; caption putih kecil. Suara tembakan offscreen + burung (audio existing `shot.wav`); tanpa gore, tanpa penembak terlihat, tanpa bubble. |
 | — | — | — | — | GAMEPLAY | Stage 3 + story shot existing, lalu `isekai_open`. |
 
 ### Isekai Chapter 1a — Bangun di Hutan (`isekai_open` → stage4 lari)

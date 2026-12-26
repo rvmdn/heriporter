@@ -101,16 +101,16 @@ Jangan membuat salinan `cutscene.*` untuk baris ini (anti-duplikasi).
 | 2 | Anak tetangga | kanan | `intro.ch6.line2` | Kena! Om kaget ya? Ini mainan, Om! | Bust anak tetangga tertawa pegang mainan laser. |
 | 3 | Anak tetangga | kanan | `intro.ch6.line3` | Om, kalau boleh tanya apa aja, Om mau jadi apa? | Bust anak tetangga polos, mainan diturunkan. |
 | 4 | Heri | kiri | `intro.ch6.line4` | Orang kaya. Biar ngantar paketnya naik mobil, bukan motor butut. | Bust Heri tertawa lega. |
-| 5 | Ibu anak | kanan | `intro.ch6.line5` | Nak, masuk. Udah malam. | Suara dari pintu rumah; bust ibu anak jauh/kecil. Heri melambai — rasa aman palsu. |
+| 5 | Ibu anak | kanan | `intro.ch6.line5` | Nak, masuk. Udah mau malam. | Suara dari pintu rumah; bust ibu anak jauh/kecil. Heri melambai — rasa aman palsu. |
 
 ### Chapter 7 — Pengiriman Terakhir (hening, layar hitam, bangun isekai)
 
 | # | Pembicara | Sisi | Kunci locale | Teks (ID) | Catatan staging bust/background (Bahlul) |
 |---|---|---|---|---|---|
-| 1 | Heri | kiri | `intro.ch7.line1` | ...Lagi? Nak, udah malam, mainnya besok— | BG gang malam sepi; titik merah kembali. Tidak ada anak di frame. |
-| 2 | (Hening) | tengah | `intro.ch7.line2` | Tidak ada anak. Tidak ada suara permainan. Hanya bunyi mekanis pelan dari kejauhan. | Tanpa bust. Frame kosong, hanya gang dan bunyi mekanis pelan. |
-| 3 | (Layar hitam) | tengah | `intro.ch7.line3` | Suara tembakan dari kejauhan. Burung-burung beterbangan. Lalu gelap. | Layar hitam penuh. Suara tembakan offscreen + burung beterbangan. Tanpa gore, tanpa penembak terlihat. |
-| 4 | Heri | kiri | `intro.isekai1.line1` | Ini... di mana? Tadi saya masih di gang rumah. | BG hutan asing pagi; bust Heri isekai terbangun, bingung. |
+| 1 | Heri | kiri | `intro.ch7.line1` | ...Lagi? Dari jendela? Nak, udah malam, mainnya besok— | CG `cg-ch7-1-laser-jendela-malam`: Heri kaos+kolor di kamar menoleh ke jendela, titik merah di jidat. Tidak ada anak di frame. |
+| 2 | (Hening) | tengah | `intro.ch7.line2` | Tidak ada anak di luar jendela. Tidak ada suara main. Hanya bunyi mekanis pelan, dan titik merah itu diam di jidatnya. | CG `cg-ch7-2-laser-jidat-closeup` dari luar jendela; caption, tanpa bust. |
+| 3 | (Layar hitam) | tengah | `intro.ch7.line3` | Suara tembakan dari kejauhan. Burung-burung beterbangan dari atap. Lalu gelap. | CG `cg-ch7-3-burung-beterbangan` lalu fade hitam. Suara tembakan offscreen. Tanpa gore, tanpa penembak terlihat. |
+| 4 | Heri | kiri | `intro.isekai1.line1` | Ini... di mana? Tadi saya masih di kamar. | BG hutan asing pagi; bust Heri isekai terbangun, bingung. |
 | 5 | Papan Status | kanan | `intro.isekai1.line2` | Cahaya samar melayang di depannya. Tidak ada siapa pun di sekitar. | Cahaya samar + papan status melayang. TANPA sosok apa pun di sekitar Heri. |
 | 6 | Papan Status | kanan | `intro.ch7.status_board` | Job: Porter — Lv.0 | Isi papan status: teks melayang, bukan dialog. |
 

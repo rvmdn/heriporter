@@ -122,7 +122,7 @@ Panel penutup (setelah gameplay):
 2. **Anak tetangga** (muncul sambil tertawa, pegang mainan laser): "Kena! Om kaget ya? Ini mainan, Om!"
 3. **Anak tetangga**: "Om, kalau boleh tanya apa aja, Om mau jadi apa?"
 4. **Heri** (tertawa lega): "Orang kaya. Biar ngantar paketnya naik mobil, bukan motor butut."
-5. **Ibu anak** (memanggil dari pintu): "Nak, masuk. Udah malam." — Heri melambai, merasa aman lagi.
+5. **Ibu anak** (memanggil dari pintu): "Nak, masuk. Udah mau malam." — Heri melambai, merasa aman lagi.
 
 Catatan implementasi: panel 5 staging rasa aman palsu; jangan beri petunjuk apa pun soal tetangga sebagai target.
 
@@ -131,12 +131,12 @@ Catatan implementasi: panel 5 staging rasa aman palsu; jangan beri petunjuk apa 
 ## Chapter 7 — Pengiriman Terakhir
 
 - Tipe: panel minimal (hening, layar hitam, bangun isekai)
-- Ringkasan skip: Titik merah kembali tanpa suara permainan; layar hitam; Heri terbangun di dunia asing sebagai Porter Lv.0.
+- Ringkasan skip: Malam di kamar, titik merah kembali lewat jendela tanpa suara permainan; layar hitam; Heri terbangun di dunia asing sebagai Porter Lv.0.
 
-1. **Heri** (sendiri, malam, melihat titik merah lagi): "...Lagi? Nak, udah malam, mainnya besok—"
-2. **(Hening)** Tidak ada anak. Tidak ada suara permainan. Hanya bunyi mekanis pelan dari kejauhan.
-3. **(Layar hitam)** Suara tembakan offscreen, burung beterbangan. Tanpa gore, tanpa penembak terlihat.
-4. **Heri** (terbangun di tempat asing menyerupai alam): "Ini... di mana? Tadi saya masih di gang rumah."
+1. **Heri** (sendiri di kamar, kaos+kolor, menoleh ke jendela): "...Lagi? Dari jendela? Nak, udah malam, mainnya besok—"
+2. **(Hening)** Tidak ada anak di luar jendela. Tidak ada suara main. Hanya bunyi mekanis pelan, dan titik merah itu diam di jidatnya.
+3. **(Layar hitam)** Suara tembakan offscreen, burung beterbangan dari atap. Tanpa gore, tanpa penembak terlihat.
+4. **Heri** (terbangun di tempat asing menyerupai alam): "Ini... di mana? Tadi saya masih di kamar."
 5. **(Cahaya samar + papan status melayang, tanpa sosok apa pun)** Teks papan: "Job: Porter — Lv.0". Heri menatapnya, tidak ada siapa pun di sekitar.
 
 Catatan implementasi: TIDAK ada sosok pemindah/penentu skill yang ditampilkan atau disebut — hanya cahaya dan papan status samar (rahasia besar tidak diungkap). Setelah panel 5 masuk Isekai Chapter 1 (gameplay lari Lv.0).
@@ -152,8 +152,8 @@ Catatan implementasi: TIDAK ada sosok pemindah/penentu skill yang ditampilkan at
 | 3. Pulang ke Rumah | 5 | Heri pulang ke rumah kakak, ipar, dan keponakannya; kakak mengingatkan hati-hati. |
 | 4. Tengah Malam dan Kulkas | 4 + pilihan 2 opsi | Heri membuat unggahan satire ringan soal prosedur yang berbelit. |
 | 5. Pedagang Mencurigakan | 4 (gameplay jalan) | Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi. |
-| 6. Titik Merah Mainan | 5 | Titik laser ternyata mainan anak tetangga; Heri merasa aman lagi. |
-| 7. Pengiriman Terakhir | 5 (minimal, layar hitam) | Titik merah kembali; layar hitam; Heri bangun di isekai sebagai Porter Lv.0. |
+| 6. Titik Merah Mainan | 5 | Di gang sore, titik laser ternyata mainan anak tetangga; Heri merasa aman lagi. |
+| 7. Pengiriman Terakhir | 5 (minimal, layar hitam) | Malam di kamar, titik merah kembali lewat jendela; layar hitam; Heri bangun di isekai sebagai Porter Lv.0. |
 
 ---
 

@@ -91,21 +91,21 @@ def feature():
 
 
 SHOTS = [
-    # v0.12.0: render menu nyata berjudul KANG PAKET (pill Kurir
-    # Antar Desa, badge skill, Cerita Awal/Pengaturan, footer
-    # v0.12.0) — menggantikan patch judul sementara atas menu v0.11.
-    ("previews/preview-judul-kangpaket-id.png", "phone-01-menu.png"),
-    # v0.11.1: render portrait penuh 1080x2400, motor hadap belakang.
-    # Di-crop vertikal (tanpa stretch) ke 9:16 di shots() agar rasio
-    # screenshot Play <= 2:1 dan seragam dengan 7 screenshot lain.
-    ("previews/preview-v111-03-stage1-portrait-1080x2400.png",
-     "phone-02-tutorial-motor.png"),
-    ("screenshots/v11-isekai.png", "phone-03-gameplay-isekai.png"),
-    ("screenshots/v10-tree.png", "phone-04-skill-tree.png"),
-    ("screenshots/v11-midboss.png", "phone-05-bos-golem.png"),
-    ("screenshots/v11-bossportal.png", "phone-06-portal-pasukan.png"),
-    ("screenshots/v11-bossmountain.png", "phone-07-ending-gunung.png"),
-    ("screenshots/v11-how.png", "phone-08-cara-main.png"),
+    # v0.13.5 (2026-12-27, Ganjar): 8 screenshot render nyata shot
+    # mode Godot 720x1280 dari previews/store-v0135/. Set baru:
+    # hasil layer isekai + CG kolor masuk; ending portal/gunung
+    # KELUAR dari set store (spoiler ending, aturan publik hanya
+    # "menghadapi" Raja Iblis). Icon/feature tidak diregenerasi.
+    ("previews/store-v0135/menu.png", "phone-01-menu.png"),
+    ("previews/store-v0135/real.png", "phone-02-tutorial-motor.png"),
+    ("previews/store-v0135/isekai.png", "phone-03-gameplay-isekai.png"),
+    ("previews/store-v0135/result_isekai5.png",
+     "phone-04-hasil-isekai.png"),
+    ("previews/store-v0135/intro_isekai_lari.png",
+     "phone-05-cg-kolor.png"),
+    ("previews/store-v0135/tree.png", "phone-06-skill-tree.png"),
+    ("previews/store-v0135/boss10.png", "phone-07-bos-golem.png"),
+    ("previews/store-v0135/how0.png", "phone-08-cara-main.png"),
 ]
 
 
@@ -142,7 +142,12 @@ def contact():
 
 
 if __name__ == "__main__":
-    icon(); feature(); shots(); contact()
+    import sys
+    if "--shots-only" in sys.argv:
+        # Regenerasi screenshot + kontak saja; icon/feature tetap.
+        shots(); contact()
+    else:
+        icon(); feature(); shots(); contact()
     for f in sorted(os.listdir(OUT)):
         p = os.path.join(OUT, f)
         if f.endswith(".png"):

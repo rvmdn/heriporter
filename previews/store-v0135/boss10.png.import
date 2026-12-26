@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bclp5g3llieco"
-path="res://.godot/imported/phone-07-ending-gunung.png-20f1cc669d846376304375274bae822c.ctex"
+uid="uid://bxgr86h7hu4ln"
+path="res://.godot/imported/boss10.png-e3990d367936a6733355745314ee7311.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://store-assets/phone-07-ending-gunung.png"
-dest_files=["res://.godot/imported/phone-07-ending-gunung.png-20f1cc669d846376304375274bae822c.ctex"]
+source_file="res://previews/store-v0135/boss10.png"
+dest_files=["res://.godot/imported/boss10.png-e3990d367936a6733355745314ee7311.ctex"]
 
 [params]
 

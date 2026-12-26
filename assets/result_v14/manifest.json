@@ -35,7 +35,7 @@
     "paket-isekai-mulus": "bintang 5"
   },
   "layer_isekai": {
-    "note": "Koreksi Guren 2026-12-27: adegan hasil isekai BUKAN gambar utuh. Layer terpisah digabung di _build_result_isekai_layers (main.gd). adegan-isekai-party.png lama tidak dipakai lagi.",
+    "note": "Koreksi Guren 2026-12-27: adegan hasil isekai BUKAN gambar utuh. Layer terpisah digabung di _build_result_isekai_layers (main.gd). adegan-isekai-party.png lama tidak dipakai lagi. Perbaikan minor 2026-12-27: robekan paket agak-rusak (bintang 3-4) dipertegas (flap kain terbuka + retak segel + sudut kayu splinter) agar beda jelas dari mulus; anchor paket y 512->530 dan lower_arm_l -8->-14deg agar ujung jari glove tepat di tepi bawah paket.",
     "frame": [
       720,
       900
@@ -53,11 +53,11 @@
     "pose_deg": {
       "torso": 3,
       "upper_arm_l": -16,
-      "lower_arm_l": -8
+      "lower_arm_l": -14
     },
     "paket_center": [
       360,
-      512
+      530
     ],
     "paket_width": 245
   }

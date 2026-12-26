@@ -2372,7 +2372,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.5"}),
+	pill_label(L("menu.footer", {"version": "0.13.6"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2481,7 +2481,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.5"}),
+	label(L("settings.about", {"version": "0.13.6"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -6120,11 +6120,15 @@ func result_quote(stars: int) -> String:
 		return outro
 	var speaker := outro.split(":")[0].strip_edges() \
 		if outro.contains(":") else outro
+	# Dunia nyata = kardus, isekai (termasuk Order Harian) = peti
+	# kayu + bungkus kain/tali/segel (Masanis v0.14, locale baru).
+	var prefix := "result.quote_isekai_" \
+		if str(stage.get("world", "")) == "isekai" else "result.quote_"
 	if stars >= 5:
-		return L("result.quote_high", {"speaker": speaker})
+		return L(prefix + "high", {"speaker": speaker})
 	if stars >= 3:
-		return L("result.quote_mid", {"speaker": speaker})
-	return L("result.quote_low", {"speaker": speaker})
+		return L(prefix + "mid", {"speaker": speaker})
+	return L(prefix + "low", {"speaker": speaker})
 
 
 func finish_stage(success: bool, reason: String) -> void:
@@ -6264,13 +6268,15 @@ func _node_icon(id: String, center: Vector2, size: float) -> bool:
 # Frame desain 720x900 dipetakan ke scene_rect. Pose: lengan dekat
 # (arm_l) diangkat ke tengah, segmen lengan bawah digambar ulang di
 # ATAS paket agar glove menekan sisi depan-bawah paket (kontak nyata,
-# tidak melayang/dobel). Nilai pose/anchor sama dengan manifest.json
+# tidak melayang/dobel). Anchor paket y=530 + lower_arm_l -14deg
+# (2026-12-27): ujung jari glove tepat mencapai tepi bawah paket,
+# tidak lagi menggantung melewatinya. Nilai pose/anchor sama dengan manifest.json
 # "layer_isekai" dan preview tools/make_result_isekai_preview.py.
 const RESULT_ISEKAI_FEET := 852.0
 const RESULT_ISEKAI_CHAR_SCALE := 0.98
 const RESULT_ISEKAI_HERI_X := 190.0
 const RESULT_ISEKAI_LARAS_X := 530.0
-const RESULT_ISEKAI_PAKET_CENTER := Vector2(360, 512)
+const RESULT_ISEKAI_PAKET_CENTER := Vector2(360, 530)
 const RESULT_ISEKAI_PAKET_WIDTH := 245.0
 
 
@@ -6298,7 +6304,7 @@ func _result_isekai_skeleton(is_heri: bool, scene_rect: Rect2,
 	# dimirror (scale.x negatif) sehingga pose sama terbaca berhadapan.
 	skel.bone("torso").rotation = deg_to_rad(3.0)
 	skel.bone("upper_arm_l").rotation = deg_to_rad(-16.0)
-	skel.bone("lower_arm_l").rotation = deg_to_rad(-8.0)
+	skel.bone("lower_arm_l").rotation = deg_to_rad(-14.0)
 	if lower_arm_only:
 		for bone_name in skel.bone_names():
 			if bone_name == "lower_arm_l":
@@ -6359,7 +6365,7 @@ func _build_result_isekai_layers(scene_rect: Rect2, stars: int,
 	# Layer 2: karakter skeleton/skin terpisah.
 	_result_isekai_skeleton(true, scene_rect, false, dim)
 	_result_isekai_skeleton(false, scene_rect, false, dim)
-	# Layer 3: paket isekai di anchor tangan (pusat 360,512 frame).
+	# Layer 3: paket isekai di anchor tangan (pusat 360,530 frame).
 	var pw := RESULT_ISEKAI_PAKET_WIDTH * sc
 	var pt := TextureRect.new()
 	pt.name = "result_package"
@@ -6493,11 +6499,18 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 		cy += 38.0
 	var font := get_theme_default_font()
 	var quote := result_quote(stars) if success else reason
+	# Quote isekai kain/kayu lebih panjang dari kardus: font turun
+	# adaptif agar kolom kanan tidak menembus strip progres/border.
+	var quote_fs := 22
 	var quote_h := ceilf(font.get_multiline_string_size(quote,
-		HORIZONTAL_ALIGNMENT_LEFT, col_w, 22).y)
-	label(quote, Vector2(col_x, cy), Vector2(col_w, quote_h), 22, C_INK,
-		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
-	cy += quote_h + 14.0
+		HORIZONTAL_ALIGNMENT_LEFT, col_w, quote_fs).y)
+	while quote_h > 140.0 and quote_fs > 18:
+		quote_fs -= 1
+		quote_h = ceilf(font.get_multiline_string_size(quote,
+			HORIZONTAL_ALIGNMENT_LEFT, col_w, quote_fs).y)
+	label(quote, Vector2(col_x, cy), Vector2(col_w, quote_h), quote_fs,
+		C_INK, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	cy += quote_h + 12.0
 	if success:
 		var lines := "Koin +%d\nKondisi %d%%" % [reward, int(condition)]
 		if world != "boss":
@@ -6522,9 +6535,14 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 		if str(stage["event"]) == "cod":
 			lines += "\nCOD %d/3%s" % [cod_coins,
 				"" if cod_coins >= 3 else " (dipotong)"]
+		var lines_fs := 21
 		var lines_h := ceilf(font.get_multiline_string_size(lines,
-			HORIZONTAL_ALIGNMENT_LEFT, col_w, 21).y)
-		label(lines, Vector2(col_x, cy), Vector2(col_w, lines_h), 21,
+			HORIZONTAL_ALIGNMENT_LEFT, col_w, lines_fs).y)
+		while cy + lines_h > 735.0 and lines_fs > 18:
+			lines_fs -= 1
+			lines_h = ceilf(font.get_multiline_string_size(lines,
+				HORIZONTAL_ALIGNMENT_LEFT, col_w, lines_fs).y)
+		label(lines, Vector2(col_x, cy), Vector2(col_w, lines_h), lines_fs,
 			C_INK, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 		cy += lines_h + 10.0
 		if result_note != "":
@@ -7143,25 +7161,25 @@ const INTRO_SEGMENTS := {
 			["Heri", "Dagangannya nggak laku, tapi matanya keliling terus. Aneh.", "heri_bumi", "thought"]]},
 	"ch6": {"label": "Chapter 6/7 • Titik Merah Mainan",
 		"bg": "ch6_gang_sore_anak_tetangga", "world": "real",
-		"summary": "Titik laser ternyata mainan anak tetangga; Heri merasa aman lagi.",
+		"summary": "Di gang sore, titik laser ternyata mainan anak tetangga; Heri merasa aman lagi.",
 		"panels": [
 			["Heri", "Eh? Titik merah... Jangan bercanda deh.", "heri_bumi", ""],
 			["Anak tetangga", "Kena! Om kaget ya? Ini mainan, Om!", "", ""],
 			["Anak tetangga", "Om, kalau boleh tanya apa aja, Om mau jadi apa?", "", ""],
 			["Heri", "Orang kaya. Biar ngantar paketnya naik mobil, bukan motor butut.", "heri_bumi", ""],
-			["Ibu anak", "Nak, masuk. Udah malam.", "", ""]]},
+			["Ibu anak", "Nak, masuk. Udah mau malam.", "", ""]]},
 	"ch7": {"label": "Chapter 7/7 • Pengiriman Terakhir",
 		"bg": "ch7_gang_senja_sepi", "world": "real",
-		"summary": "Titik merah kembali; layar hitam; Heri bangun di isekai sebagai Porter Lv.0.",
+		"summary": "Malam di kamar, titik merah kembali lewat jendela; layar hitam; Heri bangun di isekai sebagai Porter Lv.0.",
 		"panels": [
-			["Heri", "...Lagi? Nak, udah malam, mainnya besok—", "heri_bumi", "dark1"],
-			["(Hening)", "Tidak ada anak. Tidak ada suara permainan. Hanya bunyi mekanis pelan dari kejauhan.", "", "dark2"],
-			["(Layar hitam)", "Suara tembakan dari kejauhan. Burung-burung beterbangan. Lalu gelap.", "", "dark3"]]},
+			["Heri", "...Lagi? Dari jendela? Nak, udah malam, mainnya besok—", "heri_bumi", "dark1"],
+			["(Hening)", "Tidak ada anak di luar jendela. Tidak ada suara main. Hanya bunyi mekanis pelan, dan titik merah itu diam di jidatnya.", "", "dark2"],
+			["(Layar hitam)", "Suara tembakan dari kejauhan. Burung-burung beterbangan dari atap. Lalu gelap.", "", "dark3"]]},
 	"isekai_open": {"label": "Isekai Ch.1 • Gerbang Desa Pertama",
 		"bg": "menu", "world": "isekai",
 		"summary": "Heri bangun sebagai Porter Lv.0 dan lari ke desa terdekat menghindari monster.",
 		"panels": [
-			["Heri", "Ini... di mana? Tadi saya masih di gang rumah.", "heri_isekai", ""],
+			["Heri", "Ini... di mana? Tadi saya masih di kamar.", "heri_isekai", ""],
 			["Papan Status", "Cahaya samar melayang di depannya. Tidak ada siapa pun di sekitar.", "", "status"],
 			["Heri", "Lv.0? Porter? Ini bukan aplikasi kurir mana pun yang saya kenal.", "heri_isekai", ""],
 			["Heri", "Ada desa. Asap dapur, gerbang kayu... Orang beneran. Semoga ramah.", "heri_isekai", ""],
@@ -7615,10 +7633,10 @@ func _intro_finish_segment() -> void:
 
 const STORY := {
 	"shot": [
-		"Order terakhir sore itu selesai. Heri berhenti di tepi gang, menutup aplikasi, dan bersiap pulang. Merpati berjejer di kabel, kota berjalan seperti biasa.",
-		"Titik merah kecil muncul di paketnya... naik ke punggungnya, bergetar, menyapu tak menentu, lalu berhenti di jidatnya.\n\nHeri menyipit. Silau apa ini?",
+		"Order terakhir hari itu selesai. Malamnya Heri sudah di kamar, kaos dan kolor, siap tidur. Di luar jendela kota pelan-pelan sepi.",
+		"Titik merah kecil muncul di dinding kamar... bergerak pelan, bergetar, lalu berhenti di jidatnya.\n\nHeri menyipit ke arah jendela. Silau apa ini?",
 		"DOR!",
-		"Burung-burung beterbangan dari kabel. Sebuah paket berguling di aspal. Suara kota terdengar makin jauh...",
+		"Burung-burung beterbangan dari atap. Kamar jadi gelap, suara kota terdengar makin jauh...",
 		"Lalu gelap berubah jadi cahaya asing yang hangat.",
 	],
 	"isekai": [
@@ -7634,7 +7652,7 @@ const STORY := {
 		"Portal terakhir terbuka di atas Raja Iblis. Sebuah gunung jatuh menindihnya — istana bergetar, lalu sunyi.",
 		"Tubuh di bawah gunung pecah jadi asap segel — bukan daging. Party hero sadar: itu hanya klonnya. Raja Iblis asli masih di Benua Kelam bersama tujuh jenderalnya.",
 		"Party hero dan pasukan kerajaan yang Heri antar lewat portal menahan pasukan iblis. Upeti desa-desa dikembalikan, dan kerajaan bernapas lagi — untuk sekarang.",
-		"Dari kurir motor di gang sempit, tertembak di sore yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar satu gunung ke bayangan Raja Iblis.",
+		"Dari kurir motor di gang sempit, tertembak lewat jendela kamarnya di malam yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar satu gunung ke bayangan Raja Iblis.",
 		"TAMAT — terima kasih sudah mengantar bersama Heri!\n\nBenua Kelam masih menunggu di cakrawala. Mode bebas (ulang stage) terbuka, dan Order Harian menantimu tiap hari.",
 	],
 }
@@ -7671,9 +7689,7 @@ func _show_story_step() -> void:
 	elif story_id == "shot" and story_step == 2:
 		pass  # CUT TO BLACK: hanya suara tembakan offscreen
 	elif story_id == "shot" and story_step == 3:
-		# burung beterbangan + paket di aspal; tubuh tidak ditampilkan
-		var pkg := sprite("package_reguler", Vector2(360, 700), 1.15)
-		pkg.rotation = 0.5
+		# burung beterbangan dari atap; tubuh tidak ditampilkan
 		for i in 6:
 			var bx := 90.0 + i * 105.0
 			var bird := Sprite2D.new()

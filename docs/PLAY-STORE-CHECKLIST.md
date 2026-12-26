@@ -11,10 +11,15 @@ policy URL publik, pendaftaran aplikasi, rekrutmen tester.
 ## Yang sudah ada di repo ini
 
 - [x] Proyek Godot 4.8, target SDK 36, min SDK 24, arm64, AAB via Gradle.
-- [x] Ikon 512×512 (`store/icon-512.png`), draft feature graphic 1024×500
-      (`store/feature-graphic-1024x500.png`), screenshot asli 720×1280
-      (`screenshots/`, render desktop — ganti dengan screenshot perangkat
-      fisik sebelum listing publik).
+- [x] Ikon 512×512, feature graphic 1024×500, 8 phone screenshot
+      720×1280 di `store-assets/` — diregenerasi dari v0.13.5
+      2026-12-27 (menu, motor, gameplay isekai, hasil layer isekai
+      5★, CG kolor, skill tree, bos golem, cara main; ending
+      portal/gunung dikeluarkan dari set store karena spoiler).
+      QC dimensi di `store-assets/QC-V0135.md`. Render desktop —
+      validasi/ganti screenshot perangkat fisik sebelum listing
+      publik. Feature graphic masih berlatar gunung ending,
+      pertimbangkan regenerasi sebelum upload.
 - [x] Draft store listing ID + EN (di bawah).
 - [x] Draft privacy policy + jawaban Data Safety (di bawah).
 - [x] Game offline, tanpa iklan/IAP/analytics di build ini.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bap820fmm64x"
-path="res://.godot/imported/phone-04-skill-tree.png-fdca0563db87ad37515cd08cd5f844df.ctex"
+uid="uid://bb1l3fbvvbm0v"
+path="res://.godot/imported/result_isekai5-720x1280.png-87e09e32f9295efeeede90aac22207b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://store-assets/phone-04-skill-tree.png"
-dest_files=["res://.godot/imported/phone-04-skill-tree.png-fdca0563db87ad37515cd08cd5f844df.ctex"]
+source_file="res://previews/result-isekai-layer/result_isekai5-720x1280.png"
+dest_files=["res://.godot/imported/result_isekai5-720x1280.png-87e09e32f9295efeeede90aac22207b1.ctex"]
 
 [params]
 

@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.5",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.5")
+	check("versi proyek 0.13.6",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.6")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 19 / 0.13.5 di kedua preset",
-		presets.count("version/code=19") == 2
-		and presets.count('version/name="0.13.5"') == 2
+	check("export presets versionCode 20 / 0.13.6 di kedua preset",
+		presets.count("version/code=20") == 2
+		and presets.count('version/name="0.13.6"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.5 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.5")
+	check("versi 0.13.6 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.6")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2593,18 +2593,18 @@ func _run() -> void:
 	check("quote ID bintang 1-2 rusak kecewa sopan (Pak Dedi)",
 		q_low_id.begins_with("Pak Dedi:")
 		and main.result_quote(2) == q_low_id
-		and q_low_id.contains("rusak")
+		and q_low_id.contains("kardusnya remuk")
 		and q_low_id.contains("terima kasih")
 		and not q_low_id.contains("mulus")
 		and not q_low_id.contains("Bintang lima"))
 	check("quote ID bintang 3-4 agak penyok + terima kasih",
 		q_mid_id.begins_with("Pak Dedi:")
 		and main.result_quote(4) == q_mid_id
-		and q_mid_id.contains("penyok")
+		and q_mid_id.contains("Kardusnya agak penyok")
 		and q_mid_id.contains("Terima kasih"))
 	check("quote ID bintang 5 mulus + terima kasih hangat",
 		q_high_id.begins_with("Pak Dedi:")
-		and q_high_id.contains("mulus")
+		and q_high_id.contains("Kardusnya mulus")
 		and q_high_id.contains("Terima kasih banyak"))
 	main.stage = GameData.stage_by_id(10)
 	var q_party_id: String = main.result_quote(5)
@@ -2612,6 +2612,33 @@ func _run() -> void:
 		q_party_id.begins_with("Penjaga Peta:")
 		and q_party_id.contains("Terima kasih")
 		and not q_party_id.contains("blink"))
+	# v0.13.6: quote isekai kain/kayu per pita, bukan kardus.
+	var q_isk_low: String = main.result_quote(1)
+	var q_isk_mid: String = main.result_quote(3)
+	check("quote isekai ID bintang 1-2 bungkus kain sobek/tali putus",
+		q_isk_low.contains("bungkus kainnya sobek")
+		and q_isk_low.contains("talinya putus")
+		and not q_isk_low.contains("kardus"))
+	check("quote isekai ID bintang 3 peti kayu lecet (bukan kotak penyok)",
+		q_isk_mid.contains("Peti kayunya lecet")
+		and q_isk_mid.contains("bungkus kainnya agak kotor")
+		and not q_isk_mid.contains("penyok")
+		and not q_isk_mid.contains("kardus"))
+	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
+		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
+		and q_party_id.contains("segelnya masih rapi"))
+	# v0.13.6: hardcode Ch6/Ch7/isekai/STORY = locale kamar malam.
+	check("hardcode Ch7 kamar jendela + isekai_open dari kamar",
+		str(main.INTRO_SEGMENTS["ch7"]["summary"]).contains("Malam di kamar")
+		and str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1]).contains("Dari jendela?")
+		and str(main.INTRO_SEGMENTS["ch7"]["panels"][1][1]).contains("di luar jendela")
+		and str(main.INTRO_SEGMENTS["isekai_open"]["panels"][0][1]).contains("masih di kamar")
+		and str(main.INTRO_SEGMENTS["ch6"]["panels"][4][1]).contains("Udah mau malam"))
+	check("hardcode STORY shot/ending kamar malam (bukan gang sore)",
+		str(main.STORY["shot"][0]).contains("sudah di kamar")
+		and str(main.STORY["shot"][1]).contains("dinding kamar")
+		and str(main.STORY["shot"][3]).contains("dari atap")
+		and str(main.STORY["ending"][3]).contains("jendela kamarnya"))
 	main.cfg_set("language", "en")
 	main.stage = GameData.stage_by_id(2)
 	var q_low_en: String = main.result_quote(2)
@@ -2619,13 +2646,18 @@ func _run() -> void:
 	var q_high_en: String = main.result_quote(5)
 	check("quote EN per pita bintang (Mr. Dedi)",
 		q_low_en.begins_with("Mr. Dedi:")
-		and q_low_en.contains("damaged")
+		and q_low_en.contains("cardboard box is crushed")
 		and not q_low_en.contains("pristine")
 		and not q_low_en.contains("Five stars")
-		and q_mid_en.contains("dented")
+		and q_mid_en.contains("cardboard box is a bit dented")
 		and q_mid_en.contains("Thank you")
-		and q_high_en.contains("perfect condition")
+		and q_high_en.contains("perfect shape")
 		and q_high_en.contains("Thank you very much"))
+	main.stage = GameData.stage_by_id(10)
+	check("quote isekai EN bintang 3 wooden crate/cloth (bukan cardboard)",
+		main.result_quote(3).contains("wooden crate is scuffed")
+		and not main.result_quote(3).contains("cardboard")
+		and main.result_quote(5).contains("seal is still intact"))
 	main.stage = GameData.stage_by_id(20)
 	check("quote boss tetap outro Raja Iblis (bukan terima kasih paket)",
 		main.result_quote(5).begins_with("Demon King:"))

@@ -1,5 +1,12 @@
 # Paket Aset Store Play Console — Heri Porter: Kang Paket
 
+**Regenerasi v0.13.5 (Ganjar, 2026-12-27):** 8 phone screenshot
+render nyata v0.13.5 (`previews/store-v0135/`, generator
+`tools/make_store_package.py --shots-only`). Hasil layer isekai +
+CG kolor masuk; ending portal/gunung keluar (spoiler publik).
+Icon/feature tidak diubah. QC: `QC-V0135.md`. Belum di-upload.
+
+
 Disiapkan Wowo (desain) 2026-12-26 dari aset v0.11, diperbarui
 Fufufafa (QC) pasca v0.11.1: phone-02 diganti render motor hadap
 belakang. Judul diganti "Heri Porter: Kang Paket" (keputusan
@@ -22,14 +29,14 @@ Laporan QC: `QC-V0111.md`.
 |---|---|---|---|
 | `icon-512.png` | 512×512 RGBA (32-bit) | 414.816 B | App icon. Close-up wajah Heri canon berkacamata + portal, terbaca kecil |
 | `feature-graphic-1024x500.png` | 1024×500 RGB | 846.737 B | Feature graphic. Heri utuh, margin kaki 24px (fix temuan v0.11 terpotong) |
-| `phone-01-menu.png` | 720×1280 (9:16) | 1.420.398 B | Menu utama v0.12.0 render nyata (KANG PAKET, pill Kurir Antar Desa, Cerita Awal/Pengaturan, footer v0.12.0) |
-| `phone-02-tutorial-motor.png` | 720×1280 | 1.419.017 B | Stage 1 motor hadap belakang v0.11.1 (crop vertikal dari render portrait penuh 1080×2400, tanpa stretch) |
-| `phone-03-gameplay-isekai.png` | 720×1280 | 1.621.398 B | Gameplay isekai Stage 11 |
-| `phone-04-skill-tree.png` | 720×1280 | 1.014.040 B | Skill tree 15 node |
-| `phone-05-bos-golem.png` | 720×1280 | 1.503.075 B | Bos besar Golem Stage 10 |
-| `phone-06-portal-pasukan.png` | 720×1280 | 1.564.040 B | Ending: portal pasukan tiba |
-| `phone-07-ending-gunung.png` | 720×1280 | 1.646.032 B | Ending: gunung menindih Raja Iblis |
-| `phone-08-cara-main.png` | 720×1280 | 731.107 B | Cara Main |
+| `phone-01-menu.png` | 720×1280 (9:16) | 1.455.624 B | Menu v0.13.5 (footer v0.13.5) |
+| `phone-02-tutorial-motor.png` | 720×1280 | 1.444.086 B | Stage 2 motor hadap belakang, 3 lajur rintangan |
+| `phone-03-gameplay-isekai.png` | 720×1280 | 1.623.557 B | Gameplay isekai Stage 11 + telegraph |
+| `phone-04-hasil-isekai.png` | 720×1280 | 1.096.934 B | Hasil layer isekai rating 5★ (baru v0.13.5) |
+| `phone-05-cg-kolor.png` | 720×1280 | 1.717.301 B | CG isekai Heri kaos+kolor (baru v0.13.5) |
+| `phone-06-skill-tree.png` | 720×1280 | 1.012.867 B | Skill tree 15 node |
+| `phone-07-bos-golem.png` | 720×1280 | 1.646.018 B | Bos besar Golem Stage 10 |
+| `phone-08-cara-main.png` | 720×1280 | 901.654 B | Cara Main kartu ANTAR PAKETNYA |
 
 Phone screenshot: 8 file (syarat Play minimal 2, maksimal 8; sisi
 320–3840px, rasio maks 2:1 — 720×1280 memenuhi). Semua dari render
