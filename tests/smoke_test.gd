@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.3",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.3")
+	check("versi proyek 0.13.4",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.4")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 17 / 0.13.3 di kedua preset",
-		presets.count("version/code=17") == 2
-		and presets.count('version/name="0.13.3"') == 2
+	check("export presets versionCode 18 / 0.13.4 di kedua preset",
+		presets.count("version/code=18") == 2
+		and presets.count('version/name="0.13.4"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1538,8 +1538,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.3 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.3")
+	check("versi 0.13.4 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.4")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2516,6 +2516,9 @@ func _run() -> void:
 		and main.textures_cg.has("cg-gerbang-kolor-4-paket-pertama")
 		and not main.textures_cg.has("cg-ch7-4-bangun-isekai-papan-status")
 		and not main.textures_cg.has("cg-gerbang-2-dihadang-penjaga"))
+	check("mapping CG ch7 kaos+kolor 3 panel (tanpa cg-ch7-4 hoodie)",
+		main.INTRO_CG["ch7"] == ["cg-ch7-1-laser-jendela-malam",
+			"cg-ch7-2-laser-jidat-closeup", "cg-ch7-3-burung-beterbangan"])
 	check("mapping CG kolor isekai 5 + gerbang 9 panel",
 		(main.INTRO_CG["isekai_open"] as Array).size() == 5
 		and str(main.INTRO_CG["isekai_open"][0]) == "cg-isekai-kolor-1-bangun-hutan"
@@ -2562,6 +2565,55 @@ func _run() -> void:
 	check("hasil bintang 5 overlay paket-mulus di adegan bapak",
 		pkg_state == "paket-mulus"
 		and main.result_scene_name() == "adegan-bapak")
+	# Quote hasil per pita bintang ID+EN (v0.13.4): pembicara stage
+	# dipertahankan, isi mengikuti kondisi paket, tanpa klaim mulus
+	# saat rusak dan tanpa romance/flirty/alay.
+	main.cfg_set("language", "id")
+	main.stage = GameData.stage_by_id(2)
+	main.is_daily = false
+	var q_low_id: String = main.result_quote(1)
+	var q_mid_id: String = main.result_quote(3)
+	var q_high_id: String = main.result_quote(5)
+	check("quote ID bintang 1-2 rusak kecewa sopan (Pak Dedi)",
+		q_low_id.begins_with("Pak Dedi:")
+		and main.result_quote(2) == q_low_id
+		and q_low_id.contains("rusak")
+		and q_low_id.contains("terima kasih")
+		and not q_low_id.contains("mulus")
+		and not q_low_id.contains("Bintang lima"))
+	check("quote ID bintang 3-4 agak penyok + terima kasih",
+		q_mid_id.begins_with("Pak Dedi:")
+		and main.result_quote(4) == q_mid_id
+		and q_mid_id.contains("penyok")
+		and q_mid_id.contains("Terima kasih"))
+	check("quote ID bintang 5 mulus + terima kasih hangat",
+		q_high_id.begins_with("Pak Dedi:")
+		and q_high_id.contains("mulus")
+		and q_high_id.contains("Terima kasih banyak"))
+	main.stage = GameData.stage_by_id(10)
+	var q_party_id: String = main.result_quote(5)
+	check("quote isekai party bintang 5 cukup terima kasih (tanpa alay)",
+		q_party_id.begins_with("Penjaga Peta:")
+		and q_party_id.contains("Terima kasih")
+		and not q_party_id.contains("blink"))
+	main.cfg_set("language", "en")
+	main.stage = GameData.stage_by_id(2)
+	var q_low_en: String = main.result_quote(2)
+	var q_mid_en: String = main.result_quote(4)
+	var q_high_en: String = main.result_quote(5)
+	check("quote EN per pita bintang (Mr. Dedi)",
+		q_low_en.begins_with("Mr. Dedi:")
+		and q_low_en.contains("damaged")
+		and not q_low_en.contains("pristine")
+		and not q_low_en.contains("Five stars")
+		and q_mid_en.contains("dented")
+		and q_mid_en.contains("Thank you")
+		and q_high_en.contains("perfect condition")
+		and q_high_en.contains("Thank you very much"))
+	main.stage = GameData.stage_by_id(20)
+	check("quote boss tetap outro Raja Iblis (bukan terima kasih paket)",
+		main.result_quote(5).begins_with("Demon King:"))
+	main.cfg_set("language", "id")
 
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

@@ -216,6 +216,16 @@ Bust anak tetangga + ibu anak di `assets/karakter_hidup/`.
 CG/BG: `assets/intro_v12/ch7_gang_senja_sepi.png` (ada). Chapter ini
 sengaja minimal: **tidak ada bubble percakapan sesudah panel 1.**
 
+Mapping CG terimplementasi (v0.13.4, `INTRO_CG["ch7"]` di
+`scripts/main.gd`): panel 1 `cg-ch7-1-laser-jendela-malam` (Heri kaos
+putih + kolor di kamar, titik merah laser di jidat), panel 2
+`cg-ch7-2-laser-jidat-closeup` (dari luar jendela), panel 3
+`cg-ch7-3-burung-beterbangan`; bangun isekai panel pertama
+`isekai_open` = `cg-isekai-kolor-1-bangun-hutan` (kaos+kolor).
+`cg-ch7-4-bangun-isekai-papan-status` (hoodie lama) superseded: tidak
+direferensikan code dan dikecualikan dari export. Sheet preview
+`previews/preview-cg-ch7.png` mengikuti urutan empat panel itu.
+
 | Panel | Kunci | Pembicara | Kar. | Format | Catatan |
 |---|---|---|---|---|---|
 | 1 | `intro.ch7.line1` | Heri (kiri) | 40/41 | **CG-FULL** + bubble terpotong | Ulangi komposisi titik merah Ch6 panel 1, tapi gang kosong/senja. Bubble berakhir "—" terpotong; tidak ada bubble balasan. |
@@ -287,11 +297,12 @@ Kebutuhan CG revisi (prioritas untuk Bahlul/Wowo, belum ada di disk):
    belum punya aset sama sekali.
 4. `cg-gerbang-4` redraw: paket pertama dengan Heri pakaian porter,
    bukan hoodie (panel 9).
-5. Kontinuitas yang harus diputuskan koordinator/Guren (di luar locale
-   gerbang): bila Heri berkolor sejak bangun, `cg-ch7-4`,
-   `cg-gerbang-1` (lari ke desa), dan sprite stage 4 ikut berkolor;
-   mapping ini tidak mengasumsikan pakaian hilang di tengah lari.
-   Sampai keputusan itu ada, jangan klaim kontinuitas kostum selesai.
+5. Kontinuitas kostum **selesai diputuskan & terimplementasi**
+   (v0.13.3–v0.13.4): Heri kaos putih + kolor sejak kamar Ch7
+   (`cg-ch7-1/2`), bangun isekai (`cg-isekai-kolor-*`), lari ke desa,
+   dan gerbang kolor (`cg-gerbang-kolor-*`) sampai reveal porter.
+   `cg-ch7-4` + `cg-gerbang-1..4` (hoodie lama) superseded, tidak
+   direferensikan code, dikecualikan dari export.
 
 ---
 

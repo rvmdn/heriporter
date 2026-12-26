@@ -26,13 +26,15 @@ golden hour, portrait proporsi dewasa detail, penanda identitas Heri
   dalam panel hasil saat ini (`panel_wood` 624×760 di (48,120)) bila
   diskala ke lebar panel, menyisakan ruang heading/bintang/tombol di
   luar adegan — tata letak final keputusan integrator.
-- **Paket tidak terbakar di adegan.** Kedua pihak berpose serah terima
-  dua tangan dengan ruang kosong di tengah; paket transparan digambar
-  sebagai overlay sehingga state bisa ditukar tanpa mengganti adegan.
+- **Bapak/ibu: paket tidak terbakar di adegan** (tangan kosong
+  membingkai slot). **Isekai-party final Bahlul (v0.13.4): paket utuh
+  terbakar di tangan** Heri–ksatria; overlay state disejajarkan tepat
+  di atasnya agar tertutup penuh, tidak dobel (anchor lama 420,652/288
+  menghasilkan dua paket — jangan dipakai lagi).
 - Anchor (koordinat file adegan 720×900, dari `manifest.json`): gambar
   paket diskala ke `paket_width`, pusatnya di `paket_center`.
   - bapak / ibu: pusat (372, 640), lebar 300
-  - isekai-party: pusat (420, 652), lebar 288
+  - isekai-party: pusat (314, 582), lebar 212 (menutupi paket terbakar)
 - Ketiga paket ternormalisasi bbox terpusat di kanvas 512×512 yang sama,
   jadi tukar state tidak menggeser posisi.
 

@@ -29,11 +29,11 @@
     },
     "adegan-isekai-party": {
       "paket_center": [
-        420,
-        652
+        314,
+        582
       ],
-      "paket_width": 288
+      "paket_width": 212
     }
   },
-  "note": "Gambar paket di atas adegan: skala paket_width, pusat di paket_center (koordinat file adegan 720x900). Adegan tanpa paket terbakar; tangan kosong membingkai slot paket."
+  "note": "Gambar paket di atas adegan: skala paket_width, pusat di paket_center (koordinat file adegan 720x900). Bapak/ibu tangan kosong membingkai slot paket; isekai-party (final Bahlul v0.13.4) paket utuh terbakar di tangan, anchor disejajarkan tepat di atasnya (pusat 314,582 lebar 212) agar overlay state menutupinya tanpa paket dobel."
 }

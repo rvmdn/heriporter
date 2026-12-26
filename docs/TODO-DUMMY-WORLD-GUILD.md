@@ -203,7 +203,12 @@ Memakai sistem lane stage yang sudah ada; yang baru perilaku halangannya.
 
 ## Keputusan menunggu Guren (tidak menghalangi Fase 1–2)
 
-- Sudut pandang guild/plaza final: usulan 3/4 dari atas.
+- Sudut pandang guild/plaza final: **3/4 dari atas** (diputuskan Guren
+  2026-12-27). Konsekuensi: 3 set part terarah per karakter
+  (depan/selatan, belakang/utara, samping mirror); dummy Fase 2 tidak
+  menunggu art 3 arah lengkap. Karakter tidak harus sejajar/sama tinggi
+  dengan Heri; beda tinggi alami, yang penting proporsional (aturan
+  Guren 2026-12-27).
 - Kontrol gerak final: usulan drag joystick relatif.
 - NPC pemberi misi: usulan radius gerak kecil (bukan diam total).
 - Plaza/desa masuk versi yang sama dengan guild, atau menyusul setelah

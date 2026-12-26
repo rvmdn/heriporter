@@ -2366,7 +2366,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.3"}),
+	pill_label(L("menu.footer", {"version": "0.13.4"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2475,7 +2475,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.3"}),
+	label(L("settings.about", {"version": "0.13.4"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -6093,6 +6093,32 @@ func package_state_for_stars(stars: int) -> String:
 	return "paket-rusak"
 
 
+func result_quote(stars: int) -> String:
+	# Quote penerima per pita bintang (review Guren v0.13.4): outro
+	# stage tetap salah konteks saat paket rusak (mis. bintang 1 tapi
+	# "masih mulus, bintang lima"). Nama pembicara dipertahankan dari
+	# outro terlokalisasi; isi mengikuti kondisi: 1-2 rusak (kecewa
+	# sopan), 3-4 agak penyok, 5 mulus + terima kasih hangat
+	# profesional. Tanpa romance/flirty/alay ke NPC mana pun.
+	# Boss pengecualian: Raja Iblis bukan penerima paket, outro-nya
+	# (tertindih gunung) tetap dipakai.
+	var sid := int(stage.get("id", 0))
+	var key := "stage.daily.outro" if is_daily or sid == 101 \
+		else "stage.%d.outro" % sid
+	var outro := L(key)
+	if outro == key:
+		outro = str(stage.get("outro", ""))
+	if str(stage.get("world", "")) == "boss":
+		return outro
+	var speaker := outro.split(":")[0].strip_edges() \
+		if outro.contains(":") else outro
+	if stars >= 5:
+		return L("result.quote_high", {"speaker": speaker})
+	if stars >= 3:
+		return L("result.quote_mid", {"speaker": speaker})
+	return L("result.quote_low", {"speaker": speaker})
+
+
 func finish_stage(success: bool, reason: String) -> void:
 	if finished:
 		return
@@ -6328,7 +6354,7 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 			Vector2(col_w, 30), 20, C_BROWN)
 		cy += 38.0
 	var font := get_theme_default_font()
-	var quote := str(stage["outro"]) if success else reason
+	var quote := result_quote(stars) if success else reason
 	var quote_h := ceilf(font.get_multiline_string_size(quote,
 		HORIZONTAL_ALIGNMENT_LEFT, col_w, 22).y)
 	label(quote, Vector2(col_x, cy), Vector2(col_w, quote_h), 22, C_INK,

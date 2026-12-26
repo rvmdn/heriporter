@@ -40,14 +40,20 @@ Tanpa teks terbakar: TV/ponsel/papan status abstrak/kosong, teks dari locale.
 | Ch4 Tengah Malam & Kulkas | `cg-ch4-1-kulkas-tengah-malam`, `cg-ch4-2-scroll-berita`, `cg-ch4-3-mengetik-sindiran` (tumpukan formulir+printer), `cg-ch4-4-menguap-tidur` |
 | Ch5 Pedagang Mencurigakan | `cg-ch5-1-gerobak-asing`, `cg-ch5-2-pedagang-bertanya`, `cg-ch5-3-heri-curiga`, `cg-ch5-4-menoleh-pulang` |
 | Ch6 Titik Merah Mainan | `cg-ch6-1-titik-merah-dada`, `cg-ch6-2-laser-mainan` (anak twin-tails + laser mainan), `cg-ch6-3-pertanyaan-anak`, `cg-ch6-4-rasa-aman-palsu` |
-| Ch7 Laser Jendela Malam | `cg-ch7-1-laser-jendela-malam` (titik merah di jidat, di jendela kamar), `cg-ch7-2-laser-jidat-closeup`, `cg-ch7-3-burung-beterbangan` (tanpa gore/penembak/senjata), `cg-ch7-4-bangun-isekai-papan-status` (papan kosong, teks kode) |
+| Ch7 Laser Jendela Malam (revisi v0.13.4) | `cg-ch7-1-laser-jendela-malam` (Heri kaos putih + kolor di kamar, titik merah laser di jidat), `cg-ch7-2-laser-jidat-closeup` (dari luar jendela, laser di jidat), `cg-ch7-3-burung-beterbangan` (tanpa gore/penembak/senjata); panel bangun isekai di game = `cg-isekai-kolor-1-bangun-hutan` (kaos+kolor, panel pertama `isekai_open`). `cg-ch7-4-bangun-isekai-papan-status` (hoodie lama) **superseded**: tidak direferensikan code, dikecualikan dari export, hanya arsip komposisi |
 | Gerbang Desa (Isekai Ch1) | `cg-gerbang-1-lari-ke-desa` (slime/goblin jauh di semak), `cg-gerbang-2-dihadang-penjaga`, `cg-gerbang-3-wajah-yang-dikenal` (wanita mirip kakak + anak twin-tails), `cg-gerbang-4-paket-pertama` |
 
 Preview per chapter: `previews/preview-cg-ch1.png` … `preview-cg-ch7.png`,
 `previews/preview-cg-ch8-gerbang.png` (4 panel berlabel berdampingan).
 Beat layar hitam Ch7 di antara slide 3→4 cukup fade-to-black di kode
-(slide CG ke-5 tidak perlu aset). Heri tetap hoodie bumi sampai gerbang
-(kontinuitas "bajunya aneh"), outfit porter isekai sesudah diterima desa.
+(slide CG ke-5 tidak perlu aset). Kontinuitas kostum revisi: Heri
+kaos putih + kolor sejak kamar Ch7, kontinu bangun isekai
+(`cg-isekai-kolor-*`) dan gerbang kolor sampai reveal outfit porter
+sesudah diterima desa. Preview `preview-cg-ch7.png` diregenerasi
+v0.13.4 dari panel jadi (urutan: ch7-1, ch7-2, ch7-3,
+cg-isekai-kolor-1) via `python3 tools/make_cg_v14.py ch7` — script
+tidak lagi men-slice Ch7/gerbang hoodie dari sheet raw lama agar revisi
+Bahlul tidak tertimpa.
 
 ## Review style §1.8 — catatan Bahlul untuk Wowo (saling review)
 
