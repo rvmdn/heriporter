@@ -1052,6 +1052,111 @@ event teks; dampak gameplay lewat paket/resi/segel/antrean suplai
 dan sabotase §1.6. Konfrontasi politik penuh istana tetap materi
 Season 2 (§1.6/§1.7); tidak ada boss istana yang dijanjikan di S1.
 
+### 1.12 Kerajaan demon, 4 Jenderal penyakit sosial, dan Luxuria **[LOCKED — canon pengguna 2026-12-27]**
+
+Sheet desain di `concepts/kerajaan-demon/` (README folder itu memuat
+ciri terkunci): `raja-iblis-sheet.png`, `luxuria-sheet.png`. Nama
+personal Raja Iblis tetap OPEN/TBD. Bagian ini **menggantikan**
+hierarki lama §3 (Raja Iblis + 7 Jenderal tujuh dosa + letnan) dan
+rujukan "7 jenderal" di §0/§0.1/§2/§4/§7/§8 butir 20 & 22: materi
+§3 dipertahankan sebagai riwayat PROPOSED yang tersupersede, bukan
+canon berjalan. Keputusan clone stage 20 (butir 22) tetap LOCKED;
+yang berubah adalah siapa dalang sebenarnya dan siapa jenderalnya.
+
+**Empat Jenderal penyakit sosial** menggantikan tujuh dosa — empat
+agar tidak kebanyakan desain dan tiap jenderal unik. Mereka penyakit
+manusia sendiri yang menghancurkan lewat sistem, kecanduan, dan
+manipulasi, **bukan ciptaan Raja Iblis** dan bukan pasukan demon;
+tone-nya komedi satir tajam, bukan dark tragis, dan mekaniknya
+mengikuti Heri yang menghindar/mengantar, bukan menyerang:
+
+1. **Mammon-Rex — korupsi & nepotisme.** Monster babi hutan + tikus
+   gemuk, mahkota emas kekecilan, zirah tumpukan koin dan dokumen
+   kontrak terbakar, ditandu rakyat kurus. Arogan, pengecut, merasa
+   korban/pahlawan pembangunan, tidak bertarung sendiri; perisai
+   emas, mencuri koin/item dari tas Heri, menumbalkan anak buah.
+   Nyambung canon Jambu Mana dan lampu mana rusak §1.10. Heri
+   menang dengan mengantar bukti/resi melewati kroni-kroninya.
+2. **Fortuna-Kreditor — judol + pinjol, satu tubuh dua kepala.**
+   Judol dan pinjol satu ekosistem, jadi tidak dipisah: kepala
+   Fortuna (badut bangsawan muka dua, jubah kartu remi/dadu, tangan
+   tuas slot) memberi "menang dulu" dan buff gratis, kepala
+   Kreditor (mesin kasir antik/timbangan koin berdarah, jari benang
+   merah kabel telepon) menagih bunga berbunga dan mengirim debt
+   collector. Heri harus menolak tawaran dan kabur sampai kontrak
+   kedaluwarsa.
+3. **Sang Hakim Cermin — mafia hukum & pencitraan.** Hukum tajam ke
+   bawah tumpul ke atas, viral dulu baru diproses. Iblis hakim
+   bertopeng cermin retak, palu raksasa, timbangan miring, cermin
+   citra palsu; serangan berbalik dan Heri jadi buronan (nyambung
+   sabotase §1.6). Menang dengan mengumpulkan bukti/sorotan publik
+   di arena sambil menghindar.
+4. **Sang Penelan Hutan — mafia tanah & perusak alam.** Monster
+   bumi pohon tumbang + tambang + akar beracun, mahkota sertifikat
+   tanah palsu, langkah meninggalkan tanah gersang; arena menyempit,
+   tanah beracun, monster terusir menyerbu jalur (§1.10 ekspansi
+   Jambu Mana). Heri mengantar bibit/benih pemulihan melewatinya.
+
+Luxuria **bukan** jenderal kelima dan bukan boss candu: ia putri
+Raja Iblis di bawah ini.
+
+**Raja Iblis — antagonis semu, kambing hitam.** Ras demon, skala
+resmi 2,2× manusia (pembanding tinggi di sheet belum akurat), ayah
+Luxuria, penguasa wilayah demon; kulit ungu, tanduk melengkung,
+mahkota emas permata teal, mata teal menyala, zirah/jubah ungu tua
+bordir emas. Temperamental, protektif, gengsi tinggi, tegas keras
+kepala, pendendam, pragmatis — abu-abu secara moral, bukan penjahat
+sejati dan bukan karakter suci. Ia **melawan ekspansi Jambu Mana**
+karena hutan itu wilayah demon dan habitat monster, dan
+mempertahankan wilayahnya. Di balik politik kerajaan yang mau
+ekspansi, ia berada di sisi yang melawan itu, tetapi
+**dikambinghitamkan**: monster di jalan dituduhkan padanya padahal
+monster terusir ekspansi dan lampu mana rusak dikorupsi (§1.10);
+temperamen, penampilan mengerikan, dan clone-nya membuat orang
+percaya ia biang masalah. Empat jenderal di atas penyakit manusia
+sendiri yang merembet ke wilayahnya, bukan ciptaannya. Ia tetap
+keras, pernah menyerang balik, dan membiarkan monster mengamuk —
+abu-abu, bukan putih; yang terlihat jahat belum tentu dalangnya.
+
+**Clone tumbang bukan akhir.** Clone stage 20 yang dipakai faksi
+istana sebagai kambing hitam tumbang membuktikan ada yang memalsukan
+ancaman demon, tetapi Raja Iblis asli masih hidup dan berkuasa,
+sehingga **Luxuria belum naik takhta di Season 1** — ia jembatan
+damai, bukan ratu. Naik takhtanya materi season berikut, setelah
+ayahnya benar-benar lengser atau memilih mundur. Season 1 berakhir
+kebenaran terbuka dan gencatan rapuh, bukan damai total; Heri
+mengantar bukti/kebenaran ke alamat yang benar, bukan membunuh Raja
+Iblis.
+
+**Luxuria — half-demon usil yang kesepian.** Putri Raja Iblis,
+setara manusia, rambut perak panjang, tanduk kecil, sayap kupu-kupu
+kristal teal-ungu-magenta, kemampuan cermin hasrat & ilusi, tujuan
+perdamaian; busana kerajaan gaun ungu asimetris, busana penyamaran
+jubah berkerudung. Usil dan playful, memikat, kesepian, penyayang,
+percaya diri, diam-diam bijaksana; tidak setuju permusuhan
+manusia–demon diteruskan ayahnya. Ia tipikal yang suka iseng: bisa
+**mencegat Heri di tengah permainan karena iseng saja** — bosan,
+suka main-main, tidak punya teman — menggoda Heri dengan cermin
+ilusi di tengah antar paket lalu pergi. Aman muncul di tengah
+permainan sebagai stage/beat cermin (Heri membedakan jalan asli
+dari ilusi sambil dia tertawa), bukan boss yang dikalahkan; dari
+iseng itu tumbuh pertemanan aneh putri demon kesepian dan porter
+yang kesal karena telat antar, bukan takut padanya. Kontras tiga
+pewaris muda yang menolak dosa orang tuanya — Putri half-elf
+(§1.11), Luxuria, dan Putra Ratu Pertama yang tidak mau takhta —
+adalah tema Season 1.
+
+**Ibu Luxuria / istri Raja Iblis tidak atau belum masuk cerita.**
+Hanya desas-desus bahwa dulu ia seorang manusia (Luxuria
+half-demon); statusnya hidup/tiada/hilang tidak dikunci, tidak ada
+sheet, dan tidak ditampilkan di Season 1 — cukup fondasi emosi dan
+misteri season berikut.
+
+Scope jujur S1: sheet 4 jenderal belum dibuat (prompt siap, desain
+menyusul dari pengguna/agen lain/Muzan); penempatan stage/episode
+Luxuria mencegat Heri dan beat gencatan belum dikunci. Materi §3
+tujuh dosa tidak dipakai lagi untuk desain baru.
+
 ---
 
 ## 2. Region: iklim, penghuni, rute paket, pemetaan
@@ -1214,7 +1319,7 @@ Season 2 (§1.6/§1.7); tidak ada boss istana yang dijanjikan di S1.
 
 ---
 
-## 3. Hierarki iblis: Raja Iblis + 7 Jenderal + letnan **[REVISI]**
+## 3. Hierarki iblis: Raja Iblis + 7 Jenderal + letnan **[REVISI — TERSUPERSEDE §1.12 canon pengguna 2026-12-27: 4 Jenderal penyakit sosial menggantikan tujuh dosa; bab ini riwayat PROPOSED, bukan canon berjalan]**
 
 ### 3.1 Raja Iblis asli & clone stage 20 — nama OPEN, identitas clone LOCKED
 
@@ -2324,3 +2429,19 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     naif intrik, target Ratu Pertama. Sheet terkunci di
     `concepts/kerajaan/`; nama personal, usia pasti Ratu Kedua,
     kemampuan sihir, dan hubungan pribadi putri–Heri tetap OPEN.
+24. **Kerajaan demon dan 4 Jenderal penyakit sosial (§1.12, canon
+    pengguna 2026-12-27, LOCKED):** empat jenderal penyakit sosial
+    menggantikan tujuh jenderal dosa §3 dan rujukan "7 jenderal"
+    butir 20/22 — Mammon-Rex korupsi & nepotisme, Fortuna-Kreditor
+    judol + pinjol satu tubuh dua kepala, Sang Hakim Cermin mafia
+    hukum & pencitraan, Sang Penelan Hutan mafia tanah & perusak
+    alam; penyakit manusia sendiri, bukan ciptaan Raja Iblis. Raja
+    Iblis antagonis semu abu-abu temperamental yang melawan ekspansi
+    Jambu Mana dan dikambinghitamkan kerajaan; clone stage 20
+    tumbang bukan akhir dan Luxuria belum naik takhta Season 1.
+    Luxuria half-demon putri Raja Iblis, usil/playful/kesepian,
+    bisa mencegat Heri iseng di tengah permainan karena tidak punya
+    teman. Ibu Luxuria belum masuk cerita, hanya desas-desus dulu
+    seorang manusia. Sheet Raja Iblis + Luxuria terkunci di
+    `concepts/kerajaan-demon/`; sheet 4 jenderal dan penempatan
+    stage/episode Luxuria belum dikunci.
