@@ -967,8 +967,9 @@ Sheet desain di `concepts/kerajaan/` (README folder itu memuat ciri
 terkunci per tokoh): `ratu-pertama-sheet.png`,
 `putra-ratu-pertama-sheet.jpg`, `ratu-kedua-sheet.jpg`,
 `putri-ratu-kedua-sheet.jpg`, melengkapi
-`sang-penguasa-sheet.png` §1.10. Nama personal semua tokoh tetap
-TBD/OPEN; usia di bawah adalah usia sheet. Bagian ini mengunci
+`sang-penguasa-sheet.png` §1.10. Nama personal tokoh tetap
+TBD/OPEN kecuali putri Ratu Kedua yang terkunci **Velyn** (§1.13);
+usia di bawah adalah usia sheet. Bagian ini mengunci
 fungsi, hubungan, dan konflik keluarga kerajaan, menggantikan
 gambaran lama §1.7 soal "selir" sebagai ibu putri — ibu putri adalah
 **Ratu Kedua**, istri kedua raja dari aliansi elf. Sistem kelas party
@@ -1026,7 +1027,7 @@ cerita.
   elf (kerajaan) / gaun teal sederhana (privat); warisan aliansi
   perjanjian damai, peta pembagian wilayah, lambang kerajaan elf,
   liontin kerajaan. Usia pasti dan kemampuan sihir OPEN.
-- **Putri Ratu Kedua** (usia sheet 19, konsisten pernikahan orang
+- **Velyn, Putri Ratu Kedua** (usia sheet 19, konsisten pernikahan orang
   tuanya 20 tahun lalu) — putri kerajaan, **half-elf** dengan ciri
   fisik elf dominan sehingga sangat mirip ibunya; orang tua Raja
   Manusia dan Ratu Elf. Konfliknya intrik Ratu Pertama. Penyayang,
@@ -1196,6 +1197,71 @@ Scope jujur S1: sheet 4 jenderal terkunci di
 `concepts/kerajaan-demon/`; penempatan stage/episode Luxuria
 mencegat Heri dan beat gencatan belum dikunci. Materi §3
 tujuh dosa tidak dipakai lagi untuk desain baru.
+
+### 1.13 Party hero 4 orang: Velyn, Bram, Laras, Taji **[LOCKED — canon pengguna 2026-12-27]**
+
+Sheet desain Laras/Taji/Bram di `concepts/party-hero/` (README
+folder itu memuat ciri terkunci): `laras-sheet.png`,
+`taji-sheet.png`, `bram-sheet.jpg`; sheet Velyn di
+`concepts/kerajaan/putri-ratu-kedua-sheet.jpg` (§1.11). Party hero
+**cukup 4 orang** dan seimbang tanpa anggota kelima; **Heri logistik
+dan utilitas di luar formasi tempur**, bukan petarung utama dan
+bukan anggota kelima party — ia melengkapi lewat suplai, rute, dan
+bukti yang ia antar (§1.2/§1.3 tetap berlaku). Ciri bersama party:
+jubah/aksen teal-emas dan bros/lambang matahari teal.
+
+| Karakter | Kelas | Peran |
+|---|---|---|
+| **Velyn** | Magic Swordsman | DPS hybrid, putri half-elf |
+| **Bram** | Heavy Fighter / Tank | Pelindung garis depan |
+| **Laras** | Healer / Herbalist | Penyembuhan dan support |
+| **Taji** | Scout / Ranger | Pengintai, DPS jarak jauh |
+| Heri Porter | Porter | Logistik dan utilitas |
+
+- **Velyn** — nama personal terkunci untuk Putri Ratu Kedua
+  (§1.11): usia sheet 19, half-elf anak Raja Manusia dan Ratu Kedua
+  elf, magic swordsman dengan pedang kerajaan dan sihir; target
+  sabotase suplai §1.6 dan intrik Ratu Pertama. Kepribadian §1.11
+  tetap: penyayang, diplomatis, teguh/keras kepala, berani,
+  mandiri, naif soal intrik istana. Hubungan pribadi Velyn–Heri
+  tetap OPEN.
+- **Bram** (usia sheet 31) — manusia, tank elemen tanah, palu perang
+  dan perisai baja; tinggi kekar, rambut pendek, janggut, bekas luka
+  pipi, zirah baja aksen teal-emas. **Mantan penjaga kerajaan** yang
+  mengundurkan diri setelah melihat ketidakadilan terhadap desa;
+  pernah mengawal proyek ekspansi Jambu Mana (§1.10), menyaksikan
+  kerusakan hutan dan penderitaan warga, lalu menjadi petualang
+  independen. Tenang, disiplin, protektif, bicara seperlunya, teguh
+  janji, humor kering; tidak menyukai bangsawan yang
+  menyalahgunakan kekuasaan. Menghormati Velyn karena
+  keberaniannya, bukan status kebangsawanannya; menghargai kerja
+  Heri meski bukan petarung.
+- **Laras** (usia sheet 24) — manusia, healer/herbalist elemen
+  cahaya dan alam, tongkat penyembuh; rambut cokelat kepang, jubah
+  teal bordir emas, busana desa krem-teal. Berasal dari **desa
+  pertama** tempat Heri tiba di isekai dan **kerabat jauh wanita
+  desa mirip kakak Heri** yang menyelamatkannya. Belajar pengobatan
+  herbal dari tetua desa; menjadi petualang karena serangan monster
+  meningkat akibat ekspansi Jambu Mana, dan menyadari monster
+  menyerang karena kehilangan habitat, bukan perintah Raja Iblis
+  (§1.12). Hangat, perhatian, tenang saat darurat, teliti hemat
+  mana, tegas soal keselamatan, tidak mudah menyerah; sedikit mirip
+  kakak Heri tetapi lebih sabar dan lembut.
+- **Taji** (usia sheet 22) — manusia, scout/ranger pemanah elemen
+  angin, busur dan pisau utilitas; rambut hitam berantakan, bulu
+  jingga ciri khas, jubah teal, busana penyamaran hijau. Tumbuh di
+  desa sekitar hutan, terbiasa berburu dan membaca jejak; salah
+  satu yang pertama menyadari ekspansi Jambu Mana mengubah hutan
+  dan monster bermigrasi mendekati permukiman. Lincah, usil, jeli
+  membaca jejak, percaya diri, suka jalan pintas dan risiko, setia
+  pada kawan; sumber humor party dan pembuka rute pengiriman baru
+  Heri. **Diam-diam suka Laras, tetapi tidak berani**
+  mengungkapkannya — dinamika komedi/emosi party, bukan romance
+  yang menggeser fokus Heri.
+
+Scope jujur S1: komposisi, nama Velyn, dan latar empat anggota
+terkunci; episode/stage pengenalan tiap anggota dan staging party
+di film belum dikunci.
 
 ---
 
@@ -2467,8 +2533,9 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     anaknya berisiko konflik diplomatik; Putri Ratu Kedua (19)
     half-elf penyayang/diplomatis sekaligus keras kepala/berani,
     naif intrik, target Ratu Pertama. Sheet terkunci di
-    `concepts/kerajaan/`; nama personal, usia pasti Ratu Kedua,
-    kemampuan sihir, dan hubungan pribadi putri–Heri tetap OPEN.
+    `concepts/kerajaan/`; nama putri terkunci Velyn (§1.13), nama
+    personal lain, usia pasti Ratu Kedua, kemampuan sihir, dan
+    hubungan pribadi Velyn–Heri tetap OPEN.
 24. **Kerajaan demon dan 4 Jenderal penyakit sosial (§1.12, canon
     pengguna 2026-12-27, LOCKED):** empat jenderal penyakit sosial
     menggantikan tujuh jenderal dosa §3 dan rujukan "7 jenderal"
@@ -2492,3 +2559,14 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     seorang manusia. Sheet Raja Iblis + Luxuria + 4 jenderal
     terkunci di `concepts/kerajaan-demon/`; penempatan
     stage/episode Luxuria belum dikunci.
+25. **Party hero 4 orang (§1.13, canon pengguna 2026-12-27,
+    LOCKED):** cukup 4 orang, tidak perlu anggota kelima — Velyn
+    putri half-elf magic swordsman (nama Velyn terkunci untuk Putri
+    Ratu Kedua §1.11), Bram tank mantan penjaga kerajaan yang
+    mundur setelah mengawal ekspansi Jambu Mana, Laras healer desa
+    pertama kerabat jauh wanita mirip kakak Heri, Taji scout yang
+    diam-diam suka Laras tetapi tidak berani mengungkapkannya.
+    Heri logistik/utilitas di luar formasi tempur, bukan petarung
+    utama. Sheet Laras/Taji/Bram terkunci di
+    `concepts/party-hero/`; episode/stage pengenalan tiap anggota
+    belum dikunci.
