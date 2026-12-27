@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.12",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.12")
+	check("versi proyek 0.13.13",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.13")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 25 / 0.13.12 di kedua preset",
-		presets.count("version/code=25") == 2
-		and presets.count('version/name="0.13.12"') == 2
+	check("export presets versionCode 27 / 0.13.13 di kedua preset",
+		presets.count("version/code=27") == 2
+		and presets.count('version/name="0.13.13"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.12 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.12")
+	check("versi 0.13.13 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.13")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2668,7 +2668,7 @@ func _run() -> void:
 	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
 		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
 		and q_party_id.contains("segelnya masih rapi"))
-	# v0.13.12: naskah humanis Guren Ch1-7 dari locale ID+EN.
+	# v0.13.13: naskah humanis Guren Ch1-7 dari locale ID+EN.
 	check("humanis Ch7 jendela hening + isekai_open dari kamar",
 		main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["summary"])).contains("Malam di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1])).contains("...?")
@@ -2737,5 +2737,30 @@ func _run() -> void:
 	check("lari terkunci sampai stamina >=20", not main.run_mode)
 	check("stamina lari terpisah dari skill",
 		main.max_stamina() >= 100.0 and main.run_stamina == 5.0)
+	main.data["upgrades"] = {"tas": 0, "sepatu": 0, "jubah": 0}
+	main.data["mount_equipped"] = "none"
+	main.data["inventory_placed"] = []
+	main.data["inventory_tray"] = ["panjang", "kotak"]
+	check("inventory grid tas lv0 4x4", main.inv_cols() == 4 and main.inv_rows() == 4)
+	check("rotasi panjang 1x3 jadi vertikal", main.shape_cells("panjang", 1).size() == 3
+		and main.inv_can_place("panjang", 3, 0, 1)
+		and not main.inv_can_place("panjang", 2, 0, 0))
+	main.inv_selected = 0
+	main.inv_rot = 1
+	check("placement paket ke tas", main.inv_place_selected(3, 0)
+		and main.data["inventory_tray"].size() == 1)
+	check("tabrakan paket ditolak", not main.inv_can_place("kotak", 2, 0, 0))
+	check("berat paket terhitung", main.total_weight_kg() == 2)
+	main.data["inventory_placed"] = [{"shape": "kotak", "x": 0, "y": 0, "rot": 0},
+		{"shape": "kotak", "x": 2, "y": 0, "rot": 0},
+		{"shape": "kotak", "x": 0, "y": 2, "rot": 0},
+		{"shape": "kotak", "x": 2, "y": 2, "rot": 0}]
+	check("berat berlebih turunkan kecepatan + naikkan drain",
+		main.total_weight_kg() == 24 and main.comfort_weight_kg() == 10
+		and main.weight_speed_factor() < 1.0 and main.weight_drain_factor() > 1.0)
+	main.data["upgrades"] = {"tas": 4, "sepatu": 0, "jubah": 0}
+	check("upgrade tas perbesar grid + batas nyaman",
+		main.inv_cols() == 8 and main.inv_rows() == 6 and main.comfort_weight_kg() == 30)
+	check("berat tidak kunci skill kabur", main.max_stamina() >= 100.0)
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

@@ -55,6 +55,8 @@ static func default_data() -> Dictionary:
 		"mount_owned": [],  # mount dibeli (data/equipment.json)
 		"mount_equipped": "none",
 		"rest_seen": false,
+		"inventory_placed": [],  # [{shape,x,y,rot}] grid tas
+		"inventory_tray": ["kecil","panjang","kotak","bentuk_l"],
 	}
 
 
@@ -212,6 +214,42 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	data["mount_owned"] = mount_owned_arr
 	if str(data.get("mount_equipped", "none")) not in mount_owned_arr:
 		data["mount_equipped"] = "none"
+	var inv_placed: Array = []
+	if data.get("inventory_placed", []) is Array:
+		for it in data.get("inventory_placed", []):
+			if it is Dictionary and str(it.get("shape","")) in ["kecil","panjang","kotak","bentuk_l","bentuk_t","domino"]:
+				inv_placed.append({"shape":str(it["shape"]),"x":clampi(int(it.get("x",0)),0,7),"y":clampi(int(it.get("y",0)),0,5),"rot":clampi(int(it.get("rot",0)),0,3)})
+	var shapes_cells := {"kecil":[[0,0]],"domino":[[0,0],[1,0]],"panjang":[[0,0],[1,0],[2,0]],"kotak":[[0,0],[1,0],[0,1],[1,1]],"bentuk_l":[[0,0],[0,1],[0,2],[1,2]],"bentuk_t":[[0,0],[1,0],[2,0],[1,1]]}
+	var cols := 4 + int(up.get("tas", 0)); var rows := 4 + int(up.get("tas", 0)) / 2
+	var occ := {}; var clean: Array = []; var back: Array = []
+	for it in inv_placed:
+		var cells: Array = []
+		for c in shapes_cells[it["shape"]]:
+			var cx := int(c[0]); var cy := int(c[1])
+			for r in int(it["rot"]) % 4:
+				var t := cx; cx = -cy; cy = t
+			cells.append(Vector2i(cx, cy))
+		var mnx := 99; var mny := 99
+		for c in cells: mnx = mini(mnx, c.x); mny = mini(mny, c.y)
+		var ok := true
+		for c in cells:
+			var cell := Vector2i(int(it["x"]) + c.x - mnx, int(it["y"]) + c.y - mny)
+			if cell.x < 0 or cell.y < 0 or cell.x >= cols or cell.y >= rows or occ.has(cell): ok = false
+		if ok:
+			for c in cells: occ[Vector2i(int(it["x"]) + c.x - mnx, int(it["y"]) + c.y - mny)] = true
+			clean.append(it)
+		else:
+			back.append(str(it["shape"]))
+	data["inventory_placed"] = clean
+	data["_inv_back"] = back
+	var inv_tray: Array = []
+	if data.get("inventory_tray", []) is Array:
+		for sh in data.get("inventory_tray", []):
+			if str(sh) in ["kecil","panjang","kotak","bentuk_l","bentuk_t","domino"] and inv_tray.size() < 24:
+				inv_tray.append(str(sh))
+	for b in data.get("_inv_back", []): inv_tray.append(b)
+	data.erase("_inv_back")
+	data["inventory_tray"] = inv_tray
 	var st: Dictionary = data.get("settings", {}) \
 		if data.get("settings", {}) is Dictionary else {}
 	st["music_on"] = bool(st.get("music_on", true))

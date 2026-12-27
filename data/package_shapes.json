@@ -1,0 +1,128 @@
+{
+  "_meta": {
+    "note": "Bentuk polyomino paket inventory. Ikon placeholder warna; aset ikon final Claude.",
+    "icon_status": "placeholder-claude"
+  },
+  "shapes": [
+    {
+      "id": "kecil",
+      "label_id": "Paket Kecil",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#e8a33d",
+      "weight_kg": 1
+    },
+    {
+      "id": "panjang",
+      "label_id": "Paket Panjang",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "color": "#4da3a2",
+      "weight_kg": 2
+    },
+    {
+      "id": "kotak",
+      "label_id": "Paket Kotak",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#8a6fc9",
+      "weight_kg": 6
+    },
+    {
+      "id": "bentuk_l",
+      "label_id": "Paket L",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "color": "#c95f4d",
+      "weight_kg": 3
+    },
+    {
+      "id": "bentuk_t",
+      "label_id": "Paket T",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#5f9e5a",
+      "weight_kg": 5
+    },
+    {
+      "id": "domino",
+      "label_id": "Paket Domino",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#d9c25a",
+      "weight_kg": 3
+    }
+  ]
+}

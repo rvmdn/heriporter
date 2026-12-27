@@ -315,6 +315,10 @@ var shake := 0.0
 var stamina := 100.0  # stamina SKILL Dash/Teleport saja
 var run_stamina := 100.0  # stamina LARI terpisah (prototype Guren)
 var run_mode := true  # true=lati cepat drain, false=jalan lambat regen
+var inv_selected := -1
+var inv_rot := 0
+var inv_page := 0
+var _shape_cache: Dictionary = {}
 var hud_run_fg: ColorRect
 var hud_run_btn: Button
 var village_heri: HumanSkeleton
@@ -888,6 +892,120 @@ func mount_equipped() -> Dictionary:
 	return MetaData.mount_by_id(str(data.get("mount_equipped", "none")))
 
 
+func shape_defs() -> Dictionary:
+	if not _shape_cache.is_empty():
+		return _shape_cache
+	var f := FileAccess.open("res://data/package_shapes.json", FileAccess.READ)
+	if f != null:
+		var parsed: Variant = JSON.parse_string(f.get_as_text())
+		if parsed is Dictionary:
+			for sh in parsed.get("shapes", []):
+				_shape_cache[str(sh["id"])] = sh
+	return _shape_cache
+
+
+func shape_cells(shape_id: String, rot: int) -> Array:
+	var out: Array = []
+	var def: Dictionary = shape_defs().get(shape_id, {})
+	for c in def.get("cells", []):
+		var x := int(c[0]); var y := int(c[1])
+		for i in rot % 4:
+			var t := x; x = -y; y = t
+		out.append(Vector2i(x, y))
+	if out.is_empty():
+		return out
+	var minx := 99; var miny := 99
+	for c in out:
+		minx = mini(minx, c.x); miny = mini(miny, c.y)
+	for i in out.size():
+		out[i] = Vector2i(out[i].x - minx, out[i].y - miny)
+	return out
+
+
+func inv_cols() -> int:
+	return 4 + upgrade_level("tas")
+
+
+func inv_rows() -> int:
+	return 4 + upgrade_level("tas") / 2
+
+
+func inv_occupied() -> Dictionary:
+	var occ := {}
+	for it in data.get("inventory_placed", []):
+		for c in shape_cells(str(it["shape"]), int(it["rot"])):
+			occ[Vector2i(int(it["x"]) + c.x, int(it["y"]) + c.y)] = str(it["shape"])
+	return occ
+
+
+func inv_can_place(shape_id: String, x: int, y: int, rot: int) -> bool:
+	var cells := shape_cells(shape_id, rot)
+	if cells.is_empty():
+		return false
+	var occ := inv_occupied()
+	for c in cells:
+		var cell := Vector2i(x + c.x, y + c.y)
+		if cell.x < 0 or cell.y < 0 or cell.x >= inv_cols() or cell.y >= inv_rows():
+			return false
+		if occ.has(cell):
+			return false
+	return true
+
+
+func inv_place_selected(x: int, y: int) -> bool:
+	var tray: Array = data.get("inventory_tray", [])
+	if inv_selected < 0 or inv_selected >= tray.size():
+		return false
+	var shape_id := str(tray[inv_selected])
+	if not inv_can_place(shape_id, x, y, inv_rot):
+		return false
+	var placed: Array = data.get("inventory_placed", [])
+	placed.append({"shape": shape_id, "x": x, "y": y, "rot": inv_rot})
+	data["inventory_placed"] = placed
+	tray.remove_at(inv_selected)
+	data["inventory_tray"] = tray
+	inv_selected = -1
+	save_game()
+	return true
+
+
+func inv_remove_at(x: int, y: int) -> bool:
+	var placed: Array = data.get("inventory_placed", [])
+	for i in placed.size():
+		var it: Dictionary = placed[i]
+		for c in shape_cells(str(it["shape"]), int(it["rot"])):
+			if int(it["x"]) + c.x == x and int(it["y"]) + c.y == y:
+				var tray: Array = data.get("inventory_tray", [])
+				tray.append(str(it["shape"]))
+				data["inventory_tray"] = tray
+				placed.remove_at(i)
+				data["inventory_placed"] = placed
+				save_game()
+				return true
+	return false
+
+
+func total_weight_kg() -> int:
+	var total := 0
+	for it in data.get("inventory_placed", []):
+		total += int(shape_defs().get(str(it["shape"]), {}).get("weight_kg", 0))
+	return total
+
+
+func comfort_weight_kg() -> int:
+	return 10 + upgrade_level("tas") * 5 + int(float(mount_equipped().get("run_stamina_bonus", 0)) / 4.0)
+
+
+func weight_speed_factor() -> float:
+	var over := maxi(total_weight_kg() - comfort_weight_kg(), 0)
+	return clampf(1.0 - float(over) * 0.015, 0.75, 1.0)
+
+
+func weight_drain_factor() -> float:
+	var over := maxi(total_weight_kg() - comfort_weight_kg(), 0)
+	return clampf(1.0 + float(over) * 0.06, 1.0, 1.8)
+
+
 func max_run_stamina() -> float:
 	return 100.0 + float(mount_equipped().get("run_stamina_bonus", 0))
 
@@ -895,8 +1013,8 @@ func max_run_stamina() -> float:
 func run_mode_factor() -> float:
 	# Lari 1,22x drain; jalan 0,62x (+bonus mount) regen sambil main.
 	if run_mode:
-		return 1.22
-	return 0.62 + float(mount_equipped().get("walk_speed_bonus", 0.0))
+		return 1.22 * weight_speed_factor()
+	return (0.62 + float(mount_equipped().get("walk_speed_bonus", 0.0))) * weight_speed_factor()
 
 
 func show_rest() -> void:
@@ -2475,7 +2593,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.12"}),
+	pill_label(L("menu.footer", {"version": "0.13.13"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2584,7 +2702,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.12"}),
+	label(L("settings.about", {"version": "0.13.13"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -2958,36 +3076,71 @@ func show_profile() -> void:
 		label(slots[i][0], Vector2(x + 6, y + 10), Vector2(108, 34), 21, C_INK)
 		label(slots[i][1], Vector2(x + 6, y + 48), Vector2(108, 54), 20, C_INK)
 	panel(Rect2(180, 516, 360, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
-	label("Stamina lari maks %d" % int(max_run_stamina()), Vector2(180, 522), Vector2(360, 32), 23, C_CREAM)
-	label("INVENTORY", Vector2(40, 578), Vector2(640, 42), 30, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	var items: Array = []
-	for m in MetaData.mounts():
-		if str(m["id"]) != "none":
-			items.append(m)
-	var gx := 40.0
-	for m in items:
-		var mid := str(m["id"])
-		var owned: bool = mid in data.get("mount_owned", [])
-		var equipped: bool = str(data.get("mount_equipped", "none")) == mid
-		panel(Rect2(gx, 628, 200, 210), C_PAPER, 14)
-		label("%s
-%s" % ["🐴" if mid == "kuda" else "🛒", m["label_id"]], Vector2(gx + 10, 640), Vector2(180, 76), 26, C_INK)
-		label("+%d stamina
-+%d%% jalan" % [int(m["run_stamina_bonus"]), int(float(m["walk_speed_bonus"]) * 100)], Vector2(gx + 10, 716), Vector2(180, 56), 21, C_INK)
-		button("Dipakai" if equipped else ("Pakai" if owned else "Beli %d" % int(m["cost"])),
-			Rect2(gx + 20, 776, 160, 48), func() -> void:
-				if buy_mount(mid):
-					show_profile()
-				else:
-					toast("Koin tidak cukup!"),
-			C_GREEN, 22, equipped or (not owned and int(data.get("coins", 0)) < int(m["cost"])))
-		gx += 220.0
-	panel(Rect2(480, 628, 200, 210), Color(0.10, 0.12, 0.10, 0.65), 14)
-	label("📦
-Paket
-%d kg" % capacity(), Vector2(490, 660), Vector2(180, 110), 26, C_CREAM)
-	button("Upgrade tas/sepatu/syal →", Rect2(150, 884, 420, 64), show_shop, C_BLUE, 24)
-	button("← Kembali", Rect2(210, 1150, 300, 64), show_menu, C_RED, 30)
+	label("Berat %d/%d kg • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(180, 522), Vector2(360, 32), 23, C_CREAM)
+	label("TAS PAKET %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
+		Vector2(40, 566), Vector2(640, 40), 28, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	var cell := minf(74.0, minf(600.0 / inv_cols(), 330.0 / inv_rows()))
+	var gx0 := (720.0 - cell * inv_cols()) / 2.0
+	var gy0 := 612.0
+	var occ := inv_occupied()
+	for yy in inv_rows():
+		for xx in inv_cols():
+			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
+			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
+			var col := Color(0.10, 0.13, 0.11, 0.85)
+			if shape_here != "":
+				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d")))
+			panel(rect, col, 10)
+			if shape_here != "":
+				label("📦", rect.position, rect.size, 24, C_CREAM)
+			var cell_btn := Button.new()
+			_place(cell_btn, rect)
+			var empty_sb := StyleBoxEmpty.new()
+			for st_name in ["normal", "hover", "pressed", "focus"]:
+				cell_btn.add_theme_stylebox_override(st_name, empty_sb)
+			cell_btn.pressed.connect(func() -> void:
+				if inv_selected >= 0:
+					if inv_place_selected(xx, yy):
+						show_profile()
+					else:
+						toast("Tidak muat / tabrakan — coba rotasi.")
+				elif inv_remove_at(xx, yy):
+					show_profile())
+			ui_layer.add_child(cell_btn)
+	var tray_y := gy0 + cell * inv_rows() + 14.0
+	label("Tray (tap paket, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	var tray: Array = data.get("inventory_tray", [])
+	var pages := maxi(int(ceil(float(tray.size()) / 4.0)), 1)
+	inv_page = clampi(inv_page, 0, pages - 1)
+	for pi in 4:
+		var i := inv_page * 4 + pi
+		if i >= tray.size():
+			break
+		var sid := str(tray[i])
+		var def: Dictionary = shape_defs().get(sid, {})
+		button("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""), int(def.get("weight_kg", 0))],
+			Rect2(40 + pi * 110, tray_y + 38, 104, 54), func() -> void:
+				inv_selected = -1 if inv_selected == i else i
+				inv_rot = 0
+				show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19)
+	button("⟳ %d°" % (inv_rot * 90), Rect2(480, tray_y + 38, 90, 54), func() -> void:
+		inv_rot = (inv_rot + 1) % 4
+		show_profile(), C_BLUE, 20)
+	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(578, tray_y + 38, 104, 54), func() -> void:
+		inv_page = (inv_page + 1) % pages
+		show_profile(), C_BLUE, 18)
+	for mi in 2:
+		var mid2 := "gerobak" if mi == 0 else "kuda"
+		var mdef := MetaData.mount_by_id(mid2)
+		var mlabel := "%s %s" % ["Gerobak" if mid2 == "gerobak" else "Kuda",
+			"dipakai" if str(data.get("mount_equipped", "")) == mid2 else ("pakai" if mid2 in data.get("mount_owned", []) else "%d koin" % int(mdef.get("cost", 0)))]
+		button(mlabel, Rect2(40 + mi * 220, 1078, 210, 58), func() -> void:
+			if buy_mount(mid2):
+				show_profile()
+			else:
+				toast("Koin tidak cukup!"), C_GREEN, 21)
+	button("Upgrade tas →", Rect2(480, 1078, 200, 58), show_shop, C_BLUE, 22)
+	button("← Kembali", Rect2(210, 1150, 300, 58), show_menu, C_RED, 26)
 
 
 func show_shop() -> void:
@@ -4322,7 +4475,7 @@ func _update_game(delta: float) -> void:
 	stamina = minf(stamina + 9.0 * delta, max_stamina())
 	if str(stage.get("world", "")) != "boss" and not midboss_active:
 		if run_mode:
-			run_stamina = maxf(run_stamina - 6.0 * delta, 0.0)
+			run_stamina = maxf(run_stamina - 6.0 * weight_drain_factor() * delta, 0.0)
 			if run_stamina <= 0.0:
 				run_mode = false
 				toast("Stamina lari habis — mode jalan, pulih sambil main.")
@@ -6456,6 +6609,7 @@ func finish_stage(success: bool, reason: String) -> void:
 		stars = compute_stars()
 		var ptype: Dictionary = GameData.PACKAGE_TYPES[stage["type"]]
 		reward = int(round(float(stage["reward"]) * float(ptype["reward_mult"])))
+		reward = int(round(float(reward) * (1.0 + minf(float(data.get("inventory_placed", []).size()) * 0.02, 0.20))))
 		reward += coins_collected  # nyaris tidak lagi membayar koin (v0.7)
 		if str(stage["event"]) == "cod" and cod_coins < 3:
 			reward = int(reward * 0.7)
@@ -6486,6 +6640,11 @@ func finish_stage(success: bool, reason: String) -> void:
 		data["coins"] = int(data.get("coins", 0)) + reward
 		data["xp"] = int(data.get("xp", 0)) + xp_gain
 		data["total_deliveries"] = int(data.get("total_deliveries", 0)) + 1
+		var tray0: Array = data.get("inventory_tray", [])
+		if tray0.size() < 24:
+			var shape_ids := ["kecil", "domino", "panjang", "kotak", "bentuk_l", "bentuk_t"]
+			tray0.append(shape_ids[int(stage.get("id", 1)) % shape_ids.size()])
+			data["inventory_tray"] = tray0
 		play_sound("success")
 	else:
 		play_sound("fail")
@@ -9948,6 +10107,9 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			data["isekai_started"] = true
 			data["mount_owned"] = ["gerobak"]
 			data["mount_equipped"] = "gerobak"
+			data["upgrades"] = {"tas": 2, "sepatu": 1, "jubah": 1}
+			data["inventory_placed"] = [{"shape":"kotak","x":0,"y":0,"rot":0},{"shape":"panjang","x":2,"y":0,"rot":1},{"shape":"bentuk_l","x":3,"y":0,"rot":0},{"shape":"bentuk_t","x":0,"y":2,"rot":0},{"shape":"domino","x":4,"y":3,"rot":0},{"shape":"kecil","x":5,"y":4,"rot":0}]
+			data["inventory_tray"] = ["panjang","kecil","bentuk_t","domino","kotak"]
 			if shot == "profile":
 				show_profile()
 			else:
