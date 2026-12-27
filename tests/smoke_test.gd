@@ -782,12 +782,12 @@ func _run() -> void:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
-	check("versi proyek 0.13.21",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.21")
+	check("versi proyek 0.13.22",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.22")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 35 / 0.13.21 di kedua preset",
-		presets.count("version/code=35") == 2
-		and presets.count('version/name="0.13.21"') == 2
+	check("export presets versionCode 36 / 0.13.22 di kedua preset",
+		presets.count("version/code=36") == 2
+		and presets.count('version/name="0.13.22"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1664,8 +1664,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.21 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.21")
+	check("versi 0.13.22 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.22")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2854,6 +2854,55 @@ func _run() -> void:
 	check("hierarki jalan 0,50 < lari 0,92 < kuda 1,18",
 		absf(main.run_mode_factor() - 0.50) < 0.001
 		and absf(run_f - 0.92) < 0.001)
+	# v0.13.22 mount serigala: beli/equip, kecepatan, save/load,
+	# eksklusi stage, aset layer, frame trot, tombol profile.
+	main.data["coins"] = 500
+	check("mount serigala beli 450 + stamina 124 + kecepatan 1,28",
+		main.buy_mount("serigala") and int(main.data["coins"]) == 50
+		and main.max_run_stamina() == 124.0
+		and absf(main.run_mode_factor() - 1.28) < 0.001
+		and main.active_mount_id() == "serigala")
+	SaveManager.store_data(main.data, smoke_path)
+	var serigala_reloaded := SaveManager.load_data(smoke_path)
+	check("save/load serigala tidak terhapus whitelist",
+		"serigala" in serigala_reloaded.get("mount_owned", [])
+		and str(serigala_reloaded.get("mount_equipped", "")) == "serigala")
+	main.stage = {"id": 21, "world": "isekai", "terrain": "sea"}
+	var sea_no_mount: bool = main.active_mount_id() == ""
+	main.stage = {"id": 2, "world": "real"}
+	var real_no_mount: bool = main.active_mount_id() == ""
+	main.stage = {"id": 4, "world": "isekai"}
+	var s4_no_mount: bool = main.active_mount_id() == ""
+	main.stage = {"id": 11, "world": "isekai"}
+	check("mount tidak aktif di laut 21 / dunia nyata / stage 4 kolor",
+		sea_no_mount and real_no_mount and s4_no_mount
+		and main.active_mount_id() == "serigala")
+	check("aset mount layer terpisah termuat (2 frame x2 + rider)",
+		main.textures_mount.has("kuda_0") and main.textures_mount.has("kuda_1")
+		and main.textures_mount.has("serigala_0")
+		and main.textures_mount.has("serigala_1")
+		and main.textures_mount.has("heri_rider"))
+	main.start_stage(11)
+	await process_frame
+	var mount_tex_a: Texture2D = (main.player_rig["parts"]["mount"] as Sprite2D).texture
+	main.pose_rig(main.player_rig, "run", TAU / 2.0 + 0.2, 0.0)
+	var mount_tex_b: Texture2D = (main.player_rig["parts"]["mount"] as Sprite2D).texture
+	check("rig mount lane + frame trot bergantian + rider layer",
+		bool(main.player_rig.get("mount", false))
+		and str(main.player_rig.get("mount_id", "")) == "serigala"
+		and mount_tex_a != mount_tex_b
+		and (main.player_rig["parts"]["body"] as Sprite2D).texture == main.textures_mount["heri_rider"])
+	main.show_profile()
+	await process_frame
+	var profile_btns := {}
+	for c in main.ui_layer.get_children():
+		if c is Button:
+			profile_btns[(c as Button).text] = true
+	check("profile 3 tombol mount gerobak/kuda/serigala",
+		profile_btns.has("Gerobak 180 koin") and profile_btns.has("Kuda pakai")
+		and profile_btns.has("Serigala dipakai"))
+	main.data["mount_equipped"] = "none"
+	main.stage = {"id": 6, "world": "isekai"}
 	main.run_stamina = 5.0
 	main.toggle_run_mode()
 	check("lari terkunci sampai stamina >=20", not main.run_mode)

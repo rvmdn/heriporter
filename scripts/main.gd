@@ -217,6 +217,7 @@ var textures_intro := {}  # v0.12 bg panel + portrait intro
 var textures_dialog := {}  # v0.13.15 bust pembicara dialog bos/ending
 var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
+var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
 var textures_result := {}  # v0.13.3 adegan serah terima + paket state
 var result_anchors := {}  # anchor overlay paket dari manifest result_v14
@@ -716,6 +717,19 @@ func _load_assets() -> void:
 		var sp := "res://assets/sea_v21/%s.png" % n
 		if ResourceLoader.exists(sp):
 			textures_sea[n] = load(sp)
+	# Mount v0.13.22: badan mount 2 frame + Heri rider, layer terpisah.
+	for n in ["kuda_0", "kuda_1", "serigala_0", "serigala_1", "heri_rider"]:
+		var mp := "res://assets/mount_v22/%s.png" % n
+		var mtex: Texture2D = load(mp) if ResourceLoader.exists(mp) else null
+		if mtex == null and FileAccess.file_exists(mp):
+			# Fallback preview/dev sebelum editor selesai import ctex;
+			# di APK load() resmi yang dipakai.
+			var mimg := Image.load_from_file(
+				ProjectSettings.globalize_path(mp))
+			if mimg:
+				mtex = ImageTexture.create_from_image(mimg)
+		if mtex:
+			textures_mount[n] = mtex
 	# Ikon objektif HUD (paket -> bendera, palet teal-oranye-emas §1.8).
 	for n in ["paket", "bendera"]:
 		var op := "res://assets/ui_objective/%s.png" % n
@@ -920,6 +934,20 @@ func max_stamina() -> float:
 
 func mount_equipped() -> Dictionary:
 	return MetaData.mount_by_id(str(data.get("mount_equipped", "none")))
+
+
+func active_mount_id() -> String:
+	# Mount tunggangan hanya di stage darat isekai/boss: tidak di
+	# dunia nyata (motor), renang Stage 21, atau Stage 4 (Heri baru
+	# bangun kolor, belum punya mount secara cerita).
+	var mid := str(data.get("mount_equipped", "none"))
+	if mid not in ["kuda", "serigala"]:
+		return ""
+	if str(stage.get("world", "")) not in ["isekai", "boss"]:
+		return ""
+	if _is_sea() or int(stage.get("id", 0)) == 4:
+		return ""
+	return mid
 
 
 func shape_defs() -> Dictionary:
@@ -1270,7 +1298,8 @@ func run_mode_factor() -> float:
 	# dari lari kaki; gerobak hanya membantu mode jalan.
 	if str(stage.get("world", "")) == "real":
 		return 1.15 * weight_speed_factor()  # motor kota
-	var mount_factor := float(mount_equipped().get("speed_factor", 0.0))
+	var mount_factor := float(mount_equipped().get("speed_factor", 0.0)) \
+		if active_mount_id() != "" else 0.0
 	if mount_factor > 0.0:
 		return mount_factor * weight_speed_factor()
 	if run_mode:
@@ -1710,6 +1739,59 @@ func _is_sea() -> bool:
 
 func make_rig(kind: String, pos: Vector2, scale_v: float,
 		face_front: bool = false) -> Dictionary:
+	if kind == "heri_mount" and textures_mount.has("heri_rider"):
+		# Layer terpisah digabung runtime (aturan Guren): bayangan +
+		# badan mount 2 frame trot + Heri rider + paket di saddlebag.
+		# Bukan satu gambar utuh Heri+kuda.
+		var mid := active_mount_id()
+		if mid == "":
+			mid = "kuda"
+		var root_m := Node2D.new()
+		root_m.position = pos
+		sprite_layer.add_child(root_m)
+		var shadow := Polygon2D.new()
+		var spts := PackedVector2Array()
+		for i in 28:
+			var ang := TAU * float(i) / 28.0
+			spts.append(Vector2(cos(ang) * 62.0, sin(ang) * 17.0))
+		shadow.polygon = spts
+		shadow.color = Color(0, 0, 0, 0.28)
+		shadow.position = Vector2(0, 118)
+		root_m.add_child(shadow)
+		var mount_h := 300.0 if mid == "kuda" else 278.0
+		var mount_s := Sprite2D.new()
+		mount_s.texture = textures_mount["%s_0" % mid]
+		mount_s.scale = Vector2.ONE * (mount_h
+			/ float(mount_s.texture.get_height()))
+		mount_s.position = Vector2(0, -mount_h / 2.0 + 118.0)
+		root_m.add_child(mount_s)
+		var rider := Sprite2D.new()
+		rider.texture = textures_mount["heri_rider"]
+		var rider_h := 172.0
+		rider.scale = Vector2.ONE * (rider_h
+			/ float(rider.texture.get_height()))
+		# Pelana di ~42% tinggi mount dari atas; pantat rider ~62%
+		# tinggi rider: rider_top = mount_top + 0,42*mount_h - 0,62*rider_h.
+		var rider_y := (118.0 - mount_h) + mount_h * 0.42 \
+			- rider_h * 0.62 + rider_h / 2.0
+		rider.position = Vector2(0, rider_y)
+		rider.set_meta("base_y", rider_y)
+		root_m.add_child(rider)
+		var pkg_m := Sprite2D.new()
+		pkg_m.texture = textures_result.get("paket-isekai-mulus", null)
+		if pkg_m.texture:
+			pkg_m.scale = Vector2.ONE * (46.0
+				/ float(pkg_m.texture.get_height()))
+		pkg_m.position = Vector2(44, -18)
+		pkg_m.set_meta("base_y", -18.0)
+		root_m.add_child(pkg_m)
+		return {"root": root_m,
+			"parts": {"body": rider, "mount": mount_s,
+				"package": pkg_m, "shadow": shadow},
+			"kind": kind, "tex": {"body": "heri_rider"},
+			"base_scale": 1.0, "base_pos": pos,
+			"phase_off": randf() * TAU, "mount": true,
+			"mount_id": mid}
 	if kind == "heri_swim" and textures_sea.has("heri_swim_0"):
 		# Renang Stage 21, layer terpisah: riak air (bawah) + Heri
 		# kayuh 2 frame mirror + paket di pelampung (atas, tidak
@@ -2074,6 +2156,33 @@ func pose_rig(rig: Dictionary, mode: String, phase: float,
 	# burst = pose skill gerak (Dash Lv.2 / blink Teleportasi Lv.8).
 	# Heri selalu canon; rig syal lama + jalur v5 Heri dihapus siklus 2.
 	if rig.is_empty():
+		return
+	if rig.get("mount", false):
+		# Trot 2 frame kaki bergantian mengikuti fase gerak, bob
+		# mount+rider (rider lag sedikit), paket ikut bob saddlebag.
+		var root_m2 := rig["root"] as Node2D
+		var mount_p := (rig["parts"] as Dictionary)["mount"] as Sprite2D
+		var rider_p := _part(rig, "body")
+		var frame_m := int(floor(phase / (TAU / 2.0))) % 2
+		mount_p.texture = textures_mount["%s_%d" % [str(rig["mount_id"]), frame_m]]
+		var tint := Color(1.0 + hit * 1.4, 1.0 - hit * 0.35,
+			1.0 - hit * 0.35) if hit > 0.0 else Color.WHITE
+		mount_p.modulate = tint
+		rider_p.modulate = tint
+		root_m2.position = (rig["base_pos"] as Vector2) + Vector2(
+			sin(hit * 34.0) * 9.0 * hit, -absf(sin(phase)) * 6.0)
+		root_m2.rotation = lean_v * 0.55 + sin(phase) * 0.015 \
+			+ (0.05 if burst else 0.0) - hit * 0.08
+		var bs_m := 1.0 + (0.05 if burst else 0.0)
+		root_m2.scale = Vector2(bs_m, bs_m)
+		rider_p.position.y = float(rider_p.get_meta("base_y")) \
+			- absf(sin(phase - 0.5)) * 5.0
+		rider_p.rotation = sin(phase - 0.5) * 0.02
+		var pkg_p := (rig["parts"] as Dictionary)["package"] as Sprite2D
+		pkg_p.position.y = float(pkg_p.get_meta("base_y")) \
+			- absf(sin(phase - 0.3)) * 4.0
+		pkg_p.rotation = sin(phase - 0.3) * 0.05
+		rig["run_state"] = "mount_%s_%d" % [str(rig["mount_id"]), frame_m]
 		return
 	if rig.get("swim", false):
 		# Kayuh bergantian frame mirror mengikuti fase gerak;
@@ -3056,7 +3165,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.21"}),
+	pill_label(L("menu.footer", {"version": "0.13.22"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3174,7 +3283,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.21"}),
+	label(L("settings.about", {"version": "0.13.22"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3570,6 +3679,16 @@ func show_profile() -> void:
 	# Heri tertutup panel alpha dan terbaca gelap (QC v0.13.13).
 	(profile_rig["root"] as Node2D).z_index = 65
 	idle_rigs.append(profile_rig)
+	# Indikator mount terpasang di samping Heri (sprite mount nyata,
+	# bukan hanya label slot): kuda/serigala saja, gerobak tanpa sprite.
+	var prof_mid := str(data.get("mount_equipped", "none"))
+	if prof_mid in ["kuda", "serigala"] and textures_mount.has(prof_mid + "_0"):
+		var mtex: Texture2D = textures_mount[prof_mid + "_0"]
+		var m_h := 196.0
+		var m_w := m_h * float(mtex.get_width()) / float(mtex.get_height())
+		var mrect := ui_sprite_tex(mtex,
+			Vector2(468, 428 + anchor_dist_shift(340.0)), Vector2(m_w, m_h))
+		mrect.z_index = 64
 	var slots := [
 		["Mount", str(mount_equipped().get("label_id", "Tanpa mount"))],
 		["Tas", "Lv.%d/4" % upgrade_level("tas")],
@@ -3674,17 +3793,21 @@ func show_profile() -> void:
 	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 34, 100, 68), func() -> void:
 		inv_page = (inv_page + 1) % pages
 		show_profile(), C_BLUE, 18)
-	for mi in 2:
-		var mid2 := "gerobak" if mi == 0 else "kuda"
+	var mount_btns := [["gerobak", "Gerobak", 24.0, 150.0],
+		["kuda", "Kuda", 182.0, 150.0],
+		["serigala", "Serigala", 340.0, 170.0]]
+	for mb in mount_btns:
+		var mid2 := str(mb[0])
 		var mdef := MetaData.mount_by_id(mid2)
-		var mlabel := "%s %s" % ["Gerobak" if mid2 == "gerobak" else "Kuda",
+		var mlabel := "%s %s" % [str(mb[1]),
 			"dipakai" if str(data.get("mount_equipped", "")) == mid2 else ("pakai" if mid2 in data.get("mount_owned", []) else "%d koin" % int(mdef.get("cost", 0)))]
-		button(mlabel, Rect2(40 + mi * 220, 1140, 210, 58), func() -> void:
-			if buy_mount(mid2):
-				show_profile()
-			else:
-				toast("Koin tidak cukup!"), C_GREEN, 21)
-	button("Upgrade tas →", Rect2(480, 1140, 200, 58), show_shop, C_BLUE, 22)
+		button(mlabel, Rect2(float(mb[2]), 1140, float(mb[3]), 58),
+			func() -> void:
+				if buy_mount(mid2):
+					show_profile()
+				else:
+					toast("Koin tidak cukup!"), C_GREEN, 19)
+	button("Upgrade tas →", Rect2(518, 1140, 178, 58), show_shop, C_BLUE, 20)
 	button("← Kembali", Rect2(210, 1206, 300, 58), show_menu, C_RED, 26)
 	_anchor_end()
 
@@ -3878,7 +4001,8 @@ func _start(st: Dictionary, daily: bool) -> void:
 		boss_node = boss_rig["root"]
 		pose_boss()
 	player_rig = make_rig("heri_swim" if _is_sea() else (
-		"heri_motor" if stage["world"] == "real" else "heri_porter"),
+		"heri_motor" if stage["world"] == "real" else (
+		"heri_mount" if active_mount_id() != "" else "heri_porter")),
 		Vector2(player_x, PLAYER_Y), 0.74 if stage["world"] == "real" else 0.76)
 	player_node = player_rig["root"]
 	player_node.z_index = int((PLAYER_Y + 240.0) / 4.0) + 40
@@ -11372,6 +11496,36 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			near_misses = 2
 			result_note = ""
 			_show_result(true, "", rstars, 120, 30, 2, 2, Callable())
+		"mount_kuda", "mount_serigala", "lane_none":
+			data["xp"] = 800
+			data["nodes_owned"] = ["dash_porter", "insting_kurir"]
+			data["skill_taught"] = all_taught
+			data["coins"] = 900
+			if shot == "lane_none":
+				data["mount_owned"] = []
+				data["mount_equipped"] = "none"
+			else:
+				var smid := "kuda" if shot == "mount_kuda" else "serigala"
+				data["mount_owned"] = [smid]
+				data["mount_equipped"] = smid
+			start_stage(11)
+			spawn_obstacle("goblin", 0)
+			spawn_obstacle("slime", 2)
+			obstacles[0]["y"] = 640.0
+			obstacles[1]["y"] = 740.0
+			for o in obstacles:
+				pose_obstacle(o, 0.0)
+			anim_phase = TAU / 4.0 + 0.2
+			pose_rig(player_rig, "run", anim_phase, 0.0)
+			_shot_hide_prompt()
+			_update_hud()
+		"profile_mount":
+			data["coins"] = 900
+			data["isekai_started"] = true
+			data["mount_owned"] = ["gerobak", "kuda", "serigala"]
+			data["mount_equipped"] = "serigala"
+			data["upgrades"] = {"tas": 2, "sepatu": 1, "jubah": 1}
+			show_profile()
 		"sea21", "sea21b":
 			data["xp"] = 1700
 			data["nodes_owned"] = ["dash_porter", "teleportasi",
