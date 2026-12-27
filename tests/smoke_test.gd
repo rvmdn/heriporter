@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.11",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.11")
+	check("versi proyek 0.13.12",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.12")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 25 / 0.13.11 di kedua preset",
+	check("export presets versionCode 25 / 0.13.12 di kedua preset",
 		presets.count("version/code=25") == 2
-		and presets.count('version/name="0.13.11"') == 2
+		and presets.count('version/name="0.13.12"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -826,8 +826,8 @@ func _run() -> void:
 
 	# 22. Integrasi v6: aset bg/prop, obstacle v6, HUD ringkas,
 	# tombol skill di strip sisi, laser berhenti di jidat
-	check("aset bg v6 lengkap termuat (46 nama, tidak ada yang hilang)",
-		main.v6_missing.is_empty() and main.textures_v6.size() == 46)
+	check("aset bg v6 lengkap termuat (47 nama, tidak ada yang hilang)",
+		main.v6_missing.is_empty() and main.textures_v6.size() == 47)
 	var v6_sizes_ok := true
 	for n in main.textures_v6.keys():
 		var tx6: Texture2D = main.textures_v6[n]
@@ -863,9 +863,9 @@ func _run() -> void:
 	var cart_o: Dictionary = main.obstacles[main.obstacles.size() - 2]
 	var slime_o6: Dictionary = main.obstacles[main.obstacles.size() - 1]
 	check("gerobak isekai v6, slime chibi v0.13",
-		str(cart_o["frame"]) == "isekai_cart"
-		and (cart_o["node"] as Sprite2D).texture == main.textures_v6["isekai_cart"]
-		and float(cart_o["half_h"]) == 84.0
+		str(cart_o["frame"]) == "isekai_cart_horse"
+		and (cart_o["node"] as Sprite2D).texture == main.textures_v6["isekai_cart_horse"]
+		and float(cart_o["half_h"]) == 110.0
 		and str(slime_o6["frame"]) == "chibi_slime")
 	var skill_edge_ok := true
 	for key in main.skill_buttons.keys():
@@ -1055,7 +1055,7 @@ func _run() -> void:
 					debut[str(entry[0])] = sid7
 	check("rute 4-19 asal->hutan->tujuan + debut musuh berjenjang",
 		routes_ok and int(debut.get("wolf", 0)) == 9
-		and int(debut.get("bandit", 0)) == 11
+		and int(debut.get("bandit", 0)) == 13
 		and not debut.has("golem")
 		and int(debut.get("wizard", 0)) == 15
 		and int(debut.get("guard", 0)) == 17)
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.11 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.11")
+	check("versi 0.13.12 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.12")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2328,7 +2328,7 @@ func _run() -> void:
 	# menimpa saat pose, arena slime memakai slime-besar, bos
 	# stage 20 rig chibi. Gameplay/telegraph tidak berubah.
 	check("chibi monster 9 sprite termuat",
-		main.textures_chibi.size() == 9)
+		main.textures_chibi.size() == 13)
 	var chibi_ok := true
 	for kind in ["slime", "goblin", "wolf", "bandit", "wizard",
 			"guard", "golem"]:
@@ -2668,7 +2668,7 @@ func _run() -> void:
 	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
 		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
 		and q_party_id.contains("segelnya masih rapi"))
-	# v0.13.11: naskah humanis Guren Ch1-7 dari locale ID+EN.
+	# v0.13.12: naskah humanis Guren Ch1-7 dari locale ID+EN.
 	check("humanis Ch7 jendela hening + isekai_open dari kamar",
 		main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["summary"])).contains("Malam di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1])).contains("...?")

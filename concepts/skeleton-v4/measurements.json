@@ -1,0 +1,284 @@
+{
+  "Heri (canon)": {
+    "file": "assets/sprites_v8_canon/heri_front_isekai.png",
+    "canvas": [
+      364,
+      640
+    ],
+    "alpha_bbox": [
+      5,
+      5,
+      359,
+      635
+    ],
+    "bbox_w": 354,
+    "bbox_h": 630,
+    "silhouette_w_over_h": 0.562,
+    "head_h": 188.0,
+    "head_pct": 29.4,
+    "eye_y": 140.0,
+    "chin_y": 188.0,
+    "face_w": 134.0,
+    "hair_w": 205.0,
+    "shoulder_y": 240.0,
+    "belt_y": 346.0,
+    "hip_y": 376.0,
+    "knee_y": 504.0,
+    "ankle_y": 584.0,
+    "torso_chin_to_hip": 188.0,
+    "leg_hip_to_sole": 264.0,
+    "alpha_span_at_y": {
+      "48": [
+        109,
+        271
+      ],
+      "80": [
+        86,
+        291
+      ],
+      "112": [
+        90,
+        282
+      ],
+      "140": [
+        106,
+        263
+      ],
+      "188": [
+        34,
+        262
+      ],
+      "240": [
+        39,
+        276
+      ],
+      "346": [
+        17,
+        338
+      ],
+      "376": [
+        26,
+        341
+      ],
+      "504": [
+        40,
+        271
+      ],
+      "584": [
+        87,
+        278
+      ]
+    },
+    "outline_dark_edge_px": {
+      "median": 2.0,
+      "p25": 1.0,
+      "p75": 5.1,
+      "row_coverage": 0.95
+    },
+    "alpha_fill_ratio": 0.589
+  },
+  "Laras": {
+    "file": "assets/karakter_hidup/chibi-party-healer-laras.png",
+    "canvas": [
+      291,
+      616
+    ],
+    "alpha_bbox": [
+      8,
+      8,
+      283,
+      608
+    ],
+    "bbox_w": 275,
+    "bbox_h": 600,
+    "silhouette_w_over_h": 0.458,
+    "head_h": 192.0,
+    "head_pct": 30.0,
+    "eye_y": 138.0,
+    "chin_y": 192.0,
+    "face_w": 112.0,
+    "hair_w": 220.0,
+    "shoulder_y": 232.0,
+    "belt_y": 330.0,
+    "hip_y": 368.0,
+    "knee_y": 504.0,
+    "ankle_y": 588.0,
+    "torso_chin_to_hip": 176.0,
+    "leg_hip_to_sole": 272.0
+  },
+  "Taji": {
+    "file": "assets/karakter_hidup/chibi-party-scout-taji.png",
+    "canvas": [
+      311,
+      586
+    ],
+    "alpha_bbox": [
+      8,
+      8,
+      303,
+      578
+    ],
+    "bbox_w": 295,
+    "bbox_h": 570,
+    "silhouette_w_over_h": 0.518,
+    "head_h": 204.0,
+    "head_pct": 31.9,
+    "eye_y": 158.0,
+    "chin_y": 204.0,
+    "face_w": 105.0,
+    "hair_w": 205.0,
+    "shoulder_y": 228.0,
+    "belt_y": 368.0,
+    "hip_y": 400.0,
+    "knee_y": 505.0,
+    "ankle_y": 585.0,
+    "torso_chin_to_hip": 196.0,
+    "leg_hip_to_sole": 240.0
+  },
+  "Bram": {
+    "file": "assets/karakter_hidup/chibi-party-heavy-bram.png",
+    "canvas": [
+      516,
+      706
+    ],
+    "alpha_bbox": [
+      8,
+      8,
+      508,
+      698
+    ],
+    "bbox_w": 500,
+    "bbox_h": 690,
+    "silhouette_w_over_h": 0.725,
+    "head_h": 248.0,
+    "head_pct": 38.8,
+    "eye_y": 176.0,
+    "chin_y": 248.0,
+    "face_w": 180.0,
+    "hair_w": 205.0,
+    "shoulder_y": 268.0,
+    "belt_y": 392.0,
+    "hip_y": 428.0,
+    "knee_y": 522.0,
+    "ankle_y": 580.0,
+    "torso_chin_to_hip": 180.0,
+    "leg_hip_to_sole": 212.0
+  },
+  "Prajurit": {
+    "file": "assets/karakter_hidup/chibi-prajurit-loyal.png",
+    "canvas": [
+      312,
+      616
+    ],
+    "alpha_bbox": [
+      8,
+      8,
+      304,
+      608
+    ],
+    "bbox_w": 296,
+    "bbox_h": 600,
+    "silhouette_w_over_h": 0.493,
+    "head_h": 174.5,
+    "head_pct": 27.3,
+    "eye_y": 134.3,
+    "chin_y": 174.5,
+    "face_w": 120.8,
+    "hair_w": 174.5,
+    "shoulder_y": 205.9,
+    "belt_y": 313.3,
+    "hip_y": 353.6,
+    "knee_y": 474.4,
+    "ankle_y": 563.9,
+    "torso_chin_to_hip": 179.1,
+    "leg_hip_to_sole": 286.4
+  },
+  "Penyabot": {
+    "file": "assets/karakter_hidup/chibi-perwira-penyabot.png",
+    "canvas": [
+      322,
+      604
+    ],
+    "alpha_bbox": [
+      8,
+      8,
+      314,
+      596
+    ],
+    "bbox_w": 306,
+    "bbox_h": 588,
+    "silhouette_w_over_h": 0.52,
+    "head_h": 238.0,
+    "head_pct": 37.2,
+    "eye_y": 172.0,
+    "chin_y": 238.0,
+    "face_w": 160.0,
+    "hair_w": 200.0,
+    "shoulder_y": 262.0,
+    "belt_y": 410.0,
+    "hip_y": 442.0,
+    "knee_y": 532.0,
+    "ankle_y": 600.0,
+    "torso_chin_to_hip": 204.0,
+    "leg_hip_to_sole": 198.0
+  },
+  "Rovan": {
+    "file": "assets/karakter_hidup/chibi-bos15-rovan.png",
+    "canvas": [
+      320,
+      646
+    ],
+    "alpha_bbox": [
+      9,
+      9,
+      311,
+      637
+    ],
+    "bbox_w": 302,
+    "bbox_h": 628,
+    "silhouette_w_over_h": 0.481,
+    "head_h": 198.0,
+    "head_pct": 30.9,
+    "eye_y": 140.0,
+    "chin_y": 198.0,
+    "face_w": 140.0,
+    "hair_w": 190.0,
+    "shoulder_y": 228.0,
+    "belt_y": 332.0,
+    "hip_y": 368.0,
+    "knee_y": 500.0,
+    "ankle_y": 580.0,
+    "torso_chin_to_hip": 170.0,
+    "leg_hip_to_sole": 272.0
+  },
+  "_drift_chibi_v3_head_pct": {
+    "min": 27.3,
+    "max": 38.8,
+    "range": 11.5,
+    "stdev": 4.0
+  },
+  "_drift_chibi_v3_eye_y": {
+    "min": 134.3,
+    "max": 176.0,
+    "range": 41.7,
+    "stdev": 16.6
+  },
+  "_drift_chibi_v3_hip_y": {
+    "min": 353.6,
+    "max": 442.0,
+    "range": 88.4,
+    "stdev": 32.9
+  },
+  "_drift_chibi_v3_face_w": {
+    "min": 105.0,
+    "max": 180.0,
+    "range": 75.0,
+    "stdev": 26.8
+  },
+  "_drift_chibi_v3_leg_hip_to_sole": {
+    "min": 198.0,
+    "max": 286.4,
+    "range": 88.4,
+    "stdev": 32.9
+  }
+}

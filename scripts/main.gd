@@ -286,7 +286,7 @@ const V6_NAMES := ["real_road_tile", "real_asphalt_tile", "real_building_0",
 	"isekai_path_tile", "isekai_grass_tile", "isekai_stone_tile", "isekai_far",
 	"isekai_tree_0", "isekai_tree_1", "isekai_hut", "isekai_house",
 	"isekai_rock", "isekai_mushroom", "isekai_lantern", "isekai_fence",
-	"isekai_bush", "isekai_cart", "isekai_well", "isekai_signpost",
+	"isekai_bush", "isekai_cart", "isekai_cart_horse", "isekai_well", "isekai_signpost",
 	"boss_arena_floor", "boss_gate", "boss_pillar", "boss_banner",
 	"boss_brazier", "boss_crystal", "boss_crystal_cyan", "boss_lava_rock",
 	"boss_pillar_broken", "boss_magic_ring", "boss_lava_floor_tile",
@@ -675,6 +675,13 @@ func _load_assets() -> void:
 				if ur.size.y > 0:
 					used = Rect2(ur)
 			chibi_used[kind] = used
+	if ResourceLoader.exists("res://assets/sprites_chibi_karakter/wanita-desa.png"):
+		textures_chibi["walker"] = load("res://assets/sprites_chibi_karakter/wanita-desa.png")
+		chibi_used["walker"] = Rect2(Vector2.ZERO, textures_chibi["walker"].get_size())
+	for pn in ["laras", "bram", "taji"]:
+		var pp := "res://assets/karakter_hidup/chibi-party-%s-%s.png" % [{"laras":"healer","bram":"heavy","taji":"scout"}[pn], pn]
+		if ResourceLoader.exists(pp):
+			textures_chibi["party_" + pn] = load(pp)
 	# Ikon objektif HUD (paket -> bendera, palet teal-oranye-emas §1.8).
 	for n in ["paket", "bendera"]:
 		var op := "res://assets/ui_objective/%s.png" % n
@@ -2468,7 +2475,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.11"}),
+	pill_label(L("menu.footer", {"version": "0.13.12"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2577,7 +2584,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.11"}),
+	label(L("settings.about", {"version": "0.13.12"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -2881,12 +2888,19 @@ func show_village() -> void:
 	queue_redraw()
 	panel(Rect2(24, 24, 672, 116), Color(0.06, 0.10, 0.08, 0.82), 20)
 	label("DESA EMBUN — prototype", Vector2(20, 36), Vector2(680, 56), 36, C_CREAM)
-	label("Ketuk/seret jalan • dekati titik • skeleton lokal",
+	label("Ketuk/seret jalan • placeholder, tunggu sprite Claude",
 		Vector2(40, 92), Vector2(640, 40), 22, C_CREAM)
 	var defs := [
-		["wanita_desa", Vector2(170, 620), 0.34],
-		["anak_desa", Vector2(250, 660), 0.34],
-		["penjaga", Vector2(455, 470), 0.32],
+		["wanita_desa", Vector2(170, 620), 0.19],
+		["anak_desa", Vector2(250, 660), 0.17],
+		["penjaga", Vector2(455, 470), 0.19],
+		["laras", Vector2(120, 820), 0.19],
+		["bram", Vector2(560, 700), 0.20],
+		["wanita_desa", Vector2(600, 880), 0.19],
+		["anak_desa", Vector2(520, 940), 0.17],
+		["penjaga", Vector2(150, 520), 0.19],
+		["laras", Vector2(620, 540), 0.19],
+		["bram", Vector2(110, 960), 0.20],
 	]
 	village_npcs.clear()
 	for d in defs:
@@ -2904,7 +2918,7 @@ func show_village() -> void:
 	village_target = Vector2(360, 900)
 	village_heri.position = village_target + view_offset
 	village_heri.z_index = 6
-	village_heri.scale = Vector2.ONE * 0.34
+	village_heri.scale = Vector2.ONE * 0.19
 	sprite_layer.add_child(village_heri)
 	village_heri.play("idle")
 	button("🏠 Rumah Wanita", Rect2(36, 1060, 210, 64), func() -> void:
@@ -2920,58 +2934,59 @@ func show_profile() -> void:
 	screen = "profile"
 	clear_screen()
 	queue_redraw()
-	label("PROFIL HERI", Vector2(20, 44), Vector2(680, 60), 42, C_CREAM)
+	# Split portrait ala RPG: atas karakter + slot gear kiri/kanan, bawah inventory.
+	label("PROFIL HERI", Vector2(20, 36), Vector2(680, 54), 40, C_CREAM)
 	label("Koin: %d   Lv.%d   %s" % [int(data.get("coins", 0)), level(),
-		MetaData.active_title_label(data)], Vector2(40, 108), Vector2(640, 44), 28, C_CREAM)
+		MetaData.active_title_label(data)], Vector2(40, 92), Vector2(640, 40), 26, C_CREAM)
+	panel(Rect2(28, 140, 664, 430), Color(0.16, 0.20, 0.16, 0.82), 18)
 	idle_rigs.append(make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
-		Vector2(180, 330), 1.05, true))
+		Vector2(360, 360), 1.45, true))
 	var slots := [
 		["Mount", str(mount_equipped().get("label_id", "Tanpa mount"))],
 		["Tas", "Lv.%d/4" % upgrade_level("tas")],
 		["Sepatu", "Lv.%d/4" % upgrade_level("sepatu")],
 		["Syal/Jubah", "Lv.%d/4" % upgrade_level("jubah")],
 		["Skin", str(data.get("active_skin", "canon")).capitalize()],
+		["—", "Kosong"],
 	]
-	var y := 190.0
-	for s in slots:
-		panel(Rect2(330, y, 338, 62), C_PAPER)
-		label("%s: %s" % [s[0], s[1]], Vector2(348, y + 8), Vector2(302, 46), 24, C_INK,
-			HORIZONTAL_ALIGNMENT_LEFT)
-		y += 74.0
-	if str(data.get("mount_equipped", "none")) == "gerobak" and _v6tex("isekai_cart") != null:
-		var cart := TextureRect.new()
-		cart.texture = _v6tex("isekai_cart")
-		cart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		cart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_place(cart, Rect2(230, 400, 110, 150))
-		cart.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ui_layer.add_child(cart)
-	elif str(data.get("mount_equipped", "none")) == "kuda":
-		label("🐴", Vector2(240, 420), Vector2(90, 90), 64, C_CREAM)
-	panel(Rect2(40, 574, 640, 46), Color(0.06, 0.10, 0.08, 0.78), 16)
-	label("Stamina lari maks %d • jalan %d%% kecepatan dasar" % [int(max_run_stamina()),
-		int((0.62 + float(mount_equipped().get("walk_speed_bonus", 0.0))) * 100)],
-		Vector2(40, 580), Vector2(640, 40), 24, C_CREAM)
-	y = 640.0
+	for i in slots.size():
+		var col := i % 2
+		var row := i / 2
+		var x := 52.0 if col == 0 else 548.0
+		var y := 168.0 + row * 128.0
+		panel(Rect2(x, y, 120, 112), C_PAPER, 14)
+		label(slots[i][0], Vector2(x + 6, y + 10), Vector2(108, 34), 21, C_INK)
+		label(slots[i][1], Vector2(x + 6, y + 48), Vector2(108, 54), 20, C_INK)
+	panel(Rect2(180, 516, 360, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
+	label("Stamina lari maks %d" % int(max_run_stamina()), Vector2(180, 522), Vector2(360, 32), 23, C_CREAM)
+	label("INVENTORY", Vector2(40, 578), Vector2(640, 42), 30, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	var items: Array = []
 	for m in MetaData.mounts():
-		if str(m["id"]) == "none":
-			continue
+		if str(m["id"]) != "none":
+			items.append(m)
+	var gx := 40.0
+	for m in items:
 		var mid := str(m["id"])
 		var owned: bool = mid in data.get("mount_owned", [])
 		var equipped: bool = str(data.get("mount_equipped", "none")) == mid
-		panel(Rect2(52, y, 616, 120), C_PAPER)
-		label("%s %s\nStamina lari +%d • jalan +%d%%" % ["🐴" if mid == "kuda" else "🛒", m["label_id"],
-			int(m["run_stamina_bonus"]), int(float(m["walk_speed_bonus"]) * 100)],
-			Vector2(76, y + 14), Vector2(360, 92), 23, C_INK, HORIZONTAL_ALIGNMENT_LEFT)
-		button("Dipakai" if equipped else ("Pakai" if owned else "Beli: %d koin" % int(m["cost"])),
-			Rect2(452, y + 30, 192, 60), func() -> void:
+		panel(Rect2(gx, 628, 200, 210), C_PAPER, 14)
+		label("%s
+%s" % ["🐴" if mid == "kuda" else "🛒", m["label_id"]], Vector2(gx + 10, 640), Vector2(180, 76), 26, C_INK)
+		label("+%d stamina
++%d%% jalan" % [int(m["run_stamina_bonus"]), int(float(m["walk_speed_bonus"]) * 100)], Vector2(gx + 10, 716), Vector2(180, 56), 21, C_INK)
+		button("Dipakai" if equipped else ("Pakai" if owned else "Beli %d" % int(m["cost"])),
+			Rect2(gx + 20, 776, 160, 48), func() -> void:
 				if buy_mount(mid):
 					show_profile()
 				else:
 					toast("Koin tidak cukup!"),
-			C_GREEN, 23, equipped or (not owned and int(data.get("coins", 0)) < int(m["cost"])))
-		y += 140.0
-	button("Upgrade tas/sepatu/syal →", Rect2(150, 1060, 420, 64), show_shop, C_BLUE, 24)
+			C_GREEN, 22, equipped or (not owned and int(data.get("coins", 0)) < int(m["cost"])))
+		gx += 220.0
+	panel(Rect2(480, 628, 200, 210), Color(0.10, 0.12, 0.10, 0.65), 14)
+	label("📦
+Paket
+%d kg" % capacity(), Vector2(490, 660), Vector2(180, 110), 26, C_CREAM)
+	button("Upgrade tas/sepatu/syal →", Rect2(150, 884, 420, 64), show_shop, C_BLUE, 24)
 	button("← Kembali", Rect2(210, 1150, 300, 64), show_menu, C_RED, 30)
 
 
@@ -4165,7 +4180,7 @@ func _process(delta: float) -> void:
 		var dist := village_heri.position.distance_to(dest)
 		if dist > 6.0:
 			village_heri.position = village_heri.position.move_toward(dest, 260.0 * delta)
-			village_heri.scale.x = (0.34 if dest.x >= village_heri.position.x else -0.34)
+			village_heri.scale.x = (0.19 if dest.x >= village_heri.position.x else -0.19)
 			village_heri.play("run")
 		else:
 			if village_pending == "rumah":
@@ -4178,7 +4193,7 @@ func _process(delta: float) -> void:
 				village_talk_cooldown = 6.0
 			village_heri.play("idle")
 			var br := 1.0 + sin(time_alive * 2.2) * 0.012
-			village_heri.scale.y = 0.34 * br
+			village_heri.scale.y = 0.19 * br
 		village_talk_cooldown = maxf(village_talk_cooldown - delta, 0.0)
 		if village_talk_cooldown <= 0.0 and village_npcs.size() >= 3:
 			var talks := ["Wanita Desa: Istirahat dulu, Heri. Paket pertamamu besok.",
@@ -5599,8 +5614,11 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 			scale_v = 0.9
 		"cart":
 			scale_v = 0.60
-			v6_name = "isekai_cart"
-			v6_h = 185.0
+			v6_name = "isekai_cart_horse"
+			v6_h = 250.0
+		"walker":
+			tex = "chibi_walker"
+			scale_v = 150.0 / float(textures_chibi["walker"].get_height()) if textures_chibi.has("walker") else 0.5
 		"golem":
 			# Sprite v7 wajib; fallback polos tanpa label placeholder
 			# (temuan QC v0.7: label GOLEM/PENYIHIR/PENGAWAL dihapus).
@@ -5652,7 +5670,7 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 			v6_h = 118.0
 	# Chibi monster v0.13 menimpa pilihan sprite lama per kind
 	# (skala chart sama; half_h/tabrakkan di bawah tidak berubah).
-	var chibi_kind := kind if _chibi_ok(kind) else ""
+	var chibi_kind := kind if (_chibi_ok(kind) or kind == "walker") else ""
 	if chibi_kind != "":
 		tex = "chibi_" + kind
 		scale_v = _chibi_scale(kind)
@@ -5688,7 +5706,8 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 	match kind:
 		"car": half_h = 92.0
 		"truck": half_h = 116.0
-		"cart": half_h = 84.0
+		"cart": half_h = 110.0
+		"walker": half_h = 60.0
 		"goblin": half_h = 66.0
 		"wolf": half_h = 58.0
 		"bandit": half_h = 66.0
@@ -6168,7 +6187,7 @@ func _update_entities(delta: float) -> void:
 			speed_mult = 0.0  # puing batu arena diam sesaat
 		elif kind in ["knife", "bolt", "fireball"]:
 			speed_mult = 1.5
-		elif kind in ["car", "truck", "cart"]:
+		elif kind in ["car", "truck", "cart", "walker"]:
 			# Kendaraan SEARAH bergerak maju lebih lambat dari Heri:
 			# relatif tertarik turun 0,55x scroll, Heri menyalip.
 			# Tanpa telegraph !/serangan (beda tegas dari monster
@@ -8843,7 +8862,7 @@ func _draw() -> void:
 		draw_line(Vector2(428, 300), Vector2(600, 300), Color(0.50, 0.38, 0.22), 8)
 		if village_heri and is_instance_valid(village_heri):
 			draw_set_transform(village_heri.position, 0, Vector2(1, 0.3))
-			draw_circle(Vector2.ZERO, 44, Color(0, 0, 0, 0.28))
+			draw_circle(Vector2.ZERO, 26, Color(0, 0, 0, 0.28))
 			draw_set_transform(view_offset, 0, Vector2.ONE)
 		for tp in [Vector2(70, 760), Vector2(650, 800), Vector2(90, 940), Vector2(640, 960)]:
 			draw_rect(Rect2(tp.x - 6, tp.y, 12, 44), Color(0.42, 0.30, 0.18))
@@ -9409,6 +9428,10 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 						Color(0.96, 0.98, 0.94, 0.94))
 					ey += 600.0
 		if world == "isekai":
+			if _big_road(world):
+				_draw_paving(scroll_px)
+			else:
+				_draw_forest_party(scroll_px)
 			_draw_isekai_lane_marks(scroll_px)
 		_draw_opposite_lane(world, scroll_px)
 		_draw_god_rays()
@@ -9490,6 +9513,52 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 						Vector2(side_x + 66, y + 62)]), Color(0.62, 0.36, 0.24))
 
 
+func _draw_paving(scroll_px: float) -> void:
+	# Jalan aman paving: slab batu terang teratur, beda tegas dari
+	# jalur tanah hutan. Rintangan = gerobak kuda/pejalan lambat disalip.
+	var y := -120.0 + fmod(scroll_px, 120.0)
+	while y < H + view_offset.y:
+		for cx in [110.0, 290.0, 470.0]:
+			draw_rect(Rect2(cx + (90.0 if int(y / 120.0) % 2 == 0 else 0.0), y, 170, 112), Color(0.72, 0.68, 0.60, 0.34))
+			draw_rect(Rect2(cx, y, 170, 6), Color(0.45, 0.42, 0.38, 0.7))
+			draw_rect(Rect2(cx, y, 6, 112), Color(0.45, 0.42, 0.38, 0.7))
+		y += 120.0
+
+
+func _draw_forest_party(scroll_px: float) -> void:
+	# Hutan hidup: party petualang melawan monster di SISI jalur
+	# (non-kolisi, serangan monster ke party). Heri porter lewat
+	# menghindar saja, goal antar barang.
+	var spacing := 980.0
+	var base := int(scroll_px / spacing)
+	for i in range(-1, 3):
+		var idx := base + i
+		var y := i * spacing - fmod(scroll_px, spacing) + 420.0
+		var left := idx % 2 == 0
+		var cx := 66.0 if left else W - 66.0
+		var dir := 1.0 if left else -1.0
+		var bob := sin(time_alive * 6.0 + float(idx)) * 4.0
+		for j in 3:
+			var pn: String = ["laras", "bram", "taji"][j]
+			var tex: Texture2D = textures_chibi.get("party_" + pn)
+			if tex:
+				var h := 104.0
+				var w := h * float(tex.get_width()) / float(tex.get_height())
+				draw_texture_rect(tex, Rect2(cx - w * 0.5 + dir * float(j - 1) * 14.0, y + float(j) * 46.0 + bob, w, h), false, Color(0.92, 0.92, 0.95, 0.96))
+		var mtex: Texture2D = textures_chibi.get("goblin")
+		if mtex:
+			var mh := 84.0
+			var mw := mh * float(mtex.get_width()) / float(mtex.get_height())
+			var mx := cx + dir * 58.0
+			var lunge := sin(time_alive * 3.2 + float(idx) * 2.0) * 10.0
+			draw_texture_rect(mtex, Rect2(mx - mw * 0.5 - dir * lunge, y + 52.0, mw, mh), false, Color(1, 1, 1, 0.97))
+			# tebasan party ke monster + tanda seru monster ke party
+			draw_line(Vector2(cx + dir * 18.0, y + 70.0), Vector2(mx - dir * 16.0, y + 96.0), Color(1, 0.9, 0.5, 0.85), 4.0)
+			draw_circle(Vector2(mx, y + 34.0), 13, Color(0.85, 0.25, 0.15, 0.95))
+			draw_rect(Rect2(mx - 2, y + 25.0, 4, 12), Color.WHITE)
+			draw_circle(Vector2(mx, y + 41.0), 2.5, Color.WHITE)
+
+
 func _big_road(world: String) -> bool:
 	# Jalan besar: bumi selalu; isekai hanya rute kota/pasar/
 	# pelabuhan/istana. Hutan sempit = 3 jalur saja, tanpa lawan arah.
@@ -9497,7 +9566,7 @@ func _big_road(world: String) -> bool:
 		return true
 	if world != "isekai":
 		return false
-	return int(stage.get("id", 0)) in [7, 11, 12, 14, 17, 19]
+	return int(stage.get("id", 0)) in [11, 12, 14]
 
 
 func _draw_opposite_lane(world: String, scroll_px: float) -> void:
@@ -9525,7 +9594,7 @@ func _draw_opposite_lane(world: String, scroll_px: float) -> void:
 		y += seg
 	# kendaraan lawan arah: datang mendekat (scroll 1,8x), kecil+redup
 	var names := ["real_car_blue", "real_car_yellow", "real_car_white"] if world == "real" \
-		else ["isekai_cart"]
+		else ["isekai_cart_horse"]
 	var spacing := 560.0
 	var travel := fmod(scroll_px * 1.8, spacing)
 	for i in 4:
@@ -9852,8 +9921,7 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			elif shot == "road_isekai":
 				start_stage(14)
 				spawn_obstacle("cart", 0)
-				spawn_obstacle("goblin", 2)
-				obstacles[1]["telegraph_timer"] = 0.5
+				spawn_obstacle("walker", 2)
 			else:
 				start_stage(6)
 				spawn_obstacle("slime", 0)
