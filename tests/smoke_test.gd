@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.13",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.13")
+	check("versi proyek 0.13.14",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.14")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 27 / 0.13.13 di kedua preset",
-		presets.count("version/code=27") == 2
-		and presets.count('version/name="0.13.13"') == 2
+	check("export presets versionCode 28 / 0.13.14 di kedua preset",
+		presets.count("version/code=28") == 2
+		and presets.count('version/name="0.13.14"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.13 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.13")
+	check("versi 0.13.14 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.14")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2668,7 +2668,7 @@ func _run() -> void:
 	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
 		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
 		and q_party_id.contains("segelnya masih rapi"))
-	# v0.13.13: naskah humanis Guren Ch1-7 dari locale ID+EN.
+	# v0.13.8: naskah humanis Guren Ch1-7 dari locale ID+EN.
 	check("humanis Ch7 jendela hening + isekai_open dari kamar",
 		main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["summary"])).contains("Malam di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1])).contains("...?")
@@ -2762,5 +2762,13 @@ func _run() -> void:
 	check("upgrade tas perbesar grid + batas nyaman",
 		main.inv_cols() == 8 and main.inv_rows() == 6 and main.comfort_weight_kg() == 30)
 	check("berat tidak kunci skill kabur", main.max_stamina() >= 100.0)
+	check("mini polyomino tray bounds+rotasi", main.shape_bounds("panjang", 0) == Vector2i(3, 1)
+		and main.shape_bounds("panjang", 1) == Vector2i(1, 3)
+		and main.shape_bounds("bentuk_l", 0) == Vector2i(2, 3))
+	check("dialog bos 5/10/15 pre+post ter-wire", main.boss_dialog_lines(5, "pre").size() == 4
+		and main.boss_dialog_lines(10, "post").size() == 3
+		and main.boss_dialog_lines(15, "post").size() == 4
+		and main.boss_dialog_lines(6, "pre").is_empty())
+	check("skeleton_guren bukan default", str(main.data.get("active_skin", "canon")) != "skeleton_guren")
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

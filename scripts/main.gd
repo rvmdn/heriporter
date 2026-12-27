@@ -318,6 +318,11 @@ var run_mode := true  # true=lati cepat drain, false=jalan lambat regen
 var inv_selected := -1
 var inv_rot := 0
 var inv_page := 0
+var dialog_nodes: Array = []
+var dialog_lines: Array = []
+var dialog_step := 0
+var dialog_title := ""
+var dialog_on_done := Callable()
 var _shape_cache: Dictionary = {}
 var hud_run_fg: ColorRect
 var hud_run_btn: Button
@@ -920,6 +925,103 @@ func shape_cells(shape_id: String, rot: int) -> Array:
 	for i in out.size():
 		out[i] = Vector2i(out[i].x - minx, out[i].y - miny)
 	return out
+
+
+func shape_bounds(shape_id: String, rot: int) -> Vector2i:
+	var b := Vector2i(1, 1)
+	for c in shape_cells(shape_id, rot):
+		b.x = maxi(b.x, c.x + 1)
+		b.y = maxi(b.y, c.y + 1)
+	return b
+
+
+func draw_shape_mini(shape_id: String, rot: int, rect: Rect2) -> int:
+	# Mini polyomino tray/rotasi: bentuk terbaca sebelum dipilih,
+	# warna sama dengan sel tas. Mengembalikan jumlah sel (smoke).
+	var cells := shape_cells(shape_id, rot)
+	if cells.is_empty():
+		return 0
+	var b := shape_bounds(shape_id, rot)
+	var cs := minf(rect.size.x / float(b.x), rect.size.y / float(b.y))
+	var ox := rect.position.x + (rect.size.x - cs * b.x) / 2.0
+	var oy := rect.position.y + (rect.size.y - cs * b.y) / 2.0
+	var col := Color.html(str(shape_defs().get(shape_id, {}).get("color", "#e8a33d")))
+	for c in cells:
+		var cell_panel := panel(Rect2(ox + c.x * cs + 1, oy + c.y * cs + 1,
+			cs - 2, cs - 2), col, 4, 1.0, false)
+		cell_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return cells.size()
+
+
+func boss_dialog_lines(stage_id: int, phase: String) -> Array:
+	# Wiring dialog locale boss5/10/15 (pre sebelum rute, post sesudah
+	# first-clear). Pembicara bergantian NPC/Heri sesuai naskah.
+	var npc: String = {5: "petani", 10: "penjaga_peta", 15: "pandai_besi"}.get(stage_id, "")
+	if npc == "" or phase not in ["pre", "post"]:
+		return []
+	var count := 4 if phase == "pre" or stage_id == 15 else 3
+	var out: Array = []
+	for i in count:
+		out.append({"speaker": "cutscene.speaker." + (npc if i % 2 == 0 else "heri"),
+			"text": "cutscene.boss%d.%s%d" % [stage_id, phase, i + 1]})
+	return out
+
+
+func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable) -> void:
+	if lines.is_empty():
+		if on_done.is_valid():
+			on_done.call()
+		return
+	dialog_title = title_key
+	dialog_lines = lines
+	dialog_step = 0
+	dialog_on_done = on_done
+	paused = true
+	_render_dialog_overlay()
+
+
+func _render_dialog_overlay() -> void:
+	for n in dialog_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	dialog_nodes.clear()
+	var before := ui_layer.get_child_count()
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.04, 0.03, 0.65)
+	_place(dim, Rect2(-40, -40, W + 80, H + 80))
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui_layer.add_child(dim)
+	panel(Rect2(36, 190, 648, 330), C_PAPER, 22)
+	label(L(dialog_title), Vector2(60, 212), Vector2(600, 40), 27, C_INK)
+	var line: Dictionary = dialog_lines[dialog_step]
+	label(L(str(line["speaker"])), Vector2(64, 262), Vector2(300, 36), 25, C_BROWN,
+		HORIZONTAL_ALIGNMENT_LEFT)
+	label(L(str(line["text"])), Vector2(64, 302), Vector2(592, 118), 28, C_INK,
+		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
+		Vector2(540, 262), Vector2(120, 36), 22, C_BROWN)
+	button("Lewati", Rect2(64, 434, 170, 62), _finish_dialog_overlay, C_BROWN, 24)
+	button("Lanjut ▶", Rect2(430, 434, 226, 62), func() -> void:
+		dialog_step += 1
+		if dialog_step >= dialog_lines.size():
+			_finish_dialog_overlay()
+		else:
+			_render_dialog_overlay(), C_GREEN, 26)
+	for i in range(before, ui_layer.get_child_count()):
+		dialog_nodes.append(ui_layer.get_child(i))
+
+
+func _finish_dialog_overlay() -> void:
+	for n in dialog_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	dialog_nodes.clear()
+	dialog_lines = []
+	paused = false
+	var cb := dialog_on_done
+	dialog_on_done = Callable()
+	if cb.is_valid():
+		cb.call()
 
 
 func inv_cols() -> int:
@@ -2593,7 +2695,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.13"}),
+	pill_label(L("menu.footer", {"version": "0.13.14"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2702,7 +2804,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.13"}),
+	label(L("settings.about", {"version": "0.13.14"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -3057,8 +3159,12 @@ func show_profile() -> void:
 	label("Koin: %d   Lv.%d   %s" % [int(data.get("coins", 0)), level(),
 		MetaData.active_title_label(data)], Vector2(40, 92), Vector2(640, 40), 26, C_CREAM)
 	panel(Rect2(28, 140, 664, 430), Color(0.16, 0.20, 0.16, 0.55), 18)
-	idle_rigs.append(make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
-		Vector2(360, 360), 1.45, true))
+	var profile_rig := make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
+		Vector2(360, 360), 1.45, true)
+	# Panel profil ada di ui_layer (z60) di atas sprite_layer; tanpa ini
+	# Heri tertutup panel alpha dan terbaca gelap (QC v0.13.13).
+	(profile_rig["root"] as Node2D).z_index = 65
+	idle_rigs.append(profile_rig)
 	var slots := [
 		["Mount", str(mount_equipped().get("label_id", "Tanpa mount"))],
 		["Tas", "Lv.%d/4" % upgrade_level("tas")],
@@ -3075,14 +3181,17 @@ func show_profile() -> void:
 		panel(Rect2(x, y, 120, 112), C_PAPER, 14)
 		label(slots[i][0], Vector2(x + 6, y + 10), Vector2(108, 34), 21, C_INK)
 		label(slots[i][1], Vector2(x + 6, y + 48), Vector2(108, 54), 20, C_INK)
-	panel(Rect2(180, 516, 360, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
-	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(180, 522), Vector2(360, 32), 23, C_CREAM)
+	panel(Rect2(150, 516, 420, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
+	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(150, 522), Vector2(420, 32), 22, C_CREAM)
 	label("TAS PAKET %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
 		Vector2(40, 566), Vector2(640, 40), 28, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var cell := minf(74.0, minf(600.0 / inv_cols(), 330.0 / inv_rows()))
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
 	var gy0 := 612.0
 	var occ := inv_occupied()
+	var origins := {}
+	for it in data.get("inventory_placed", []):
+		origins[Vector2i(int(it["x"]), int(it["y"]))] = true
 	for yy in inv_rows():
 		for xx in inv_cols():
 			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
@@ -3091,7 +3200,7 @@ func show_profile() -> void:
 			if shape_here != "":
 				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d")))
 			panel(rect, col, 10)
-			if shape_here != "":
+			if shape_here != "" and origins.has(Vector2i(xx, yy)):
 				label("📦", rect.position, rect.size, 24, C_CREAM)
 			var cell_btn := Button.new()
 			_place(cell_btn, rect)
@@ -3118,15 +3227,26 @@ func show_profile() -> void:
 			break
 		var sid := str(tray[i])
 		var def: Dictionary = shape_defs().get(sid, {})
-		button("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""), int(def.get("weight_kg", 0))],
-			Rect2(40 + pi * 146, tray_y + 38, 140, 54), func() -> void:
-				inv_selected = -1 if inv_selected == i else i
-				inv_rot = 0
-				show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19)
-	button("⟳ %d°" % (inv_rot * 90), Rect2(478, tray_y + 38, 96, 54), func() -> void:
+		var tray_rect := Rect2(40 + pi * 146, tray_y + 36, 140, 72)
+		button("", tray_rect, func() -> void:
+			inv_selected = -1 if inv_selected == i else i
+			inv_rot = 0
+			show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19, false, false, true)
+		draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
+			Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
+		label("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""),
+			int(def.get("weight_kg", 0))],
+			tray_rect.position + Vector2(4, 40), Vector2(132, 24), 18, C_CREAM)
+	var rot_rect := Rect2(478, tray_y + 36, 96, 72)
+	button("", rot_rect, func() -> void:
 		inv_rot = (inv_rot + 1) % 4
-		show_profile(), C_BLUE, 20)
-	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 38, 100, 54), func() -> void:
+		show_profile(), C_BLUE, 20, false, false, true)
+	if inv_selected >= 0 and inv_selected < tray.size():
+		draw_shape_mini(str(tray[inv_selected]), inv_rot,
+			Rect2(rot_rect.position + Vector2(24, 4), Vector2(48, 32)))
+	label("⟳ %d°" % (inv_rot * 90), rot_rect.position + Vector2(2, 38),
+		Vector2(92, 26), 19, C_CREAM)
+	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 36, 100, 72), func() -> void:
 		inv_page = (inv_page + 1) % pages
 		show_profile(), C_BLUE, 18)
 	for mi in 2:
@@ -3376,6 +3496,12 @@ func _start(st: Dictionary, daily: bool) -> void:
 	if stage["world"] == "real" and not bool(data.get("muted", false)):
 		engine_player.play()
 	queue_redraw()
+	# Dialog pre-bos 5/10/15 hanya first-clear (belum ada bintang),
+	# rute pause di belakang overlay; replay tidak diganggu.
+	var boss_sid := int(stage.get("id", 0))
+	if not daily and boss_sid in [5, 10, 15] and route_first_clear:
+		show_dialog_overlay("cutscene.boss%d.title" % boss_sid,
+			boss_dialog_lines(boss_sid, "pre"), Callable())
 
 
 func _skill_button(key: String, text: String, rect: Rect2,
@@ -6688,6 +6814,13 @@ func finish_stage(success: bool, reason: String) -> void:
 			and not bool(data.get("isekai_started", false)):
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
 			func() -> void: start_story("shot"))
+		return
+	if success and not is_daily and int(stage["id"]) in [5, 10, 15] and first_clear:
+		var post_sid := int(stage["id"])
+		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
+			func() -> void: show_dialog_overlay(
+				"cutscene.boss%d.title" % post_sid,
+				boss_dialog_lines(post_sid, "post"), show_map))
 		return
 	if success and not is_daily and int(stage["id"]) == 20 and first_clear:
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
@@ -10102,6 +10235,10 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			village_target = Vector2(470, 820)
 			if village_heri:
 				village_heri.position = village_target + view_offset
+		"bossdialog":
+			data["stars"] = {}
+			start_stage(5)
+			_shot_hide_prompt()
 		"profile", "mode_run", "mode_walk", "rest":
 			data["coins"] = 620
 			data["isekai_started"] = true
@@ -10110,6 +10247,8 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			data["upgrades"] = {"tas": 2, "sepatu": 1, "jubah": 1}
 			data["inventory_placed"] = [{"shape":"kotak","x":0,"y":0,"rot":0},{"shape":"panjang","x":2,"y":0,"rot":1},{"shape":"bentuk_l","x":3,"y":0,"rot":0},{"shape":"bentuk_t","x":0,"y":2,"rot":0},{"shape":"domino","x":4,"y":3,"rot":0},{"shape":"kecil","x":5,"y":4,"rot":0}]
 			data["inventory_tray"] = ["panjang","kecil","bentuk_t","domino","kotak"]
+			inv_selected = 0
+			inv_rot = 1
 			if shot == "profile":
 				show_profile()
 			else:

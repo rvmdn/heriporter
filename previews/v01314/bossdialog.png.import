@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn1y8ieq2laru"
-path="res://.godot/imported/phone-08-cara-main.png-2efc0f0ebba5914e37c66415b938b452.ctex"
+uid="uid://d1tl4yjkg5n4j"
+path="res://.godot/imported/bossdialog.png-15f306be07d1aeea49bcae10b69bdfda.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://store-assets/phone-08-cara-main.png"
-dest_files=["res://.godot/imported/phone-08-cara-main.png-2efc0f0ebba5914e37c66415b938b452.ctex"]
+source_file="res://previews/v01314/bossdialog.png"
+dest_files=["res://.godot/imported/bossdialog.png-15f306be07d1aeea49bcae10b69bdfda.ctex"]
 
 [params]
 

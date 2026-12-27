@@ -384,7 +384,7 @@
       "character": "heri",
       "skeleton_character": "heri",
       "scale": 1.0,
-      "status": "ready",
+      "status": "rejected",
       "parts": {
         "head": "res://assets/skeleton_guren/godot/head.png",
         "torso": "res://assets/skeleton_guren/godot/torso.png",
@@ -393,7 +393,7 @@
         "leg_l": "res://assets/skeleton_guren/godot/leg_l.png",
         "leg_r": "res://assets/skeleton_guren/godot/leg_r.png"
       },
-      "note": "Base body dari sheet green-screen Guren 2026-12-27, belum berkostum; bukan skin default gameplay."
+      "note": "Ditolak Guren 2026-12-27 (jelek): jangan jadikan default, jangan dilanjutkan. Default tetap canon."
     }
   ],
   "characters": {

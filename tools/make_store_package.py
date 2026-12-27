@@ -107,7 +107,9 @@ SHOTS = [
      "phone-05-cg-kolor.png"),
     ("previews/store-v0137/tree.png", "phone-06-skill-tree.png"),
     ("previews/store-v0137/boss10.png", "phone-07-bos-golem.png"),
-    ("previews/store-v0137/how0.png", "phone-08-cara-main.png"),
+    # v0.13.14: inventory polyomino masuk set store (ganti cara-main,
+    # fitur tas paket lebih menjual + menutup gap QC store v0.13.13)
+    ("previews/v01314/inventory.png", "phone-08-inventory-paket.png"),
 ]
 
 
