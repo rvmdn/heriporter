@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.14",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.14")
+	check("versi proyek 0.13.15",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.15")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 28 / 0.13.14 di kedua preset",
-		presets.count("version/code=28") == 2
-		and presets.count('version/name="0.13.14"') == 2
+	check("export presets versionCode 29 / 0.13.15 di kedua preset",
+		presets.count("version/code=29") == 2
+		and presets.count('version/name="0.13.15"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.14 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.14")
+	check("versi 0.13.15 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.15")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2769,6 +2769,91 @@ func _run() -> void:
 		and main.boss_dialog_lines(10, "post").size() == 3
 		and main.boss_dialog_lines(15, "post").size() == 4
 		and main.boss_dialog_lines(6, "pre").is_empty())
+	# v0.13.15: dialog ending Stage 20 + portrait + kontrol modal.
+	var end_pre: Array = main.ending_dialog_lines("pre")
+	var end_post: Array = main.ending_dialog_lines("post")
+	check("dialog ending pre 5 baris urutan Bagian D",
+		end_pre.size() == 5
+		and str(end_pre[0]["text"]) == "cutscene.ending.pre1"
+		and str(end_pre[1]["portrait"]) == "raja_iblis"
+		and str(end_pre[4]["text"]) == "cutscene.ending.pre5")
+	check("dialog ending post mid+reveal 10 baris urutan Bagian D",
+		end_post.size() == 10
+		and str(end_post[0]["text"]) == "cutscene.ending.mid1"
+		and str(end_post[3]["portrait"]) == "narasi"
+		and str(end_post[5]["text"]) == "cutscene.ending.reveal2"
+		and str(end_post[9]["text"]) == "cutscene.ending.reveal6")
+	check("dialog ending fase tak dikenal kosong",
+		main.ending_dialog_lines("epilog").is_empty())
+	var loc_id: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/locales/id.json"))
+	var loc_en: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/locales/en.json"))
+	var ending_keys_ok := loc_id.size() == loc_en.size()
+	for ln in end_pre + end_post:
+		ending_keys_ok = ending_keys_ok and loc_id.has(str(ln["text"])) \
+			and loc_en.has(str(ln["text"])) \
+			and loc_id.has(str(ln["speaker"])) \
+			and loc_en.has(str(ln["speaker"]))
+	ending_keys_ok = ending_keys_ok \
+		and loc_id.has("cutscene.ending.summary_skip") \
+		and loc_en.has("cutscene.ending.summary_skip")
+	check("locale ending ID+EN paritas + summary_skip", ending_keys_ok)
+	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check("epilog PROPOSED + sabotase tidak dirujuk scripts",
+		not main_src.contains("cutscene.ending.epilog")
+		and not main_src.contains("cutscene.sabotase"))
+	check("bust portrait dialog termuat",
+		main.textures_dialog.has("heri")
+		and main.textures_dialog.has("raja_iblis")
+		and main.textures_dialog.has("putri")
+		and main.textures_dialog.has("petani"))
+	# Runtime modal: stage 20 first-clear membuka dialog pre, kontrol
+	# gameplay tersembunyi+nonaktif, Lewati -> summary_skip, tutup ->
+	# kontrol pulih. Flag = pola bos (stars first-clear).
+	main.data["stars"] = {}
+	main.data["unlocked_stage"] = 20
+	main.data["nodes_owned"] = ["dash_porter", "perisai_paket",
+		"lempar_pengalih"]
+	main.data["skill_taught"] = {"dash_porter": true,
+		"perisai_paket": true, "lempar_pengalih": true,
+		"teleportasi": true}
+	main.start_stage(20)
+	await process_frame
+	check("stage 20 first-clear: dialog pre terbuka + pause",
+		main.dialog_lines.size() == 5 and main.paused
+		and main.route_first_clear)
+	var skill_btn: Variant = main.skill_buttons.get("move", null)
+	check("kontrol gameplay tersembunyi saat dialog modal",
+		skill_btn != null and not (skill_btn as Button).visible
+		and (skill_btn as Button).disabled
+		and main.hud_run_btn != null and not main.hud_run_btn.visible
+		and main.hud_run_btn.disabled)
+	var lane_before: int = main.lane
+	var key_ev := InputEventKey.new()
+	key_ev.pressed = true
+	key_ev.keycode = KEY_LEFT
+	main._unhandled_key_input(key_ev)
+	check("input keyboard lajur tidak tembus dialog modal",
+		main.lane == lane_before)
+	main._skip_dialog_overlay()
+	check("Lewati menampilkan summary_skip anti-spoiler",
+		main.dialog_lines.size() == 1
+		and str(main.dialog_lines[0]["text"]) \
+			== "cutscene.ending.summary_skip")
+	main._finish_dialog_overlay()
+	await process_frame
+	check("dialog tutup: kontrol pulih + tidak pause",
+		not main.paused and main.dialog_lines.is_empty()
+		and (skill_btn as Button).visible
+		and not (skill_btn as Button).disabled
+		and main.hud_run_btn.visible)
+	# Replay stage 20 (sudah berbintang): dialog tidak mengulang.
+	main.data["stars"] = {"20": 3}
+	main.start_stage(20)
+	await process_frame
+	check("replay stage 20 tanpa dialog ending",
+		main.dialog_lines.is_empty() and not main.route_first_clear)
 	check("skeleton_guren bukan default", str(main.data.get("active_skin", "canon")) != "skeleton_guren")
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

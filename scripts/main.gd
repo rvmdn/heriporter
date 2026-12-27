@@ -214,6 +214,7 @@ var textures_parts := {}  # part skeleton v8 musuh/boss
 var textures_canon := {}  # Heri canon berkacamata
 var textures_ending := {}  # v0.11 gunung/pasukan/portal detail
 var textures_intro := {}  # v0.12 bg panel + portrait intro
+var textures_dialog := {}  # v0.13.15 bust pembicara dialog bos/ending
 var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
 var textures_result := {}  # v0.13.3 adegan serah terima + paket state
@@ -323,6 +324,9 @@ var dialog_lines: Array = []
 var dialog_step := 0
 var dialog_title := ""
 var dialog_on_done := Callable()
+var dialog_skip_key := ""  # ringkasan aman saat Lewati (anti-spoiler)
+var hud_controls: Array = []  # kontrol gameplay (pause/lari/istirahat)
+var _dialog_hidden: Array = []  # [node, visible] snapshot saat modal
 var _shape_cache: Dictionary = {}
 var hud_run_fg: ColorRect
 var hud_run_btn: Button
@@ -670,6 +674,14 @@ func _load_assets() -> void:
 		var ip := "res://assets/intro_v12/%s.png" % n
 		if ResourceLoader.exists(ip):
 			textures_intro[n] = load(ip)
+	# Bust dialog v0.13.15: subset cutscene_v13 disalin+diperkecil ke
+	# assets/dialog_bust/ karena cutscene_v13/* di-exclude export;
+	# tanpa salinan ini portrait hilang di APK (pola intro_v12).
+	for bn in ["heri", "raja_iblis", "putri", "petani", "penjaga_peta",
+			"pandai_besi"]:
+		var bp := "res://assets/dialog_bust/%s.png" % bn
+		if ResourceLoader.exists(bp):
+			textures_dialog[bn] = load(bp)
 	# Chibi monster v0.13: muat per kind + ukur konten alpha.
 	for kind in CHIBI_MONSTER:
 		var chp := "res://assets/sprites_chibi_monster/%s.png" \
@@ -962,12 +974,37 @@ func boss_dialog_lines(stage_id: int, phase: String) -> Array:
 	var count := 4 if phase == "pre" or stage_id == 15 else 3
 	var out: Array = []
 	for i in count:
-		out.append({"speaker": "cutscene.speaker." + (npc if i % 2 == 0 else "heri"),
+		var who: String = npc if i % 2 == 0 else "heri"
+		out.append({"speaker": "cutscene.speaker." + who, "portrait": who,
 			"text": "cutscene.boss%d.%s%d" % [stage_id, phase, i + 1]})
 	return out
 
 
-func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable) -> void:
+func ending_dialog_lines(phase: String) -> Array:
+	# Dialog ending Stage 20 (Bagian D CUTSCENE-DIALOG-CHAPTER, LOCKED
+	# TL-11): pre tiba di kastil, post = mid portal/gunung + reveal.
+	# Epilog PROPOSED TL-06 TIDAK dimainkan. Pembicara persis tabel D;
+	# narasi tanpa portrait. Label "Raja Iblis" (bukan clone) menjaga
+	# anti-spoiler sampai reveal.
+	var spec: Array = []
+	if phase == "pre":
+		spec = [["heri", "pre1"], ["raja_iblis", "pre2"], ["heri", "pre3"],
+			["raja_iblis", "pre4"], ["heri", "pre5"]]
+	elif phase == "post":
+		spec = [["heri", "mid1"], ["putri", "mid2"], ["heri", "mid3"],
+			["narasi", "mid4"], ["narasi", "reveal1"], ["putri", "reveal2"],
+			["heri", "reveal3"], ["putri", "reveal4"], ["heri", "reveal5"],
+			["putri", "reveal6"]]
+	var out: Array = []
+	for pair in spec:
+		out.append({"speaker": "cutscene.speaker." + str(pair[0]),
+			"portrait": str(pair[0]),
+			"text": "cutscene.ending." + str(pair[1])})
+	return out
+
+
+func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable,
+		skip_key: String = "") -> void:
 	if lines.is_empty():
 		if on_done.is_valid():
 			on_done.call()
@@ -976,8 +1013,59 @@ func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable) -> 
 	dialog_lines = lines
 	dialog_step = 0
 	dialog_on_done = on_done
+	dialog_skip_key = skip_key
 	paused = true
+	_set_gameplay_controls_visible(false)
 	_render_dialog_overlay()
+
+
+func _set_gameplay_controls_visible(show: bool) -> void:
+	# Modal dialog: kontrol gameplay disembunyikan + tombol dinonaktifkan
+	# (bukan cuma visual), lalu dipulihkan persis state sebelumnya.
+	# Input lajur/swipe sudah terblokir paused; tombol keyboard dijaga
+	# di _unhandled_key_input. Node basi (dari layar hasil) dilewati.
+	if show:
+		for pair in _dialog_hidden:
+			var n: Variant = pair[0]
+			if is_instance_valid(n):
+				(n as CanvasItem).visible = bool(pair[1])
+				if n is BaseButton:
+					(n as BaseButton).disabled = false
+		_dialog_hidden.clear()
+		return
+	_dialog_hidden.clear()
+	var nodes: Array = []
+	nodes.append_array(hud_controls)
+	for key in skill_buttons.keys():
+		var b: Variant = skill_buttons[key]
+		nodes.append(b)
+		if is_instance_valid(b):
+			for meta_key in ["icon_node", "glow_node"]:
+				if (b as Control).has_meta(meta_key) \
+						and (b as Control).get_meta(meta_key) != null:
+					nodes.append((b as Control).get_meta(meta_key))
+	for key in skill_labels.keys():
+		nodes.append(skill_labels[key])
+	if hud_prompt:
+		nodes.append(hud_prompt)
+		if hud_prompt.has_meta("bg"):
+			nodes.append(hud_prompt.get_meta("bg"))
+	if hud_toast:
+		nodes.append(hud_toast)
+	if hud_toast_bg:
+		nodes.append(hud_toast_bg)
+	var extra: Array = []
+	for n in nodes:
+		if is_instance_valid(n) and n is Control \
+				and (n as Control).has_meta("ornate_nodes"):
+			extra.append_array((n as Control).get_meta("ornate_nodes"))
+	nodes.append_array(extra)
+	for n in nodes:
+		if is_instance_valid(n) and n is CanvasItem:
+			_dialog_hidden.append([n, (n as CanvasItem).visible])
+			(n as CanvasItem).visible = false
+			if n is BaseButton:
+				(n as BaseButton).disabled = true
 
 
 func _render_dialog_overlay() -> void:
@@ -991,17 +1079,37 @@ func _render_dialog_overlay() -> void:
 	_place(dim, Rect2(-40, -40, W + 80, H + 80))
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(dim)
-	panel(Rect2(36, 190, 648, 330), C_PAPER, 22)
-	label(L(dialog_title), Vector2(60, 212), Vector2(600, 40), 27, C_INK)
+	panel(Rect2(36, 170, 648, 400), C_PAPER, 22)
+	label(L(dialog_title), Vector2(60, 190), Vector2(600, 40), 27, C_INK)
 	var line: Dictionary = dialog_lines[dialog_step]
-	label(L(str(line["speaker"])), Vector2(64, 262), Vector2(300, 36), 25, C_BROWN,
+	# Portrait bust pembicara (crop tengah menghindari bingkai damask
+	# tepi); narasi/pembicara tanpa aset tampil tanpa portrait.
+	var bust: Texture2D = textures_dialog.get(str(line.get("portrait", "")), null)
+	var text_x := 64.0
+	var text_w := 592.0
+	if bust:
+		var at := AtlasTexture.new()
+		at.atlas = bust
+		var bs := bust.get_size()
+		at.region = Rect2(bs.x * 0.14, bs.y * 0.05, bs.x * 0.72, bs.y * 0.72)
+		var tr := TextureRect.new()
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2.ZERO
+		tr.texture = at
+		_place(tr, Rect2(64, 246, 168, 168))
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(tr)
+		text_x = 252.0
+		text_w = 404.0
+	label(L(str(line["speaker"])), Vector2(text_x, 246), Vector2(300, 36), 25, C_BROWN,
 		HORIZONTAL_ALIGNMENT_LEFT)
-	label(L(str(line["text"])), Vector2(64, 302), Vector2(592, 118), 28, C_INK,
+	label(L(str(line["text"])), Vector2(text_x, 288), Vector2(text_w, 176), 27, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
-		Vector2(540, 262), Vector2(120, 36), 22, C_BROWN)
-	button("Lewati", Rect2(64, 434, 170, 62), _finish_dialog_overlay, C_BROWN, 24)
-	button("Lanjut ▶", Rect2(430, 434, 226, 62), func() -> void:
+		Vector2(540, 246), Vector2(120, 36), 22, C_BROWN)
+	button("Lewati", Rect2(64, 484, 170, 62), _skip_dialog_overlay, C_BROWN, 24)
+	button("Lanjut ▶", Rect2(430, 484, 226, 62), func() -> void:
 		dialog_step += 1
 		if dialog_step >= dialog_lines.size():
 			_finish_dialog_overlay()
@@ -1011,13 +1119,29 @@ func _render_dialog_overlay() -> void:
 		dialog_nodes.append(ui_layer.get_child(i))
 
 
+func _skip_dialog_overlay() -> void:
+	# Lewati menampilkan ringkasan aman summary_skip (anti-spoiler
+	# TL-11), bukan summary; tekan Lewati/Lanjut lagi untuk menutup.
+	if dialog_skip_key != "":
+		var key := dialog_skip_key
+		dialog_skip_key = ""
+		dialog_lines = [{"speaker": "cutscene.speaker.narasi",
+			"portrait": "narasi", "text": key}]
+		dialog_step = 0
+		_render_dialog_overlay()
+		return
+	_finish_dialog_overlay()
+
+
 func _finish_dialog_overlay() -> void:
 	for n in dialog_nodes:
 		if is_instance_valid(n):
 			n.queue_free()
 	dialog_nodes.clear()
 	dialog_lines = []
+	dialog_skip_key = ""
 	paused = false
+	_set_gameplay_controls_visible(true)
 	var cb := dialog_on_done
 	dialog_on_done = Callable()
 	if cb.is_valid():
@@ -1933,6 +2057,8 @@ func clear_screen() -> void:
 	pickups.clear()
 	skill_buttons.clear()
 	skill_labels.clear()
+	hud_controls.clear()
+	_dialog_hidden.clear()
 	toast_queue.clear()
 	floaters.clear()
 	ghosts.clear()
@@ -2276,7 +2402,7 @@ func ui_v8_circle(tex_name: String, rect: Rect2,
 	return t
 
 
-func _ornate_frame(rect: Rect2) -> void:
+func _ornate_frame(rect: Rect2) -> Array:
 	# Bingkai ornate tombol menu/peta (QC siklus 1: rounded-rect polos
 	# belum selevel tree/draft/HUD): rim emas gelap, garis dalam emas
 	# tipis, berlian emas di 4 sudut. Semua mouse-ignore.
@@ -2324,6 +2450,12 @@ func _ornate_frame(rect: Rect2) -> void:
 		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		gem.z_index = 6
 		ui_layer.add_child(gem)
+	# Node bingkai dikembalikan agar pemilik tombol bisa
+	# menyembunyikannya bersama tombol (dialog modal v0.13.15).
+	var nodes: Array = []
+	for i in range(ui_layer.get_child_count() - 6, ui_layer.get_child_count()):
+		nodes.append(ui_layer.get_child(i))
+	return nodes
 
 
 func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
@@ -2331,9 +2463,12 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 		ornate: bool = true, plain: bool = false) -> Button:
 	# plain: StyleBoxFlat warna palet tanpa tekstur btn_primary (fleur/
 	# corak tengahnya mencoret judul node & angka tile, QC v0.9 s1).
+	var ornate_nodes: Array = []
 	if ornate and rect.size.x >= 100.0 and rect.size.y >= 54.0:
-		_ornate_frame(rect)
+		ornate_nodes = _ornate_frame(rect)
 	var b := Button.new()
+	if not ornate_nodes.is_empty():
+		b.set_meta("ornate_nodes", ornate_nodes)
 	b.text = text
 	_place(b, rect)
 	b.disabled = disabled
@@ -3488,7 +3623,10 @@ func _start(st: Dictionary, daily: bool) -> void:
 		hud_prompt.text = prompt_text
 		hud_prompt.visible = true
 		(hud_prompt.get_meta("bg") as Control).visible = true
-	if prompt_text == "":
+	if prompt_text == "" and not (not daily and int(stage.get("id", 0)) == 20
+			and route_first_clear):
+		# stage.20.intro = duplikat cutscene.ending.pre2; dialog pre
+		# ending adalah satu-satunya jalur teks itu saat first-clear.
 		toast(str(stage["intro"]), 4.2)
 	if overweight_penalty():
 		toast("! Paket %d kg > kapasitas %d kg: kecepatan -8%%. Upgrade Tas Porter!" %
@@ -3501,7 +3639,14 @@ func _start(st: Dictionary, daily: bool) -> void:
 	var boss_sid := int(stage.get("id", 0))
 	if not daily and boss_sid in [5, 10, 15] and route_first_clear:
 		show_dialog_overlay("cutscene.boss%d.title" % boss_sid,
-			boss_dialog_lines(boss_sid, "pre"), Callable())
+			boss_dialog_lines(boss_sid, "pre"), Callable(),
+			"cutscene.boss%d.summary_skip" % boss_sid)
+	elif not daily and boss_sid == 20 and route_first_clear:
+		# Dialog tiba di kastil sebelum gameplay bertahan; flag sama
+		# pola bos (stars first-clear), replay tidak mengulang.
+		show_dialog_overlay("cutscene.ending.title",
+			ending_dialog_lines("pre"), Callable(),
+			"cutscene.ending.summary_skip")
 
 
 func _skill_button(key: String, text: String, rect: Rect2,
@@ -3565,6 +3710,7 @@ func _skill_button(key: String, text: String, rect: Rect2,
 
 
 func _build_hud() -> void:
+	hud_controls.clear()
 	# HUD poin 4+5 Amani (v0.13.1), panel tetap 688x150: judul+koin /
 	# baris objektif tujuan / Kondisi+Stamina bar 20px+persen /
 	# track progres paket->bendera; EXP strip tipis 6px di dasar.
@@ -3591,9 +3737,12 @@ func _build_hud() -> void:
 		var psb := pause_btn.get_theme_stylebox(st8) as StyleBoxFlat
 		if psb:
 			psb.set_corner_radius_all(38)
+	hud_controls.append(pause_btn)
 	if textures_v8.has("btn_pause"):
 		pause_btn.text = ""
-		ui_v8_circle("btn_pause", Rect2(610, 33, 80, 80))
+		var pause_icon := ui_v8_circle("btn_pause", Rect2(610, 33, 80, 80))
+		if pause_icon:
+			hud_controls.append(pause_icon)
 	# Kondisi/Stamina diprioritaskan: label fs20, bar 20px, persen
 	# Kondisi di ujung bar. Panjang visual kedua bar sama (150px).
 	label("HP Heri" if stage["world"] == "boss" else "Kondisi",
@@ -3630,10 +3779,12 @@ func _build_hud() -> void:
 	_place(hud_run_fg, Rect2(22, 1008, 150, 14))
 	hud_run_fg.color = Color(0.45, 0.95, 0.55)
 	ui_layer.add_child(hud_run_fg)
-	label("Stamina lari", Vector2(20, 978), Vector2(154, 26), 18, C_CREAM,
+	var run_label := label("Stamina lari", Vector2(20, 978), Vector2(154, 26), 18, C_CREAM,
 		HORIZONTAL_ALIGNMENT_LEFT)
 	hud_run_btn = button("🏃 LARI", Rect2(20, 1030, 154, 62), toggle_run_mode, C_GREEN, 24)
-	button("🌳 Istirahat", Rect2(186, 1030, 124, 62), show_rest, C_BROWN, 19)
+	var rest_btn := button("🌳 Istirahat", Rect2(186, 1030, 124, 62), show_rest, C_BROWN, 19)
+	hud_controls.append_array([run_bg, hud_run_fg, run_label, hud_run_btn,
+		rest_btn])
 	# Track progres rute: ikon paket -> bendera rect 40px (konten
 	# tampil 32-35px, aset ui_objective Wowo) di ujung kanan. Boss:
 	# track disembunyikan di _update_hud (meter Dimensional di bawah).
@@ -6820,11 +6971,22 @@ func finish_stage(success: bool, reason: String) -> void:
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
 			func() -> void: show_dialog_overlay(
 				"cutscene.boss%d.title" % post_sid,
-				boss_dialog_lines(post_sid, "post"), show_map))
+				boss_dialog_lines(post_sid, "post"), show_map,
+				"cutscene.boss%d.summary_skip" % post_sid))
 		return
 	if success and not is_daily and int(stage["id"]) == 20 and first_clear:
+		# Satu jalur teks ending: dialog mid+reveal (Bagian D) sesudah
+		# layar hasil; story.ending.line1-3 (gunung/clone/party) tidak
+		# dimainkan lagi agar tidak duplikasi. Penutup recap+TAMAT
+		# line4-5 tetap dimainkan (tidak diduplikasi dialog).
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
-			func() -> void: start_story("ending"))
+			func() -> void: show_dialog_overlay("cutscene.ending.title",
+				ending_dialog_lines("post"),
+				func() -> void:
+					start_story("ending")
+					story_step = 3
+					_show_story_step(),
+				"cutscene.ending.summary_skip"))
 		return
 	_show_result(success, reason, stars, reward, xp_gain, level_before, level_after, Callable())
 
@@ -8662,6 +8824,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var k := (event as InputEventKey).keycode
+	if screen == "game" and not dialog_lines.is_empty():
+		return  # dialog modal: tombol lajur/skill/pause tidak tembus
 	if screen == "game":
 		match k:
 			KEY_LEFT, KEY_A:
@@ -10239,6 +10403,21 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			data["stars"] = {}
 			start_stage(5)
 			_shot_hide_prompt()
+		"endingpre":
+			data["stars"] = {}
+			data["unlocked_stage"] = 20
+			start_stage(20)
+			dialog_step = 1  # Raja Iblis pre2 + portrait inti retak
+			_render_dialog_overlay()
+		"endingreveal":
+			data["stars"] = {}
+			data["unlocked_stage"] = 20
+			start_stage(20)
+			show_dialog_overlay("cutscene.ending.title",
+				ending_dialog_lines("post"), Callable(),
+				"cutscene.ending.summary_skip")
+			dialog_step = 5  # reveal2 Putri
+			_render_dialog_overlay()
 		"profile", "mode_run", "mode_walk", "rest":
 			data["coins"] = 620
 			data["isekai_started"] = true
