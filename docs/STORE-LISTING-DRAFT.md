@@ -11,7 +11,7 @@ dihapus, Heri tidak menyerang).
 
 ## Aturan kejujuran draft ini
 
-- Hanya fitur yang ada di build nyata yang diklaim: campaign 20 stage,
+- Hanya fitur yang ada di build nyata yang diklaim: campaign 21 stage,
   bos kecil stage 5/15, bos besar stage 10/20, skill tree hybrid
   15 node, EXP dari menghindar, 3 tipe paket, 5 event pelanggan,
   order harian, save lokal, musik + SFX, offline, tanpa iklan, tanpa
@@ -22,15 +22,17 @@ dihapus, Heri tidak menyerang).
   Bila upload memakai build tanpa intro, hapus paragraf intro.
 - Tidak ada klaim peringkat, jumlah unduhan, penghargaan, atau
   "terbaik/nomor satu". Tidak ada janji update/mode yang belum ada.
-- Ending gunung disebut sebagai hook cerita, tanpa membuka rahasia
+- Ending Stage 20 disebut sebagai hook cerita (portal pasukan),
+  tanpa portal gunung (dicabut keputusan Guren 2026-12-28), tanpa membuka rahasia
   jangka panjang (siapa yang memindahkan Heri tidak disinggung).
 - **Aturan spoiler ending (keputusan pengguna 2026-12-26 23:31,
-  LOCKED; catatan internal draft ini, bukan teks listing):** boss
-  stage 20 secara cerita hanya clone Raja Iblis dan Raja Iblis asli
-  + 7 jenderal disimpan ekspansi. Teks listing publik di bawah
-  **tidak men-spoiler clone** dan **tidak mengklaim Heri
+  diperbarui keputusan Guren 2026-12-28; catatan internal draft
+  ini, bukan teks listing):** boss stage 20 secara cerita monster
+  mimic peniru Raja Iblis dan Raja Iblis asli + para jenderal
+  disimpan ekspansi. Teks listing publik di bawah
+  **tidak men-spoiler mimic** dan **tidak mengklaim Heri
   mengalahkan Raja Iblis asli** — kata yang dipakai hanya
-  "menghadapi" dan hook portal gunung; jangan mengubahnya menjadi
+  "menghadapi"; jangan mengubahnya menjadi
   klaim kemenangan atas Raja Iblis saat pengisian Play Console.
 - Rating konten tidak diklaim di sini; ditentukan kuesioner IARC.
   Catatan untuk kuesioner: kekerasan kartun non-grafis, satu adegan
@@ -91,8 +93,9 @@ Alternatif, bila pengguna lebih suka nada lain:
 > besar.
 >
 > FITUR
-> • Campaign 20 stage: prolog kurir motor di kota Indonesia, lalu
->   porter isekai dari level 0 sampai menghadapi Raja Iblis
+> • Campaign 21 stage: prolog kurir motor di kota Indonesia, lalu
+>   porter isekai dari level 0 sampai menghadapi Raja Iblis dan
+>   menyeberangi laut kepulauan dengan berenang
 > • Bos kecil dan bos besar menghadang rute: Slime Besar, Golem
 >   penjaga gerbang, Penyihir Liar, dan Raja Iblis
 > • Skill tree 15 node dalam 3 cabang — tiap naik level, pilih 1 dari

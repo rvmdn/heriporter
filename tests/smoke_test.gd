@@ -17,11 +17,29 @@ func check(name: String, cond: bool) -> void:
 		print("FAIL  ", name)
 
 
+func _tap(canvas_pos: Vector2) -> void:
+	# Tap nyata lewat jalur input viewport (bukan panggil callback).
+	# Koordinat canvas -> viewport (stretch headless != 1:1).
+	var pos: Vector2 = root.get_canvas_transform() * canvas_pos
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = pos
+		ev.global_position = pos
+		root.push_input(ev)
+		await process_frame
+		await process_frame
+
+
 func _init() -> void:
 	_run.call_deferred()
 
 
 func _run() -> void:
+	# Ukuran window eksplisit: headless tanpa ini viewport mungil dan
+	# tap simulasi jatuh di luar layar (uji tap draft 2026-12-28).
+	root.size = Vector2i(720, 1280)
 	var smoke_path := "user://smoke_save.json"
 	if FileAccess.file_exists(smoke_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(smoke_path))
@@ -32,14 +50,17 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
-	# 1. Struktur campaign 20 stage: 1-3 real, 4-19 isekai, 20 boss
+	# 1. Struktur campaign 21 stage: 1-3 real, 4-19 isekai, 20 boss, 21 laut
 	var stages := GameData.stages()
-	check("20 stage", stages.size() == 20)
+	check("21 stage", stages.size() == 21)
 	check("stage 1-3 dunia nyata", stages[0]["world"] == "real"
 		and stages[2]["world"] == "real")
 	check("stage 4-19 isekai", stages[3]["world"] == "isekai"
 		and stages[18]["world"] == "isekai")
 	check("stage 20 boss Raja Iblis", stages[19]["world"] == "boss")
+	check("stage 21 laut kepulauan", stages[20]["world"] == "isekai"
+		and str(stages[20].get("terrain", "")) == "sea"
+		and (stages[20]["enemy_pool"] as Array).size() == 4)
 	var types := {}
 	var events := {}
 	for s in stages:
@@ -201,7 +222,7 @@ func _run() -> void:
 	await process_frame
 	check("boss: Heri tumbang -> gagal", main.finished and main.screen == "result")
 
-	# 14. Boss pola bertahan: meter penuh -> portal -> gunung -> menang
+	# 14. Boss mimic: meter penuh -> portal -> perang -> reveal -> menang
 	main.start_stage(20)
 	await process_frame
 	main.dim_meter = 55.0
@@ -215,12 +236,13 @@ func _run() -> void:
 	main._update_boss_cutscene(2.5)
 	check("cutscene perang latar", main.boss_cutscene == "war")
 	main._update_boss_cutscene(2.6)
-	check("cutscene portal gunung", main.boss_cutscene == "mountain"
-		and main.mountain_node != null)
+	check("cutscene reveal mimic (tanpa gunung)",
+		main.boss_cutscene == "reveal")
 	main._update_boss_cutscene(3.0)
 	await process_frame
-	check("gunung menindih: boss kalah, boss_beaten tersimpan",
-		main.finished and bool(main.data["boss_beaten"]))
+	check("mimic runtuh: boss kalah, boss_beaten + stage 21 terbuka",
+		main.finished and bool(main.data["boss_beaten"])
+		and int(main.data["unlocked_stage"]) >= 21)
 
 	# 15. Lempar segel sudah dihapus total (v0.10)
 	main.start_stage(20)
@@ -749,12 +771,12 @@ func _run() -> void:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
-	check("versi proyek 0.13.19",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.19")
+	check("versi proyek 0.13.20",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.20")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 33 / 0.13.19 di kedua preset",
-		presets.count("version/code=33") == 2
-		and presets.count('version/name="0.13.19"') == 2
+	check("export presets versionCode 34 / 0.13.20 di kedua preset",
+		presets.count("version/code=34") == 2
+		and presets.count('version/name="0.13.20"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1266,6 +1288,82 @@ func _run() -> void:
 		and main.resume_timer > 0.0 and main.paused)
 	main._process(0.6)
 	check("countdown selesai: rute lanjut", not main.paused)
+	# draft dari layar hasil isekai (bug Guren 2026-12-28): layer hasil
+	# z 5/8/12 + badge z 20/21 tidak boleh menimpa kartu; tap nyata
+	# memilih, Ambil Skill berfungsi, Nanti kembali ke hasil utuh.
+	main.data["xp"] = 47
+	main.data["nodes_owned"] = []
+	main.data["pending_levelups"] = 1
+	main.data["pending_draft"] = ["dash_porter", "insting_kurir",
+		"perisai_paket"]
+	main.stage = GameData.stage_by_id(10)
+	main.is_daily = false
+	main.condition = 90.0
+	main.time_left = 10.0
+	main._show_result(true, "", 4, 182, 47, 0, 1, Callable())
+	await process_frame
+	main.show_draft("result")
+	await process_frame
+	var z_behind_max := -999
+	var z_draft_min := 999
+	var kids_now: Array = main.ui_layer.get_children()
+	for i in kids_now.size():
+		var ci := kids_now[i] as CanvasItem
+		if ci == null:
+			continue
+		if i < main.draft_child_start:
+			z_behind_max = maxi(z_behind_max, ci.z_index)
+		else:
+			z_draft_min = mini(z_draft_min, ci.z_index)
+	check("draft di atas semua layer hasil (z draft > z belakang)",
+		z_draft_min > z_behind_max)
+	var cards_now: Array = []
+	for i in range(main.draft_child_start, kids_now.size()):
+		var c: Node = kids_now[i]
+		if c is Button and c.size.x >= 200.0 and c.size.y >= 500.0:
+			cards_now.append(c)
+	check("draft hasil: 3 kartu", cards_now.size() == 3)
+	main.draft_lock_timer = 0.0
+	await _tap((cards_now[1] as Button).get_global_rect().get_center())
+	check("tap kartu tengah memilih insting_kurir",
+		main.draft_selected == "insting_kurir")
+	var take_btn: Button = null
+	for c2 in main.ui_layer.find_children("*", "Button", true, false):
+		if (c2 as Button).text in ["Ambil Skill", "Take Skill"] \
+				and (c2 as Button).is_visible_in_tree():
+			take_btn = c2
+	check("tombol Ambil Skill aktif sesudah memilih",
+		take_btn != null and not take_btn.disabled)
+	main.draft_lock_timer = 0.0
+	if take_btn != null:
+		await _tap(take_btn.get_global_rect().get_center())
+	await process_frame
+	check("tap Ambil Skill: node dimiliki, kembali layar hasil",
+		not main.draft_open and main.screen == "result"
+		and (main.data["nodes_owned"] as Array).has("insting_kurir")
+		and int(main.data["pending_levelups"]) == 0)
+	# jalur Nanti: buka lagi, tap Nanti, hasil utuh + antrean tetap
+	main.data["pending_levelups"] = 1
+	main.data["pending_draft"] = ["dash_porter", "perisai_paket",
+		"insting_kurir"]
+	main.show_draft("result")
+	await process_frame
+	var later_btn: Button = null
+	for c3 in main.ui_layer.find_children("*", "Button", true, false):
+		if (c3 as Button).text in ["Nanti", "Later"] \
+				and (c3 as Button).is_visible_in_tree():
+			later_btn = c3
+	if later_btn != null:
+		await _tap(later_btn.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	var result_alive := false
+	for c4 in main.ui_layer.get_children():
+		if c4.name == "result_heri":
+			result_alive = true
+	check("tap Nanti: draft tutup, layar hasil utuh, antrean tetap",
+		not main.draft_open and main.screen == "result" and result_alive
+		and int(main.data["pending_levelups"]) == 1)
 	# modifier node
 	main.data["nodes_owned"] = ["dash_porter", "langkah_seribu", "teleportasi",
 		"portal_hemat", "insting_kurir", "badan_licin", "perisai_paket",
@@ -1555,8 +1653,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.19 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.19")
+	check("versi 0.13.20 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.20")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1891,20 +1989,18 @@ func _run() -> void:
 		main.boss_cutscene == "war")
 	for i in 25:
 		main._update_boss_cutscene(0.1)
-	check("cutscene gunung sprite + portal lebar",
-		main.boss_cutscene == "mountain"
-		and main.mountain_node != null
-		and main.mountain_portal != null
+	check("cutscene reveal mimic + pasukan iblis latar",
+		main.boss_cutscene == "reveal"
 		and main.demon_nodes.size() == 10)
 	for i in 12:
 		main._update_boss_cutscene(0.1)
-	check("gunung mendarat kaki di arena (pusat y478)",
-		absf(main.mountain_node.position.y - 478.0) < 1.0)
+	check("reveal: mimic menyusut/memudar",
+		main.boss_node != null
+		and main.boss_node.modulate.a < 1.0)
 	# --- fix QC v0.11 siklus 1 ---
 	main._update_hud()
-	check("fase gunung: HUD gunung + boss tertindih penuh tersembunyi",
-		main.hud_mid.text == "Gunung menindih Raja Iblis!"
-		and main.boss_node != null and not main.boss_node.visible)
+	check("fase reveal: HUD mimic",
+		main.hud_mid.text == "Wujudnya runtuh — itu mimic!")
 	var frame_ok := true
 	for cn in main.cutscene_nodes:
 		var to_pos: Vector2 = cn["to"]
@@ -2717,8 +2813,8 @@ func _run() -> void:
 		and not main.result_quote(3).contains("cardboard")
 		and main.result_quote(5).contains("seal is still intact"))
 	main.stage = GameData.stage_by_id(20)
-	check("quote boss tetap outro Raja Iblis (bukan terima kasih paket)",
-		main.result_quote(5).begins_with("Demon King:"))
+	check("quote boss tetap outro mimic (bukan terima kasih paket)",
+		main.result_quote(5).begins_with("Mimic:"))
 	main.cfg_set("language", "id")
 
 	check("jalan besar bumi/isekai kota, hutan sempit tanpa lawan arah",
@@ -2892,5 +2988,31 @@ func _run() -> void:
 		if not has_hole:
 			hole_pool_ok = false
 	check("lubang jalan di pool stage 9/13/16", hole_pool_ok)
+	# Stage 21 laut: renang berlayer + halangan laut + selesai unlock aman
+	main.data["unlocked_stage"] = 21
+	main.data["nodes_owned"] = ["dash_porter", "teleportasi"]
+	main.start_stage(21)
+	await process_frame
+	check("stage 21: rig renang berlayer (Heri+pelampung+paket+riak)",
+		bool(main.player_rig.get("swim", false))
+		and (main.player_rig["parts"] as Dictionary).has("package")
+		and (main.player_rig["parts"] as Dictionary).has("ripple"))
+	check("stage 21: HUD renang", main.hud_run_btn.text.contains("RENANG")
+		or main.hud_run_btn.text.contains("SANTAI"))
+	for kind_sea in ["jellyfish", "shark", "whirlpool", "reef"]:
+		main.spawn_obstacle(kind_sea, 1)
+	check("stage 21: 4 halangan laut spawn",
+		main.obstacles.size() >= 4
+		and main.textures_sea.has("heri_swim_0"))
+	main.condition = 90.0
+	main.time_left = 30.0
+	main.finish_stage(true, "")
+	await process_frame
+	check("stage 21 selesai: layar hasil, save unlock tetap 21",
+		main.screen == "result"
+		and int(main.data["unlocked_stage"]) == 21)
+	check("retro-unlock: save lama boss_beaten membuka stage 21",
+		int(SaveManager._normalize({"boss_beaten": true,
+			"unlocked_stage": 20}).get("unlocked_stage", 0)) == 21)
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

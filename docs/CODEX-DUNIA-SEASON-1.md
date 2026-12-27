@@ -1,5 +1,23 @@
 # CODEX DUNIA — Season 1 Heri Porter
 
+> **REVISI KEPUTUSAN GUREN 2026-12-28 (supersede bagian terkait di
+> bawah):** Boss Stage 20 game adalah **monster mimic yang meniru
+> rupa Raja Iblis**, bukan clone. **Tidak ada portal memanggil
+> gunung di Stage 20** (terlalu dini untuk Heri); ending pengganti
+> masih **OPEN** menunggu keputusan Guren — staging reveal interim
+> di game (mimic runtuh jadi asap segel) bukan canon terkunci.
+> Seed mimic: ucapan/pola serangan berulang persis + detail rupa
+> meleset (tanduk kiri lebih pendek). Mimic sebagai alat/boneka
+> 4 jenderal kudeta = **PROPOSED** (menjaga kontinuitas plot
+> kudeta, belum dikunci). **Stage 21** pasca Stage 20: pengiriman
+> renang menyeberangi laut kepulauan Artanusa; nama desa tujuan
+> "Desa Karang Sari" **PROPOSED**. **Divergensi film:** canon film
+> tidak ikut berubah — Episode 12 film memakai Raja Iblis asli
+> yang mundur sebagai jembatan Season 2 (keputusan Guren
+> 2026-12-28), berbeda dari mimic game. Rujukan "clone" dan
+> "portal gunung" di badan dokumen di bawah adalah catatan
+> historis yang tersupersede oleh blok ini.
+
 Status dokumen: **PROPOSED** (2026-12-26, direvisi 2026-12-26 20:56 WIB
 sesuai arahan pengguna soal rantai komando jenderal→letnan; **siklus
 perbaikan 1** 2026-12-26 menutup 7 perbaikan wajib cross-review skor

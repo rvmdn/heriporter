@@ -134,6 +134,7 @@ const OBSTACLE_DAMAGE := {
 	"knife": 12.0, "trap": 14.0, "cart": 18.0, "golem": 24.0,
 	"wizard": 16.0, "guard": 22.0, "fireball": 20.0,
 	"rock": 18.0, "rubble": 12.0, "bolt": 16.0, "sweep": 18.0, "meteor": 16.0,
+	"jellyfish": 14.0, "shark": 20.0, "whirlpool": 16.0, "reef": 18.0,
 }
 
 const DODGE_EXP := {
@@ -341,15 +342,22 @@ const ROUTES := {
 	19: {"origin": "Desa Seberang Akar", "forest": "Hutan Gerbang Istana",
 		"destination": "Gerbang Istana Kerajaan",
 		"enemy_pool": [["guard", 4], ["wizard", 3], ["bandit", 1]]},
+	# Stage 21 pasca Stage 20 (keputusan Guren 2026-12-28): laut
+	# kepulauan Artanusa, Heri renang. Nama desa tujuan PROPOSED.
+	21: {"origin": "Dermaga Kota Pelabuhan", "forest": "Laut Artanusa",
+		"destination": "Desa Karang Sari",  # nama PROPOSED (codex)
+		"enemy_pool": [["jellyfish", 3], ["reef", 2],
+			["whirlpool", 2], ["shark", 1]]},
 }
 
 
 static func _s(id: int, title: String, world: String, ptype: String, event: String,
 		distance: float, time_limit: float, speed: float, spawn: float,
 		reward: int, xp: int, weight: int, intro: String, outro: String,
-		tutorial: String = "") -> Dictionary:
+		tutorial: String = "", terrain: String = "") -> Dictionary:
 	var st := {
 		"id": id, "title": title, "world": world, "type": ptype, "event": event,
+		"terrain": terrain,
 		"distance": distance, "time": time_limit, "speed": speed, "spawn": spawn,
 		"reward": reward, "xp": xp, "weight": weight, "intro": intro,
 		"outro": outro, "tutorial": tutorial,
@@ -453,12 +461,22 @@ static func stages() -> Array:
 	list.append(_s(19, "Gerbang Istana", "isekai", "rapuh", "gate",
 		1400, 74, 22, 0.94, 240, 68, 18,
 		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
-		"Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter — tapi hati-hati: inti segel di gerbang ini retak, dan polanya berulang persis sama.\""))
+		"Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter — tapi hati-hati: penjaga gerbang bilang ucapannya berulang persis sama, dan tanduk kirinya lebih pendek dari kanan.\""))
+	# Boss Stage 20 = mimic peniru Raja Iblis (keputusan Guren
+	# 2026-12-28, menggantikan clone). Label sebelum reveal tetap
+	# Raja Iblis (anti-spoiler). Ending pengganti portal gunung
+	# masih OPEN — jangan kunci staging baru di sini.
 	list.append(_s(20, "Istana Raja Iblis", "boss", "reguler", "none",
 		0, 0, 20, 1.5, 500, 100, 0,
 		"Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka! Antar paketmu ke neraka!\"",
-		"Raja Iblis: \"Tidak mungkin... ditindih gunung oleh tukang antar paket...\"",
+		"Mimic: \"Tidak... mungkin... antar paketmu... ke...\"",
 		"Bertahan! Hindari serangan bertelegraph, isi meter Dimensional Teleport. Nyaris = meter lebih cepat!"))
+	list.append(_s(21, "Renang ke Kepulauan", "isekai", "rapuh", "none",
+		1400, 82, 20, 1.05, 300, 80, 12,
+		"Nelayan Artanusa: \"Perahu kami kandas, Porter. Paket obat ini harus menyeberang hari ini juga. Kau... bisa renang, kan?\"",
+		"Penjaga Desa Karang Sari: \"Kau renang menyeberangi laut demi paket ini? Duduk dulu. Tehnya kami yang antar.\"",
+		"Laut semua: renang di jalur arus, hindari ubur-ubur, hiu, pusaran, dan karang. Paket di pelampung — jangan sampai tenggelam!",
+		"sea"))
 	return list
 
 

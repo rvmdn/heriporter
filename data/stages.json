@@ -1312,6 +1312,51 @@
       "intro_text_id": "Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka! Antar paketmu ke neraka!\"",
       "outro_text_id": "Raja Iblis: \"Tidak mungkin... ditindih gunung oleh tukang antar paket...\"",
       "tutorial_text_id": "Bertahan! Hindari serangan bertelegraph, isi meter Dimensional Teleport. Nyaris = meter lebih cepat!"
+    },
+    {
+      "id": 21,
+      "name_key": "stage.21.title",
+      "title_id": "Renang ke Kepulauan",
+      "chapter": null,
+      "world": "isekai",
+      "terrain": "sea",
+      "region": {
+        "code": "ARTANUSA",
+        "name_id": "Kepulauan Artanusa",
+        "status": "proposed",
+        "source": "keputusan Guren 2026-12-28; nama desa tujuan PROPOSED"
+      },
+      "route": {
+        "origin": "Dermaga Kota Pelabuhan",
+        "forest": "Laut Artanusa",
+        "destination": "Desa Karang Sari (PROPOSED)",
+        "text": "Dermaga Kota Pelabuhan → Laut Artanusa → Desa Karang Sari (PROPOSED)"
+      },
+      "package_id": "rapuh",
+      "event_id": "none",
+      "enemy_spawns": [
+        {
+          "enemy_id": "jellyfish",
+          "weight": 3,
+          "share": null
+        },
+        {
+          "enemy_id": "reef",
+          "weight": 2,
+          "share": null
+        },
+        {
+          "enemy_id": "whirlpool",
+          "weight": 2,
+          "share": null
+        },
+        {
+          "enemy_id": "shark",
+          "weight": 1,
+          "share": null
+        }
+      ],
+      "boss_id": null
     }
   ]
 }

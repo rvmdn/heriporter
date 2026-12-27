@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "note": "Title Heri metadata-based (docs/TITLES-DRAFT.md). Title aktif = tier tertinggi yang unlock-nya terpenuhi, diturunkan dari save; tanpa field current_title. unlock generik: nilai save[field] (atau save[field][key] bila key ada; bool dibaca 0/1) >= gte. Tanpa unlock = selalu terbuka. Label via label_key di data/locales/{id,en}.json; 'Kang Paket' sama di kedua bahasa (keputusan pengguna 2026-12-26). Tier 8 pahlawan_logistik = 'Pahlawan Logistik Kerajaan' (keputusan 2026-12-26: stage 20 hanya klon Raja Iblis, asli+7 jenderal ekspansi 100 stage) — label dipersempit ke kerajaan agar jujur, id/unlock boss_beaten tidak berubah sehingga save lama aman; gelar tanpa kualifikasi dicadangkan untuk ekspansi."
+    "note": "Title Heri metadata-based (docs/TITLES-DRAFT.md). Title aktif = tier tertinggi yang unlock-nya terpenuhi, diturunkan dari save; tanpa field current_title. unlock generik: nilai save[field] (atau save[field][key] bila key ada; bool dibaca 0/1) >= gte. Tanpa unlock = selalu terbuka. Label via label_key di data/locales/{id,en}.json; 'Kang Paket' sama di kedua bahasa (keputusan pengguna 2026-12-26). Tier 8 pahlawan_logistik = 'Pahlawan Logistik Kerajaan' (keputusan 2026-12-26: stage 20 hanya mimic peniru Raja Iblis (keputusan Guren 2026-12-28), asli+para jenderal ekspansi 100 stage) — label dipersempit ke kerajaan agar jujur, id/unlock boss_beaten tidak berubah sehingga save lama aman; gelar tanpa kualifikasi dicadangkan untuk ekspansi."
   },
   "titles": [
     {

@@ -129,7 +129,12 @@ static func migrate_stars_to_5(data: Dictionary) -> Dictionary:
 static func _normalize(data: Dictionary) -> Dictionary:
 	data["coins"] = maxi(int(data.get("coins", 0)), 0)
 	data["xp"] = maxi(int(data.get("xp", 0)), 0)
-	data["unlocked_stage"] = clampi(int(data.get("unlocked_stage", 1)), 1, 20)
+	data["unlocked_stage"] = clampi(int(data.get("unlocked_stage", 1)), 1, 21)
+	# Retro-unlock Stage 21 (v0.13.20): save lama yang sudah
+	# menamatkan boss sebelum Stage 21 ada langsung terbuka.
+	if bool(data.get("boss_beaten", false)) \
+			and int(data["unlocked_stage"]) < 21:
+		data["unlocked_stage"] = 21
 	data["total_deliveries"] = maxi(int(data.get("total_deliveries", 0)), 0)
 	# Title kurir_tak_terpegang (data/titles.json): save lama tanpa
 	# field ini mulai 0; title lain retroaktif dari stars/boss_beaten.

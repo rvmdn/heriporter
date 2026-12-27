@@ -216,6 +216,7 @@ var textures_ending := {}  # v0.11 gunung/pasukan/portal detail
 var textures_intro := {}  # v0.12 bg panel + portrait intro
 var textures_dialog := {}  # v0.13.15 bust pembicara dialog bos/ending
 var textures_chibi := {}  # v0.13 chibi monster per kind
+var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
 var textures_result := {}  # v0.13.3 adegan serah terima + paket state
 var result_anchors := {}  # anchor overlay paket dari manifest result_v14
@@ -706,6 +707,12 @@ func _load_assets() -> void:
 		var pp := "res://assets/karakter_hidup/chibi-party-%s-%s.png" % [{"laras":"healer","bram":"heavy","taji":"scout"}[pn], pn]
 		if ResourceLoader.exists(pp):
 			textures_chibi["party_" + pn] = load(pp)
+	# Stage 21 laut kepulauan (2026-12-28): sprite renang + halangan.
+	for n in ["heri_swim_0", "heri_swim_1", "jellyfish", "shark",
+			"whirlpool", "reef"]:
+		var sp := "res://assets/sea_v21/%s.png" % n
+		if ResourceLoader.exists(sp):
+			textures_sea[n] = load(sp)
 	# Ikon objektif HUD (paket -> bendera, palet teal-oranye-emas §1.8).
 	for n in ["paket", "bendera"]:
 		var op := "res://assets/ui_objective/%s.png" % n
@@ -1001,7 +1008,7 @@ func ending_dialog_lines(phase: String) -> Array:
 	# Dialog ending Stage 20 (Bagian D CUTSCENE-DIALOG-CHAPTER, LOCKED
 	# TL-11): pre tiba di kastil, post = mid portal/gunung + reveal.
 	# Epilog PROPOSED TL-06 TIDAK dimainkan. Pembicara persis tabel D;
-	# narasi tanpa portrait. Label "Raja Iblis" (bukan clone) menjaga
+	# narasi tanpa portrait. Label "Raja Iblis" (bukan mimic) menjaga
 	# anti-spoiler sampai reveal.
 	var spec: Array = []
 	if phase == "pre":
@@ -1132,6 +1139,7 @@ func _render_dialog_overlay() -> void:
 			_finish_dialog_overlay()
 		else:
 			_render_dialog_overlay(), C_GREEN, 26)
+	_raise_overlay_children(before)
 	for i in range(before, ui_layer.get_child_count()):
 		dialog_nodes.append(ui_layer.get_child(i))
 
@@ -1693,8 +1701,99 @@ func _part_scale(parts: Dictionary, part_name: String, sc: Vector2) -> void:
 		spr.scale = sc
 
 
+func _is_sea() -> bool:
+	return str(stage.get("terrain", "")) == "sea"
+
+
 func make_rig(kind: String, pos: Vector2, scale_v: float,
 		face_front: bool = false) -> Dictionary:
+	if kind == "heri_swim" and textures_sea.has("heri_swim_0"):
+		# Renang Stage 21, layer terpisah: riak air (bawah) + Heri
+		# kayuh 2 frame mirror + paket di pelampung (atas, tidak
+		# tenggelam). Bukan satu gambar utuh.
+		var root_s := Node2D.new()
+		root_s.position = pos
+		sprite_layer.add_child(root_s)
+		var ripple := Polygon2D.new()
+		var rpts := PackedVector2Array()
+		for i in 36:
+			var ang := TAU * float(i) / 36.0
+			rpts.append(Vector2(cos(ang) * 118.0, sin(ang) * 34.0))
+		ripple.polygon = rpts
+		ripple.color = Color(0.75, 0.97, 1.0, 0.30)
+		ripple.position = Vector2(0, 66)
+		root_s.add_child(ripple)
+		var body_s := Sprite2D.new()
+		body_s.texture = textures_sea["heri_swim_0"]
+		body_s.scale = Vector2.ONE * (300.0
+			/ float(textures_sea["heri_swim_0"].get_height()))
+		# Diagonal gaya bebas: kepala di depan-atas, kaki di
+		# belakang-bawah terendam garis air (QC v0.13.20).
+		body_s.rotation = 0.58
+		body_s.position = Vector2(-6, -18)
+		body_s.set_meta("base_pos", Vector2.ZERO)
+		root_s.add_child(body_s)
+		# Garis air: lapisan laut tembus pandang menutup kaki/boot
+		# + buih di tepinya, agar badan terbaca terendam.
+		var waterline := Polygon2D.new()
+		waterline.polygon = PackedVector2Array([
+			Vector2(-128, 42), Vector2(-70, 30), Vector2(-10, 44),
+			Vector2(52, 32), Vector2(118, 46), Vector2(128, 96),
+			Vector2(-118, 104)])
+		waterline.color = Color(0.10, 0.52, 0.66, 0.55)
+		root_s.add_child(waterline)
+		var foam := Line2D.new()
+		foam.points = PackedVector2Array([
+			Vector2(-128, 42), Vector2(-70, 30), Vector2(-10, 44),
+			Vector2(52, 32), Vector2(118, 46)])
+		foam.width = 7.0
+		foam.default_color = Color(0.92, 1.0, 1.0, 0.85)
+		root_s.add_child(foam)
+		# Cipratan kayuh di sekitar tangan/kaki.
+		var splash := Node2D.new()
+		for sp in [[-96, 26, 9], [-64, 12, 6], [38, -72, 7],
+				[64, -44, 5], [-112, 58, 6], [88, 20, 6]]:
+			var drop := Polygon2D.new()
+			var dpts := PackedVector2Array()
+			for i in 12:
+				var da := TAU * float(i) / 12.0
+				dpts.append(Vector2(cos(da) * float(sp[2]),
+					sin(da) * float(sp[2]) * 0.72))
+			drop.polygon = dpts
+			drop.color = Color(0.90, 1.0, 1.0, 0.80)
+			drop.position = Vector2(float(sp[0]), float(sp[1]))
+			splash.add_child(drop)
+		root_s.add_child(splash)
+		# Tali derek paket: tangan Heri -> pelampung paket.
+		var rope := Line2D.new()
+		rope.points = PackedVector2Array([
+			Vector2(28, -6), Vector2(58, 16), Vector2(76, 34)])
+		rope.width = 5.0
+		rope.default_color = Color(0.55, 0.40, 0.24, 0.95)
+		root_s.add_child(rope)
+		var float_ring := Polygon2D.new()
+		var fpts := PackedVector2Array()
+		for i in 28:
+			var fang := TAU * float(i) / 28.0
+			fpts.append(Vector2(cos(fang) * 62.0, sin(fang) * 20.0))
+		float_ring.polygon = fpts
+		float_ring.color = Color(0.95, 0.55, 0.25, 0.95)
+		float_ring.position = Vector2(96, 52)
+		root_s.add_child(float_ring)
+		var pkg_s := Sprite2D.new()
+		pkg_s.texture = textures_result.get("paket-isekai-mulus", null)
+		if pkg_s.texture:
+			pkg_s.scale = Vector2.ONE * (104.0
+				/ float(pkg_s.texture.get_height()))
+		pkg_s.position = Vector2(96, 18)
+		root_s.add_child(pkg_s)
+		return {"root": root_s,
+			"parts": {"body": body_s, "ripple": ripple,
+				"float": float_ring, "package": pkg_s,
+				"splash": splash, "waterline": waterline},
+			"kind": kind, "tex": {"body": "heri_swim_0"},
+			"base_scale": 1.0, "base_pos": pos,
+			"phase_off": randf() * TAU, "swim": true}
 	# Heri CANON: gameplay back-3/4 run/dash/hit + idle depan frame
 	# animation 6 frame (penyederhanaan pengguna); boss skeleton part.
 	if kind in ["heri_porter", "heri_motor"] and textures_canon.has(
@@ -1965,6 +2064,36 @@ func pose_rig(rig: Dictionary, mode: String, phase: float,
 	# Heri selalu canon; rig syal lama + jalur v5 Heri dihapus siklus 2.
 	if rig.is_empty():
 		return
+	if rig.get("swim", false):
+		# Kayuh bergantian frame mirror mengikuti fase gerak;
+		# bob + miring badan, riak membesar-mengecil, pelampung
+		# paket ikut bob terpisah dari badan.
+		var root_w := rig["root"] as Node2D
+		var body_w := _part(rig, "body")
+		var frame_w := int(floor(phase / (TAU / 2.0))) % 2
+		body_w.texture = textures_sea["heri_swim_%d" % frame_w]
+		body_w.modulate = Color(1.0 + hit * 1.4, 1.0 - hit * 0.35,
+			1.0 - hit * 0.35) if hit > 0.0 else Color.WHITE
+		root_w.position = (rig["base_pos"] as Vector2) + Vector2(
+			sin(hit * 34.0) * 9.0 * hit, sin(phase * 2.0) * 5.0)
+		root_w.rotation = lean_v * 0.8 + sin(phase) * 0.045 \
+			+ (0.06 if burst else 0.0)
+		var ripple_w := (rig["parts"] as Dictionary)["ripple"] as Polygon2D
+		var rp := 1.0 + sin(phase * 2.0) * 0.14
+		ripple_w.scale = Vector2(rp, 1.0 + sin(phase * 2.0) * 0.22)
+		var pkg_w := (rig["parts"] as Dictionary)["package"] as Sprite2D
+		var ring_w := (rig["parts"] as Dictionary)["float"] as Polygon2D
+		var bob_w := sin(phase * 2.0 - 0.7) * 5.0
+		pkg_w.position = Vector2(96, 18 + bob_w)
+		pkg_w.rotation = sin(phase - 0.7) * 0.06
+		ring_w.position = Vector2(96, 52 + bob_w)
+		var splash_w := (rig["parts"] as Dictionary).get(
+			"splash", null) as Node2D
+		if splash_w:
+			var sp_p := 1.0 + sin(phase * 2.0 + 0.6) * 0.16
+			splash_w.scale = Vector2(sp_p, sp_p)
+			splash_w.modulate.a = 0.75 + sin(phase * 2.0) * 0.25
+		return
 	if rig.get("canon", false):
 		_pose_canon(rig, mode, phase, lean_v, hit, burst)
 		return
@@ -2163,6 +2292,27 @@ func clear_screen() -> void:
 	demon_nodes.clear()
 	if engine_player and engine_player.playing:
 		engine_player.stop()
+
+
+# Overlay modal (draft skill, dialog, jeda, pengaturan dari jeda)
+# dibangun di atas layar yang masih hidup. Anak ui_layer layar asal
+# bisa punya z_index > 0 (layer hasil isekai z 5/8/12, badge draft
+# z 20/21, rig profil z 65, ornamen tombol z 5/6) sehingga tanpa
+# raise mereka menimpa overlay walau overlay ditambah belakangan
+# (bug Guren 2026-12-28: Heri+Laras+paket hasil menutupi kartu
+# draft). Naikkan semua anak overlay sekaligus; urutan internal
+# overlay dipertahankan karena selisih z antar-anaknya tetap.
+const OVERLAY_Z := 100
+
+
+func _raise_overlay_children(from_idx: int) -> void:
+	if from_idx < 0:
+		return
+	var children := ui_layer.get_children()
+	for i in range(from_idx, children.size()):
+		var c := children[i] as CanvasItem
+		if c:
+			c.z_index += OVERLAY_Z
 
 
 func label(text: String, pos: Vector2, size: Vector2, font_size: int,
@@ -2850,10 +3000,10 @@ func show_menu() -> void:
 	button("Profil", Rect2(452, 614, 82, 54), show_profile, C_BLUE, 20)
 	button("Desa*", Rect2(540, 614, 82, 54), show_village, C_GREEN, 20)
 	_anchor_end()
-	var next_id := mini(unlocked, 20)
+	var next_id := mini(unlocked, 21)
 	var next_stage := GameData.stage_by_id(next_id)
 	var play_text := L("menu.play", {"stage": next_id})
-	if bool(data.get("boss_beaten", false)):
+	if bool(data.get("boss_beaten", false)) and unlocked < 21:
 		play_text = L("menu.play_again")
 	elif not intro_done() and intro_progress() > 0:
 		play_text = L("menu.continue_story")
@@ -2892,7 +3042,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.19"}),
+	pill_label(L("menu.footer", {"version": "0.13.20"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2916,7 +3066,7 @@ func _vol_step(key: String) -> void:
 func apply_unlock_code(code: String) -> bool:
 	if code.strip_edges().to_lower() != "sawit":
 		return false
-	data["unlocked_stage"] = 20
+	data["unlocked_stage"] = 21
 	data["isekai_started"] = true
 	save_game()
 	return true
@@ -3010,7 +3160,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.19"}),
+	label(L("settings.about", {"version": "0.13.20"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3062,6 +3212,8 @@ func show_settings() -> void:
 		else:
 			show_menu(), C_BROWN, 28)
 	_anchor_end()
+	if settings_return == "pause":
+		_raise_overlay_children(pause_child_start)
 
 
 func show_map() -> void:
@@ -3082,6 +3234,7 @@ func show_map() -> void:
 		["DUNIA NYATA — Tutorial", 1, 3, Color(0.48, 0.29, 0.10)],
 		["ISEKAI — Mulai dari Lv.0", 4, 19, Color(0.06, 0.34, 0.36)],
 		["ISTANA RAJA IBLIS", 20, 20, Color(0.30, 0.17, 0.48)],
+		[L("map.section_sea"), 21, 21, Color(0.05, 0.38, 0.52)],
 	]
 	# Geometri v0.13.3: tile 104x88 pitch 118x98, seksi rapat agar
 	# tile boss (berakhir y828) tidak menimpa tombol Skill Tree
@@ -3092,9 +3245,9 @@ func show_map() -> void:
 	for sec in sections:
 		_anchor_begin(anchor_dist_shift(y))
 		var pill_w := 44.0 + float(str(sec[0]).length()) * 15.5
-		pill_label(sec[0], Rect2(40, y - 2, pill_w, 44), 28, C_CREAM,
+		pill_label(sec[0], Rect2(40, y - 2, pill_w, 36), 25, C_CREAM,
 			HORIZONTAL_ALIGNMENT_LEFT)
-		y += 42.0
+		y += 38.0
 		var ids: Array = range(int(sec[1]), int(sec[2]) + 1)
 		var row_start := 0
 		while row_start < ids.size():
@@ -3107,16 +3260,16 @@ func show_map() -> void:
 				var sid := int(id)
 				if sid <= unlocked:
 					var tile_btn := button(str(sid),
-						Rect2(x, y, 104, 88),
+						Rect2(x, y, 104, 72),
 						func() -> void: start_stage(sid), sec[3], 30,
 						false, true, true)
-					_corak_overlay(Rect2(x, y, 104, 88), sec[3],
+					_corak_overlay(Rect2(x, y, 104, 72), sec[3],
 						tile_btn, 0.50)
 					if st > 0:
 						# Rating kurir 5 bintang di dasar tile.
 						var sl := label("★".repeat(st)
 							+ "☆".repeat(MAX_STARS - st),
-							Vector2(x + 4, y + 52), Vector2(96, 30),
+							Vector2(x + 4, y + 40), Vector2(96, 28),
 							17, Color(1.0, 0.82, 0.32))
 						sl.autowrap_mode = TextServer.AUTOWRAP_OFF
 						sl.add_theme_color_override(
@@ -3127,26 +3280,26 @@ func show_map() -> void:
 							"shadow_offset_y", 1)
 				else:
 					var lock_btn := button("Kunci\n%d" % sid,
-						Rect2(x, y, 104, 88),
+						Rect2(x, y, 104, 72),
 						func() -> void: start_stage(sid), sec[3], 24,
 						true, true, true)
-					_corak_overlay(Rect2(x, y, 104, 88), sec[3],
+					_corak_overlay(Rect2(x, y, 104, 72), sec[3],
 						lock_btn, 0.50)
 				x += 118.0
 			row_start += 5
-			y += 98.0
-		y += 10.0
+			y += 80.0
+		y += 6.0
 		_anchor_end()
 	_anchor_begin(anchor_dist_shift(980.0))
-	button("Skill Tree", Rect2(52, 846, 300, 58),
+	button("Skill Tree", Rect2(52, 852, 300, 58),
 		func() -> void: show_skill_tree("map"), C_PURPLE, 27)
 	var pending_map := int(data.get("pending_levelups", 0))
-	button(L("menu.choose_skill"), Rect2(368, 846, 300, 58),
+	button(L("menu.choose_skill"), Rect2(368, 852, 300, 58),
 		func() -> void: show_draft("map"), C_GOLD, 27, pending_map <= 0)
-	count_badge(Rect2(368, 846, 300, 58), pending_map)
-	var next_stage := GameData.stage_by_id(mini(unlocked, 20))
+	count_badge(Rect2(368, 852, 300, 58), pending_map)
+	var next_stage := GameData.stage_by_id(mini(unlocked, 21))
 	panel(Rect2(52, 920, 616, 192), Color(0.08, 0.07, 0.1, 0.85))
-	label("Berikutnya: Stage %d" % mini(unlocked, 20),
+	label("Berikutnya: Stage %d" % mini(unlocked, 21),
 		Vector2(80, 930), Vector2(560, 36), 27, C_CREAM)
 	label(str(next_stage["title"]),
 		Vector2(80, 966), Vector2(560, 36), 27, Color(1, 0.88, 0.55))
@@ -3159,7 +3312,7 @@ func show_map() -> void:
 		detail = "Paket %d kg > kapasitas %d kg — upgrade Tas Porter!\n%s" % [
 			int(next_stage["weight"]), capacity(), detail]
 		detail_color = Color(1, 0.75, 0.4)
-	label(detail, Vector2(80, 1000), Vector2(560, 104), 19, detail_color)
+	label(detail, Vector2(80, 998), Vector2(560, 108), 17, detail_color)
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
 	button("← Kembali", Rect2(210, 1160, 300, 72), show_menu, C_RED, 32)
@@ -3710,7 +3863,8 @@ func _start(st: Dictionary, daily: bool) -> void:
 		boss_rig = make_rig("demon_king", Vector2(360, boss_base_y), 0.62)
 		boss_node = boss_rig["root"]
 		pose_boss()
-	player_rig = make_rig("heri_motor" if stage["world"] == "real" else "heri_porter",
+	player_rig = make_rig("heri_swim" if _is_sea() else (
+		"heri_motor" if stage["world"] == "real" else "heri_porter"),
 		Vector2(player_x, PLAYER_Y), 0.74 if stage["world"] == "real" else 0.76)
 	player_node = player_rig["root"]
 	player_node.z_index = int((PLAYER_Y + 240.0) / 4.0) + 40
@@ -4080,7 +4234,7 @@ func _update_hud() -> void:
 			if boss_cutscene == "portal" else \
 			(L("hud.boss_war") \
 			if boss_cutscene == "war" else \
-			L("hud.boss_mountain")))
+			L("hud.boss_reveal")))
 		if boss_bar_fg:
 			boss_bar_fg.size.x = boss_bar_full_w \
 				* clampf(dim_meter, 0.0, 100.0) / 100.0
@@ -4160,7 +4314,8 @@ func _update_hud() -> void:
 	# Opsi jalan/istirahat hanya saat Heri lari kaki di isekai.
 	# Naik motor (bumi) / tunggangan: tidak ada opsi jalan.
 	var on_foot := str(stage.get("world", "")) == "isekai" \
-		and float(mount_equipped().get("speed_factor", 0.0)) <= 0.0
+		and (_is_sea()
+			or float(mount_equipped().get("speed_factor", 0.0)) <= 0.0)
 	for n in [hud_run_bg, hud_run_fg, hud_run_label, hud_run_btn, hud_rest_btn]:
 		if n and is_instance_valid(n):
 			n.visible = on_foot
@@ -4169,7 +4324,15 @@ func _update_hud() -> void:
 					if is_instance_valid(on):
 						on.visible = on_foot
 	if hud_run_btn:
-		hud_run_btn.text = "🏃 LARI" if run_mode else "🚶 JALAN"
+		hud_run_btn.text = ("🏊 " + L("hud.sea_run") if run_mode \
+			else "🛟 " + L("hud.sea_santai")) if _is_sea() \
+			else ("🏃 LARI" if run_mode else "🚶 JALAN")
+	if hud_run_label:
+		hud_run_label.text = L("hud.sea_stamina") if _is_sea() \
+			else "Stamina lari"
+	if hud_rest_btn:
+		hud_rest_btn.text = "🪨 " + L("hud.sea_rest") if _is_sea() \
+			else "🌳 " + L("hud.rest")
 	if player_node and is_instance_valid(player_node):
 		player_node.rotation = 0.0 if run_mode else -0.06
 	if skill_buttons.has("move"):
@@ -4292,6 +4455,7 @@ func show_pause() -> void:
 	button(L("common.main_menu"), Rect2(164, 712, 392, 84), func() -> void:
 		discard_route_exp()
 		show_menu(), C_BROWN, 32)
+	_raise_overlay_children(pause_child_start)
 
 
 func resume_game() -> void:
@@ -5926,30 +6090,33 @@ func _update_boss_cutscene(delta: float) -> void:
 			n.rotation = sin(time_alive * 5.0 + n.position.y * 0.1) * 0.03
 			n.z_index = int(n.position.y / 8.0)
 		if t >= 2.4:
-			boss_cutscene = "mountain"
+			boss_cutscene = "reveal"
 			boss_cutscene_t = 0.0
-			_spawn_mountain()
-			toast("Portal terakhir terbuka di atas Raja Iblis!", 3.2, true)
-			play_sound("portal")
+			_spawn_mimic_reveal()
+			toast("Wujudnya bergetar... tanduknya tidak sama panjang!",
+				3.2, true)
 			_update_hud()
-	elif boss_cutscene == "mountain":
-		var fall := clampf(t / 1.15, 0.0, 1.0)
-		var ease := fall * fall
+	elif boss_cutscene == "reveal":
+		# INTERIM (ending pengganti OPEN, keputusan Guren
+		# 2026-12-28: tanpa portal gunung): mimic runtuh ke
+		# wujud asli — menyusut + memudar jadi asap segel.
+		var fall := clampf(t / 1.6, 0.0, 1.0)
+		if boss_node:
+			var bs0: float = boss_rig.get("base_scale", 1.0)
+			boss_node.scale = Vector2.ONE * bs0 \
+				* lerpf(1.0, 0.30, fall)
+			boss_node.rotation = sin(t * 22.0) * 0.05 * (1.0 - fall)
+			boss_node.modulate.a = 1.0 - fall
+			if fall >= 1.0:
+				boss_node.visible = false
 		if mountain_node:
-			# sprite gunung: pusat jatuh ke y478 (kaki di 706)
-			mountain_node.position.y = lerpf(-240.0, 478.0, ease)
-			mountain_node.rotation = (1.0 - ease) * 0.02
-		if fall >= 1.0 and boss_node:
-			# tertindih penuh tanpa gore: boss disembunyikan total
-			# di bawah gunung (QC v0.11 s1: fragmen cakar/jubah
-			# pink menyembul di bawah alas terbaca tempelan)
-			boss_node.visible = false
-			if boss_flash <= 0.0:
-				boss_flash = 0.01
-				shake = 1.0
-				play_sound("crash")
-				toast("Gunung menindih Raja Iblis! Heri porter " \
-					+ "mengantar kemenangan.", 3.6, true)
+			mountain_node.modulate.a = sin(fall * PI) * 0.95
+			mountain_node.rotation = t * 0.35
+		if fall >= 1.0 and boss_flash <= 0.0:
+			boss_flash = 0.01
+			shake = 0.6
+			toast("Itu bukan Raja Iblis — itu mimic penirunya!",
+				3.6, true)
 		if t >= 2.7:
 			boss_cutscene = ""
 			finish_stage(true, "")
@@ -5983,94 +6150,23 @@ func _spawn_big_portal(center: Vector2, rx: float, ry: float) -> void:
 		cutscene_layer.add_child(spr)
 
 
-func _spawn_mountain() -> void:
-	play_sound("mountain", -2.0)
-	# v0.11: portal lebar di atas boss + sprite gunung detail
-	# bertekstur (strata/retakan/salju krem/pinus/puing, palet
-	# teal-oranye-ungu-emas) jatuh menindih tanpa gore.
-	mountain_portal = Node2D.new()
-	mountain_portal.position = Vector2(360, 292)
-	mountain_portal.z_index = 3
-	cutscene_layer.add_child(mountain_portal)
-	if textures_ending.has("portal"):
-		var pspr := Sprite2D.new()
-		pspr.texture = textures_ending["portal"]
-		pspr.scale = Vector2(0.78, 0.30)  # portal horizontal lebar
-		pspr.modulate = Color(1, 1, 1, 0.92)
-		mountain_portal.add_child(pspr)
-	_spawn_teleport_fx(Vector2(360, 250), Vector2(360, 205))
-	mountain_node = Node2D.new()
-	mountain_node.position = Vector2(360, -240)
-	mountain_node.z_index = 60
-	cutscene_layer.add_child(mountain_node)
-	if textures_ending.has("mountain"):
-		var mspr := Sprite2D.new()
-		mspr.texture = textures_ending["mountain"]
-		mspr.scale = Vector2.ONE * (680.0 / 1100.0)
-		mountain_node.add_child(mspr)
-	else:
-		var poly := Polygon2D.new()
-		poly.polygon = PackedVector2Array([Vector2(-318, 228),
-			Vector2(-96, -34), Vector2(34, -204), Vector2(172, -58),
-			Vector2(318, 228)])
-		poly.color = Color(0.20, 0.18, 0.32)
-		mountain_node.add_child(poly)
-	# alas gunung (QC v0.11 s1): bayangan kontak + puing + debu
-	# melintasi garis alas agar tidak terbaca tempelan lurus;
-	# anak mountain_node sehingga mendarat bersama gunung.
-	# Sprite tampil 680x441, alas lokal y~220.
-	var base_shadow := Polygon2D.new()
-	var bs_pts := PackedVector2Array()
-	for k in 36:
-		var bang := TAU * float(k) / 36.0
-		bs_pts.append(Vector2(cos(bang) * 336.0,
-			222.0 + sin(bang) * 19.0))
-	base_shadow.polygon = bs_pts
-	base_shadow.color = Color(0.05, 0.03, 0.10, 0.36)
-	mountain_node.add_child(base_shadow)
-	for k in 26:
-		var rx2 := -322.0 + float(k) * 25.0 \
-			+ sin(float(k) * 2.7) * 13.0
-		var rs2 := 6.0 + fmod(float(k) * 7.0, 11.0)
-		var ry2 := 208.0 + fmod(float(k) * 13.0, 30.0)
-		var rub2 := Polygon2D.new()
-		rub2.polygon = PackedVector2Array([
-			Vector2(rx2 - rs2, ry2 + rs2 * 0.55),
-			Vector2(rx2 - rs2 * 0.35, ry2 - rs2 * 0.8),
-			Vector2(rx2 + rs2 * 0.55, ry2 - rs2 * 0.55),
-			Vector2(rx2 + rs2, ry2 + rs2 * 0.5),
-			Vector2(rx2 + rs2 * 0.2, ry2 + rs2 * 0.85)])
-		rub2.color = [Color(0.36, 0.28, 0.30, 0.96),
-			Color(0.48, 0.36, 0.30, 0.96),
-			Color(0.28, 0.24, 0.38, 0.96)][k % 3]
-		mountain_node.add_child(rub2)
-	for k in 9:
-		var dust := Polygon2D.new()
-		var dpts := PackedVector2Array()
-		var dcx := -300.0 + float(k) * 74.0 + sin(float(k) * 3.1) * 18.0
-		var dcy := 202.0 + fmod(float(k) * 17.0, 34.0)
-		var drx := 40.0 + fmod(float(k) * 23.0, 34.0)
-		for j in 20:
-			var dang := TAU * float(j) / 20.0
-			dpts.append(Vector2(dcx + cos(dang) * drx,
-				dcy + sin(dang) * drx * 0.30))
-		dust.polygon = dpts
-		dust.color = Color(0.88, 0.78, 0.64,
-			0.09 + fmod(float(k) * 0.037, 0.08))
-		mountain_node.add_child(dust)
-	# puing jatuh mengiringi gunung (partikel fx yang sudah ada)
-	for k in 10:
-		var rub := Polygon2D.new()
-		var rs := 7.0 + float(k % 4) * 4.0
-		rub.polygon = PackedVector2Array([Vector2(-rs, rs * 0.6),
-			Vector2(-rs * 0.3, -rs), Vector2(rs, -rs * 0.4),
-			Vector2(rs * 0.6, rs)])
-		rub.color = Color(0.45, 0.34, 0.30, 0.95)
-		rub.position = Vector2(120.0 + float(k) * 52.0, 180.0)
-		rub.z_index = 61
-		cutscene_layer.add_child(rub)
-		teleport_fx.append({"node": rub, "t": 0.0, "kind": "spark",
-			"vel": Vector2(sin(float(k) * 2.1) * 36.0, 300.0)})
+func _spawn_mimic_reveal() -> void:
+	# Reveal interim mimic (ending pengganti portal gunung masih
+	# OPEN keputusan Guren 2026-12-28): asap segel di posisi boss,
+	# wujud runtuh di _update_boss_cutscene fase "reveal".
+	play_sound("portal")
+	if textures_ending.has("seal_smoke"):
+		var spr := Sprite2D.new()
+		spr.texture = textures_ending["seal_smoke"]
+		spr.scale = Vector2.ONE * (420.0
+			/ float(spr.texture.get_height()))
+		spr.position = Vector2(360, 560)
+		spr.modulate = Color(1, 1, 1, 0.0)
+		spr.z_index = 60
+		spr.name = "mimic_smoke"
+		cutscene_layer.add_child(spr)
+		mountain_node = spr
+
 
 
 func _entity_speed() -> float:
@@ -6238,6 +6334,12 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 			tex = "isekai_rock"
 			v6_name = "isekai_rock"
 			v6_h = 118.0
+		"jellyfish", "shark", "whirlpool", "reef":
+			tex = kind
+			scale_v = {"jellyfish": 150.0, "shark": 190.0,
+				"whirlpool": 170.0, "reef": 165.0}[kind] \
+				/ float(textures_sea[kind].get_height()) \
+				if textures_sea.has(kind) else 0.4
 	# Chibi monster v0.13 menimpa pilihan sprite lama per kind
 	# (skala chart sama; half_h/tabrakkan di bawah tidak berubah).
 	var chibi_kind := kind if (_chibi_ok(kind) or kind == "walker") else ""
@@ -6263,6 +6365,8 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 		tex = v6_name
 		scale_v = v6_h / float(textures_v6[v6_name].get_height())
 		node = sprite_tex(textures_v6[v6_name], Vector2(LANES[l], y), scale_v)
+	elif textures_sea.has(tex):
+		node = sprite_tex(textures_sea[tex], Vector2(LANES[l], y), scale_v)
 	elif textures_v7.has(tex):
 		node = sprite_tex(textures_v7[tex], Vector2(LANES[l], y), scale_v)
 	else:
@@ -6287,6 +6391,10 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 		"knife": half_h = 34.0
 		"bolt": half_h = 40.0
 		"rubble": half_h = 34.0
+		"jellyfish": half_h = 62.0
+		"shark": half_h = 54.0
+		"whirlpool": half_h = 70.0
+		"reef": half_h = 66.0
 	# Zona lampu mana rusak (canon 2026-12-27): sebagian slime/goblin
 	# menghadang di celah lampu batu mana yang rusak dikorupsi.
 	if not explicit_kind and kind in ["slime", "goblin"] \
@@ -6554,6 +6662,22 @@ func pose_obstacle(o: Dictionary, delta: float) -> void:
 			if float(o.get("cast_timer", 0.0)) > 0.0:
 				var pu2 := 1.0 + sin(time_alive * 10.0) * 0.07
 				node.scale = Vector2.ONE * bs * pu2
+		"jellyfish":  # berdenyut + tentakel goyang, melayang naik-turun
+			var pu3 := 1.0 + sin(time_alive * 3.4
+				+ float(o.get("phase", 0.0))) * 0.09
+			node.scale = Vector2(bs * pu3, bs * (2.0 - pu3))
+			node.rotation = sin(ph * 0.8) * 0.07
+			node.position.y += sin(time_alive * 2.2
+				+ float(o.get("phase", 0.0))) * 8.0
+		"shark":  # kepala menghadap Heri (bawah), goyang ekor
+			node.rotation = -PI / 2.0 + sin(ph * 1.6) * 0.13
+		"whirlpool":  # berputar terus, denyut pelan
+			node.rotation = fmod(time_alive * 2.6
+				+ float(o.get("phase", 0.0)), TAU)
+			node.scale = Vector2.ONE * bs * (1.0
+				+ sin(time_alive * 2.4 + float(o.get("phase", 0.0))) * 0.05)
+		"reef":  # karang diam; buih di dasar dari sprite
+			node.rotation = 0.0
 		"knife":
 			# sprite pisau diagonal ujung kanan-atas: putar 2,45 rad agar
 			# ujung menghadap Heri di bawah; placeholder cone 2,6 rad
@@ -6952,7 +7076,7 @@ func apply_collision(kind: String, _o: Dictionary = {}) -> void:
 	_update_hud()
 
 
-const MAX_STARS := 5  # rating kurir 1..5 (v0.13.3), total 20 stage = 100
+const MAX_STARS := 5  # rating kurir 1..5, total 21 stage = 105
 
 
 func compute_stars() -> int:
@@ -7058,7 +7182,7 @@ func finish_stage(success: bool, reason: String) -> void:
 			if stars > int(prev_stars.get(str(sid), 0)):
 				prev_stars[str(sid)] = stars
 				data["stars"] = prev_stars
-			if sid >= int(data.get("unlocked_stage", 1)) and sid < 20:
+			if sid >= int(data.get("unlocked_stage", 1)) and sid < 21:
 				data["unlocked_stage"] = sid + 1
 			xp_gain = int(stage["xp"]) if first_clear else int(int(stage["xp"]) * 0.3)
 			if sid == 20:
@@ -7133,7 +7257,7 @@ func finish_stage(success: bool, reason: String) -> void:
 		return
 	if success and not is_daily and int(stage["id"]) == 20 and first_clear:
 		# Satu jalur teks ending: dialog mid+reveal (Bagian D) sesudah
-		# layar hasil; story.ending.line1-3 (gunung/clone/party) tidak
+		# layar hasil; story.ending.line1-3 (mimic/party) tidak
 		# dimainkan lagi agar tidak duplikasi. Penutup recap+TAMAT
 		# line4-5 tetap dimainkan (tidak diduplikasi dialog).
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
@@ -7340,7 +7464,7 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 	panel_wood(Rect2(48, 104, 624, 788 + extra * 0.72), 28)
 	panel(Rect2(56, 112, 608, 772 + extra * 0.72), C_PAPER)
 	if success:
-		label("PAKET SAMPAI!" if world != "boss" else "RAJA IBLIS TERTINDIH!",
+		label("PAKET SAMPAI!" if world != "boss" else L("result.boss_title"),
 			Vector2(84, 126), Vector2(552, 58),
 			44 if world != "boss" else 38, C_TEAL_D)
 	else:
@@ -7495,7 +7619,7 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 			0, MAX_STARS)
 	panel(Rect2(84, 756, 552, 92), Color(0.93, 0.88, 0.74), 18)
 	label("Bintang %d/%d  •  Antar selesai %d  •  Lv.%d" % [total_stars,
-		MAX_STARS * 20, int(data.get("total_deliveries", 0)), level()],
+		MAX_STARS * 21, int(data.get("total_deliveries", 0)), level()],
 		Vector2(108, 764), Vector2(504, 36), 24, Color(0.35, 0.32, 0.3))
 	var prog_r := GameData.xp_progress(int(data.get("xp", 0)))
 	var exp_track := ColorRect.new()
@@ -7524,7 +7648,7 @@ func _show_result(success: bool, reason: String, stars: int, reward: int,
 	if next_cb.is_valid():
 		button("▶ Lanjut Cerita", Rect2(140, y, 440, 84), next_cb, C_PURPLE, 36)
 		y += 96
-	elif success and not is_daily and int(stage["id"]) < 20:
+	elif success and not is_daily and int(stage["id"]) < 21:
 		var nid := int(stage["id"]) + 1
 		button("▶ Stage %d" % nid, Rect2(140, y, 440, 84),
 			func() -> void: start_stage(nid), C_GREEN, 36)
@@ -7623,7 +7747,7 @@ func _build_draft_overlay() -> void:
 	# kompresi safe-area akan menyisakan strip tak teredup).
 	dim.position = -view_offset
 	dim.size = view_size
-	dim.color = Color(0.05, 0.04, 0.09, 0.82)
+	dim.color = Color(0.05, 0.04, 0.09, 0.92)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(dim)
 	var pending := int(data.get("pending_levelups", 0))
@@ -7779,6 +7903,7 @@ func _build_draft_overlay() -> void:
 		Vector2(262, 1162), Vector2(352, 30), 16, C_BROWN,
 		HORIZONTAL_ALIGNMENT_LEFT)
 	_anchor_end()
+	_raise_overlay_children(draft_child_start)
 	queue_redraw()
 
 
@@ -8603,15 +8728,16 @@ const STORY := {
 		"\"Lv.0? Serius? Di dunia nyata aku kurir berpengalaman...\"\n\nTapi di dunia ini, dia mulai lagi dari nol.",
 		"Dari kejauhan terdengar gosip desa: Raja Iblis sedang mengumpulkan upeti dari semua desa.\n\nPerjalanan porter Lv.0 dimulai.",
 	],
-	# Keputusan pengguna 2026-12-26: yang tertindih gunung hanya
-	# KLON Raja Iblis; asli + 7 jenderal = ekspansi 100 stage.
-	# Label boss tetap "Raja Iblis" sampai reveal halaman ke-2 ini.
+	# Keputusan Guren 2026-12-28: boss Stage 20 = mimic peniru
+	# Raja Iblis (bukan clone), tanpa portal gunung; ending
+	# pengganti masih OPEN. Label boss tetap "Raja Iblis"
+	# sampai reveal halaman ke-2 ini.
 	"ending": [
-		"Portal terakhir terbuka di atas Raja Iblis. Sebuah gunung jatuh menindihnya — istana bergetar, lalu sunyi.",
-		"Tubuh di bawah gunung pecah jadi asap segel — bukan daging. Party hero sadar: itu hanya klonnya. Raja Iblis asli masih di Benua Kelam bersama tujuh jenderalnya.",
-		"Party hero dan pasukan kerajaan yang Heri antar lewat portal menahan pasukan iblis. Upeti desa-desa dikembalikan, dan kerajaan bernapas lagi — untuk sekarang.",
-		"Dari kurir motor di gang sempit, tertembak lewat jendela kamarnya di malam yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar satu gunung ke bayangan Raja Iblis.",
-		"TAMAT — terima kasih sudah mengantar bersama Heri!\n\nBenua Kelam masih menunggu di cakrawala. Mode bebas (ulang stage) terbuka, dan Order Harian menantimu tiap hari.",
+		"Pasukan kerajaan yang Heri antar lewat portal menahan pasukan iblis. Lalu wujud sosok di singgasana bergetar — tanduknya tidak sama panjang.",
+		"Sosok itu runtuh jadi asap segel — bukan daging. Party hero sadar: itu mimic yang meniru rupa Raja Iblis. Yang asli masih di Benua Kelam bersama para jenderalnya.",
+		"Upeti desa-desa dikembalikan, dan kerajaan bernapas lagi — untuk sekarang. Order berikutnya sudah menunggu: menyeberang ke kepulauan.",
+		"Dari kurir motor di gang sempit, tertembak lewat jendela kamarnya di malam yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar satu pasukan ke istana mimic.",
+		"TAMAT — terima kasih sudah mengantar bersama Heri!\n\nBenua Kelam masih menunggu di cakrawala. Stage 21 kepulauan, mode bebas, dan Order Harian terbuka.",
 	],
 }
 
@@ -8670,24 +8796,18 @@ func _show_story_step() -> void:
 		ui_layer.add_child(fade_rect)
 	elif story_id == "ending":
 		idle_rigs.append(make_rig("heri_porter", Vector2(250, 430), 0.98, true))
-		# Reveal klon (QC style 72 -> digambar ulang §1.8): sprite
-		# gunung painterly satu keluarga palet ungu-oranye-teal
-		# menggantikan poligon flat prosedural; asap segel ungu-emas
-		# bocor dari bawah gunung mulai halaman reveal (step>=1).
-		if textures_ending.has("mountain_reveal"):
-			var mtn := Sprite2D.new()
-			mtn.texture = textures_ending["mountain_reveal"]
-			mtn.position = Vector2(492, 492)
-			var mtn_s := 362.0 / float(mtn.texture.get_width())
-			mtn.scale = Vector2.ONE * mtn_s
-			sprite_layer.add_child(mtn)
-			if story_step >= 1 and textures_ending.has("seal_smoke"):
-				var smoke := Sprite2D.new()
-				smoke.texture = textures_ending["seal_smoke"]
-				smoke.position = Vector2(492, 578)
-				var smk_s := 396.0 / float(smoke.texture.get_width())
-				smoke.scale = Vector2(smk_s, smk_s * 0.62)
-				sprite_layer.add_child(smoke)
+		# Reveal mimic: halaman 0 sosok "Raja Iblis", halaman
+		# reveal (step>=1) tinggal asap segel yang menyusut.
+		if story_step == 0:
+			idle_rigs.append(make_rig("demon_king",
+				Vector2(492, 452), 0.46))
+		elif textures_ending.has("seal_smoke"):
+			var smoke := Sprite2D.new()
+			smoke.texture = textures_ending["seal_smoke"]
+			smoke.position = Vector2(492, 520)
+			var smk_s := 380.0 / float(smoke.texture.get_width())
+			smoke.scale = Vector2(smk_s, smk_s * 0.72)
+			sprite_layer.add_child(smoke)
 	elif story_id == "isekai":
 		idle_rigs.append(make_rig("heri_porter", Vector2(360, 438), 1.0, true))
 	else:
@@ -9489,13 +9609,16 @@ func _draw() -> void:
 			draw_circle(tp + Vector2(-24, -6), 28, Color(0.30, 0.55, 0.30))
 			draw_circle(tp + Vector2(24, -6), 28, Color(0.34, 0.60, 0.32))
 		return
-	match world:
-		"real":
-			_draw_real_bg()
-		"isekai":
-			_draw_isekai_bg()
-		"boss":
-			_draw_boss_bg()
+	if _is_sea() and screen == "game":
+		pass  # laut penuh digambar _draw_sea di _draw_road
+	else:
+		match world:
+			"real":
+				_draw_real_bg()
+			"isekai":
+				_draw_isekai_bg()
+			"boss":
+				_draw_boss_bg()
 	if screen == "game":
 		_draw_road(world)
 		if hint_visible() and not paused:
@@ -9733,7 +9856,7 @@ func _draw() -> void:
 							+ sin(time_alive * 9.0 + float(i)) * 8.0
 						draw_circle(Vector2(sx2, sy), 5.0,
 							Color(1.0, 0.85, 0.40, 0.85))
-			if boss_cutscene in ["war", "mountain"]:
+			if boss_cutscene in ["war", "reveal"]:
 				# god rays krem-emas dari portal atas + debu melayang
 				var ray_a := 0.10 + 0.05 * sin(time_alive * 2.2)
 				for spec in [[360.0, 120.0, 90.0], [300.0, 60.0, 210.0],
@@ -9751,7 +9874,7 @@ func _draw() -> void:
 						+ sin(time_alive + float(i)) * 14.0, 420.0)
 					draw_circle(Vector2(dx3, dy3), 2.6,
 						Color(1.0, 0.90, 0.66, 0.5))
-			if boss_cutscene == "mountain" and boss_cutscene_t >= 1.15:
+			if boss_cutscene == "reveal" and boss_cutscene_t >= 1.15:
 				# retakan lantai + debu di kaki gunung, tanpa gore
 				# retakan jagged bercabang dari bawah alas (QC v0.11
 				# s1: garis hitam diagonal lurus terbaca tempelan)
@@ -9986,9 +10109,108 @@ func _draw_boss_bg() -> void:
 			Color(0.19, 0.13, 0.28).lerp(Color(0.11, 0.08, 0.18), t3))
 
 
+func _draw_sea(scroll_px: float) -> void:
+	# Stage 21: laut semua. Gradasi teal golden-hour, pulau tujuan
+	# di kejauhan atas, 3 jalur arus berbuih (bukan garis jalan),
+	# karang/ombak tepi, buih partikel ringan mengikuti scroll.
+	var top_c := Color(0.10, 0.45, 0.55)
+	var bot_c := Color(0.05, 0.28, 0.42)
+	for i in 24:
+		var tb := float(i) / 24.0
+		draw_rect(Rect2(-view_offset.x,
+			-view_offset.y + tb * view_size.y,
+			view_size.x, view_size.y / 24.0 + 1),
+			top_c.lerp(bot_c, tb))
+	# kilau matahari di permukaan (parallax lambat)
+	for row in 18:
+		var ry := row * 84.0 - fmod(scroll_px * 0.55, 84.0)
+		for k in 4:
+			var sx := 40.0 + _hash01(row * 41 + k * 13) * 640.0
+			draw_arc(Vector2(sx, ry + _hash01(row + k) * 40.0),
+				16.0 + _hash01(row * 7 + k) * 22.0, PI * 1.08,
+				PI * 1.92, 20, Color(1.0, 0.88, 0.60, 0.20), 3.0)
+	# pulau tujuan jauh di atas (siluet + mercusuar kecil)
+	var isl_y := 262.0
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(150, isl_y + 62), Vector2(250, isl_y + 6),
+		Vector2(360, isl_y - 26), Vector2(480, isl_y + 8),
+		Vector2(575, isl_y + 62)]), Color(0.16, 0.42, 0.38, 0.92))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(150, isl_y + 62), Vector2(575, isl_y + 62),
+		Vector2(545, isl_y + 80), Vector2(185, isl_y + 80)]),
+		Color(0.92, 0.80, 0.58, 0.95))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(250, isl_y + 62), Vector2(360, isl_y - 26),
+		Vector2(480, isl_y + 8), Vector2(430, isl_y + 62)]),
+		Color(0.22, 0.52, 0.40, 0.85))
+	for hx in [300.0, 392.0]:
+		draw_rect(Rect2(hx, isl_y + 22, 44, 34),
+			Color(0.94, 0.86, 0.70, 0.97))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(hx - 6, isl_y + 24), Vector2(hx + 22, isl_y + 2),
+			Vector2(hx + 50, isl_y + 24)]),
+			Color(0.72, 0.36, 0.24, 0.97))
+		draw_rect(Rect2(hx + 16, isl_y + 36, 12, 20),
+			Color(0.42, 0.30, 0.18))
+	for px in [262.0, 345.0, 452.0]:
+		draw_rect(Rect2(px - 3, isl_y - 6, 6, 40),
+			Color(0.36, 0.26, 0.16))
+		draw_circle(Vector2(px, isl_y - 16), 24.0,
+			Color(0.18, 0.58, 0.34, 0.95))
+		draw_circle(Vector2(px - 18, isl_y - 4), 16.0,
+			Color(0.22, 0.64, 0.38, 0.95))
+		draw_circle(Vector2(px + 18, isl_y - 4), 16.0,
+			Color(0.15, 0.50, 0.30, 0.95))
+	# buih garis pantai + dermaga kecil + jendela menyala
+	draw_line(Vector2(185, isl_y + 84), Vector2(545, isl_y + 84),
+		Color(0.92, 1.0, 1.0, 0.45), 4.0)
+	for wx in [312.0, 404.0]:
+		draw_rect(Rect2(wx, isl_y + 30, 9, 9),
+			Color(1.0, 0.84, 0.42, 0.95))
+	draw_rect(Rect2(338, isl_y + 78, 44, 8), Color(0.48, 0.34, 0.20))
+	for dx in [344.0, 360.0, 376.0]:
+		draw_rect(Rect2(dx, isl_y + 78, 5, 18),
+			Color(0.40, 0.28, 0.17))
+	draw_rect(Rect2(492, isl_y - 58, 18, 66), Color(0.94, 0.90, 0.84))
+	draw_rect(Rect2(492, isl_y - 40, 18, 12), Color(0.85, 0.35, 0.28))
+	draw_circle(Vector2(501, isl_y - 66), 13.0,
+		Color(1.0, 0.88, 0.50, 0.55 + sin(time_alive * 2.4) * 0.25))
+	# jalur arus: pita buih putus-putus di batas lajur 270/450
+	for lx in [270.0, 450.0]:
+		var y := fmod(scroll_px, 110.0) - 110.0
+		while y < H + view_offset.y:
+			for b in 5:
+				draw_circle(Vector2(lx + sin(y * 0.05 + float(b)) * 7.0,
+					y + float(b) * 13.0), 4.5 - float(b) * 0.5,
+					Color(0.90, 0.99, 1.0, 0.55 - float(b) * 0.08))
+			y += 110.0
+	# arus tengah tiap lajur (panah buih samar searah renang)
+	for cx in LANES:
+		var y2 := fmod(scroll_px * 1.15, 170.0) - 170.0
+		while y2 < H + view_offset.y:
+			draw_arc(Vector2(cx, y2), 34.0, PI * 1.15, PI * 1.85, 18,
+				Color(0.85, 0.98, 1.0, 0.20), 4.0)
+			y2 += 170.0
+	# karang tepi kiri/kanan bergulir (sprite reef diperkecil)
+	if textures_sea.has("reef"):
+		var reef_tex: Texture2D = textures_sea["reef"]
+		var spacing := 430.0
+		var base := int(scroll_px / spacing)
+		for i in range(-1, 5):
+			var yy := (i - 1) * spacing + fmod(scroll_px, spacing) + 300.0
+			var left := (base - i) % 2 == 0
+			var ex := -114.0 if left else W - 82.0
+			draw_texture_rect(reef_tex, Rect2(ex, yy, 170, 162), false,
+				Color(0.92, 0.96, 1.0, 0.96))
+	_draw_god_rays()
+
+
 func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 	if scroll_px < 0.0:
 		scroll_px = scroll_offset
+	if _is_sea():
+		_draw_sea(scroll_px)
+		return
 	if world == "boss":
 		if _v6tex("boss_arena_floor") != null:
 			return
@@ -10870,7 +11092,7 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			anim_phase = 0.8
 			pose_rig(player_rig, "run", anim_phase, 0.0)
 			pose_boss()
-			if boss_cutscene == "mountain" and boss_node:
+			if boss_cutscene == "reveal" and boss_node:
 				boss_node.visible = false
 			_update_hud()
 		"boss5", "boss10", "boss15", \
@@ -10972,6 +11194,52 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			near_misses = 2
 			result_note = ""
 			_show_result(true, "", rstars, 120, 30, 2, 2, Callable())
+		"sea21", "sea21b":
+			data["xp"] = 1700
+			data["nodes_owned"] = ["dash_porter", "teleportasi",
+				"perisai_paket", "insting_kurir"]
+			data["unlocked_stage"] = 21
+			data["skill_taught"] = all_taught
+			start_stage(21)
+			spawn_obstacle("jellyfish", 0)
+			spawn_obstacle("shark", 2)
+			spawn_obstacle("whirlpool", 1)
+			spawn_obstacle("reef", 0)
+			obstacles[0]["y"] = 520.0
+			obstacles[1]["y"] = 560.0
+			obstacles[2]["y"] = 400.0
+			obstacles[3]["y"] = 720.0
+			for o in obstacles:
+				pose_obstacle(o, 0.0)
+			anim_phase = TAU / 4.0
+			pose_rig(player_rig, "run", anim_phase, 0.0)
+			_shot_hide_prompt()
+			_update_hud()
+		"map21":
+			data["unlocked_stage"] = 21
+			data["stars"] = {"20": 4}
+			show_map()
+		"draft_result", "draft_result1":
+			# Draft dari layar hasil isekai (bug Guren 2026-12-28:
+			# layer hasil menimpa kartu). 1 = kartu tengah terpilih.
+			data["xp"] = 47
+			data["nodes_owned"] = []
+			data["pending_levelups"] = 1
+			data["pending_draft"] = ["dash_porter", "insting_kurir",
+				"perisai_paket"]
+			stage = GameData.stage_by_id(10)
+			is_daily = false
+			condition = 90.0
+			time_left = 10.0
+			route_dodge_exp = 20
+			result_note = ""
+			_show_result(true, "", 4, 182, 47, 0, 1, Callable())
+			show_draft("result")
+			draft_lock_timer = 0.0
+			if shot == "draft_result1":
+				draft_selected = "insting_kurir"
+				_build_draft_overlay()
+				draft_lock_timer = 0.0
 		"result_isekai1", "result_isekai3", "result_isekai5":
 			# Preview layer isekai per pita: 1 rusak, 3 agak, 5 mulus.
 			var istars := int(shot.trim_prefix("result_isekai"))
