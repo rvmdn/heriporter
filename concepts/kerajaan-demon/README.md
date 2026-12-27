@@ -1,13 +1,17 @@
 # Kerajaan Demon — Referensi Desain
 
 Sheet yang diunggah Guren pada 2026-12-27 dan disahkan sebagai
-referensi canon Raja Iblis dan Luxuria. Detail canon:
+referensi canon Raja Iblis, Luxuria, dan empat jenderal penyakit sosial. Detail canon:
 `docs/CODEX-DUNIA-SEASON-1.md` §1.12.
 
 | File | Karakter | Isi sheet |
 |---|---|---|
 | `raja-iblis-sheet.png` | Raja Iblis, antagonis semu | Turnaround wujud penguasa + jubah penguasa, 8 ekspresi, takhta obsidian, mahkota demon, peta wilayah demon, lambang kerajaan demon, palet |
 | `luxuria-sheet.png` | Luxuria, putri demon half-demon | Turnaround busana kerajaan + busana penyamaran, 8 ekspresi, cermin hasrat, kunci kontrak, liontin ayah, pecahan ilusi, palet |
+| `mammon-rex-sheet.jpg` | Mammon-Rex, jenderal korupsi & nepotisme | Zirah koin + wujud tempur, 8 ekspresi, kantong suap, stempel proyek, kunci brankas, kontrak terbakar, palet |
+| `fortuna-kreditor-sheet.jpg` | Fortuna-Kreditor, jenderal judol + pinjol dua kepala | Wujud penjerat + tempur, 8 ekspresi, mesin slot punggung, kontrak utang, dadu tengkorak, benang tagihan, palet |
+| `sang-hakim-cermin-sheet.png` | Sang Hakim Cermin, jenderal mafia hukum & pencitraan | Turnaround + wujud tanpa penutup, 8 ekspresi/topeng, palu hakim, timbangan miring, berkas perkara, cermin viral, palet |
+| `syamsuu-d-end-dukun-sesat-sheet.png` | Syamsuu D. End, Sang Dukun Sesat | Turnaround + busana ritual, 8 ekspresi, keris santet, mangkuk sesajen, buku mantra pesugihan, jimat uang palsu, palet |
 
 ## Raja Iblis — antagonis semu, kambing hitam
 
@@ -59,15 +63,23 @@ referensi canon Raja Iblis dan Luxuria. Detail canon:
   (hidup, tiada, atau hilang) tidak dikunci dan tidak ditampilkan
   di Season 1.
 
-## Empat Jenderal penyakit sosial (sheet menyusul)
+## Empat Jenderal penyakit sosial — bawahan yang mengkudeta
 
 Canon §1.12: empat jenderal penyakit sosial menggantikan tujuh
 jenderal dosa lama — Mammon-Rex (korupsi & nepotisme),
 Fortuna-Kreditor (judol + pinjol, satu tubuh dua kepala), Sang
-Hakim Cermin (mafia hukum & pencitraan), Sang Dukun Sesat (santet, pesugihan, tumbal,
-pengganda uang, jimat palsu). Mereka penyakit manusia sendiri, bukan
-ciptaan Raja Iblis. Sheet desain keempatnya belum ada di folder
-ini; jangan mengarang desain final dari README ini.
+Hakim Cermin (mafia hukum & pencitraan), Syamsuu D. End Sang Dukun
+Sesat (santet, pesugihan, tumbal, pengganda uang, jimat palsu).
+Mereka penyakit manusia sendiri, bukan ciptaan Raja Iblis, tetapi
+**resmi bawahan Raja Iblis yang diam-diam membangkang dan
+merencanakan kudeta**: clone Raja Iblis adalah raja boneka mereka
+untuk merebut kekuasaan dan mempertahankan konflik, karena Raja
+Iblis asli menentang ekspansi Jambu Mana dan perdamaian akan
+mengurangi sumber kekuatan mereka. Mammon-Rex penyandang dana
+utama kudeta, Sang Hakim Cermin perancang politiknya. Luxuria
+ancaman bagi mereka sebagai pewaris takhta sah yang ingin damai,
+tetapi diremehkan karena usil dan gemar bermain; ia **belum naik
+takhta di Season 1**.
 
 Catatan supersede (2026-12-27): Sang Penelan Hutan (mafia tanah &
 perusak alam) diganti Sang Dukun Sesat karena perusak alam sudah

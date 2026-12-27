@@ -1055,7 +1055,9 @@ Season 2 (§1.6/§1.7); tidak ada boss istana yang dijanjikan di S1.
 ### 1.12 Kerajaan demon, 4 Jenderal penyakit sosial, dan Luxuria **[LOCKED — canon pengguna 2026-12-27]**
 
 Sheet desain di `concepts/kerajaan-demon/` (README folder itu memuat
-ciri terkunci): `raja-iblis-sheet.png`, `luxuria-sheet.png`. Nama
+ciri terkunci): `raja-iblis-sheet.png`, `luxuria-sheet.png`,
+`mammon-rex-sheet.jpg`, `fortuna-kreditor-sheet.jpg`,
+`sang-hakim-cermin-sheet.png`, `syamsuu-d-end-dukun-sesat-sheet.png`. Nama
 personal Raja Iblis tetap OPEN/TBD. Bagian ini **menggantikan**
 hierarki lama §3 (Raja Iblis + 7 Jenderal tujuh dosa + letnan) dan
 rujukan "7 jenderal" di §0/§0.1/§2/§4/§7/§8 butir 20 & 22: materi
@@ -1066,7 +1068,9 @@ yang berubah adalah siapa dalang sebenarnya dan siapa jenderalnya.
 **Empat Jenderal penyakit sosial** menggantikan tujuh dosa — empat
 agar tidak kebanyakan desain dan tiap jenderal unik. Mereka penyakit
 manusia sendiri yang menghancurkan lewat sistem, kecanduan, dan
-manipulasi, **bukan ciptaan Raja Iblis** dan bukan pasukan demon;
+manipulasi, **bukan ciptaan Raja Iblis**; secara resmi mereka bawahan
+Raja Iblis (lihat kudeta di bawah), tetapi asal-usulnya penyakit
+manusia, bukan ciptaan atau pasukan setia Raja Iblis;
 tone-nya komedi satir tajam, bukan dark tragis, dan mekaniknya
 mengikuti Heri yang menghindar/mengantar, bukan menyerang:
 
@@ -1091,7 +1095,7 @@ mengikuti Heri yang menghindar/mengantar, bukan menyerang:
    citra palsu; serangan berbalik dan Heri jadi buronan (nyambung
    sabotase §1.6). Menang dengan mengumpulkan bukti/sorotan publik
    di arena sambil menghindar.
-4. **Sang Dukun Sesat — santet, pesugihan & kesesatan.** Terang-
+4. **Syamsuu D. End, Sang Dukun Sesat — santet, pesugihan & kesesatan.** Terang-
    terangan gelap: santet, pesugihan, tumbal, pengganda uang, dan
    jimat palsu yang menjerat rakyat kecil. Warga desa meminta Heri
    mengantar sesajen/tumbal atau paket jimat yang berbisik; jalan
@@ -1100,6 +1104,26 @@ mengikuti Heri yang menghindar/mengantar, bukan menyerang:
    pesugihan yang bangkrut. Kontras empat jenderal: Mammon korupsi
    takhta, Fortuna-Kreditor jerat ekonomi, Hakim Cermin hukum,
    Dukun Sesat kepercayaan gelap rakyat kecil.
+
+**Kudeta empat jenderal (LOCKED).** Secara resmi keempat jenderal
+adalah bawahan Raja Iblis, tetapi diam-diam membangkang dan
+merencanakan kudeta. Raja Iblis asli menghalangi kepentingan mereka
+karena menentang ekspansi Jambu Mana di wilayah demon, dan
+perdamaian manusia–demon akan mengurangi sumber kekuatan mereka —
+Mammon-Rex ingin menguasai sumber daya/perdagangan Jambu Mana,
+Fortuna-Kreditor mempertahankan kemiskinan dan ketergantungan,
+Sang Hakim Cermin mengendalikan hukum/propaganda/legitimasi,
+Syamsuu D. End memanfaatkan ketakutan dan keputusasaan akibat
+perang. **Clone Raja Iblis adalah raja boneka mereka** untuk
+merebut kekuasaan dan mempertahankan konflik; Mammon-Rex
+**penyandang dana utama** kudeta (lebih suka raja boneka yang bisa
+dikendalikan daripada memikul tanggung jawab penguasa), Sang Hakim
+Cermin **perancang politiknya**. Kesalahan Raja Iblis asli: terlalu
+percaya pada jenderalnya, keras kepala, temperamental, dan gagal
+mengawasi bawahannya. Luxuria ancaman bagi mereka — pewaris takhta
+sah, berdarah manusia dan demon, tahu kebusukan internal, ingin
+menghentikan perang — tetapi diremehkan karena usil dan gemar
+bermain.
 
 **Sang Penelan Hutan TERSUPERSEDE (keputusan pengguna
 2026-12-27):** jenderal mafia tanah & perusak alam diganti Sang
@@ -1127,13 +1151,16 @@ ekspansi, ia berada di sisi yang melawan itu, tetapi
 monster terusir ekspansi dan lampu mana rusak dikorupsi (§1.10);
 temperamen, penampilan mengerikan, dan clone-nya membuat orang
 percaya ia biang masalah. Empat jenderal di atas penyakit manusia
-sendiri yang merembet ke wilayahnya, bukan ciptaannya. Ia tetap
+sendiri yang merembet ke wilayahnya, bukan ciptaannya — resmi
+bawahannya, diam-diam mengkudetanya (di atas). Ia tetap
 keras, pernah menyerang balik, dan membiarkan monster mengamuk —
 abu-abu, bukan putih; yang terlihat jahat belum tentu dalangnya.
 
-**Clone tumbang bukan akhir.** Clone stage 20 yang dipakai faksi
-istana sebagai kambing hitam tumbang membuktikan ada yang memalsukan
-ancaman demon, tetapi Raja Iblis asli masih hidup dan berkuasa,
+**Clone tumbang bukan akhir.** Clone stage 20 — raja boneka empat
+jenderal yang juga dipakai faksi istana sebagai kambing hitam —
+tumbang membuktikan ada yang memalsukan ancaman demon dan
+konspirasi jenderal terbongkar, tetapi Raja Iblis asli masih hidup
+dan berkuasa (mengakui kegagalannya mengendalikan bawahan),
 sehingga **Luxuria belum naik takhta di Season 1** — ia jembatan
 damai, bukan ratu. Naik takhtanya materi season berikut, setelah
 ayahnya benar-benar lengser atau memilih mundur. Season 1 berakhir
@@ -1165,9 +1192,9 @@ half-demon); statusnya hidup/tiada/hilang tidak dikunci, tidak ada
 sheet, dan tidak ditampilkan di Season 1 — cukup fondasi emosi dan
 misteri season berikut.
 
-Scope jujur S1: sheet 4 jenderal belum dibuat (prompt siap, desain
-menyusul dari pengguna/agen lain/Muzan); penempatan stage/episode
-Luxuria mencegat Heri dan beat gencatan belum dikunci. Materi §3
+Scope jujur S1: sheet 4 jenderal terkunci di
+`concepts/kerajaan-demon/`; penempatan stage/episode Luxuria
+mencegat Heri dan beat gencatan belum dikunci. Materi §3
 tujuh dosa tidak dipakai lagi untuk desain baru.
 
 ---
@@ -2451,13 +2478,17 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     pengganda uang/jimat palsu (Penelan Hutan tersupersede karena
     perusak alam diwakili Raja manusia ekspansi Jambu Mana;
     Pendakwah Emas dan buzzer sisi manusia/pemerintah, bukan
-    jenderal); penyakit manusia sendiri, bukan ciptaan Raja Iblis. Raja
+    jenderal); penyakit manusia sendiri, bukan ciptaan Raja Iblis,
+    resmi bawahannya tetapi diam-diam mengkudetanya — clone raja
+    boneka mereka, Mammon-Rex penyandang dana, Hakim Cermin
+    perancang politik, Luxuria pewaris ancaman yang diremehkan
+    karena usil. Raja
     Iblis antagonis semu abu-abu temperamental yang melawan ekspansi
     Jambu Mana dan dikambinghitamkan kerajaan; clone stage 20
     tumbang bukan akhir dan Luxuria belum naik takhta Season 1.
     Luxuria half-demon putri Raja Iblis, usil/playful/kesepian,
     bisa mencegat Heri iseng di tengah permainan karena tidak punya
     teman. Ibu Luxuria belum masuk cerita, hanya desas-desus dulu
-    seorang manusia. Sheet Raja Iblis + Luxuria terkunci di
-    `concepts/kerajaan-demon/`; sheet 4 jenderal dan penempatan
+    seorang manusia. Sheet Raja Iblis + Luxuria + 4 jenderal
+    terkunci di `concepts/kerajaan-demon/`; penempatan
     stage/episode Luxuria belum dikunci.
