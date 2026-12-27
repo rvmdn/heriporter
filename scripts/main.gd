@@ -3056,7 +3056,7 @@ func show_profile() -> void:
 	label("PROFIL HERI", Vector2(20, 36), Vector2(680, 54), 40, C_CREAM)
 	label("Koin: %d   Lv.%d   %s" % [int(data.get("coins", 0)), level(),
 		MetaData.active_title_label(data)], Vector2(40, 92), Vector2(640, 40), 26, C_CREAM)
-	panel(Rect2(28, 140, 664, 430), Color(0.16, 0.20, 0.16, 0.82), 18)
+	panel(Rect2(28, 140, 664, 430), Color(0.16, 0.20, 0.16, 0.55), 18)
 	idle_rigs.append(make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
 		Vector2(360, 360), 1.45, true))
 	var slots := [
@@ -3076,7 +3076,7 @@ func show_profile() -> void:
 		label(slots[i][0], Vector2(x + 6, y + 10), Vector2(108, 34), 21, C_INK)
 		label(slots[i][1], Vector2(x + 6, y + 48), Vector2(108, 54), 20, C_INK)
 	panel(Rect2(180, 516, 360, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
-	label("Berat %d/%d kg • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(180, 522), Vector2(360, 32), 23, C_CREAM)
+	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(180, 522), Vector2(360, 32), 23, C_CREAM)
 	label("TAS PAKET %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
 		Vector2(40, 566), Vector2(640, 40), 28, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var cell := minf(74.0, minf(600.0 / inv_cols(), 330.0 / inv_rows()))
@@ -3110,23 +3110,23 @@ func show_profile() -> void:
 	var tray_y := gy0 + cell * inv_rows() + 14.0
 	label("Tray (tap paket, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var tray: Array = data.get("inventory_tray", [])
-	var pages := maxi(int(ceil(float(tray.size()) / 4.0)), 1)
+	var pages := maxi(int(ceil(float(tray.size()) / 3.0)), 1)
 	inv_page = clampi(inv_page, 0, pages - 1)
-	for pi in 4:
-		var i := inv_page * 4 + pi
+	for pi in 3:
+		var i := inv_page * 3 + pi
 		if i >= tray.size():
 			break
 		var sid := str(tray[i])
 		var def: Dictionary = shape_defs().get(sid, {})
 		button("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""), int(def.get("weight_kg", 0))],
-			Rect2(40 + pi * 110, tray_y + 38, 104, 54), func() -> void:
+			Rect2(40 + pi * 146, tray_y + 38, 140, 54), func() -> void:
 				inv_selected = -1 if inv_selected == i else i
 				inv_rot = 0
 				show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19)
-	button("⟳ %d°" % (inv_rot * 90), Rect2(480, tray_y + 38, 90, 54), func() -> void:
+	button("⟳ %d°" % (inv_rot * 90), Rect2(478, tray_y + 38, 96, 54), func() -> void:
 		inv_rot = (inv_rot + 1) % 4
 		show_profile(), C_BLUE, 20)
-	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(578, tray_y + 38, 104, 54), func() -> void:
+	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 38, 100, 54), func() -> void:
 		inv_page = (inv_page + 1) % pages
 		show_profile(), C_BLUE, 18)
 	for mi in 2:
