@@ -1091,11 +1091,24 @@ mengikuti Heri yang menghindar/mengantar, bukan menyerang:
    citra palsu; serangan berbalik dan Heri jadi buronan (nyambung
    sabotase §1.6). Menang dengan mengumpulkan bukti/sorotan publik
    di arena sambil menghindar.
-4. **Sang Penelan Hutan — mafia tanah & perusak alam.** Monster
-   bumi pohon tumbang + tambang + akar beracun, mahkota sertifikat
-   tanah palsu, langkah meninggalkan tanah gersang; arena menyempit,
-   tanah beracun, monster terusir menyerbu jalur (§1.10 ekspansi
-   Jambu Mana). Heri mengantar bibit/benih pemulihan melewatinya.
+4. **Sang Dukun Sesat — santet, pesugihan & kesesatan.** Terang-
+   terangan gelap: santet, pesugihan, tumbal, pengganda uang, dan
+   jimat palsu yang menjerat rakyat kecil. Warga desa meminta Heri
+   mengantar sesajen/tumbal atau paket jimat yang berbisik; jalan
+   dikutuk kabut dan bisikan yang membalik kontrol. Heri menang
+   dengan mengantar bukti dukunnya menipu — trik sulap dan korban
+   pesugihan yang bangkrut. Kontras empat jenderal: Mammon korupsi
+   takhta, Fortuna-Kreditor jerat ekonomi, Hakim Cermin hukum,
+   Dukun Sesat kepercayaan gelap rakyat kecil.
+
+**Sang Penelan Hutan TERSUPERSEDE (keputusan pengguna
+2026-12-27):** jenderal mafia tanah & perusak alam diganti Sang
+Dukun Sesat karena perusak alam sudah diwakili sisi manusia —
+Raja manusia lewat ekspansi Jambu Mana (§1.10) — jadi jenderalnya
+dobel. **Sang Pendakwah Emas** (penipuan berkedok agama &
+investasi bodong, citra putih borok di belakang) dan **buzzer**
+(hoaks & adu domba, alat pemerintah/kerajaan) juga berada di sisi
+manusia/pemerintah, **bukan jenderal demon**.
 
 Luxuria **bukan** jenderal kelima dan bukan boss candu: ia putri
 Raja Iblis di bawah ini.
@@ -2434,8 +2447,11 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     menggantikan tujuh jenderal dosa §3 dan rujukan "7 jenderal"
     butir 20/22 — Mammon-Rex korupsi & nepotisme, Fortuna-Kreditor
     judol + pinjol satu tubuh dua kepala, Sang Hakim Cermin mafia
-    hukum & pencitraan, Sang Penelan Hutan mafia tanah & perusak
-    alam; penyakit manusia sendiri, bukan ciptaan Raja Iblis. Raja
+    hukum & pencitraan, Sang Dukun Sesat santet/pesugihan/tumbal/
+    pengganda uang/jimat palsu (Penelan Hutan tersupersede karena
+    perusak alam diwakili Raja manusia ekspansi Jambu Mana;
+    Pendakwah Emas dan buzzer sisi manusia/pemerintah, bukan
+    jenderal); penyakit manusia sendiri, bukan ciptaan Raja Iblis. Raja
     Iblis antagonis semu abu-abu temperamental yang melawan ekspansi
     Jambu Mana dan dikambinghitamkan kerajaan; clone stage 20
     tumbang bukan akhir dan Luxuria belum naik takhta Season 1.

@@ -64,7 +64,14 @@ referensi canon Raja Iblis dan Luxuria. Detail canon:
 Canon §1.12: empat jenderal penyakit sosial menggantikan tujuh
 jenderal dosa lama — Mammon-Rex (korupsi & nepotisme),
 Fortuna-Kreditor (judol + pinjol, satu tubuh dua kepala), Sang
-Hakim Cermin (mafia hukum & pencitraan), Sang Penelan Hutan (mafia
-tanah & perusak alam). Mereka penyakit manusia sendiri, bukan
+Hakim Cermin (mafia hukum & pencitraan), Sang Dukun Sesat (santet, pesugihan, tumbal,
+pengganda uang, jimat palsu). Mereka penyakit manusia sendiri, bukan
 ciptaan Raja Iblis. Sheet desain keempatnya belum ada di folder
 ini; jangan mengarang desain final dari README ini.
+
+Catatan supersede (2026-12-27): Sang Penelan Hutan (mafia tanah &
+perusak alam) diganti Sang Dukun Sesat karena perusak alam sudah
+diwakili Raja manusia lewat ekspansi Jambu Mana. Sang Pendakwah
+Emas (citra putih, borok di belakang) dan buzzer (alat
+pemerintah/kerajaan) berada di sisi manusia/pemerintah, bukan
+jenderal demon.
