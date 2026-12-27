@@ -1275,7 +1275,7 @@ di film belum dikunci.
 
 **Revolusi Mana Cair.** Dahulu sihir adalah hak istimewa: elf
 menyerap mana murni pepohonan purba, demon menyalurkan panas bumi
-kontinen vulkanik, makhluk air memanfaatkan arus pasang surut
+daratan vulkanik selatan, makhluk air memanfaatkan arus pasang surut
 samudra; manusia tanpa afinitas sihir alami hidup tertinggal di
 lembah-lembah sempit. Tiga abad lalu alkemis manusia Savitania
 menemukan rahasia **Buah Savit** — tanaman endemik berduri di tanah
@@ -1301,15 +1301,26 @@ Raja Iblis" sekaligus mengancam bahan bakar tungku dunia.
 
 **Peta geopolitik Lima Kerajaan (Panca Loka):**
 
-1. **Kerajaan Savitania (manusia)** — Benua Subur Tengah, perkebunan
+Master world map terkunci di `concepts/peta-dunia-panca-loka.png`
+(canon pengguna 2026-12-27). **Savitania, Kalpatara, dan Batuvara
+berada dalam satu daratan besar** — wilayah demon bukan enklave dan
+bukan daratan terpisah seberang lautan: Savitania di daratan subur
+tengah, Kalpatara hutan purba di barat laut berbatasan langsung
+dengan Savitania, Batuvara daratan selatan berbatasan langsung
+dengan Savitania, Artanusa kepulauan dan lautan di timur,
+Dirgantara kepulauan terapung di atas pegunungan timur laut.
+
+1. **Kerajaan Savitania (manusia)** — daratan subur bagian tengah
+   satu daratan besar, perkebunan
    monokultur tak berujung. Semboyan: *"Hutan Berubah, Peradaban
    Menyala."* Pusat ekonomi dan industri dunia; bangsawan bergelar
    Adipati Lahan membuka hutan perbatasan dengan membakarnya demi
    kebun Savit, menganggap penyebaran Mana Cair misi memajukan
    peradaban, sementara sungai menghitam oleh Sludge Mana. Ini
    kerajaan Wowah (§1.10/§1.11) dan panggung utama rute Heri.
-2. **Kerajaan Kalpatara (elf)** — Hutan Rimba Purba, berbatasan
-   langsung dengan Savitania. Semboyan: *"Akar Menjaga Langit, Daun
+2. **Kerajaan Kalpatara (elf)** — Hutan Rimba Purba di barat laut
+   satu daratan besar, berbatasan langsung dengan Savitania.
+   Semboyan: *"Akar Menjaga Langit, Daun
    Menyimpan Napas."* Penjaga pohon raksasa penghasil mana alami;
    bagi elf, memeras Buah Savit massal adalah penistaan siklus alam
    yang mengisap kesuburan tanah hingga kering. Wilayahnya menyusut
@@ -1317,17 +1328,23 @@ Raja Iblis" sekaligus mengancam bahan bakar tungku dunia.
    Elvina berasal dari sini; pernikahannya dengan Wowah (§1.11)
    adalah aliansi Savitania–Kalpatara yang kini terancam ekspansi
    kebun Savit mendekati batas Kalpatara.
-3. **Kekaisaran Batuvara (demon)** — Kontinen Kegelapan dan jajaran
-   gunung api seberang lautan selatan. Semboyan: *"Dari Bara Lahir
-   Kuasa."* Kontinen tandus abu vulkanik dan sungai magma yang tak
-   bisa bercocok tanam; aliansi dagang mutlak dengan Savitania —
-   mengekspor Batu Hitam bahan bakar tungku dunia, mengimpor pangan
-   dan minyak Savit. Ini wilayah Jacko V (§1.12): ia melawan
-   ekspansi Savit yang merambah habitat monster dan mengancam
-   keseimbangan dagang itu, lalu dikambinghitamkan; clone dan
-   kudeta empat jenderal (§1.12) bermain di atas ketegangan ini.
+3. **Kekaisaran Batuvara (demon)** — daratan selatan satu daratan
+   besar, berbatasan langsung dengan Savitania. Semboyan: *"Dari
+   Bara Lahir Kuasa."* Tidak seluruhnya tandus: bagian utaranya
+   hutan subur dan kaki gunung vulkanik, bagian selatannya
+   pegunungan api, abu vulkanik, sungai magma, dan pertambangan.
+   **Hutan utara Batuvara adalah sasaran ekspansi perkebunan
+   Savitania sekaligus habitat monster yang terusir menuju jalanan
+   manusia** — alasan geografis dan politik Jacko V (§1.12)
+   melawan Savitania, meski keduanya saling membutuhkan secara
+   ekonomi: aliansi dagang mutlak, Batuvara mengekspor Batu Hitam
+   bahan bakar tungku dunia dan mengimpor pangan serta minyak
+   Savit. Jacko V dikambinghitamkan atas monster yang terusir itu;
+   clone dan kudeta empat jenderal (§1.12) bermain di atas
+   ketegangan ini.
 4. **Konfederasi Artanusa (makhluk air & kepulauan)** — Samudra Raya
-   dan gugusan kepulauan (Arta: harta, Nusa: pulau). Semboyan:
+   dan gugusan kepulauan di sebelah timur daratan besar (Arta:
+   harta, Nusa: pulau). Semboyan:
    *"Arus Mengikat, Selat Menjaga."* Penguasa jalur dagang laut dua
    takhta: Faksi Kepulauan (amfibi dan Lizardfolk manusia
    komodo/buaya pengelola pelabuhan, sebagian tergoda menyewakan dan
@@ -1336,25 +1353,44 @@ Raja Iblis" sekaligus mengancam bahan bakar tungku dunia.
    palung, murka karena terumbu karang kristal mati oleh tumpahan
    minyak Savit, debu batu bara, dan pengerukan pasir laut).
 5. **Kerajaan Langit Dirgantara (ras misterius)** — gugusan pulau
-   melayang di atas lapisan awan, semboyannya tak diketahui penghuni
+   terapung di atas pegunungan timur laut dan lapisan awan,
+   semboyannya tak diketahui penghuni
    bawah. Ribuan tahun dianggap mitos; satu dekade terakhir asap
    hitam pembakaran hutan Savitania dan cerobong industri Batuvara
    menembus batas awan, bayangan benteng melayang dan armada
    bersayap terlihat di balik badai — penguasa cuaca bersiap turun
    menghukum dunia bawah.
 
-**Titik didih konflik (situasi awal cerita):**
+**Tiga jalur transportasi Heri (gameplay):**
 
-1. **Krisis Perbatasan Rimba** — pasukan ekspedisi Savitania membakar
-   zona penyangga suci Kalpatara untuk lahan perkebunan baru jutaan
-   hektar.
-2. **Perang Dingin Samudra** — klan Merfolk Artanusa menenggelamkan
-   kapal pengangkut Batu Hitam dan minyak Savit tanpa sepengetahuan
-   penguasa kepulauan mereka, mengancam memutus rantai pasok energi
-   Savitania–Batuvara.
-3. **Turunnya Utusan Awan** — pertama kali dalam sejarah, kapal udara
-   Dirgantara mendarat di puncak gunung tertinggi membawa ultimatum
-   yang belum pernah didengar raja mana pun di bumi.
+| Jalur | Keunggulan | Risiko |
+|---|---|---|
+| Darat | Fleksibel untuk paket kecil | Monster, pungutan liar, jalan rusak |
+| Laut | Efisien untuk kargo besar | Badai, blokade, monster laut |
+| Udara | Pengiriman cepat | Biaya tinggi, badai mana |
+
+Jalur laut alternatif melalui Artanusa dipertahankan agar kerajaan
+itu tetap memegang peran strategis dalam perdagangan
+Savitania–Batuvara.
+
+**Empat zona konflik utama (titik didih situasi awal cerita):**
+
+1. **Perbatasan Rimba** — ekspansi Savitania ke wilayah elf:
+   pasukan ekspedisi membakar zona penyangga suci Kalpatara untuk
+   lahan perkebunan baru jutaan hektar.
+2. **Perbatasan Batuvara** — ekspansi Savitania ke wilayah demon:
+   hutan utara Batuvara dibuka jadi perkebunan, habitat monster
+   terusir ke jalanan manusia, Jacko V melawan dan
+   dikambinghitamkan.
+3. **Palung Kristal** — pencemaran laut akibat industri mana: klan
+   Merfolk Artanusa menenggelamkan kapal pengangkut Batu Hitam dan
+   minyak Savit tanpa sepengetahuan penguasa kepulauan mereka,
+   mengancam memutus rantai pasok energi Savitania–Batuvara
+   (Perang Dingin Samudra).
+4. **Puncak Awan** — pencemaran udara memicu konflik Dirgantara:
+   pertama kali dalam sejarah, kapal udara Dirgantara mendarat di
+   puncak gunung tertinggi membawa ultimatum yang belum pernah
+   didengar raja mana pun di bumi (Turunnya Utusan Awan).
 
 **Nama terkunci (canon pengguna 2026-12-27):**
 
@@ -2704,3 +2740,17 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     Nana. Artanusa/Dirgantara tekanan latar/season berikut, belum
     dijanjikan stage S1; nama desa pertama, kota guild, dan
     penasihat Wowah tetap OPEN.
+27. **Geografi Panca Loka satu daratan (§1.14, canon pengguna
+    2026-12-27, LOCKED):** master world map
+    `concepts/peta-dunia-panca-loka.png`. Savitania, Kalpatara, dan
+    Batuvara satu daratan besar — Savitania tengah, Kalpatara hutan
+    purba barat laut, Batuvara selatan (utara hutan subur/kaki
+    gunung vulkanik sasaran ekspansi perkebunan dan habitat monster
+    terusir, selatan pegunungan api/pertambangan), Artanusa
+    kepulauan/lautan timur, Dirgantara kepulauan terapung di atas
+    pegunungan timur laut. Wilayah demon bukan enklave/daratan
+    terpisah. Tiga jalur Heri: darat (paket kecil; monster/pungli/
+    jalan rusak), laut (kargo besar; badai/blokade/monster laut,
+    alternatif via Artanusa), udara (cepat; biaya tinggi/badai
+    mana). Empat zona konflik: Perbatasan Rimba, Perbatasan
+    Batuvara, Palung Kristal, Puncak Awan.
