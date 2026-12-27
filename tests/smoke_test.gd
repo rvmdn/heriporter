@@ -2762,6 +2762,12 @@ func _run() -> void:
 	check("upgrade tas perbesar grid + batas nyaman",
 		main.inv_cols() == 8 and main.inv_rows() == 6 and main.comfort_weight_kg() == 30)
 	check("berat tidak kunci skill kabur", main.max_stamina() >= 100.0)
+	check("katalog barang kiriman isekai bentuk+sifat", main.shape_cells("potion", 0).size() == 1
+		and main.shape_cells("dagger", 0).size() == 2 and main.shape_cells("pedang", 0).size() == 3
+		and main.shape_bounds("tameng", 0) == Vector2i(2, 2) and main.shape_cells("tombak", 0).size() == 4
+		and str(main.shape_defs()["telur_monster"].get("trait", "")) == "rapuh"
+		and str(main.shape_defs()["bunga"].get("trait", "")) == "berwaktu"
+		and int(main.shape_defs()["kantong_koin"].get("weight_kg", 0)) >= 5)
 	check("mini polyomino tray bounds+rotasi", main.shape_bounds("panjang", 0) == Vector2i(3, 1)
 		and main.shape_bounds("panjang", 1) == Vector2i(1, 3)
 		and main.shape_bounds("bentuk_l", 0) == Vector2i(2, 3))

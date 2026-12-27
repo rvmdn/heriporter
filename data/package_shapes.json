@@ -1,7 +1,8 @@
 {
   "_meta": {
-    "note": "Bentuk polyomino paket inventory. Ikon placeholder warna; aset ikon final Claude.",
-    "icon_status": "placeholder-claude"
+    "note": "Barang kiriman isekai polyomino di tas kulit. Sprite final Guren/Claude; placeholder glyph+label per barang.",
+    "icon_status": "placeholder-guren-claude",
+    "sprite_slot": "assets/items/<id>.png"
   },
   "shapes": [
     {
@@ -123,6 +124,458 @@
       ],
       "color": "#d9c25a",
       "weight_kg": 3
+    },
+    {
+      "id": "potion",
+      "label_id": "Potion",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#c94d6d",
+      "weight_kg": 1,
+      "trait": "rapuh",
+      "glyph": "🧪",
+      "sprite": "assets/items/potion.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "surat",
+      "label_id": "Surat",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#e8d9a8",
+      "weight_kg": 0,
+      "trait": "ringan",
+      "glyph": "✉",
+      "sprite": "assets/items/surat.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "kristal",
+      "label_id": "Kristal",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#8a6fc9",
+      "weight_kg": 2,
+      "trait": "rapuh",
+      "glyph": "◆",
+      "sprite": "assets/items/kristal.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "bunga",
+      "label_id": "Bunga",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#d97ab0",
+      "weight_kg": 0,
+      "trait": "berwaktu",
+      "glyph": "✿",
+      "sprite": "assets/items/bunga.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "kantong_koin",
+      "label_id": "Kantong Koin",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#d9a83d",
+      "weight_kg": 5,
+      "trait": "berat",
+      "glyph": "◉",
+      "sprite": "assets/items/kantong_koin.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "roti",
+      "label_id": "Roti Desa",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#c98a4d",
+      "weight_kg": 1,
+      "trait": "berwaktu",
+      "glyph": "◎",
+      "sprite": "assets/items/roti.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "dagger",
+      "label_id": "Dagger",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#9fb4c0",
+      "weight_kg": 1,
+      "trait": "tajam",
+      "glyph": "†",
+      "sprite": "assets/items/dagger.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "scroll",
+      "label_id": "Scroll",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#e0cfa0",
+      "weight_kg": 1,
+      "trait": "rapuh",
+      "glyph": "≡",
+      "sprite": "assets/items/scroll.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "pedang",
+      "label_id": "Pedang",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "color": "#b8c8d4",
+      "weight_kg": 3,
+      "trait": "tajam",
+      "glyph": "⚔",
+      "sprite": "assets/items/pedang.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "tombak",
+      "label_id": "Tombak",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "color": "#a8885a",
+      "weight_kg": 4,
+      "trait": "panjang",
+      "glyph": "↑",
+      "sprite": "assets/items/tombak.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "tameng",
+      "label_id": "Tameng",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#7a8a99",
+      "weight_kg": 6,
+      "trait": "berat",
+      "glyph": "▣",
+      "sprite": "assets/items/tameng.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "zirah",
+      "label_id": "Zirah",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#8a7a5f",
+      "weight_kg": 8,
+      "trait": "berat",
+      "glyph": "▦",
+      "sprite": "assets/items/zirah.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "telur_monster",
+      "label_id": "Telur Monster",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#a8c98a",
+      "weight_kg": 4,
+      "trait": "rapuh",
+      "glyph": "◐",
+      "sprite": "assets/items/telur_monster.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "busur",
+      "label_id": "Busur",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "color": "#9a6a3d",
+      "weight_kg": 2,
+      "trait": "panjang",
+      "glyph": "⌒",
+      "sprite": "assets/items/busur.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "tongkat_sihir",
+      "label_id": "Tongkat Sihir",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#6fc9c0",
+      "weight_kg": 2,
+      "trait": "rapuh",
+      "glyph": "✦",
+      "sprite": "assets/items/tongkat_sihir.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "ramuan_besar",
+      "label_id": "Ramuan Besar",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "color": "#5f9e5a",
+      "weight_kg": 3,
+      "trait": "rapuh",
+      "glyph": "⬢",
+      "sprite": "assets/items/ramuan_besar.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "perkakas",
+      "label_id": "Perkakas",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#b07a4d",
+      "weight_kg": 5,
+      "trait": "berat",
+      "glyph": "⚒",
+      "sprite": "assets/items/perkakas.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "buku_sihir",
+      "label_id": "Buku Sihir",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#5a6fc9",
+      "weight_kg": 3,
+      "trait": "mahal",
+      "glyph": "▤",
+      "sprite": "assets/items/buku_sihir.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "kain_sutra",
+      "label_id": "Kain Sutra",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "color": "#d4a0c9",
+      "weight_kg": 1,
+      "trait": "mahal",
+      "glyph": "≋",
+      "sprite": "assets/items/kain_sutra.png",
+      "sprite_status": "placeholder"
+    },
+    {
+      "id": "daging_asap",
+      "label_id": "Daging Asap",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#b05a4d",
+      "weight_kg": 3,
+      "trait": "berwaktu",
+      "glyph": "⬭",
+      "sprite": "assets/items/daging_asap.png",
+      "sprite_status": "placeholder"
     }
   ]
 }

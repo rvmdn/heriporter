@@ -3318,11 +3318,20 @@ func show_profile() -> void:
 		label(slots[i][1], Vector2(x + 6, y + 48), Vector2(108, 54), 20, C_INK)
 	panel(Rect2(150, 516, 420, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
 	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(150, 522), Vector2(420, 32), 22, C_CREAM)
-	label("TAS PAKET %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
-		Vector2(40, 566), Vector2(640, 40), 28, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	var cell := minf(74.0, minf(600.0 / inv_cols(), 330.0 / inv_rows()))
+	# Tas kulit: bingkai cokelat, tali+gesper emas, grid seolah di dalam tas.
+	var cell := minf(74.0, minf(560.0 / inv_cols(), 300.0 / inv_rows()))
+	var bag_w := cell * inv_cols() + 72.0
+	var bag_h := cell * inv_rows() + 86.0
+	var bag_x := (720.0 - bag_w) / 2.0
+	panel(Rect2(bag_x, 560, bag_w, bag_h), Color(0.32, 0.18, 0.09, 0.98), 28, 1.0, false)
+	panel(Rect2(bag_x + 16, 576, bag_w - 32, bag_h - 32), Color(0.10, 0.07, 0.05, 0.98), 18, 1.0, false)
+	for sx in [bag_x + 6, bag_x + bag_w - 34]:
+		panel(Rect2(sx, 640, 28, 150), Color(0.42, 0.24, 0.12, 1), 8, 1.0, false)
+		panel(Rect2(sx + 4, 700, 20, 30), Color(0.85, 0.64, 0.28, 1), 4, 1.0, false)
+	label("TAS PORTER %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
+		Vector2(bag_x, 570), Vector2(bag_w, 34), 24, Color(0.95, 0.85, 0.60))
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
-	var gy0 := 612.0
+	var gy0 := 610.0
 	var occ := inv_occupied()
 	var origins := {}
 	for it in data.get("inventory_placed", []):
@@ -3331,12 +3340,18 @@ func show_profile() -> void:
 		for xx in inv_cols():
 			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
 			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
-			var col := Color(0.10, 0.13, 0.11, 0.85)
+			var col := Color(0.05, 0.05, 0.05, 0.96)
 			if shape_here != "":
-				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d")))
-			panel(rect, col, 10)
+				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.25)
+			var slot_panel := panel(rect, col, 8, 1.0, false)
+			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
+			if ssb:
+				ssb.border_color = Color(0.85, 0.64, 0.28)
+				ssb.set_border_width_all(2)
+				ssb.shadow_size = 0
 			if shape_here != "" and origins.has(Vector2i(xx, yy)):
-				label("📦", rect.position, rect.size, 24, C_CREAM)
+				var sdef: Dictionary = shape_defs()[shape_here]
+				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)
 			var cell_btn := Button.new()
 			_place(cell_btn, rect)
 			var empty_sb := StyleBoxEmpty.new()
@@ -3352,7 +3367,7 @@ func show_profile() -> void:
 					show_profile())
 			ui_layer.add_child(cell_btn)
 	var tray_y := gy0 + cell * inv_rows() + 14.0
-	label("Tray (tap paket, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	label("Barang kiriman (tap, rotasi, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var tray: Array = data.get("inventory_tray", [])
 	var pages := maxi(int(ceil(float(tray.size()) / 3.0)), 1)
 	inv_page = clampi(inv_page, 0, pages - 1)
@@ -3369,9 +3384,9 @@ func show_profile() -> void:
 			show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19, false, false, true)
 		draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
 			Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
-		label("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""),
+		label("%s %s %dkg" % [str(def.get("glyph", "📦")), str(def.get("label_id", sid)).replace("Paket ", ""),
 			int(def.get("weight_kg", 0))],
-			tray_rect.position + Vector2(4, 40), Vector2(132, 24), 18, C_CREAM)
+			tray_rect.position + Vector2(2, 40), Vector2(136, 26), 16, C_CREAM)
 	var rot_rect := Rect2(478, tray_y + 36, 96, 72)
 	button("", rot_rect, func() -> void:
 		inv_rot = (inv_rot + 1) % 4
@@ -10424,8 +10439,8 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			data["mount_owned"] = ["gerobak"]
 			data["mount_equipped"] = "gerobak"
 			data["upgrades"] = {"tas": 2, "sepatu": 1, "jubah": 1}
-			data["inventory_placed"] = [{"shape":"kotak","x":0,"y":0,"rot":0},{"shape":"panjang","x":2,"y":0,"rot":1},{"shape":"bentuk_l","x":3,"y":0,"rot":0},{"shape":"bentuk_t","x":0,"y":2,"rot":0},{"shape":"domino","x":4,"y":3,"rot":0},{"shape":"kecil","x":5,"y":4,"rot":0}]
-			data["inventory_tray"] = ["panjang","kecil","bentuk_t","domino","kotak"]
+			data["inventory_placed"] = [{"shape":"tameng","x":0,"y":0,"rot":0},{"shape":"pedang","x":2,"y":0,"rot":1},{"shape":"busur","x":3,"y":0,"rot":0},{"shape":"potion","x":0,"y":2,"rot":0},{"shape":"kantong_koin","x":1,"y":2,"rot":0},{"shape":"scroll","x":4,"y":3,"rot":0},{"shape":"kristal","x":5,"y":4,"rot":0}]
+			data["inventory_tray"] = ["telur_monster","bunga","dagger","surat","zirah"]
 			inv_selected = 0
 			inv_rot = 1
 			if shot == "profile":
