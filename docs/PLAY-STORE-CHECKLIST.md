@@ -1,12 +1,20 @@
 # Checklist Google Play — Heri Porter: Kang Paket
 
-Status: **MVP closed-test. BELUM siap upload.** Akun Play Console personal
-pasca-Nov 2023, belum pernah rilis production (terkonfirmasi di konsol
-2026-12-25), jadi closed test 12 tester/14 hari wajib. Quality gate 85
-lolos di v0.4.0 (85,9) dan v0.5.0 (85,4), jadi syarat pengguna untuk
-mendaftarkan aplikasi sudah terpenuhi; pendaftaran belum dilakukan.
-Blocker tersisa: uji perangkat fisik, production upload key, privacy
-policy URL publik, pendaftaran aplikasi, rekrutmen tester.
+Status (diperbarui 2026-12-27): **MVP closed-test. BELUM siap upload.**
+Akun Play Console personal pasca-Nov 2023, belum pernah rilis production
+(terkonfirmasi di konsol 2026-12-25), jadi closed test 12 tester/14 hari
+wajib. Aplikasi **sudah terdaftar** di Play Console sebagai draft/setup
+pada 2026-12-26 (package `com.guren.heriporter.antarpaket`, bahasa
+default Indonesia, tipe Game, Free); belum ada upload, pengisian store
+listing, publikasi, atau submit review, dan closed test belum dimulai.
+Build terverifikasi terkini v0.13.7 (QC independen 87,0, smoke 350/350,
+naik GitHub). Export preset Android tidak mengaktifkan permission apa
+pun (dicek 2026-12-27: tidak ada `permissions/*=true`), konsisten
+dengan jawaban Data Safety "tidak mengumpulkan data".
+Blocker tersisa: uji ulang perangkat fisik versi terkini, production
+upload key (AAB saat ini debug-signed, bukan file upload), privacy
+policy URL publik, pengisian IARC/Data Safety/store listing,
+rekrutmen 12+ tester, lalu closed test 14 hari.
 
 ## Yang sudah ada di repo ini
 

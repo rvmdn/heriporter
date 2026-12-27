@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "notes": "Prototype profil/mount Guren 2026-12-27. Mount dibeli koin, boost stamina lari maks + kecepatan mode jalan. Stamina lari terpisah dari stamina skill Dash/Teleport.",
+  "slots": ["mount", "tas", "sepatu", "syal", "skin"],
+  "mounts": [
+    {"id": "none", "label_id": "Tanpa mount", "label_en": "No mount", "cost": 0, "run_stamina_bonus": 0, "walk_speed_bonus": 0.0},
+    {"id": "gerobak", "label_id": "Gerobak Porter", "label_en": "Porter Cart", "cost": 180, "run_stamina_bonus": 18, "walk_speed_bonus": 0.07},
+    {"id": "kuda", "label_id": "Kuda Kurir", "label_en": "Courier Horse", "cost": 300, "run_stamina_bonus": 30, "walk_speed_bonus": 0.12}
+  ]
+}

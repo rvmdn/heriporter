@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.8",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.8")
+	check("versi proyek 0.13.11",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.11")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 22 / 0.13.8 di kedua preset",
-		presets.count("version/code=22") == 2
-		and presets.count('version/name="0.13.8"') == 2
+	check("export presets versionCode 25 / 0.13.11 di kedua preset",
+		presets.count("version/code=25") == 2
+		and presets.count('version/name="0.13.11"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.8 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.8")
+	check("versi 0.13.11 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.11")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2547,8 +2547,8 @@ func _run() -> void:
 		and MetaData.valid_skin_id("tidak-ada") == "canon"
 		and MetaData.skin_skeleton_character("canon") == "heri")
 	# CG intro + gerbang 9 panel + bubble
-	check("CG cutscene v14 termuat 35 panel (kolor, tanpa hoodie)",
-		main.textures_cg.size() == 35
+	check("CG cutscene v14 termuat 36 panel (kolor, tanpa hoodie)",
+		main.textures_cg.size() == 36
 		and main.textures_cg.has("cg-isekai-kolor-1-bangun-hutan")
 		and main.textures_cg.has("cg-gerbang-kolor-4-paket-pertama")
 		and not main.textures_cg.has("cg-ch7-4-bangun-isekai-papan-status")
@@ -2668,7 +2668,7 @@ func _run() -> void:
 	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
 		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
 		and q_party_id.contains("segelnya masih rapi"))
-	# v0.13.8: naskah humanis Guren Ch1-7 dari locale ID+EN.
+	# v0.13.11: naskah humanis Guren Ch1-7 dari locale ID+EN.
 	check("humanis Ch7 jendela hening + isekai_open dari kamar",
 		main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["summary"])).contains("Malam di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1])).contains("...?")
@@ -2676,9 +2676,16 @@ func _run() -> void:
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][2][1])).contains("Lalu hening")
 		and str(main.INTRO_SEGMENTS["isekai_open"]["panels"][0][1]).contains("masih di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch6"]["panels"][4][1])).contains("sudah sore")
-		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][4][1])).contains("harus sering pulang")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][5][1])).contains("harus sering pulang")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch6"]["panels"][3][1])).contains("mikir bensin")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch5_open"]["panels"][1][1])).contains("ramai jam berapa"))
+	check("humanis Ch3 cokelat sikat gigi + panel sisipan 6 panel",
+		main.INTRO_SEGMENTS["ch3"]["panels"].size() == 6
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][1][1])).contains("cokelat")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][1][1])).contains("sikat gigi")
+		and not main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][1][1])).contains("jangan bilang")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][2][1])).contains("Makasih")
+		and str(main.INTRO_CG["ch3"][1]) == "cg-ch3-1b-cokelat-keponakan")
 	check("hardcode STORY shot/ending kamar malam (bukan gang sore)",
 		str(main.STORY["shot"][0]).contains("sudah di kamar")
 		and str(main.STORY["shot"][1]).contains("dinding kamar")
@@ -2708,5 +2715,27 @@ func _run() -> void:
 		main.result_quote(5).begins_with("Demon King:"))
 	main.cfg_set("language", "id")
 
+	check("jalan besar bumi/isekai kota, hutan sempit tanpa lawan arah",
+		main._big_road("real")
+		and not main._big_road("boss"))
+	main.stage = {"id": 14, "world": "isekai"}
+	check("isekai jalan besar stage 14", main._big_road("isekai"))
+	main.stage = {"id": 6, "world": "isekai"}
+	check("hutan stage 6 bukan jalan besar", not main._big_road("isekai"))
+	main.data["coins"] = 500
+	main.data["mount_owned"] = []
+	main.data["mount_equipped"] = "none"
+	check("mount beli koin + boost stamina lari",
+		main.buy_mount("kuda") and int(main.data["coins"]) == 200
+		and main.max_run_stamina() == 130.0
+		and main.run_mode_factor() == 1.22)
+	main.run_mode = false
+	check("mode jalan lebih lambat + bonus mount",
+		absf(main.run_mode_factor() - 0.74) < 0.001)
+	main.run_stamina = 5.0
+	main.toggle_run_mode()
+	check("lari terkunci sampai stamina >=20", not main.run_mode)
+	check("stamina lari terpisah dari skill",
+		main.max_stamina() >= 100.0 and main.run_stamina == 5.0)
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

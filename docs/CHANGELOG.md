@@ -1,0 +1,17 @@
+
+## v0.13.11 — Stamina lari/jalan, profil mount, istirahat, desa prototype
+- Mode LARI (1,22x, stamina lari drain 6/dtk) / JALAN (0,62x+bonus mount,
+  regen 14/dtk sambil main); stamina lari TERPISAH dari stamina skill
+  Dash/Teleport; habis -> auto-jalan, lari terkunci sampai >=20.
+- Profil: slot mount/tas/sepatu/syal-jubah/skin; mount metadata
+  data/equipment.json (gerobak 180 koin +18 stamina +7% jalan; kuda
+  300 +30 +12%), beli/pakai koin, save mount_owned/equipped aman.
+- Istirahat 🌳: scene duduk bawah pohon, stamina lari pulih penuh,
+  biaya 8 detik jadwal in-game, pertama ditonton 2,5 dtk lalu skippable.
+- Desa Embun prototype (Implemented but Not Verified final): satu map,
+  tap/drag jalan, idle napas, NPC wanita+anak+penjaga idle skeleton
+  LOKAL existing (bukan skeleton Muzan — belum gate), interaksi
+  Rumah Wanita/Gerbang.
+- QC independen siklus 9: 85,2 lolos gate 85 (intro 89, jalan 85,
+  stamina-profil 85, istirahat 86, desa prototype 81). Desa tetap
+  prototype teknis skeleton lokal, bukan visual final/Muzan.

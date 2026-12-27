@@ -89,11 +89,11 @@ Keponakan Heri (sekolah dasar) berlari menghampiri.
 **HERI** — Kenapa?
 **KEPONAKAN** — Mau lihat Om bawa apa.
 
-Heri mengeluarkan sebungkus roti dari tas kecilnya.
+Heri mengeluarkan cokelat dari tas kecilnya. Ibu keponakan belum muncul; momen ini hanya Heri dan keponakannya di pintu.
 
-**HERI** — Ini. Tapi jangan bilang Ibu, ya. Nanti disuruh sikat gigi lagi.
+**HERI** — Ini cokelat buat kamu. Habis makan, sikat gigi ya.
 
-Keponakan tertawa menerima roti.
+**KEPONAKAN** — Iya, Om! Makasih!
 
 **KAKAK** — Heri, cuci tangan dulu. Makanannya sudah disiapkan.
 **HERI** — Iya, Kak.

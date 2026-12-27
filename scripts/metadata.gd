@@ -16,7 +16,8 @@ static var _theme_id := DEFAULT_THEME
 static var _locales := {}  # lang -> Dictionary
 static var _theme := {}
 static var _titles: Array = []  # definisi data/titles.json (lazy)
-static var _skins: Array = []  # definisi data/skins.json (lazy)
+static var _skins: Array = []
+static var _mounts: Array = []  # definisi data/skins.json (lazy)
 static var _skin_tex_cache := {}  # path override -> Texture2D
 
 
@@ -105,6 +106,20 @@ static func decoration_paths() -> Array:
 # Title aktif = tier tertinggi yang syarat unlock generiknya terpenuhi,
 # diturunkan dari save setiap kali ditanya (tanpa field current_title,
 # retroaktif untuk save lama). Tanpa unlock = selalu terbuka.
+
+static func mounts() -> Array:
+	if _mounts.is_empty():
+		var raw: Variant = _load_json("res://data/equipment.json").get("mounts", [])
+		_mounts = raw if raw is Array else []
+	return _mounts
+
+
+static func mount_by_id(id: String) -> Dictionary:
+	for m in mounts():
+		if m is Dictionary and str(m.get("id", "")) == id:
+			return m
+	return mounts()[0] if not mounts().is_empty() else {}
+
 
 static func titles() -> Array:
 	if _titles.is_empty():

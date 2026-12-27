@@ -312,7 +312,16 @@ var spawn_timer := 0.0
 var pickup_timer := 0.0
 var invuln := 0.0
 var shake := 0.0
-var stamina := 100.0
+var stamina := 100.0  # stamina SKILL Dash/Teleport saja
+var run_stamina := 100.0  # stamina LARI terpisah (prototype Guren)
+var run_mode := true  # true=lati cepat drain, false=jalan lambat regen
+var hud_run_fg: ColorRect
+var hud_run_btn: Button
+var village_heri: HumanSkeleton
+var village_target := Vector2(360, 900)
+var village_npcs: Array = []
+var village_pending := ""
+var village_talk_cooldown := 0.0
 var dash_timer := 0.0
 var teleport_cd := 0.0
 var teleport_timer := 0.0  # pose blink + efek portal aktif
@@ -689,13 +698,14 @@ func _load_assets() -> void:
 			"res://assets/result_v14/manifest.json"))
 		if mj is Dictionary and mj.get("anchors", {}) is Dictionary:
 			result_anchors = mj["anchors"]
-	# CG cutscene intro v14 (35 panel full-bleed 720x1280; bangun/gerbang
+	# CG cutscene intro v14 (36 panel full-bleed 720x1280; bangun/gerbang
 	# versi kolor, CG hoodie lama tidak dimuat/diekspor).
 	for n in ["cg-ch1-1-cek-label", "cg-ch1-2-serah-paket",
 			"cg-ch1-3-motor-gang", "cg-ch1-4-rute-panjang",
 			"cg-ch2-1-warung-tv", "cg-ch2-2-bisik-pengunjung",
 			"cg-ch2-3-heri-menatap-tv", "cg-ch2-4-teh-ibu-warung",
-			"cg-ch3-1-keponakan-menyambut", "cg-ch3-2-makan-keluarga",
+			"cg-ch3-1-keponakan-menyambut", "cg-ch3-1b-cokelat-keponakan",
+			"cg-ch3-2-makan-keluarga",
 			"cg-ch3-3-kakak-mengingatkan", "cg-ch3-4-sofa-keluarga",
 			"cg-ch4-1-kulkas-tengah-malam", "cg-ch4-2-scroll-berita",
 			"cg-ch4-3-mengetik-sindiran", "cg-ch4-4-menguap-tidur",
@@ -865,6 +875,90 @@ func max_stamina() -> float:
 	var filler := int((data.get("filler_counts", {}) as Dictionary) \
 		.get("filler_stamina", 0)) if data.get("filler_counts", {}) is Dictionary else 0
 	return minf(100.0 + upgrade_level("sepatu") * 15.0 + filler * 5.0, 180.0)
+
+
+func mount_equipped() -> Dictionary:
+	return MetaData.mount_by_id(str(data.get("mount_equipped", "none")))
+
+
+func max_run_stamina() -> float:
+	return 100.0 + float(mount_equipped().get("run_stamina_bonus", 0))
+
+
+func run_mode_factor() -> float:
+	# Lari 1,22x drain; jalan 0,62x (+bonus mount) regen sambil main.
+	if run_mode:
+		return 1.22
+	return 0.62 + float(mount_equipped().get("walk_speed_bonus", 0.0))
+
+
+func show_rest() -> void:
+	# Scene istirahat singkat: duduk bawah pohon, stamina lari pulih,
+	# biaya 8 detik waktu in-game (bukan menit asli). Pertama kali
+	# ditonton 2,5 dtk, berikutnya skippable langsung.
+	if screen != "game" or finished or str(stage.get("world", "")) == "boss":
+		return
+	if run_stamina > max_run_stamina() * 0.6:
+		toast("Belum capek — stamina lari masih cukup.")
+		return
+	paused = true
+	time_left = maxf(time_left - 8.0, 1.0)
+	run_stamina = max_run_stamina()
+	run_mode = true  # pulih penuh, langsung bisa lari lagi
+	var rest_nodes: Array = []
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.05, 0.03, 0.88)
+	_place(dim, Rect2(-40, -40, W + 80, H + 80))
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui_layer.add_child(dim)
+	rest_nodes.append(dim)
+	rest_nodes.append(panel(Rect2(60, 340, 600, 460), Color(0.08, 0.14, 0.10, 0.97), 28))
+	rest_nodes.append(label("🌳", Vector2(90, 430), Vector2(540, 44), 36, C_CREAM))
+	rest_nodes.append(label("Istirahat sebentar", Vector2(90, 380), Vector2(540, 60), 38, C_CREAM))
+	rest_nodes.append(label("Heri duduk di bawah pohon, minum,\nnapas dulu. Stamina lari pulih penuh.\nBiaya: 8 detik jadwal antar.",
+		Vector2(90, 470), Vector2(540, 150), 27, C_CREAM))
+	var first := not bool(data.get("rest_seen", false))
+	var btn := button("Lanjut antar ▶" if not first else "Sebentar…",
+		Rect2(210, 690, 300, 72), func() -> void:
+			data["rest_seen"] = true
+			save_game()
+			paused = false
+			for n in rest_nodes:
+				if is_instance_valid(n):
+					n.queue_free()
+			_update_hud(), C_GREEN, 28, first)
+	rest_nodes.append(btn)
+	if first:
+		await get_tree().create_timer(2.5).timeout
+		if is_instance_valid(btn):
+			btn.disabled = false
+			btn.text = "Lanjut antar ▶"
+
+
+func toggle_run_mode() -> void:
+	if not run_mode and run_stamina < 20.0:
+		toast("Stamina lari belum cukup — jalan dulu sebentar.")
+		return
+	run_mode = not run_mode
+	_update_hud()
+
+
+func buy_mount(id: String) -> bool:
+	var m := MetaData.mount_by_id(id)
+	var owned: Array = data.get("mount_owned", [])
+	if id in owned:
+		data["mount_equipped"] = id
+		save_game()
+		return true
+	if int(data.get("coins", 0)) < int(m.get("cost", 0)):
+		return false
+	data["coins"] = int(data["coins"]) - int(m["cost"])
+	owned.append(id)
+	data["mount_owned"] = owned
+	data["mount_equipped"] = id
+	save_game()
+	play_sound("upgrade")
+	return true
 
 
 func dash_cost() -> float:
@@ -2329,6 +2423,8 @@ func show_menu() -> void:
 	# label inset 24px dari tepi pill (sebelumnya teks ~12px dari border)
 	label(L("menu.stats", {"coins": int(data.get("coins", 0)), "level_label": lv_text, "stage": unlocked}),
 		Vector2(148, 606), Vector2(424, 70), 29)
+	button("Profil", Rect2(452, 614, 82, 54), show_profile, C_BLUE, 20)
+	button("Desa*", Rect2(540, 614, 82, 54), show_village, C_GREEN, 20)
 	_anchor_end()
 	var next_id := mini(unlocked, 20)
 	var next_stage := GameData.stage_by_id(next_id)
@@ -2372,7 +2468,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.8"}),
+	pill_label(L("menu.footer", {"version": "0.13.11"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2481,7 +2577,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.8"}),
+	label(L("settings.about", {"version": "0.13.11"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -2777,6 +2873,108 @@ func ui_sprite_tex(tex: Texture2D, center: Vector2, size: Vector2) -> TextureRec
 	return t
 
 
+func show_village() -> void:
+	# PROTOTYPE desa (Implemented but Not Verified final): skeleton
+	# LOKAL existing, BUKAN skeleton Muzan (belum lolos gate).
+	screen = "village"
+	clear_screen()
+	queue_redraw()
+	panel(Rect2(24, 24, 672, 116), Color(0.06, 0.10, 0.08, 0.82), 20)
+	label("DESA EMBUN — prototype", Vector2(20, 36), Vector2(680, 56), 36, C_CREAM)
+	label("Ketuk/seret jalan • dekati titik • skeleton lokal",
+		Vector2(40, 92), Vector2(640, 40), 22, C_CREAM)
+	var defs := [
+		["wanita_desa", Vector2(170, 620), 0.34],
+		["anak_desa", Vector2(250, 660), 0.34],
+		["penjaga", Vector2(455, 470), 0.32],
+	]
+	village_npcs.clear()
+	for d in defs:
+		var npc := HumanSkeleton.new()
+		npc.load_skin(str(d[0]))
+		npc.position = (d[1] as Vector2) + view_offset
+		npc.z_index = 5
+		npc.scale = Vector2.ONE * float(d[2]) * npc.skin_scale
+		sprite_layer.add_child(npc)
+		npc.set_meta("base_y", npc.position.y)
+		npc.play("idle")
+		village_npcs.append(npc)
+	village_heri = HumanSkeleton.new()
+	village_heri.load_skin("porter_desa")
+	village_target = Vector2(360, 900)
+	village_heri.position = village_target + view_offset
+	village_heri.z_index = 6
+	village_heri.scale = Vector2.ONE * 0.34
+	sprite_layer.add_child(village_heri)
+	village_heri.play("idle")
+	button("🏠 Rumah Wanita", Rect2(36, 1060, 210, 64), func() -> void:
+		village_target = Vector2(190, 700)
+		village_pending = "rumah", C_BROWN, 22)
+	button("🚪 Gerbang", Rect2(474, 1060, 210, 64), func() -> void:
+		village_target = Vector2(455, 540)
+		village_pending = "gerbang", C_BLUE, 22)
+	button("← Menu", Rect2(260, 1150, 200, 64), show_menu, C_RED, 26)
+
+
+func show_profile() -> void:
+	screen = "profile"
+	clear_screen()
+	queue_redraw()
+	label("PROFIL HERI", Vector2(20, 44), Vector2(680, 60), 42, C_CREAM)
+	label("Koin: %d   Lv.%d   %s" % [int(data.get("coins", 0)), level(),
+		MetaData.active_title_label(data)], Vector2(40, 108), Vector2(640, 44), 28, C_CREAM)
+	idle_rigs.append(make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
+		Vector2(180, 330), 1.05, true))
+	var slots := [
+		["Mount", str(mount_equipped().get("label_id", "Tanpa mount"))],
+		["Tas", "Lv.%d/4" % upgrade_level("tas")],
+		["Sepatu", "Lv.%d/4" % upgrade_level("sepatu")],
+		["Syal/Jubah", "Lv.%d/4" % upgrade_level("jubah")],
+		["Skin", str(data.get("active_skin", "canon")).capitalize()],
+	]
+	var y := 190.0
+	for s in slots:
+		panel(Rect2(330, y, 338, 62), C_PAPER)
+		label("%s: %s" % [s[0], s[1]], Vector2(348, y + 8), Vector2(302, 46), 24, C_INK,
+			HORIZONTAL_ALIGNMENT_LEFT)
+		y += 74.0
+	if str(data.get("mount_equipped", "none")) == "gerobak" and _v6tex("isekai_cart") != null:
+		var cart := TextureRect.new()
+		cart.texture = _v6tex("isekai_cart")
+		cart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_place(cart, Rect2(230, 400, 110, 150))
+		cart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(cart)
+	elif str(data.get("mount_equipped", "none")) == "kuda":
+		label("🐴", Vector2(240, 420), Vector2(90, 90), 64, C_CREAM)
+	panel(Rect2(40, 574, 640, 46), Color(0.06, 0.10, 0.08, 0.78), 16)
+	label("Stamina lari maks %d • jalan %d%% kecepatan dasar" % [int(max_run_stamina()),
+		int((0.62 + float(mount_equipped().get("walk_speed_bonus", 0.0))) * 100)],
+		Vector2(40, 580), Vector2(640, 40), 24, C_CREAM)
+	y = 640.0
+	for m in MetaData.mounts():
+		if str(m["id"]) == "none":
+			continue
+		var mid := str(m["id"])
+		var owned: bool = mid in data.get("mount_owned", [])
+		var equipped: bool = str(data.get("mount_equipped", "none")) == mid
+		panel(Rect2(52, y, 616, 120), C_PAPER)
+		label("%s %s\nStamina lari +%d • jalan +%d%%" % ["🐴" if mid == "kuda" else "🛒", m["label_id"],
+			int(m["run_stamina_bonus"]), int(float(m["walk_speed_bonus"]) * 100)],
+			Vector2(76, y + 14), Vector2(360, 92), 23, C_INK, HORIZONTAL_ALIGNMENT_LEFT)
+		button("Dipakai" if equipped else ("Pakai" if owned else "Beli: %d koin" % int(m["cost"])),
+			Rect2(452, y + 30, 192, 60), func() -> void:
+				if buy_mount(mid):
+					show_profile()
+				else:
+					toast("Koin tidak cukup!"),
+			C_GREEN, 23, equipped or (not owned and int(data.get("coins", 0)) < int(m["cost"])))
+		y += 140.0
+	button("Upgrade tas/sepatu/syal →", Rect2(150, 1060, 420, 64), show_shop, C_BLUE, 24)
+	button("← Kembali", Rect2(210, 1150, 300, 64), show_menu, C_RED, 30)
+
+
 func show_shop() -> void:
 	screen = "shop"
 	clear_screen()
@@ -2886,6 +3084,8 @@ func _start(st: Dictionary, daily: bool) -> void:
 	distance_done = 0.0
 	condition = 100.0
 	stamina = max_stamina()
+	run_stamina = max_run_stamina()
+	run_mode = true
 	invuln = 0.0
 	dash_timer = 0.0
 	teleport_cd = 0.0
@@ -3116,7 +3316,7 @@ func _build_hud() -> void:
 	ui_layer.add_child(hud_bar_fg)
 	hud_cond_pct = label("100%", Vector2(278, 88), Vector2(56, 28), 19,
 		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	label("Stamina", Vector2(342, 88), Vector2(82, 28), 20, C_CREAM,
+	label("Skill", Vector2(342, 88), Vector2(82, 28), 20, C_CREAM,
 		HORIZONTAL_ALIGNMENT_LEFT)
 	var stam_bg := ColorRect.new()
 	_place(stam_bg, Rect2(428, 92, 154, 20))
@@ -3127,6 +3327,19 @@ func _build_hud() -> void:
 	stamina_full_w = hud_stamina_fg.size.x
 	hud_stamina_fg.color = C_UNGU_L
 	ui_layer.add_child(hud_stamina_fg)
+	# Mode lari/jalan + bar stamina lari (terpisah dari skill)
+	var run_bg := ColorRect.new()
+	_place(run_bg, Rect2(20, 1006, 154, 18))
+	run_bg.color = Color(0, 0, 0, 0.55)
+	ui_layer.add_child(run_bg)
+	hud_run_fg = ColorRect.new()
+	_place(hud_run_fg, Rect2(22, 1008, 150, 14))
+	hud_run_fg.color = Color(0.45, 0.95, 0.55)
+	ui_layer.add_child(hud_run_fg)
+	label("Stamina lari", Vector2(20, 978), Vector2(154, 26), 18, C_CREAM,
+		HORIZONTAL_ALIGNMENT_LEFT)
+	hud_run_btn = button("🏃 LARI", Rect2(20, 1030, 154, 62), toggle_run_mode, C_GREEN, 24)
+	button("🌳 Istirahat", Rect2(186, 1030, 124, 62), show_rest, C_BROWN, 19)
 	# Track progres rute: ikon paket -> bendera rect 40px (konten
 	# tampil 32-35px, aset ui_objective Wowo) di ujung kanan. Boss:
 	# track disembunyikan di _update_hud (meter Dimensional di bawah).
@@ -3370,6 +3583,13 @@ func _update_hud() -> void:
 			toast("Hampir sampai: %s" % dest2, 2.6)
 	if hud_stamina_fg:
 		hud_stamina_fg.size.x = stamina_full_w * clampf(stamina / max_stamina(), 0.0, 1.0)
+	if hud_run_fg:
+		hud_run_fg.size.x = 150.0 * clampf(run_stamina / max_run_stamina(), 0.0, 1.0)
+		hud_run_fg.color = Color(0.45, 0.95, 0.55) if run_mode else Color(0.95, 0.80, 0.40)
+	if hud_run_btn:
+		hud_run_btn.text = "🏃 LARI" if run_mode else "🚶 JALAN"
+	if player_node and is_instance_valid(player_node):
+		player_node.rotation = 0.0 if run_mode else -0.06
 	if skill_buttons.has("move"):
 		var move_vis := has_skill_node("dash_porter") or has_teleport() \
 			or (midboss_active and arena_kind == "golem")
@@ -3940,6 +4160,39 @@ func _process(delta: float) -> void:
 	if slowmo_timer > 0.0 and screen == "game" and not paused:
 		slowmo_timer = maxf(slowmo_timer - delta, 0.0)
 		game_delta = delta * 0.35
+	if screen == "village" and village_heri and is_instance_valid(village_heri):
+		var dest := village_target + view_offset
+		var dist := village_heri.position.distance_to(dest)
+		if dist > 6.0:
+			village_heri.position = village_heri.position.move_toward(dest, 260.0 * delta)
+			village_heri.scale.x = (0.34 if dest.x >= village_heri.position.x else -0.34)
+			village_heri.play("run")
+		else:
+			if village_pending == "rumah":
+				toast("Wanita Desa: Istirahat dulu, Heri. Paket pertamamu besok.")
+				village_pending = ""
+				village_talk_cooldown = 6.0
+			elif village_pending == "gerbang":
+				toast("Penjaga: Mau ke kota cari kerja? Jalan besar ke utara.")
+				village_pending = ""
+				village_talk_cooldown = 6.0
+			village_heri.play("idle")
+			var br := 1.0 + sin(time_alive * 2.2) * 0.012
+			village_heri.scale.y = 0.34 * br
+		village_talk_cooldown = maxf(village_talk_cooldown - delta, 0.0)
+		if village_talk_cooldown <= 0.0 and village_npcs.size() >= 3:
+			var talks := ["Wanita Desa: Istirahat dulu, Heri. Paket pertamamu besok.",
+				"Anak Desa: Kak Heri, nanti ajarin naik gerobak ya!",
+				"Penjaga: Mau ke kota cari kerja? Jalan besar ke utara."]
+			for i in 3:
+				if is_instance_valid(village_npcs[i]) and village_heri.position.distance_to(village_npcs[i].position) < 95.0:
+					toast(talks[i])
+					village_talk_cooldown = 6.0
+					break
+		for i in village_npcs.size():
+			var npc: HumanSkeleton = village_npcs[i]
+			if is_instance_valid(npc):
+				npc.position.y = float(npc.get_meta("base_y", npc.position.y)) + sin(time_alive * 2.0 + float(i) * 1.7) * 3.0
 	if screen == "game" and not paused and not finished and not freeze:
 		_update_game(game_delta)
 	if screen == "story" and story_id == "shot" and not freeze:
@@ -3955,7 +4208,7 @@ func _process(delta: float) -> void:
 			and not midboss_active and boss_cutscene == "" \
 			and str(stage.get("world", "")) != "boss":
 		scroll_offset += game_delta * _entity_speed()
-	if screen in ["menu", "map", "how", "shop", "tree", "game", "story", "result", "settings", "intro"]:
+	if screen in ["menu", "map", "how", "shop", "tree", "game", "story", "result", "settings", "intro", "village", "profile"]:
 		queue_redraw()
 
 
@@ -4052,6 +4305,14 @@ func _update_game(delta: float) -> void:
 	teleport_timer = maxf(teleport_timer - delta, 0.0)
 	shake = maxf(shake - delta * 3.0, 0.0)
 	stamina = minf(stamina + 9.0 * delta, max_stamina())
+	if str(stage.get("world", "")) != "boss" and not midboss_active:
+		if run_mode:
+			run_stamina = maxf(run_stamina - 6.0 * delta, 0.0)
+			if run_stamina <= 0.0:
+				run_mode = false
+				toast("Stamina lari habis — mode jalan, pulih sambil main.")
+		else:
+			run_stamina = minf(run_stamina + 14.0 * delta, max_run_stamina())
 	slow_timer = maxf(slow_timer - delta, 0.0)
 	reflex_cd = maxf(reflex_cd - delta, 0.0)
 	burst_timer = maxf(burst_timer - delta, 0.0)
@@ -4117,7 +4378,7 @@ func _update_game(delta: float) -> void:
 
 
 func _update_delivery(delta: float) -> void:
-	var speed := float(stage["speed"])
+	var speed := float(stage["speed"]) * run_mode_factor()
 	if overweight_penalty():
 		speed *= 0.92
 	if slow_timer > 0.0:
@@ -4156,7 +4417,7 @@ func _update_delivery(delta: float) -> void:
 			return
 	spawn_timer -= delta
 	if spawn_timer <= 0.0:
-		spawn_timer = float(stage["spawn"]) * randf_range(0.85, 1.2)
+		spawn_timer = float(stage["spawn"]) * randf_range(0.85, 1.2) / maxf(run_mode_factor(), 0.4)
 		var before_spawn := obstacles.size()
 		spawn_obstacle()
 		# Pola berpasangan di stage lanjut: dua lajur terisi, satu selalu
@@ -5230,7 +5491,7 @@ func _spawn_mountain() -> void:
 func _entity_speed() -> float:
 	if stage.get("world", "") == "boss":
 		return 350.0 if boss_phase == 1 else 395.0
-	var base := 430.0 + float(stage.get("speed", 18)) * 9.0
+	var base := (430.0 + float(stage.get("speed", 18)) * 9.0) * run_mode_factor()
 	if dash_timer > 0.0:
 		base *= 1.45
 	return base
@@ -5648,10 +5909,13 @@ func pose_obstacle(o: Dictionary, delta: float) -> void:
 			node.rotation = fmod(time_alive * 7.0 + float(o.get("phase", 0.0)), TAU)
 			node.scale = Vector2.ONE * bs * (1.0 + sin(time_alive * 16.0 + float(o.get("phase", 0.0))) * 0.10)
 		"cart":
+			# cue roda/kaki kuda bergerak: goyang + bob ritmis
 			node.rotation = sin(ph * 0.8) * 0.045
-			node.position.y += sin(ph * 1.6) * 2.0
+			node.position.y += sin(ph * 1.6) * 3.5
 		"car", "truck":
+			# cue roda jalan: getar halus + bob kecil searah maju
 			node.position.x += sin(time_alive * 31.0 + float(o.get("phase", 0.0))) * 1.4
+			node.position.y += sin(ph * 2.2) * 2.0
 		"wolf":  # lari 2 frame; menunduk saat telegraph terjang
 			if textures_v7.has("wolf_0"):
 				_set_obstacle_frame(o, "wolf_0" if sin(ph * 1.2) >= 0.0 else "wolf_1")
@@ -5904,6 +6168,12 @@ func _update_entities(delta: float) -> void:
 			speed_mult = 0.0  # puing batu arena diam sesaat
 		elif kind in ["knife", "bolt", "fireball"]:
 			speed_mult = 1.5
+		elif kind in ["car", "truck", "cart"]:
+			# Kendaraan SEARAH bergerak maju lebih lambat dari Heri:
+			# relatif tertarik turun 0,55x scroll, Heri menyalip.
+			# Tanpa telegraph !/serangan (beda tegas dari monster
+			# standby + telegraph). Tabrakan/EXP tetap jalur biasa.
+			speed_mult = 0.55
 		o["y"] = float(o["y"]) + vy * speed_mult
 		# gerak lateral menuju lajur (terjang/geser terlihat, bukan teleport)
 		var lat_speed := 10000.0
@@ -7157,6 +7427,7 @@ const INTRO_SEGMENTS := {
 		"panels": [
 			["@intro.speaker.nephew", "@intro.ch3.line1", "", ""],
 			["@intro.speaker.heri", "@intro.ch3.line2", "heri_bumi", ""],
+			["@intro.speaker.nephew", "@intro.ch3.line2b", "", ""],
 			["@intro.speaker.sister", "@intro.ch3.line3", "kakak", ""],
 			["@intro.speaker.brother_in_law", "@intro.ch3.line4", "", ""],
 			["@intro.speaker.heri", "@intro.ch3.line5", "heri_bumi", ""]]},
@@ -7187,7 +7458,7 @@ const INTRO_SEGMENTS := {
 			["@intro.speaker.heri", "@intro.ch6.line1", "heri_bumi", ""],
 			["@intro.speaker.neighbor_kid", "@intro.ch6.line2", "", ""],
 			["@intro.speaker.neighbor_kid", "@intro.ch6.line3", "", ""],
-			["@intro.speaker.heri", "@intro.ch6.line4", "heri_bumi", ""],
+			["@intro.speaker.heri", "@intro.ch6.line4", "heri_bumi", "thought"],
 			["@intro.speaker.kid_mother", "@intro.ch6.line5", "", ""]]},
 	"ch7": {"label": "@intro.ch7.title",
 		"bg": "ch7_gang_senja_sepi", "world": "real",
@@ -7235,9 +7506,9 @@ const INTRO_CG := {
 	"ch2": ["cg-ch2-1-warung-tv", "cg-ch2-2-bisik-pengunjung",
 		"cg-ch2-2-bisik-pengunjung", "cg-ch2-3-heri-menatap-tv",
 		"cg-ch2-4-teh-ibu-warung"],
-	"ch3": ["cg-ch3-1-keponakan-menyambut", "cg-ch3-2-makan-keluarga",
-		"cg-ch3-3-kakak-mengingatkan", "cg-ch3-4-sofa-keluarga",
-		"cg-ch3-4-sofa-keluarga"],
+	"ch3": ["cg-ch3-1-keponakan-menyambut", "cg-ch3-1b-cokelat-keponakan",
+		"cg-ch3-1b-cokelat-keponakan", "cg-ch3-2-makan-keluarga",
+		"cg-ch3-4-sofa-keluarga", "cg-ch3-4-sofa-keluarga"],
 	"ch4": ["cg-ch4-1-kulkas-tengah-malam", "cg-ch4-2-scroll-berita",
 		"cg-ch4-3-mengetik-sindiran", "cg-ch4-4-menguap-tidur"],
 	"ch5_open": ["cg-ch5-1-gerobak-asing", "cg-ch5-2-pedagang-bertanya",
@@ -7456,6 +7727,8 @@ func _show_intro_panel() -> void:
 		"@intro.speaker.warung_tv"]
 	var is_thought := special == "thought"
 	var side := _intro_speaker_side(speaker_raw)
+	if str(panel_data[1]).contains("ch3.line2"):
+		side = 1  # CG cokelat: Heri di kanan frame
 	var font := get_theme_default_font()
 	# Bar atas anchor tepi aman; footer + bubble anchor tepi bawah.
 	_anchor_begin(anchor_top_shift())
@@ -7528,11 +7801,11 @@ func _show_intro_panel() -> void:
 		var tail_x := bubble_x + 84.0 if side < 0 \
 			else bubble_x + bubble_w - 84.0
 		if is_thought:
-			for i in 3:
-				var r := 13.0 - float(i) * 3.5
+			for i in 0:
+				var r := 14.0 - float(i) * 2.4
 				var c := Panel.new()
-				_place(c, Rect2(tail_x - r + float(side) * float(i) * 16.0,
-					bubble_y + bubble_h + 4.0 + float(i) * 17.0, r * 2, r * 2))
+				_place(c, Rect2(tail_x - r - float(side) * float(i) * 22.0,
+					bubble_y - 34.0 - float(i) * 52.0, r * 2, r * 2))
 				var csb := StyleBoxFlat.new()
 				csb.bg_color = Color(0.99, 0.96, 0.88, 0.97)
 				csb.border_color = Color(0.45, 0.30, 0.10)
@@ -7553,6 +7826,8 @@ func _show_intro_panel() -> void:
 		# Chip nama pembicara di tepi atas bubble.
 		var disp: String = {"Penjaga Gerbang": "Penjaga",
 			"Kakak": "Kakak Heri"}.get(speaker, speaker)
+		if is_thought:
+			disp = "💭 " + disp + " (pikiran)"
 		var chip_w := clampf(font.get_string_size(disp,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 36.0, 110.0, 300.0)
 		var chip_x := bubble_x + 18.0 if side < 0 \
@@ -7914,6 +8189,23 @@ func _input(event: InputEvent) -> void:
 	# pindah lajur yang mulai di atas tombol skill (jempol kanan)
 	# tetap menggerakkan Heri dan tidak memicu skill saat lepas.
 	# Ketuk murni tanpa drag tetap memicu skill (press tidak ditahan).
+	if screen == "village":
+		var vp := Vector2.ZERO
+		var vok := false
+		if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+			vp = (event as InputEventScreenTouch).position; vok = true
+		elif event is InputEventScreenDrag:
+			vp = (event as InputEventScreenDrag).position; vok = true
+		elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+			vp = (event as InputEventMouseButton).position; vok = true
+		elif event is InputEventMouseMotion and ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT):
+			vp = (event as InputEventMouseMotion).position; vok = true
+		if vok:
+			var dp := vp - view_offset
+			if dp.y > 150.0 and dp.y < 1040.0:
+				village_target = Vector2(clampf(dp.x, 60, 660), clampf(dp.y, 420, 1020))
+				village_pending = ""
+		return
 	if screen == "how":
 		# Geser horizontal = ganti kartu Cara Main.
 		if event is InputEventScreenTouch:
@@ -8483,7 +8775,7 @@ func _draw() -> void:
 		draw_rect(_full_rect(), Color(0.05, 0.04, 0.09, 0.45))
 		_draw_corak("tile_damask_ungu", 0.20)
 		return
-	if screen == "menu" and _draw_menu_bg():
+	if screen in ["menu", "profile"] and _draw_menu_bg():
 		_draw_theme_decor()
 		_draw_corak("tile_damask_teal", 0.13)
 		_gradient_band(-view_offset.y, 270.0, 0.38, 0.0)
@@ -8513,6 +8805,51 @@ func _draw() -> void:
 			_soft_shadow(Vector2(150, 652), 64.0, 2.1)
 		else:
 			_soft_shadow(Vector2(360, 604), 80.0, 1.5)
+		return
+	if screen == "village":
+		draw_rect(_full_rect(), Color(0.55, 0.72, 0.45))
+		if _v8tex("isekai_grass_tile") != null:
+			var gy2 := 120.0
+			while gy2 < H:
+				var gx2 := 0.0
+				while gx2 < W:
+					_draw_v8("isekai_grass_tile", Rect2(gx2, gy2, 256, 256), Color(0.9, 0.95, 0.85))
+					gx2 += 256.0
+				gy2 += 256.0
+		if _v8tex("isekai_path_tile") != null:
+			var py2 := 140.0
+			while py2 < H:
+				_draw_v8("isekai_path_tile", Rect2(288, py2, 144, 256), Color(1, 1, 1, 0.95))
+				py2 += 256.0
+		for hx in [40.0, 500.0]:
+			draw_rect(Rect2(hx, 300, 180, 170), Color(0.94, 0.86, 0.70))
+			draw_colored_polygon(PackedVector2Array([Vector2(hx - 14, 302),
+				Vector2(hx + 90, 216), Vector2(hx + 194, 302)]), Color(0.62, 0.36, 0.24))
+			draw_rect(Rect2(hx + 66, 380, 48, 90), Color(0.42, 0.30, 0.18))
+			draw_rect(Rect2(hx + 18, 340, 36, 36), Color(1.0, 0.85, 0.45))
+			draw_rect(Rect2(hx + 126, 340, 36, 36), Color(1.0, 0.85, 0.45))
+		draw_rect(Rect2(292, 210, 16, 260), Color(0.42, 0.30, 0.18))
+		draw_rect(Rect2(412, 210, 16, 260), Color(0.42, 0.30, 0.18))
+		draw_rect(Rect2(284, 192, 152, 24), Color(0.55, 0.40, 0.24))
+		draw_rect(Rect2(284, 216, 152, 10), Color(0.62, 0.36, 0.24))
+		for mp in [Vector2(190, 700), Vector2(500, 800)]:
+			draw_circle(mp, 16, Color(1.0, 0.85, 0.30, 0.9))
+			draw_circle(mp, 9, Color(1.0, 0.55, 0.20, 0.95))
+		for npc_pos in [Vector2(170, 620), Vector2(250, 660), Vector2(455, 470)]:
+			draw_set_transform(npc_pos + view_offset, 0, Vector2(1, 0.3))
+			draw_circle(Vector2.ZERO, 42, Color(0, 0, 0, 0.25))
+			draw_set_transform(view_offset, 0, Vector2.ONE)
+		draw_line(Vector2(292, 300), Vector2(120, 300), Color(0.50, 0.38, 0.22), 8)
+		draw_line(Vector2(428, 300), Vector2(600, 300), Color(0.50, 0.38, 0.22), 8)
+		if village_heri and is_instance_valid(village_heri):
+			draw_set_transform(village_heri.position, 0, Vector2(1, 0.3))
+			draw_circle(Vector2.ZERO, 44, Color(0, 0, 0, 0.28))
+			draw_set_transform(view_offset, 0, Vector2.ONE)
+		for tp in [Vector2(70, 760), Vector2(650, 800), Vector2(90, 940), Vector2(640, 960)]:
+			draw_rect(Rect2(tp.x - 6, tp.y, 12, 44), Color(0.42, 0.30, 0.18))
+			draw_circle(tp + Vector2(0, -26), 40, Color(0.24, 0.48, 0.26))
+			draw_circle(tp + Vector2(-24, -6), 28, Color(0.30, 0.55, 0.30))
+			draw_circle(tp + Vector2(24, -6), 28, Color(0.34, 0.60, 0.32))
 		return
 	match world:
 		"real":
@@ -8850,12 +9187,13 @@ func _draw() -> void:
 			_draw_rain()
 		if str(stage.get("event", "")) == "gate" and not midboss_active:
 			var gx: float = LANES[gate_lane]
-			draw_rect(Rect2(gx - 74, -view_offset.y, 148, view_size.y),
-				Color(0.3, 0.95, 0.45, 0.13))
-			draw_line(Vector2(gx - 74, -view_offset.y),
-				Vector2(gx - 74, H + view_offset.y), Color(0.3, 0.95, 0.45, 0.6), 4)
-			draw_line(Vector2(gx + 74, -view_offset.y),
-				Vector2(gx + 74, H + view_offset.y), Color(0.3, 0.95, 0.45, 0.6), 4)
+			var gh: float = (LANES[1] - LANES[0]) * 0.5
+			draw_rect(Rect2(gx - gh, -view_offset.y, gh * 2.0, view_size.y),
+				Color(0.3, 0.95, 0.45, 0.10))
+			draw_line(Vector2(gx - gh, -view_offset.y), Vector2(gx - gh, H + view_offset.y),
+				Color(0.55, 1.0, 0.65, 0.20), 3)
+			draw_line(Vector2(minf(gx + gh, 606.0), -view_offset.y), Vector2(minf(gx + gh, 606.0), H + view_offset.y),
+				Color(0.55, 1.0, 0.65, 0.20), 3)
 
 
 func _soft_shadow(center: Vector2, radius: float, strength: float = 1.0) -> void:
@@ -9072,6 +9410,7 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 					ey += 600.0
 		if world == "isekai":
 			_draw_isekai_lane_marks(scroll_px)
+		_draw_opposite_lane(world, scroll_px)
 		_draw_god_rays()
 		return
 	var tile_name := "real_road_tile" if world == "real" else "isekai_path_tile"
@@ -9149,6 +9488,61 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 					draw_colored_polygon(PackedVector2Array([
 						Vector2(side_x - 6, y + 62), Vector2(side_x + 30, y + 22),
 						Vector2(side_x + 66, y + 62)]), Color(0.62, 0.36, 0.24))
+
+
+func _big_road(world: String) -> bool:
+	# Jalan besar: bumi selalu; isekai hanya rute kota/pasar/
+	# pelabuhan/istana. Hutan sempit = 3 jalur saja, tanpa lawan arah.
+	if world == "real":
+		return true
+	if world != "isekai":
+		return false
+	return int(stage.get("id", 0)) in [7, 11, 12, 14, 17, 19]
+
+
+func _draw_opposite_lane(world: String, scroll_px: float) -> void:
+	# Visual lawan arah NON-KOLISI di kanan pembatas jelas:
+	# lebih redup/kecil, tanpa telegraph, tidak pernah jadi rintangan.
+	if not _big_road(world) or screen != "game":
+		return
+	var div_x := 608.0
+	# strip lajur lawan arah redup
+	draw_rect(Rect2(div_x + 14, -view_offset.y, W - div_x - 14 + view_offset.x, view_size.y),
+		Color(0.23, 0.23, 0.27, 0.96) if world == "real" else Color(0.48, 0.36, 0.22, 0.96))
+	draw_rect(Rect2(div_x, -view_offset.y, 14, view_size.y),
+		Color(0.62, 0.60, 0.56, 0.98) if world == "real" else Color(0.36, 0.25, 0.15, 0.98))
+	# pembatas: beton bumi / pagar kayu isekai, segmen scroll
+	var seg := 92.0
+	var off := fmod(scroll_px, seg)
+	var y := -seg + off
+	while y < H + view_offset.y:
+		if world == "real":
+			draw_rect(Rect2(div_x, y, 14, seg - 10), Color(0.78, 0.76, 0.72, 0.95))
+			draw_rect(Rect2(div_x, y, 14, 12), Color(0.92, 0.45, 0.30, 0.95))
+		else:
+			draw_rect(Rect2(div_x + 2, y, 10, seg - 14), Color(0.42, 0.30, 0.18, 0.95))
+			draw_rect(Rect2(div_x - 2, y + 18, 18, 8), Color(0.55, 0.40, 0.24, 0.95))
+		y += seg
+	# kendaraan lawan arah: datang mendekat (scroll 1,8x), kecil+redup
+	var names := ["real_car_blue", "real_car_yellow", "real_car_white"] if world == "real" \
+		else ["isekai_cart"]
+	var spacing := 560.0
+	var travel := fmod(scroll_px * 1.8, spacing)
+	for i in 4:
+		var vy := -240.0 + float(i) * spacing + travel
+		if vy > H + 200.0:
+			continue
+		var pf := clampf(0.45 + vy / H * 0.55, 0.45, 1.0)
+		var vw := (88.0 if world == "isekai" else 84.0) * pf
+		var vh := (190.0 if world == "isekai" else 138.0) * pf
+		var cx := div_x + 14.0 + (W - div_x - 14.0) * 0.5
+		# hadap kamera (lawan arah): flip vertikal tekstur searah
+		var tex := _v6tex(names[i % names.size()])
+		if tex != null:
+			draw_set_transform(Vector2(cx - vw * 0.5, vy + vh) + view_offset, 0, Vector2(1, -1))
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(vw, vh)), false,
+				Color(0.62, 0.62, 0.70, 0.55))
+			draw_set_transform(view_offset, 0, Vector2.ONE)
 
 
 func _draw_rain() -> void:
@@ -9317,7 +9711,7 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			show_intro("ch6")
 			intro_panel = 1
 			_show_intro_panel()
-		"intro_ch3_roti":
+		"intro_ch3_cokelat":
 			show_intro("ch3")
 			intro_panel = 1
 			_show_intro_panel()
@@ -9447,6 +9841,65 @@ func _setup_screenshot(shot: String, out: String) -> void:
 				pose_rig(player_rig, "run", anim_phase, 0.0)
 			_shot_hide_prompt()
 			_update_hud()
+		"road_real", "road_isekai", "road_forest":
+			data["xp"] = 800
+			data["nodes_owned"] = ["dash_porter", "insting_kurir"]
+			data["skill_taught"] = all_taught
+			if shot == "road_real":
+				start_stage(2)
+				spawn_obstacle("car", 0)
+				spawn_obstacle("cone", 2)
+			elif shot == "road_isekai":
+				start_stage(14)
+				spawn_obstacle("cart", 0)
+				spawn_obstacle("goblin", 2)
+				obstacles[1]["telegraph_timer"] = 0.5
+			else:
+				start_stage(6)
+				spawn_obstacle("slime", 0)
+				spawn_obstacle("goblin", 2)
+				obstacles[1]["telegraph_timer"] = 0.5
+			scroll_offset = 900.0
+			var road_ys := [640.0, 760.0]
+			for i in obstacles.size():
+				obstacles[i]["y"] = road_ys[i]
+				obstacles[i]["phase"] = 0.7 + float(i)
+				pose_obstacle(obstacles[i], 0.0)
+			anim_phase = TAU / 4.0 + 0.2
+			pose_rig(player_rig, "run", anim_phase, 0.0)
+			_shot_hide_prompt()
+			_update_hud()
+		"village":
+			data["isekai_started"] = true
+			show_village()
+			village_target = Vector2(470, 820)
+			if village_heri:
+				village_heri.position = village_target + view_offset
+		"profile", "mode_run", "mode_walk", "rest":
+			data["coins"] = 620
+			data["isekai_started"] = true
+			data["mount_owned"] = ["gerobak"]
+			data["mount_equipped"] = "gerobak"
+			if shot == "profile":
+				show_profile()
+			else:
+				start_stage(14)
+				spawn_obstacle("cart", 0)
+				spawn_obstacle("goblin", 2)
+				obstacles[0]["y"] = 640.0
+				obstacles[1]["y"] = 760.0
+				obstacles[1]["telegraph_timer"] = 0.5
+				for o in obstacles:
+					pose_obstacle(o, 0.0)
+				if shot == "mode_walk":
+					run_mode = false
+					run_stamina = 42.0
+				elif shot == "rest":
+					run_stamina = 10.0
+					data["rest_seen"] = true
+					show_rest()
+				_shot_hide_prompt()
+				_update_hud()
 		"ending_reveal", "ending_reveal_en":
 			if shot == "ending_reveal_en":
 				cfg_set("language", "en")

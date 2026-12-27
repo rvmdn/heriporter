@@ -136,6 +136,16 @@ def validate_characters(root, data, errors):
             errors.append(f"{where}: palette harus list string non-kosong")
         if not isinstance(c.get("role"), str) or not c["role"]:
             errors.append(f"{where}: role harus string non-kosong")
+        lock = c.get("design_lock")
+        if not isinstance(lock, dict) or lock.get("status") != "LOCKED":
+            errors.append(f"{where}: design_lock.status harus LOCKED")
+        else:
+            ref = lock.get("reference")
+            if not isinstance(ref, str) or not (root / ref).is_file():
+                errors.append(f"{where}: design_lock.reference tidak ada di disk: {ref!r}")
+            mh = lock.get("must_have")
+            if not isinstance(mh, list) or not mh or not all(isinstance(x, str) and x for x in mh):
+                errors.append(f"{where}: design_lock.must_have harus list string non-kosong")
         if c.get("canon_status") not in CANON_STATUSES:
             errors.append(
                 f"{where}: canon_status {c.get('canon_status')!r} tidak valid "

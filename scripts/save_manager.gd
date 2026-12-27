@@ -52,6 +52,9 @@ static func default_data() -> Dictionary:
 		"run_seed": _new_seed(),
 		"migration_toast": "",
 		"active_skin": "canon",  # skin MC terpilih (data/skins.json)
+		"mount_owned": [],  # mount dibeli (data/equipment.json)
+		"mount_equipped": "none",
+		"rest_seen": false,
 	}
 
 
@@ -201,6 +204,14 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	# Skin MC: id tak dikenal (save lama/edit) kembali ke canon.
 	data["active_skin"] = MetaData.valid_skin_id(
 		str(data.get("active_skin", "canon")))
+	var mount_owned_arr: Array = []
+	if data.get("mount_owned", []) is Array:
+		for m in data.get("mount_owned", []):
+			if str(m) in ["gerobak", "kuda"] and str(m) not in mount_owned_arr:
+				mount_owned_arr.append(str(m))
+	data["mount_owned"] = mount_owned_arr
+	if str(data.get("mount_equipped", "none")) not in mount_owned_arr:
+		data["mount_equipped"] = "none"
 	var st: Dictionary = data.get("settings", {}) \
 		if data.get("settings", {}) is Dictionary else {}
 	st["music_on"] = bool(st.get("music_on", true))

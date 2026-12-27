@@ -1,6 +1,6 @@
 # Semua Percakapan Cutscene Heri Porter: Kang Paket
 
-Sumber: data/locales/id.json. Intro Ch1-7 naskah humanis Guren (v0.13.8) + gerbang desa terpasang di game. Cutscene bos/sabotase/ending teks lengkap, wiring kode belum masuk.
+Sumber: data/locales/id.json (teks yang dipakai game). Intro Ch1-7 + gerbang desa sudah terpasang di game. Cutscene bos/sabotase/ending teksnya lengkap tapi wiring kodenya belum masuk.
 
 
 ## intro.speaker
@@ -48,7 +48,8 @@ Sumber: data/locales/id.json. Intro Ch1-7 naskah humanis Guren (v0.13.8) + gerba
 - **intro.ch3.title**: Chapter 3/7 • Pulang ke Rumah
 - **intro.ch3.summary**: Heri pulang ke rumah kakak, ipar, dan keponakannya. Hangat, tapi ada yang mengganjal.
 - **intro.ch3.line1**: Om Heri! Belum tidur, nunggu Om pulang. Mau lihat Om bawa apa.
-- **intro.ch3.line2**: Ini roti. Tapi jangan bilang Ibu ya, nanti disuruh sikat gigi lagi.
+- **intro.ch3.line2**: Ini cokelat buat kamu. Habis makan, sikat gigi ya.
+- **intro.ch3.line2b**: Iya, Om! Makasih!
 - **intro.ch3.line3**: Cuci tangan dulu, makanannya sudah siap. Tadi ada berita lagi di daerah pasar... pulangnya jangan terlalu malam ya.
 - **intro.ch3.line4**: Makanya jangan cuma ngandelin peta.
 - **intro.ch3.line5**: Gambarnya bagus. Rumah kita? Oh... berarti Om harus sering pulang.
