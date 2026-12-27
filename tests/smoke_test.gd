@@ -748,12 +748,12 @@ func _run() -> void:
 		if (b["node"] as Sprite2D).texture != main.textures_v5["pigeon_fly"]:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
-	check("versi proyek 0.13.7",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.7")
+	check("versi proyek 0.13.8",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.8")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 21 / 0.13.7 di kedua preset",
-		presets.count("version/code=21") == 2
-		and presets.count('version/name="0.13.7"') == 2
+	check("export presets versionCode 22 / 0.13.8 di kedua preset",
+		presets.count("version/code=22") == 2
+		and presets.count('version/name="0.13.8"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1549,8 +1549,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.7 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.7")
+	check("versi 0.13.8 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.8")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1973,7 +1973,7 @@ func _run() -> void:
 	var summaries_ok := true
 	for seg_id in main.INTRO_REPLAY:
 		var seg: Dictionary = main.INTRO_SEGMENTS[seg_id]
-		if str(seg.get("summary", "")).length() < 20 \
+		if main._intro_text(str(seg.get("summary", ""))).length() < 20 \
 				or (seg["panels"] as Array).is_empty():
 			summaries_ok = false
 	check("semua segment intro punya panel + ringkasan skip", summaries_ok)
@@ -2668,13 +2668,17 @@ func _run() -> void:
 	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
 		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
 		and q_party_id.contains("segelnya masih rapi"))
-	# v0.13.6: hardcode Ch6/Ch7/isekai/STORY = locale kamar malam.
-	check("hardcode Ch7 kamar jendela + isekai_open dari kamar",
-		str(main.INTRO_SEGMENTS["ch7"]["summary"]).contains("Malam di kamar")
-		and str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1]).contains("Dari jendela?")
-		and str(main.INTRO_SEGMENTS["ch7"]["panels"][1][1]).contains("di luar jendela")
+	# v0.13.8: naskah humanis Guren Ch1-7 dari locale ID+EN.
+	check("humanis Ch7 jendela hening + isekai_open dari kamar",
+		main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["summary"])).contains("Malam di kamar")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1])).contains("...?")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][1][1])).contains("kaca jendela")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][2][1])).contains("Lalu hening")
 		and str(main.INTRO_SEGMENTS["isekai_open"]["panels"][0][1]).contains("masih di kamar")
-		and str(main.INTRO_SEGMENTS["ch6"]["panels"][4][1]).contains("Udah mau malam"))
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch6"]["panels"][4][1])).contains("sudah sore")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][4][1])).contains("harus sering pulang")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch6"]["panels"][3][1])).contains("mikir bensin")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch5_open"]["panels"][1][1])).contains("ramai jam berapa"))
 	check("hardcode STORY shot/ending kamar malam (bukan gang sore)",
 		str(main.STORY["shot"][0]).contains("sudah di kamar")
 		and str(main.STORY["shot"][1]).contains("dinding kamar")

@@ -2372,7 +2372,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.7"}),
+	pill_label(L("menu.footer", {"version": "0.13.8"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2481,7 +2481,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.7"}),
+	label(L("settings.about", {"version": "0.13.8"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 100
@@ -7130,72 +7130,72 @@ const INTRO_CHOICES := [
 # (Heri/wanita/anak/kakak/penjaga); pembicara lain "" -> chip peran,
 # TIDAK menampilkan portrait Heri tersenyum.
 const INTRO_SEGMENTS := {
-	"ch1_open": {"label": "Chapter 1/7 • Kehidupan Kurir", "bg": "",
+	"ch1_open": {"label": "@intro.ch1.title", "bg": "",
 		"world": "real",
-		"summary": "Heri kurir 27 tahun menjalani rute pengiriman hariannya dengan humor khasnya.",
+		"summary": "@intro.ch1.summary",
 		"panels": [
-			["Heri", "Nomor rumah cocok. Nama cocok. Paket cocok. Tinggal orangnya aja yang cocok.", "heri_bumi", ""],
-			["Pelanggan", "Mas, ini beneran buat saya? Kemarin saya pesan yang kecil...", "", ""],
-			["Heri", "Tenang, Pak. Saya antar paket, bukan menguji ketahanan produk.", "heri_bumi", ""]]},
-	"ch1_close": {"label": "Chapter 1/7 • Kehidupan Kurir", "bg": "",
+			["@intro.speaker.heri", "@intro.ch1.line1", "heri_bumi", ""],
+			["@intro.speaker.customer", "@intro.ch1.line2", "", ""],
+			["@intro.speaker.heri", "@intro.ch1.line3", "heri_bumi", ""]]},
+	"ch1_close": {"label": "@intro.ch1.title", "bg": "",
 		"world": "real",
-		"summary": "Heri kurir 27 tahun menjalani rute pengiriman hariannya dengan humor khasnya.",
+		"summary": "@intro.ch1.summary",
 		"panels": [
-			["Heri", "Semoga yang panjang cuma rute, bukan cicilan.", "heri_bumi", "thought"]]},
-	"ch2": {"label": "Chapter 2/7 • Warung dan Berita",
+			["@intro.speaker.heri", "@intro.ch1.line4", "heri_bumi", "thought"]]},
+	"ch2": {"label": "@intro.ch2.title",
 		"bg": "ch2_warung_malam_tv", "world": "real",
-		"summary": "Di warung, berita pembunuhan misterius membuat pengunjung takut bicara.",
+		"summary": "@intro.ch2.summary",
 		"panels": [
-			["TV warung", "...kasus serupa kembali terjadi. Warga diminta tetap tenang dan tidak menyebarkan kabar yang belum jelas.", "", ""],
-			["Pengunjung 1", "Udah berapa kali ini ya... Kok nggak ada yang berani ngomong?", "", ""],
-			["Pengunjung 2", "Sst. Makan aja. Di sini tembok juga punya kuping.", "", ""],
-			["Heri", "Beritanya muter terus. Yang jelas cuma satu: orang-orang mulai takut.", "heri_bumi", "thought"],
-			["Ibu warung", "Mas Heri, tehnya kurang manis nggak? Tambah gula ya, gratis.", "", ""]]},
-	"ch3": {"label": "Chapter 3/7 • Pulang ke Rumah",
+			["@intro.speaker.warung_tv", "@intro.ch2.line1", "", ""],
+			["@intro.speaker.heri", "@intro.ch2.line2", "heri_bumi", ""],
+			["@intro.speaker.guest1", "@intro.ch2.line3", "", ""],
+			["@intro.speaker.guest2", "@intro.ch2.line4", "", ""],
+			["@intro.speaker.stall_owner", "@intro.ch2.line5", "", ""]]},
+	"ch3": {"label": "@intro.ch3.title",
 		"bg": "ch3_ruang_keluarga", "world": "real",
-		"summary": "Heri pulang ke rumah kakak, ipar, dan keponakannya; kakak mengingatkan hati-hati.",
+		"summary": "@intro.ch3.summary",
 		"panels": [
-			["Keponakan", "Om Heri pulang! Bawa paket buat aku nggak?", "", ""],
-			["Heri", "Hari ini isinya cuma capek. Besok Om carikan yang ada isinya.", "heri_bumi", ""],
-			["Kakak", "Makan dulu. Tadi lihat berita? Kamu hati-hati di jalan, jangan pulang terlalu malam.", "kakak", ""],
-			["Kakak ipar", "Tenang, dia kan hafal semua gang. Yang nyasar malah paketnya.", "", ""],
-			["Heri", "Saya ini kurir, bukan buronan. Paling dicari kalau paketnya telat.", "heri_bumi", ""]]},
-	"ch4": {"label": "Chapter 4/7 • Tengah Malam dan Kulkas",
+			["@intro.speaker.nephew", "@intro.ch3.line1", "", ""],
+			["@intro.speaker.heri", "@intro.ch3.line2", "heri_bumi", ""],
+			["@intro.speaker.sister", "@intro.ch3.line3", "kakak", ""],
+			["@intro.speaker.brother_in_law", "@intro.ch3.line4", "", ""],
+			["@intro.speaker.heri", "@intro.ch3.line5", "heri_bumi", ""]]},
+	"ch4": {"label": "@intro.ch4.title",
 		"bg": "ch4_dapur_tengah_malam_kulkas", "world": "real",
-		"summary": "Heri membuat unggahan satire ringan soal prosedur yang berbelit.",
+		"summary": "@intro.ch4.summary",
 		"panels": [
-			["Heri", "Isi kulkas: telur, sambal, sama harapan. Lengkap sudah.", "heri_bumi", ""],
-			["Heri", "Lagi-lagi berita yang sama. Komentarnya malah lebih seram dari beritanya.", "heri_bumi", "thought"],
-			["Heri", "Tulis yang ringan aja. Sindir prosedurnya, bukan orangnya. Pilih unggahannya:", "heri_bumi", "choice"],
-			["Heri", "Udah. Posting, tidur. Besok rute pagi nggak bisa diajak nego.", "heri_bumi", ""]]},
-	"ch5_open": {"label": "Chapter 5/7 • Pedagang Mencurigakan",
+			["@intro.speaker.heri", "@intro.ch4.line1", "heri_bumi", "thought"],
+			["@intro.speaker.heri", "@intro.ch4.line2", "heri_bumi", "thought"],
+			["@intro.speaker.heri", "@intro.ch4.line3", "heri_bumi", "choice"],
+			["@intro.speaker.heri", "@intro.ch4.line4", "heri_bumi", "thought"]]},
+	"ch5_open": {"label": "@intro.ch5.title",
 		"bg": "ch5_gang_pedagang_mencurigakan", "world": "real",
-		"summary": "Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi.",
+		"summary": "@intro.ch5.summary",
 		"panels": [
-			["Heri", "Tumben ada gerobak di sini. Biasanya yang lewat cuma kucing sama tukang galon.", "heri_bumi", "thought"],
-			["Pedagang", "Mas, rumah yang itu penghuninya pulang jam berapa biasanya?", "", ""],
-			["Heri", "Ini jualan apa sensus penduduk?", "heri_bumi", ""]]},
-	"ch5_close": {"label": "Chapter 5/7 • Pedagang Mencurigakan",
+			["@intro.speaker.heri", "@intro.ch5.line1", "heri_bumi", "thought"],
+			["@intro.speaker.vendor", "@intro.ch5.line2", "", ""],
+			["@intro.speaker.heri", "@intro.ch5.line3", "heri_bumi", ""]]},
+	"ch5_close": {"label": "@intro.ch5.title",
 		"bg": "ch5_gang_pedagang_mencurigakan", "world": "real",
-		"summary": "Pedagang asing tampak mengamati rumah-rumah di lingkungan yang biasanya sepi.",
+		"summary": "@intro.ch5.summary",
 		"panels": [
-			["Heri", "Dagangannya nggak laku, tapi matanya keliling terus. Aneh.", "heri_bumi", "thought"]]},
-	"ch6": {"label": "Chapter 6/7 • Titik Merah Mainan",
+			["@intro.speaker.heri", "@intro.ch5.line4", "heri_bumi", "thought"]]},
+	"ch6": {"label": "@intro.ch6.title",
 		"bg": "ch6_gang_sore_anak_tetangga", "world": "real",
-		"summary": "Di gang sore, titik laser ternyata mainan anak tetangga; Heri merasa aman lagi.",
+		"summary": "@intro.ch6.summary",
 		"panels": [
-			["Heri", "Eh? Titik merah... Jangan bercanda deh.", "heri_bumi", ""],
-			["Anak tetangga", "Kena! Om kaget ya? Ini mainan, Om!", "", ""],
-			["Anak tetangga", "Om, kalau boleh tanya apa aja, Om mau jadi apa?", "", ""],
-			["Heri", "Orang kaya. Biar ngantar paketnya naik mobil, bukan motor butut.", "heri_bumi", ""],
-			["Ibu anak", "Nak, masuk. Udah mau malam.", "", ""]]},
-	"ch7": {"label": "Chapter 7/7 • Pengiriman Terakhir",
+			["@intro.speaker.heri", "@intro.ch6.line1", "heri_bumi", ""],
+			["@intro.speaker.neighbor_kid", "@intro.ch6.line2", "", ""],
+			["@intro.speaker.neighbor_kid", "@intro.ch6.line3", "", ""],
+			["@intro.speaker.heri", "@intro.ch6.line4", "heri_bumi", ""],
+			["@intro.speaker.kid_mother", "@intro.ch6.line5", "", ""]]},
+	"ch7": {"label": "@intro.ch7.title",
 		"bg": "ch7_gang_senja_sepi", "world": "real",
-		"summary": "Malam di kamar, titik merah kembali lewat jendela; layar hitam; Heri bangun di isekai sebagai Porter Lv.0.",
+		"summary": "@intro.ch7.summary",
 		"panels": [
-			["Heri", "...Lagi? Dari jendela? Nak, udah malam, mainnya besok—", "heri_bumi", "dark1"],
-			["(Hening)", "Tidak ada anak di luar jendela. Tidak ada suara main. Hanya bunyi mekanis pelan, dan titik merah itu diam di jidatnya.", "", "dark2"],
-			["(Layar hitam)", "Suara tembakan dari kejauhan. Burung-burung beterbangan dari atap. Lalu gelap.", "", "dark3"]]},
+			["@intro.speaker.heri", "@intro.ch7.line1", "heri_bumi", "dark1"],
+			["@intro.speaker.silence", "@intro.ch7.line2", "", "dark2"],
+			["@intro.speaker.black_screen", "@intro.ch7.line3", "", "dark3"]]},
 	"isekai_open": {"label": "Isekai Ch.1 • Gerbang Desa Pertama",
 		"bg": "menu", "world": "isekai",
 		"summary": "Heri bangun sebagai Porter Lv.0 dan lari ke desa terdekat menghindari monster.",
@@ -7361,7 +7361,7 @@ func _intro_bust_tex(key: String) -> Texture2D:
 
 func _intro_speaker_side(speaker: String) -> int:
 	# Konsisten per karakter: Heri selalu kiri, lawan bicara kanan.
-	return -1 if speaker in ["Heri", "Ringkasan"] else 1
+	return -1 if speaker in ["Heri", "Ringkasan", "@intro.speaker.heri"] else 1
 
 
 # Crop aman per CG intro: [zoom, focal_y] — focal_y 1,0 =
@@ -7443,23 +7443,26 @@ func _show_intro_panel() -> void:
 	var seg: Dictionary = INTRO_SEGMENTS[intro_segment]
 	var panels: Array = seg["panels"]
 	var panel_data: Array = panels[mini(intro_panel, panels.size() - 1)]
-	var speaker := "Ringkasan" if intro_showing_summary \
+	var speaker_raw := "Ringkasan" if intro_showing_summary \
 		else str(panel_data[0])
+	var speaker := _intro_text(speaker_raw)
 	var text := _intro_text(str(seg["summary"])) if intro_showing_summary \
 		else _intro_text(str(panel_data[1]))
 	var special := "" if intro_showing_summary else str(panel_data[3])
 	var is_choice := special == "choice"
-	var is_caption := intro_showing_summary or speaker in \
-		["(Hening)", "(Layar hitam)", "Papan Status", "TV warung"]
+	var is_caption := intro_showing_summary or speaker_raw in \
+		["(Hening)", "(Layar hitam)", "Papan Status", "TV warung",
+		"@intro.speaker.silence", "@intro.speaker.black_screen",
+		"@intro.speaker.warung_tv"]
 	var is_thought := special == "thought"
-	var side := _intro_speaker_side(speaker)
+	var side := _intro_speaker_side(speaker_raw)
 	var font := get_theme_default_font()
 	# Bar atas anchor tepi aman; footer + bubble anchor tepi bawah.
 	_anchor_begin(anchor_top_shift())
 	button("✕ Menu", Rect2(548, 36, 136, 54), func() -> void:
 		intro_replay = false
 		show_menu(), Color(0.16, 0.13, 0.20, 0.92), 24, false, false, true)
-	pill_label(str(seg["label"]), Rect2(36, 36, 500, 54), 21,
+	pill_label(_intro_text(str(seg["label"])), Rect2(36, 36, 500, 54), 21,
 		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
@@ -9313,6 +9316,14 @@ func _setup_screenshot(shot: String, out: String) -> void:
 		"intro_ch6":
 			show_intro("ch6")
 			intro_panel = 1
+			_show_intro_panel()
+		"intro_ch3_roti":
+			show_intro("ch3")
+			intro_panel = 1
+			_show_intro_panel()
+		"intro_ch6_mimpi":
+			show_intro("ch6")
+			intro_panel = 3
 			_show_intro_panel()
 		"intro_ch4choice":
 			show_intro("ch4")
