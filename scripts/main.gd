@@ -3285,6 +3285,17 @@ func show_village() -> void:
 	button("← Menu", Rect2(260, 1150, 200, 64), show_menu, C_RED, 26)
 
 
+func add_ui_frame(path: String, rect: Rect2) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var tr := TextureRect.new()
+	tr.texture = load(path)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(tr, rect)
+	ui_layer.add_child(tr)
+
 func show_profile() -> void:
 	screen = "profile"
 	clear_screen()
@@ -3293,7 +3304,8 @@ func show_profile() -> void:
 	label("PROFIL HERI", Vector2(20, 36), Vector2(680, 54), 40, C_CREAM)
 	label("Koin: %d   Lv.%d   %s" % [int(data.get("coins", 0)), level(),
 		MetaData.active_title_label(data)], Vector2(40, 92), Vector2(640, 40), 26, C_CREAM)
-	panel(Rect2(28, 140, 664, 430), Color(0.16, 0.20, 0.16, 0.55), 18)
+	panel(Rect2(52, 164, 616, 382), Color(0.08, 0.10, 0.08, 0.88), 10, 1.0, false)
+	add_ui_frame("res://assets/ui_frames/equipment_frame.png", Rect2(8, 118, 704, 474))
 	var profile_rig := make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
 		Vector2(360, 360), 1.45, true)
 	# Panel profil ada di ui_layer (z60) di atas sprite_layer; tanpa ini
@@ -3323,13 +3335,7 @@ func show_profile() -> void:
 	var bag_w := cell * inv_cols() + 72.0
 	var bag_h := cell * inv_rows() + 86.0
 	var bag_x := (720.0 - bag_w) / 2.0
-	panel(Rect2(bag_x, 560, bag_w, bag_h), Color(0.32, 0.18, 0.09, 0.98), 28, 1.0, false)
-	panel(Rect2(bag_x + 16, 576, bag_w - 32, bag_h - 32), Color(0.10, 0.07, 0.05, 0.98), 18, 1.0, false)
-	for sx in [bag_x + 6, bag_x + bag_w - 34]:
-		panel(Rect2(sx, 640, 28, 150), Color(0.42, 0.24, 0.12, 1), 8, 1.0, false)
-		panel(Rect2(sx + 4, 700, 20, 30), Color(0.85, 0.64, 0.28, 1), 4, 1.0, false)
-	label("TAS PORTER %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
-		Vector2(bag_x, 570), Vector2(bag_w, 34), 24, Color(0.95, 0.85, 0.60))
+	panel(Rect2(bag_x + 30, 584, bag_w - 60, bag_h - 48), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
 	var gy0 := 610.0
 	var occ := inv_occupied()
@@ -3366,7 +3372,12 @@ func show_profile() -> void:
 				elif inv_remove_at(xx, yy):
 					show_profile())
 			ui_layer.add_child(cell_btn)
-	var tray_y := gy0 + cell * inv_rows() + 14.0
+	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x - 34, 540, bag_w + 68, bag_h + 56))
+	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
+	panel(Rect2(210, 562, 300, 36), Color(0.10, 0.06, 0.03, 0.92), 12)
+	label("TAS PORTER %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
+		Vector2(210, 566), Vector2(300, 32), 23, Color(0.95, 0.85, 0.60))
+	var tray_y := gy0 + cell * inv_rows() + 50.0
 	label("Barang kiriman (tap, rotasi, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var tray: Array = data.get("inventory_tray", [])
 	var pages := maxi(int(ceil(float(tray.size()) / 3.0)), 1)
