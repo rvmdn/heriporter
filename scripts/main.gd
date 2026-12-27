@@ -980,6 +980,20 @@ func boss_dialog_lines(stage_id: int, phase: String) -> Array:
 	return out
 
 
+func parade_dialog_lines() -> Array:
+	# Beat VN parade Sang Penguasa (canon 2026-12-27): parade hanya
+	# di kota besar, rakyat miskin tidak dilihat; jalan mulus + lampu
+	# mana menyala di kota vs lubang + lampu rusak di desa.
+	var spec := [["narasi", "line1"], ["heri", "line2"],
+		["pedagang", "line3"], ["heri", "line4"], ["pedagang", "line5"]]
+	var out: Array = []
+	for pair in spec:
+		out.append({"speaker": "cutscene.speaker." + str(pair[0]),
+			"portrait": str(pair[0]),
+			"text": "cutscene.parade." + str(pair[1])})
+	return out
+
+
 func ending_dialog_lines(phase: String) -> Array:
 	# Dialog ending Stage 20 (Bagian D CUTSCENE-DIALOG-CHAPTER, LOCKED
 	# TL-11): pre tiba di kastil, post = mid portal/gunung + reveal.
@@ -6173,6 +6187,13 @@ func spawn_obstacle(kind: String = "", at_lane: int = -1,
 		"knife": half_h = 34.0
 		"bolt": half_h = 40.0
 		"rubble": half_h = 34.0
+	# Zona lampu mana rusak (canon 2026-12-27): sebagian slime/goblin
+	# menghadang di celah lampu batu mana yang rusak dikorupsi.
+	if not explicit_kind and kind in ["slime", "goblin"] \
+			and str(stage.get("world", "")) == "isekai" \
+			and rng.randf() < 0.35:
+		tag_text = "Lampu mana rusak!"
+		tag_color = Color(0.55, 0.95, 0.9)
 	var tag := _obstacle_tag(tag_text, tag_color)
 	obstacles.append({"node": node, "lane": l, "y": y, "x": LANES[l],
 		"kind": kind, "hit": false, "passed": false, "half_h": half_h,
@@ -6999,6 +7020,14 @@ func finish_stage(success: bool, reason: String) -> void:
 				"cutscene.boss%d.title" % post_sid,
 				boss_dialog_lines(post_sid, "post"), show_map,
 				"cutscene.boss%d.summary_skip" % post_sid))
+		return
+	if success and not is_daily and int(stage["id"]) == 11 and first_clear:
+		# Parade Sang Penguasa sesudah first-clear jalan paving pasar
+		# (kota besar); replay tidak mengulang.
+		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
+			func() -> void: show_dialog_overlay("cutscene.parade.title",
+				parade_dialog_lines(), show_map,
+				"cutscene.parade.summary_skip"))
 		return
 	if success and not is_daily and int(stage["id"]) == 20 and first_clear:
 		# Satu jalur teks ending: dialog mid+reveal (Bagian D) sesudah
@@ -7915,6 +7944,8 @@ const INTRO_SEGMENTS := {
 		"bg": "ch2_warung_malam_tv", "world": "real",
 		"summary": "@intro.ch2.summary",
 		"panels": [
+			["@intro.speaker.ruler_tv", "@intro.ch2.pidato1", "", ""],
+			["@intro.speaker.guest1", "@intro.ch2.pidato2", "", ""],
 			["@intro.speaker.warung_tv", "@intro.ch2.line1", "", ""],
 			["@intro.speaker.heri", "@intro.ch2.line2", "heri_bumi", ""],
 			["@intro.speaker.guest1", "@intro.ch2.line3", "", ""],
@@ -8002,7 +8033,8 @@ const INTRO_CG := {
 	"ch1_open": ["cg-ch1-1-cek-label", "cg-ch1-2-serah-paket",
 		"cg-ch1-3-motor-gang"],
 	"ch1_close": ["cg-ch1-4-rute-panjang"],
-	"ch2": ["cg-ch2-1-warung-tv", "cg-ch2-2-bisik-pengunjung",
+	"ch2": ["cg-ch2-1-warung-tv", "cg-ch2-1-warung-tv",
+		"cg-ch2-1-warung-tv", "cg-ch2-2-bisik-pengunjung",
 		"cg-ch2-2-bisik-pengunjung", "cg-ch2-3-heri-menatap-tv",
 		"cg-ch2-4-teh-ibu-warung"],
 	"ch3": ["cg-ch3-1-keponakan-menyambut", "cg-ch3-1b-cokelat-keponakan",
@@ -9915,6 +9947,7 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 			else:
 				_draw_forest_party(scroll_px)
 			_draw_isekai_lane_marks(scroll_px)
+			_draw_mana_lamps(scroll_px)
 		_draw_opposite_lane(world, scroll_px)
 		_draw_god_rays()
 		return
@@ -9993,6 +10026,35 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 					draw_colored_polygon(PackedVector2Array([
 						Vector2(side_x - 6, y + 62), Vector2(side_x + 30, y + 22),
 						Vector2(side_x + 66, y + 62)]), Color(0.62, 0.36, 0.24))
+
+
+func _draw_mana_lamps(scroll_px: float) -> void:
+	# Lampu batu mana tepi jalan isekai (canon 2026-12-27): yang
+	# aktif menyala teal menjauhkan monster; yang rusak gelap retak
+	# karena proyek dikorupsi — celah tempat goblin/slime menghadang.
+	var spacing := 640.0
+	var base := int(scroll_px / spacing)
+	for i in range(-1, 4):
+		var idx := base + i
+		var y := i * spacing - fmod(scroll_px, spacing) + 360.0
+		var left := idx % 2 == 0
+		var x := 74.0 if left else W - 74.0
+		var broken := _hash01(idx * 37 + 11) < 0.4
+		# tiang + rangka lentera
+		draw_rect(Rect2(x - 3, y, 6, 84), Color(0.30, 0.22, 0.16))
+		draw_colored_polygon(PackedVector2Array([Vector2(x - 24, y - 44),
+			Vector2(x, y - 62), Vector2(x + 24, y - 44)]),
+			Color(0.36, 0.26, 0.15))
+		draw_rect(Rect2(x - 17, y - 44, 34, 46), Color(0.24, 0.18, 0.13))
+		if broken:
+			draw_rect(Rect2(x - 12, y - 39, 24, 36), Color(0.16, 0.20, 0.22))
+			draw_line(Vector2(x - 12, y - 38), Vector2(x + 2, y - 20), Color(0.75, 0.85, 0.85, 0.8), 2.0)
+			draw_line(Vector2(x + 2, y - 20), Vector2(x + 12, y - 8), Color(0.75, 0.85, 0.85, 0.8), 2.0)
+		else:
+			var glow := 0.75 + sin(time_alive * 3.0 + float(idx)) * 0.15
+			draw_circle(Vector2(x, y - 22), 44.0, Color(0.35, 0.95, 0.85, 0.13 * glow))
+			draw_rect(Rect2(x - 12, y - 39, 24, 36), Color(0.45, 0.98, 0.88, glow))
+			draw_circle(Vector2(x, y - 22), 9.0, Color(0.9, 1.0, 0.95, glow))
 
 
 func _draw_paving(scroll_px: float) -> void:

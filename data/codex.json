@@ -559,6 +559,42 @@
       "desc_key": "codex.istana_pasukan_kerajaan.desc",
       "canon_status": "PROPOSED",
       "notes": "Faksi loyal vs faksi Ratu Pertama; yang diantar portal ending wajib faksi loyal (codex §1.6-§1.7)."
+    },
+    {
+      "id": "jambu_mana",
+      "category": "dunia",
+      "label": "Jambu Mana",
+      "name_key": "codex.jambu_mana.name",
+      "desc_key": "codex.jambu_mana.desc",
+      "canon_status": "LOCKED",
+      "character_id": null,
+      "portrait": null,
+      "portrait_target": null,
+      "chibi": null,
+      "chibi_target": null,
+      "asset_status": {
+        "portrait": "missing",
+        "chibi": "missing"
+      },
+      "notes": "Canon pengguna 2026-12-27, codex §1.10. Sheet Sang Penguasa: concepts/kerajaan/."
+    },
+    {
+      "id": "lampu_mana",
+      "category": "dunia",
+      "label": "Lampu Batu Mana",
+      "name_key": "codex.lampu_mana.name",
+      "desc_key": "codex.lampu_mana.desc",
+      "canon_status": "LOCKED",
+      "character_id": null,
+      "portrait": null,
+      "portrait_target": null,
+      "chibi": null,
+      "chibi_target": null,
+      "asset_status": {
+        "portrait": "missing",
+        "chibi": "missing"
+      },
+      "notes": "Canon pengguna 2026-12-27, codex §1.10. Sheet Sang Penguasa: concepts/kerajaan/."
     }
   ]
 }

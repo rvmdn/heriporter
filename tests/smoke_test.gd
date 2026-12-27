@@ -749,12 +749,12 @@ func _run() -> void:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
-	check("versi proyek 0.13.17",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.17")
+	check("versi proyek 0.13.18",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.18")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 31 / 0.13.17 di kedua preset",
-		presets.count("version/code=31") == 2
-		and presets.count('version/name="0.13.17"') == 2
+	check("export presets versionCode 32 / 0.13.18 di kedua preset",
+		presets.count("version/code=32") == 2
+		and presets.count('version/name="0.13.18"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1550,8 +1550,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.17 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.17")
+	check("versi 0.13.18 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.18")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2862,5 +2862,26 @@ func _run() -> void:
 	check("replay stage 20 tanpa dialog ending",
 		main.dialog_lines.is_empty() and not main.route_first_clear)
 	check("skeleton_guren bukan default", str(main.data.get("active_skin", "canon")) != "skeleton_guren")
+	# Canon Sang Penguasa/Jambu Mana (2026-12-27): pidato lama di
+	# intro Ch.2 sebelum berita kematian, parade kota besar, lubang
+	# jalan di pool isekai.
+	var ch2_panels: Array = main.INTRO_SEGMENTS["ch2"]["panels"]
+	check("intro Ch.2 pidato penguasa sebelum berita kematian",
+		ch2_panels.size() == 7
+		and str(ch2_panels[0][1]) == "@intro.ch2.pidato1"
+		and str(ch2_panels[2][1]) == "@intro.ch2.line1"
+		and main._intro_text("@intro.ch2.pidato1").contains("angka"))
+	check("dialog parade Sang Penguasa 5 baris",
+		main.parade_dialog_lines().size() == 5
+		and str(main.parade_dialog_lines()[2]["speaker"]) == "cutscene.speaker.pedagang")
+	var hole_pool_ok := true
+	for sid_h in [9, 13, 16]:
+		var has_hole := false
+		for entry_h in GameData.stages()[sid_h - 1].get("enemy_pool", []):
+			if str(entry_h[0]) == "hole":
+				has_hole = true
+		if not has_hole:
+			hole_pool_ok = false
+	check("lubang jalan di pool stage 9/13/16", hole_pool_ok)
 	print("SMOKE-RESULT pass=%d fail=%d" % [passed, failed])
 	quit(1 if failed > 0 else 0)

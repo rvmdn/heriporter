@@ -913,6 +913,60 @@ misteri jangka panjang, terhubung benih pendahulu §1.3.1/§8.13).
 Season 1 hanya menunjukkan Heri dipindahkan, tanpa pelaku,
 tanpa petunjuk yang mengunci jawaban ini.
 
+### 1.10 Sang Penguasa, Jambu Mana, dan kenapa jalan berbahaya **[LOCKED — canon pengguna 2026-12-27]**
+
+Sheet desain: `concepts/kerajaan/sang-penguasa-sheet.png` (bumi:
+presiden fiktif; isekai: raja; usia sheet 65; nama personal TBD).
+Tokoh dan kebijakannya fiksi satir, bukan klaim faktual mengenai
+tokoh nyata mana pun.
+
+**Jambu Mana** adalah buah seperti jambu biji yang bijinya kristal
+mana — sumber energi sihir kerajaan dan komoditas ekonomi. Sang
+Penguasa menghabiskan anggaran menanamnya: prioritasnya ekspansi
+kebun Jambu Mana, termasuk memperluas perkebunan ke hutan.
+
+Rantai sebab-akibat yang menggerakkan rintangan perjalanan Heri:
+
+1. Raja memprioritaskan perkebunan Jambu Mana untuk meningkatkan
+   produksi sumber sihir.
+2. Ekspansi perkebunan mengurangi wilayah hutan dan mengganggu
+   habitat monster — monster berkeliaran karena rumahnya diusik.
+3. Anggaran infrastruktur tersedot ke perkebunan, sementara proyek
+   jalan dan lampu pelindung dikorupsi.
+4. Jalan antar kerajaan/kota/desa banyak berlubang; lubang itu
+   rintangan lane yang memperlambat dan membahayakan paket.
+5. Di jalan antar kerajaan/kota/desa dipasang **lampu batu mana**
+   yang cahayanya menjauhkan monster. Karena proyeknya dikorupsi,
+   sebagian lampu rusak dan gelap; celah perlindungan itulah asal
+   goblin/slime/monster lain berani menghadang Heri di jalan.
+
+Ironi ceritanya: kerajaan makin banyak menghasilkan mana, tetapi
+rakyat makin sulit mendapat infrastruktur yang memakai mana.
+
+**Sang Penguasa hanya mendengar penasihatnya.** Ia haus pujian,
+terpaku pada angka, keras kepala, menolak kritik, dan hanya menerima
+laporan yang sudah disaring penasihat — ia tidak tahu keadaan
+rakyatnya semiskin apa. Parade/kelilingnya hanya di kota besar:
+jalan yang dilewati mulus, lampu mana menyala, rakyat miskin tidak
+dilihat, dan yang rusak tidak pernah masuk laporan.
+
+Beat cerita terkunci:
+
+- **Awal (bumi):** pidato lama Sang Penguasa yang berputar di angka
+  disisipkan di TV warung (intro Ch.2), disusul berita terbunuhnya
+  orang secara misterius. Target sebenarnya tidak diungkap.
+- **Isekai, episode/stage ke sekian:** Heri melihat Sang Penguasa
+  parade di kota besar saja (game: dialog sesudah first-clear
+  Stage 11 jalan paving pasar). Nama tokoh/penasihat dan episode
+  parade film belum dikunci.
+
+Fungsi gameplay: Jambu Mana = sumber sihir/komoditas; lampu mana
+aktif = zona perlindungan; lampu mana rusak = area rawan monster
+(tag "Lampu mana rusak!" pada sebagian slime/goblin + lampu gelap
+retak di tepi jalan); jalan berlubang = rintangan lane; ekspansi
+kebun = penggeser habitat monster; penasihat = penyembunyi kondisi
+rakyat dari raja.
+
 ---
 
 ## 2. Region: iklim, penghuni, rute paket, pemetaan
