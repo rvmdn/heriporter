@@ -910,12 +910,18 @@ tanpa petunjuk yang mengunci jawaban ini.
 ### 1.10 Sang Penguasa, Jambu Mana, dan kenapa jalan berbahaya **[LOCKED — canon pengguna 2026-12-27]**
 
 Sheet desain: `concepts/kerajaan/sang-penguasa-sheet.png` (bumi:
-presiden fiktif; isekai: raja; usia sheet 65; nama personal TBD).
+presiden fiktif; isekai: raja; usia sheet 65). Nama personal terkunci
+**Wowah the Great** — raja manusia yang zalim (§1.14); "Sang Penguasa"
+adalah sebutan perannya.
 Tokoh dan kebijakannya fiksi satir, bukan klaim faktual mengenai
 tokoh nyata mana pun.
 
-**Jambu Mana** adalah buah seperti jambu biji yang bijinya kristal
-mana — sumber energi sihir kerajaan dan komoditas ekonomi. Sang
+**Jambu Mana adalah Buah Savit** (rekonsiliasi §1.14): buah berduri
+seperti jambu biji yang bijinya kristal mana; tandannya diperas dan
+dipanaskan dengan Batu Hitam menjadi **Mana Cair**, sumber energi
+sihir kerajaan dan komoditas ekonomi. "Jambu Mana" adalah nama
+sehari-hari rakyat Savitania untuk Buah Savit, "Buah Savit" nama
+resmi/alkemisnya — satu tanaman yang sama, bukan dua komoditas. Sang
 Penguasa menghabiskan anggaran menanamnya: prioritasnya ekspansi
 kebun Jambu Mana, termasuk memperluas perkebunan ke hutan.
 
@@ -951,8 +957,8 @@ Beat cerita terkunci:
   orang secara misterius. Target sebenarnya tidak diungkap.
 - **Isekai, episode/stage ke sekian:** Heri melihat Sang Penguasa
   parade di kota besar saja (game: dialog sesudah first-clear
-  Stage 11 jalan paving pasar). Nama tokoh/penasihat dan episode
-  parade film belum dikunci.
+  Stage 11 jalan paving pasar). Nama raja terkunci Wowah the Great (§1.14); nama
+  penasihat dan episode parade film belum dikunci.
 
 Fungsi gameplay: Jambu Mana = sumber sihir/komoditas; lampu mana
 aktif = zona perlindungan; lampu mana rusak = area rawan monster
@@ -967,8 +973,9 @@ Sheet desain di `concepts/kerajaan/` (README folder itu memuat ciri
 terkunci per tokoh): `ratu-pertama-sheet.png`,
 `putra-ratu-pertama-sheet.jpg`, `ratu-kedua-sheet.jpg`,
 `putri-ratu-kedua-sheet.jpg`, melengkapi
-`sang-penguasa-sheet.png` §1.10. Nama personal tokoh tetap
-TBD/OPEN kecuali putri Ratu Kedua yang terkunci **Velyn** (§1.13);
+`sang-penguasa-sheet.png` §1.10. Nama personal terkunci (§1.14):
+raja **Wowah the Great**, Ratu Pertama **Lilika**, putranya
+**Dyrta**, Ratu Kedua **Elvina**, putri mereka **Velyn** (§1.13);
 usia di bawah adalah usia sheet. Bagian ini mengunci
 fungsi, hubungan, dan konflik keluarga kerajaan, menggantikan
 gambaran lama §1.7 soal "selir" sebagai ibu putri — ibu putri adalah
@@ -983,7 +990,7 @@ terlibat urusan istana; konflik politik ini bagian dari gameplay
 Heri (paket, resi, rute, segel, antrean suplai), bukan sekadar latar
 cerita.
 
-- **Ratu Pertama** (usia sheet 50) — istri pertama raja, antagonis
+- **Lilika, Ratu Pertama** (usia sheet 50) — istri pertama Wowah, antagonis
   politik istana. Anggun, berwibawa, manipulatif, ambisius, menjaga
   citra ratu sempurna di hadapan rakyat, pencemburu, penuh
   perhitungan. Menganggap anak istri kedua ancaman terhadap
@@ -996,7 +1003,7 @@ cerita.
   hitam sulaman emas (kerajaan) / gaun merah marun (privat);
   perlengkapan cincin segel, surat rahasia, silsilah kerajaan,
   liontin ametis.
-- **Putra Ratu Pertama** (usia sheet 23) — pangeran, calon penerus
+- **Dyrta, Putra Lilika** (usia sheet 23) — pangeran, calon penerus
   takhta, konfliknya tidak menyukai politik. Bukan penjahat murni:
   manja, terbiasa dituruti, elegan dan artistik, menghindari
   konflik, mendambakan kebebasan, terikat ambisi ibunya; minat
@@ -1010,8 +1017,8 @@ cerita.
   terduga. Ciri: tampan feminin, rambut hitam panjang bergelombang
   mengikuti ibu, palet ungu tua-emas-hitam-krem; perlengkapan
   kecapi, buku sketsa, cincin pewaris, kipas sutra.
-- **Ratu Kedua** — elf bangsawan, putri Raja Elf, istri kedua Raja
-  Manusia. Pernikahannya **20 tahun lalu** adalah aliansi strategis
+- **Elvina, Ratu Kedua** — elf bangsawan, putri Raja Elf Kalpatara
+  (§1.14), istri kedua Wowah, raja manusia Savitania. Pernikahannya **20 tahun lalu** adalah aliansi strategis
   Kerajaan Manusia dan Kerajaan Elf: menjaga kestabilan hubungan,
   menetapkan pembagian/batas wilayah, mencegah konflik militer,
   memperkuat diplomasi antarras. Ia simbol hidup perjanjian itu,
@@ -1027,10 +1034,10 @@ cerita.
   elf (kerajaan) / gaun teal sederhana (privat); warisan aliansi
   perjanjian damai, peta pembagian wilayah, lambang kerajaan elf,
   liontin kerajaan. Usia pasti dan kemampuan sihir OPEN.
-- **Velyn, Putri Ratu Kedua** (usia sheet 19, konsisten pernikahan orang
+- **Velyn, Putri Elvina** (usia sheet 19, konsisten pernikahan orang
   tuanya 20 tahun lalu) — putri kerajaan, **half-elf** dengan ciri
-  fisik elf dominan sehingga sangat mirip ibunya; orang tua Raja
-  Manusia dan Ratu Elf. Konfliknya intrik Ratu Pertama. Penyayang,
+  fisik elf dominan sehingga sangat mirip ibunya Elvina; orang tua
+  Wowah the Great (manusia Savitania) dan Elvina (elf Kalpatara). Konfliknya intrik Ratu Pertama. Penyayang,
   diplomatis, teguh dan keras kepala, berani mengambil risiko,
   mandiri, naif soal intrik istana; kelemahan kadang bertindak
   terlalu cepat karena yakin keputusannya benar. Bukan antagonis
@@ -1042,9 +1049,9 @@ cerita.
   perjalanan. Kemampuan sihir dan hubungan pribadinya dengan Heri
   OPEN, belum lore resmi.
 
-Kontras saudara tiri terkunci sebagai dinamika: Putra Ratu Pertama
+Kontras saudara tiri terkunci sebagai dinamika: Dyrta
 23 manusia manja menyukai seni menghindari konflik didorong menjadi
-raja, berhadapan Putri Ratu Kedua 19 half-elf mandiri menyukai
+raja, berhadapan Velyn 19 half-elf mandiri menyukai
 petualangan berani menghadapi konflik dan menjadi target intrik
 perebutan takhta — tanpa harus saling membenci.
 
@@ -1059,7 +1066,7 @@ Sheet desain di `concepts/kerajaan-demon/` (README folder itu memuat
 ciri terkunci): `raja-iblis-sheet.png`, `luxuria-sheet.png`,
 `mammon-rex-sheet.jpg`, `fortuna-kreditor-sheet.jpg`,
 `sang-hakim-cermin-sheet.png`, `syamsuu-d-end-dukun-sesat-sheet.png`. Nama
-personal Raja Iblis tetap OPEN/TBD. Bagian ini **menggantikan**
+personal Raja Iblis terkunci **Jacko V**, penguasa Batuvara (§1.14). Bagian ini **menggantikan**
 hierarki lama §3 (Raja Iblis + 7 Jenderal tujuh dosa + letnan) dan
 rujukan "7 jenderal" di §0/§0.1/§2/§4/§7/§8 butir 20 & 22: materi
 §3 dipertahankan sebagai riwayat PROPOSED yang tersupersede, bukan
@@ -1138,9 +1145,10 @@ manusia/pemerintah, **bukan jenderal demon**.
 Luxuria **bukan** jenderal kelima dan bukan boss candu: ia putri
 Raja Iblis di bawah ini.
 
-**Raja Iblis — antagonis semu, kambing hitam.** Ras demon, skala
+**Jacko V, Raja Iblis — antagonis semu, kambing hitam.** Ras demon
+penguasa Kekaisaran Batuvara (§1.14), skala
 resmi 2,2× manusia (pembanding tinggi di sheet belum akurat), ayah
-Luxuria, penguasa wilayah demon; kulit ungu, tanduk melengkung,
+Luxuria, penguasa Batuvara; kulit ungu, tanduk melengkung,
 mahkota emas permata teal, mata teal menyala, zirah/jubah ungu tua
 bordir emas. Temperamental, protektif, gengsi tinggi, tegas keras
 kepala, pendendam, pragmatis — abu-abu secara moral, bukan penjahat
@@ -1169,7 +1177,7 @@ kebenaran terbuka dan gencatan rapuh, bukan damai total; Heri
 mengantar bukti/kebenaran ke alamat yang benar, bukan membunuh Raja
 Iblis.
 
-**Luxuria — half-demon usil yang kesepian.** Putri Raja Iblis,
+**Luxuria — half-demon usil yang kesepian.** Putri Jacko V,
 setara manusia, rambut perak panjang, tanduk kecil, sayap kupu-kupu
 kristal teal-ungu-magenta, kemampuan cermin hasrat & ilusi, tujuan
 perdamaian; busana kerajaan gaun ungu asimetris, busana penyamaran
@@ -1187,7 +1195,7 @@ pewaris muda yang menolak dosa orang tuanya — Putri half-elf
 (§1.11), Luxuria, dan Putra Ratu Pertama yang tidak mau takhta —
 adalah tema Season 1.
 
-**Ibu Luxuria / istri Raja Iblis tidak atau belum masuk cerita.**
+**Ibu Luxuria / istri Jacko V tidak atau belum masuk cerita.**
 Hanya desas-desus bahwa dulu ia seorang manusia (Luxuria
 half-demon); statusnya hidup/tiada/hilang tidak dikunci, tidak ada
 sheet, dan tidak ditampilkan di Season 1 — cukup fondasi emosi dan
@@ -1219,8 +1227,8 @@ jubah/aksen teal-emas dan bros/lambang matahari teal.
 | Heri Porter | Porter | Logistik dan utilitas |
 
 - **Velyn** — nama personal terkunci untuk Putri Ratu Kedua
-  (§1.11): usia sheet 19, half-elf anak Raja Manusia dan Ratu Kedua
-  elf, magic swordsman dengan pedang kerajaan dan sihir; target
+  (§1.11): usia sheet 19, half-elf anak Wowah the Great dan Elvina
+  (Ratu Kedua elf Kalpatara), magic swordsman dengan pedang kerajaan dan sihir; target
   sabotase suplai §1.6 dan intrik Ratu Pertama. Kepribadian §1.11
   tetap: penyayang, diplomatis, teguh/keras kepala, berani,
   mandiri, naif soal intrik istana. Hubungan pribadi Velyn–Heri
@@ -1239,8 +1247,8 @@ jubah/aksen teal-emas dan bros/lambang matahari teal.
 - **Laras** (usia sheet 24) — manusia, healer/herbalist elemen
   cahaya dan alam, tongkat penyembuh; rambut cokelat kepang, jubah
   teal bordir emas, busana desa krem-teal. Berasal dari **desa
-  pertama** tempat Heri tiba di isekai dan **kerabat jauh wanita
-  desa mirip kakak Heri** yang menyelamatkannya. Belajar pengobatan
+  pertama** tempat Heri tiba di isekai dan **kerabat jauh Lilia**,
+  wanita desa mirip kakak Heri yang menyelamatkannya (§1.14). Belajar pengobatan
   herbal dari tetua desa; menjadi petualang karena serangan monster
   meningkat akibat ekspansi Jambu Mana, dan menyadari monster
   menyerang karena kehilangan habitat, bukan perintah Raja Iblis
@@ -1262,6 +1270,112 @@ jubah/aksen teal-emas dan bros/lambang matahari teal.
 Scope jujur S1: komposisi, nama Velyn, dan latar empat anggota
 terkunci; episode/stage pengenalan tiap anggota dan staging party
 di film belum dikunci.
+
+### 1.14 Panca Loka: lima kerajaan, Revolusi Mana Cair, dan nama terkunci **[LOCKED — canon pengguna 2026-12-27]**
+
+**Revolusi Mana Cair.** Dahulu sihir adalah hak istimewa: elf
+menyerap mana murni pepohonan purba, demon menyalurkan panas bumi
+kontinen vulkanik, makhluk air memanfaatkan arus pasang surut
+samudra; manusia tanpa afinitas sihir alami hidup tertinggal di
+lembah-lembah sempit. Tiga abad lalu alkemis manusia Savitania
+menemukan rahasia **Buah Savit** — tanaman endemik berduri di tanah
+tropis. Tandan buahnya diperas dan dipanaskan dengan **Batu Hitam**
+(batu bara vulkanik impor Batuvara), ekstrak minyaknya menjadi
+**Mana Cair (Liquid Mana)**. Revolusi Industri Sihir: manusia tak
+lagi butuh bakat lahir — mesin pembakar batu bara dan tangki minyak
+Savit menggerakkan meriam sihir, kapal besi tanpa layar, dan kota
+yang menyala sepanjang malam.
+
+**Rekonsiliasi Jambu Mana = Buah Savit.** Jambu Mana §1.10 dan Buah
+Savit adalah **satu tanaman yang sama**: "Buah Savit" nama
+resmi/alkemis, "Jambu Mana" nama sehari-hari rakyat Savitania
+(bentuknya seperti jambu biji, bijinya kristal mana). Rantai
+§1.10 tetap berlaku penuh di atas fondasi ini: ekspansi kebun
+Savit/Jambu Mana Wowah adalah kelanjutan tiga abad Revolusi Mana
+Cair yang kini memakan hutan perbatasan; lampu batu mana adalah
+infrastruktur Mana Cair yang dikorupsi; limbah pengolahan minyak
+Savit (**Sludge Mana**) menghitamkan sungai Savitania. Batu Hitam
+dari Batuvara adalah separuh lain mesinnya — Savitania dan Batuvara
+saling mengunci dalam rantai pasok energi, sehingga "perang melawan
+Raja Iblis" sekaligus mengancam bahan bakar tungku dunia.
+
+**Peta geopolitik Lima Kerajaan (Panca Loka):**
+
+1. **Kerajaan Savitania (manusia)** — Benua Subur Tengah, perkebunan
+   monokultur tak berujung. Semboyan: *"Hutan Berubah, Peradaban
+   Menyala."* Pusat ekonomi dan industri dunia; bangsawan bergelar
+   Adipati Lahan membuka hutan perbatasan dengan membakarnya demi
+   kebun Savit, menganggap penyebaran Mana Cair misi memajukan
+   peradaban, sementara sungai menghitam oleh Sludge Mana. Ini
+   kerajaan Wowah (§1.10/§1.11) dan panggung utama rute Heri.
+2. **Kerajaan Kalpatara (elf)** — Hutan Rimba Purba, berbatasan
+   langsung dengan Savitania. Semboyan: *"Akar Menjaga Langit, Daun
+   Menyimpan Napas."* Penjaga pohon raksasa penghasil mana alami;
+   bagi elf, memeras Buah Savit massal adalah penistaan siklus alam
+   yang mengisap kesuburan tanah hingga kering. Wilayahnya menyusut
+   oleh ekspansi perkebunan manusia dan lumpuh kabut asap tahunan.
+   Elvina berasal dari sini; pernikahannya dengan Wowah (§1.11)
+   adalah aliansi Savitania–Kalpatara yang kini terancam ekspansi
+   kebun Savit mendekati batas Kalpatara.
+3. **Kekaisaran Batuvara (demon)** — Kontinen Kegelapan dan jajaran
+   gunung api seberang lautan selatan. Semboyan: *"Dari Bara Lahir
+   Kuasa."* Kontinen tandus abu vulkanik dan sungai magma yang tak
+   bisa bercocok tanam; aliansi dagang mutlak dengan Savitania —
+   mengekspor Batu Hitam bahan bakar tungku dunia, mengimpor pangan
+   dan minyak Savit. Ini wilayah Jacko V (§1.12): ia melawan
+   ekspansi Savit yang merambah habitat monster dan mengancam
+   keseimbangan dagang itu, lalu dikambinghitamkan; clone dan
+   kudeta empat jenderal (§1.12) bermain di atas ketegangan ini.
+4. **Konfederasi Artanusa (makhluk air & kepulauan)** — Samudra Raya
+   dan gugusan kepulauan (Arta: harta, Nusa: pulau). Semboyan:
+   *"Arus Mengikat, Selat Menjaga."* Penguasa jalur dagang laut dua
+   takhta: Faksi Kepulauan (amfibi dan Lizardfolk manusia
+   komodo/buaya pengelola pelabuhan, sebagian tergoda menyewakan dan
+   mereklamasi pulau kecil jadi pelabuhan transit tanker Savitania
+   dan Batuvara) dan Faksi Laut Dalam (klan Merfolk dan Naga penjaga
+   palung, murka karena terumbu karang kristal mati oleh tumpahan
+   minyak Savit, debu batu bara, dan pengerukan pasir laut).
+5. **Kerajaan Langit Dirgantara (ras misterius)** — gugusan pulau
+   melayang di atas lapisan awan, semboyannya tak diketahui penghuni
+   bawah. Ribuan tahun dianggap mitos; satu dekade terakhir asap
+   hitam pembakaran hutan Savitania dan cerobong industri Batuvara
+   menembus batas awan, bayangan benteng melayang dan armada
+   bersayap terlihat di balik badai — penguasa cuaca bersiap turun
+   menghukum dunia bawah.
+
+**Titik didih konflik (situasi awal cerita):**
+
+1. **Krisis Perbatasan Rimba** — pasukan ekspedisi Savitania membakar
+   zona penyangga suci Kalpatara untuk lahan perkebunan baru jutaan
+   hektar.
+2. **Perang Dingin Samudra** — klan Merfolk Artanusa menenggelamkan
+   kapal pengangkut Batu Hitam dan minyak Savit tanpa sepengetahuan
+   penguasa kepulauan mereka, mengancam memutus rantai pasok energi
+   Savitania–Batuvara.
+3. **Turunnya Utusan Awan** — pertama kali dalam sejarah, kapal udara
+   Dirgantara mendarat di puncak gunung tertinggi membawa ultimatum
+   yang belum pernah didengar raja mana pun di bumi.
+
+**Nama terkunci (canon pengguna 2026-12-27):**
+
+| Tokoh | Nama | Catatan |
+|---|---|---|
+| Raja manusia Savitania, zalim | **Wowah the Great** | Sang Penguasa §1.10 |
+| Ratu Pertama | **Lilika** | antagonis politik §1.11 |
+| Putra Lilika | **Dyrta** | pewaris yang tidak mau takhta §1.11 |
+| Ratu Kedua, elf Kalpatara | **Elvina** | pengikat aliansi §1.11 |
+| Putri Wowah & Elvina, half-elf | **Velyn** | party hero §1.13 |
+| Raja Iblis Batuvara | **Jacko V** | antagonis semu §1.12 |
+| Wanita desa mirip kakak Heri | **Lilia** | penyelamat Heri §1.9, orang berbeda dari kakak, bukan reinkarnasi |
+| Anak Lilia, mirip keponakan Heri | **Nana** | orang berbeda dari keponakan, bukan reinkarnasi |
+
+Scope jujur S1: Panca Loka adalah fondasi lore/geopolitik codex;
+rute dan stage S1 berjalan di Savitania, perbatasan Kalpatara, dan
+garis depan Batuvara (§2). Artanusa dan Dirgantara adalah tekanan
+latar dan materi season berikut — belum ada stage, sprite, atau
+beat gameplay yang dijanjikan untuk keduanya di S1, dan ultimatum
+Utusan Awan belum ditempatkan episode/stage-nya. Nama desa pertama,
+kota guild, dan penasihat Wowah tetap OPEN.
 
 ---
 
@@ -2358,9 +2472,9 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
 5. **Nama region** (§2): Lembah Embun, Hutan Pinus Tua, Rawa Kabut,
    Jalan Raya & Kota Pasar Lampion, Pegunungan Batu Langit, Lembah
    Bara, Perbatasan Kelam, Benua Kelam, Danau Cermin, Kota
-   Pelabuhan. Nama dunia, kerajaan, dan Raja Iblis tetap OPEN;
-   usulan nama Raja Iblis di §3.1 (Malachar / gelar Raja Kelam /
-   Vorgath) hanya untuk dipilih, bukan dikunci.
+   Pelabuhan. Nama kerajaan dan Raja Iblis kini terkunci §1.14
+   (Panca Loka; Jacko V) — usulan lama §3.1 (Malachar / Raja Kelam /
+   Vorgath) tersupersede; nama region §2 dan nama dunia tetap OPEN.
 6. **Nama & gelar 7 jenderal** (§3.2): Vesskar, Morvane, Selith,
    Mirath, Ghorum, Kharzag, Somniel beserta padanan Indonesia
    Kesombongan, Keserakahan, Hawa Nafsu, Iri Hati, Kerakusan,
@@ -2426,9 +2540,9 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
 16. **Pembuka isekai dramatis (§1.9, arahan pengguna 2026-12-26
     22:41):** prolog bumi 7 chapter, lalu isekai Chapter 1 Heri
     lari ke desa terdekat menghindari monster, cutscene dihadang
-    penjaga gerbang, ditolong wanita desa berwajah mirip kakak
-    Heri + anaknya mirip keponakannya (nama berbeda, PROPOSED
-    belum ditentukan; orang berbeda, bukan reinkarnasi); drama
+    penjaga gerbang, ditolong **Lilia**, wanita desa berwajah mirip
+    kakak Heri, + anaknya **Nana** yang mirip keponakannya (nama
+    terkunci §1.14; orang berbeda, bukan reinkarnasi); drama
     ingatan rumah menanam motivasi pulang sejak awal; desa jadi
     titik awal porter quest. **RAHASIA/OPEN:** pelaku pemindahan
     Heri mungkin orang pertama yang sudah jadi Multiverse
@@ -2533,9 +2647,9 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     anaknya berisiko konflik diplomatik; Putri Ratu Kedua (19)
     half-elf penyayang/diplomatis sekaligus keras kepala/berani,
     naif intrik, target Ratu Pertama. Sheet terkunci di
-    `concepts/kerajaan/`; nama putri terkunci Velyn (§1.13), nama
-    personal lain, usia pasti Ratu Kedua, kemampuan sihir, dan
-    hubungan pribadi Velyn–Heri tetap OPEN.
+    `concepts/kerajaan/`; nama personal terkunci §1.14 (Wowah the
+    Great, Lilika, Dyrta, Elvina, Velyn); usia pasti Elvina,
+    kemampuan sihir, dan hubungan pribadi Velyn–Heri tetap OPEN.
 24. **Kerajaan demon dan 4 Jenderal penyakit sosial (§1.12, canon
     pengguna 2026-12-27, LOCKED):** empat jenderal penyakit sosial
     menggantikan tujuh jenderal dosa §3 dan rujukan "7 jenderal"
@@ -2570,3 +2684,23 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     utama. Sheet Laras/Taji/Bram terkunci di
     `concepts/party-hero/`; episode/stage pengenalan tiap anggota
     belum dikunci.
+26. **Panca Loka dan nama terkunci (§1.14, canon pengguna
+    2026-12-27, LOCKED):** Revolusi Mana Cair tiga abad lalu — Buah
+    Savit diperas dan dipanaskan dengan Batu Hitam Batuvara menjadi
+    Mana Cair; **Jambu Mana §1.10 adalah Buah Savit yang sama**
+    (nama rakyat vs nama resmi/alkemis), ekspansi kebun Wowah
+    kelanjutan revolusi itu. Lima kerajaan: Savitania (manusia,
+    Adipati Lahan, Sludge Mana), Kalpatara (elf, hutan purba
+    menyusut, kabut asap), Batuvara (demon, ekspor Batu Hitam,
+    impor pangan/minyak Savit), Artanusa (makhluk air dua takhta:
+    kepulauan amfibi/Lizardfolk vs laut dalam Merfolk/Naga),
+    Dirgantara (pulau melayang misterius). Tiga krisis awal:
+    pembakaran zona penyangga Kalpatara, Merfolk menenggelamkan
+    kapal Batu Hitam/minyak Savit, Utusan Awan Dirgantara membawa
+    ultimatum. Nama terkunci: Wowah the Great (raja manusia zalim),
+    Lilika (Ratu Pertama), Dyrta (putranya), Elvina (Ratu Kedua elf
+    Kalpatara), Velyn (anak Wowah & Elvina), Jacko V (Raja Iblis
+    Batuvara), Lilia (wanita desa mirip kakak Heri) dan anaknya
+    Nana. Artanusa/Dirgantara tekanan latar/season berikut, belum
+    dijanjikan stage S1; nama desa pertama, kota guild, dan
+    penasihat Wowah tetap OPEN.

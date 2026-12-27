@@ -1,20 +1,20 @@
 # Kerajaan — Referensi Desain
 
 Sheet yang diunggah Guren pada 2026-12-27 dan disahkan sebagai
-referensi canon konflik politik kerajaan. Nama personal semua tokoh
-tetap TBD — jangan mengarang nama canon dari folder ini. Detail
-canon: `docs/CODEX-DUNIA-SEASON-1.md` §1.11 (dan §1.10 untuk Sang
-Penguasa/Jambu Mana).
+referensi canon konflik politik kerajaan Savitania. Nama personal
+terkunci (§1.14): Wowah the Great, Lilika, Dyrta, Elvina, Velyn.
+Detail canon: `docs/CODEX-DUNIA-SEASON-1.md` §1.11 (dan §1.10 untuk
+Sang Penguasa/Jambu Mana, §1.14 Panca Loka).
 
 | File | Karakter | Isi sheet |
 |---|---|---|
-| `sang-penguasa-sheet.png` | Sang Penguasa (65) | Turnaround bumi (presiden fiktif) + isekai (raja), 8 ekspresi, proyek kerajaan, palet |
-| `ratu-pertama-sheet.png` | Ratu Pertama (50) | Turnaround busana kerajaan + privat istana, 8 ekspresi, perlengkapan intrik, palet |
-| `putra-ratu-pertama-sheet.jpg` | Putra Ratu Pertama (23) | Turnaround busana kerajaan + privat istana, 8 ekspresi, perlengkapan seni, palet |
-| `ratu-kedua-sheet.jpg` | Ratu Kedua (elf) | Turnaround busana kerajaan + privat istana, 8 ekspresi, warisan aliansi, palet |
-| `putri-ratu-kedua-sheet.jpg` | Putri Ratu Kedua (19, half-elf) | Turnaround busana kerajaan + petualangan, 8 ekspresi, perlengkapan, palet |
+| `sang-penguasa-sheet.png` | Wowah the Great, Sang Penguasa (65) | Turnaround bumi (presiden fiktif) + isekai (raja), 8 ekspresi, proyek kerajaan, palet |
+| `ratu-pertama-sheet.png` | Lilika, Ratu Pertama (50) | Turnaround busana kerajaan + privat istana, 8 ekspresi, perlengkapan intrik, palet |
+| `putra-ratu-pertama-sheet.jpg` | Dyrta, Putra Lilika (23) | Turnaround busana kerajaan + privat istana, 8 ekspresi, perlengkapan seni, palet |
+| `ratu-kedua-sheet.jpg` | Elvina, Ratu Kedua (elf Kalpatara) | Turnaround busana kerajaan + privat istana, 8 ekspresi, warisan aliansi, palet |
+| `putri-ratu-kedua-sheet.jpg` | Velyn, Putri Elvina (19, half-elf) | Turnaround busana kerajaan + petualangan, 8 ekspresi, perlengkapan, palet |
 
-## Sang Penguasa — antagonis fiktif satir
+## Wowah the Great, Sang Penguasa — raja zalim Savitania, antagonis fiktif satir
 
 - Bumi: presiden fiktif; isekai: raja. Tokoh dan kebijakannya fiksi
   satir Heri Porter, bukan klaim faktual mengenai tokoh nyata mana pun.
@@ -25,7 +25,7 @@ Penguasa/Jambu Mana).
   penasihat, jauh dari rakyat, keras kepala, menolak kritik. Hanya
   mendengar laporan penasihat yang sudah disaring; tidak tahu keadaan
   rakyatnya semiskin apa.
-- Prioritas: ekspansi kebun Jambu Mana. Anggaran tersedot ke
+- Prioritas: ekspansi kebun Jambu Mana (= Buah Savit, §1.14). Anggaran tersedot ke
   perkebunan, proyek jalan dan lampu mana dikorupsi — jalan antar
   kerajaan/kota/desa berlubang, lampu batu mana pengusir monster ada
   yang rusak, dan di celah itulah goblin/slime menghadang Heri.
@@ -35,7 +35,7 @@ Penguasa/Jambu Mana).
   diungkap), dan parade di kota besar saja pada episode/stage ke
   sekian isekai — rakyat miskin tidak dilihat.
 
-## Ratu Pertama — antagonis politik istana
+## Lilika, Ratu Pertama — antagonis politik istana
 
 - Istri pertama raja, 50 tahun. Anggun, berwibawa, manipulatif,
   ambisius, menjaga citra, pencemburu, penuh perhitungan. Menjaga
@@ -53,7 +53,7 @@ Penguasa/Jambu Mana).
   busana privat gaun merah marun. Perlengkapan: cincin segel, surat
   rahasia, silsilah kerajaan, liontin ametis.
 
-## Putra Ratu Pertama — pewaris yang tidak mau takhta
+## Dyrta, Putra Lilika — pewaris yang tidak mau takhta
 
 - Pangeran 23 tahun, calon penerus takhta, konfliknya tidak
   menyukai politik. Bukan penjahat murni: manja, terbiasa dituruti,
@@ -70,11 +70,11 @@ Penguasa/Jambu Mana).
   (mengikuti ibu), palet ungu tua-emas-hitam-krem. Perlengkapan:
   kecapi, buku sketsa, cincin pewaris, kipas sutra.
 
-## Ratu Kedua — pengikat aliansi dua kerajaan
+## Elvina, Ratu Kedua — pengikat aliansi Savitania–Kalpatara
 
-- Elf bangsawan, putri Raja Elf, istri kedua Raja Manusia.
-  Pernikahan 20 tahun lalu adalah aliansi strategis Kerajaan Manusia
-  dan Kerajaan Elf: kestabilan hubungan, pembagian/batas wilayah,
+- Elf bangsawan Kalpatara, putri Raja Elf, istri kedua Wowah.
+  Pernikahan 20 tahun lalu adalah aliansi strategis Savitania
+  dan Kalpatara: kestabilan hubungan, pembagian/batas wilayah,
   mencegah konflik militer, memperkuat diplomasi antarras. Ia simbol
   hidup perjanjian itu; sabotase terhadap anaknya berpotensi jadi
   konflik diplomatik dua kerajaan, bukan sekadar perselisihan
@@ -90,19 +90,18 @@ Penguasa/Jambu Mana).
   peta pembagian wilayah, lambang kerajaan elf, liontin kerajaan.
   Usia pasti dan kemampuan sihir belum ditetapkan.
 
-## Putri Ratu Kedua — sang half-elf
+## Velyn, Putri Elvina — sang half-elf
 
 - Putri kerajaan 19 tahun (pernikahan orang tuanya 20 tahun lalu),
   half-elf dengan ciri fisik elf dominan sehingga sangat mirip
-  ibunya; orang tua Raja Manusia dan Ratu Elf. Konflik: intrik Ratu
-  Pertama.
+  ibunya Elvina; orang tua Wowah the Great dan Elvina. Konflik:
+  intrik Lilika.
 - Kepribadian: penyayang, diplomatis, teguh dan keras kepala,
   berani mengambil risiko, mandiri, naif soal intrik istana.
   Kelemahan: kadang bertindak terlalu cepat karena yakin
   keputusannya benar. Bukan antagonis seperti ayahnya.
-- Kontras saudara tiri: Putra Ratu Pertama 23 manusia manja menyukai
-  seni menghindari konflik didorong jadi raja, berhadapan Putri Ratu
-  Kedua 19 half-elf mandiri menyukai petualangan berani menghadapi
+- Kontras saudara tiri: Dyrta 23 manusia manja menyukai
+  seni menghindari konflik didorong jadi raja, berhadapan Velyn 19 half-elf mandiri menyukai petualangan berani menghadapi
   konflik dan jadi target intrik takhta — dinamika menarik tanpa
   harus saling membenci.
 - Ciri terkunci: rambut pirang panjang bergelombang, telinga elf,
