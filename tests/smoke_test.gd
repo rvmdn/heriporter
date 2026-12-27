@@ -222,7 +222,8 @@ func _run() -> void:
 	await process_frame
 	check("boss: Heri tumbang -> gagal", main.finished and main.screen == "result")
 
-	# 14. Boss mimic: meter penuh -> portal -> perang -> reveal -> menang
+	# 14. Boss mimic: party tiba sendiri -> antar segel -> party
+	# menyerang -> reveal -> menang (tanpa portal/gunung)
 	main.start_stage(20)
 	await process_frame
 	main.dim_meter = 55.0
@@ -231,11 +232,21 @@ func _run() -> void:
 	check("boss fase 2 di meter >=50", main.boss_phase == 2)
 	main.dim_meter = 99.9
 	main._update_boss(0.2)
-	check("meter penuh: cutscene portal pasukan mulai",
-		main.boss_cutscene == "portal" and main.cutscene_nodes.size() >= 10)
+	check("meter penuh: cutscene party tiba sendiri mulai",
+		main.boss_cutscene == "party" and main.cutscene_nodes.size() >= 10)
 	main._update_boss_cutscene(2.5)
-	check("cutscene perang latar", main.boss_cutscene == "war")
-	main._update_boss_cutscene(2.6)
+	check("cutscene antar segel: segel layer terpisah ada",
+		main.boss_cutscene == "seal" and main.seal_node != null
+		and main.velyn_node != null)
+	main._update_boss_cutscene(2.1)
+	check("segel berpindah ke Velyn",
+		main.seal_node.position.distance_to(
+			main.velyn_node.position + Vector2(38, -78)) < 60.0)
+	main._update_boss_cutscene(1.1)
+	check("cutscene party menyerang (Heri tidak menyerang)",
+		main.boss_cutscene == "strike"
+		and main.strike_nodes.size() >= 4)
+	main._update_boss_cutscene(2.0)
 	check("cutscene reveal mimic (tanpa gunung)",
 		main.boss_cutscene == "reveal")
 	main._update_boss_cutscene(3.0)
@@ -771,12 +782,12 @@ func _run() -> void:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
-	check("versi proyek 0.13.20",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.20")
+	check("versi proyek 0.13.21",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.21")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 34 / 0.13.20 di kedua preset",
-		presets.count("version/code=34") == 2
-		and presets.count('version/name="0.13.20"') == 2
+	check("export presets versionCode 35 / 0.13.21 di kedua preset",
+		presets.count("version/code=35") == 2
+		and presets.count('version/name="0.13.21"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1653,8 +1664,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.20 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.20")
+	check("versi 0.13.21 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.21")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1980,14 +1991,19 @@ func _run() -> void:
 	await process_frame
 	main.dim_meter = 100.0
 	main._start_boss_cutscene()
-	check("cutscene portal: party 4 + pasukan 12 sprite berlapis",
-		main.boss_cutscene == "portal"
+	check("cutscene party: party 4 + pasukan 12 sprite berlapis",
+		main.boss_cutscene == "party"
 		and main.cutscene_nodes.size() == 16)
 	for i in 24:
 		main._update_boss_cutscene(0.1)
-	check("cutscene perang: pasukan ke sisi arena",
-		main.boss_cutscene == "war")
-	for i in 25:
+	check("cutscene antar segel: pasukan ke sisi arena",
+		main.boss_cutscene == "seal" and main.seal_node != null)
+	for i in 32:
+		main._update_boss_cutscene(0.1)
+	check("cutscene party menyerang mimic",
+		main.boss_cutscene == "strike"
+		and main.strike_nodes.size() >= 4)
+	for i in 20:
 		main._update_boss_cutscene(0.1)
 	check("cutscene reveal mimic + pasukan iblis latar",
 		main.boss_cutscene == "reveal"
@@ -2997,6 +3013,16 @@ func _run() -> void:
 		bool(main.player_rig.get("swim", false))
 		and (main.player_rig["parts"] as Dictionary).has("package")
 		and (main.player_rig["parts"] as Dictionary).has("ripple"))
+	var swim_body: Node2D = (main.player_rig["parts"] as Dictionary)["body"]
+	check("stage 21: Heri renang KE DEPAN (bukan menyamping)",
+		bool(swim_body.get_meta("swim_forward", false))
+		and absf(swim_body.rotation) < 0.1)
+	main.pose_rig(main.player_rig, "run", PI * 0.75, 0.0)
+	var swim_frame_b: Texture2D = (swim_body as Sprite2D).texture
+	main.pose_rig(main.player_rig, "run", PI * 1.75, 0.0)
+	check("stage 21: kayuh bergantian 2 frame mirror",
+		swim_frame_b != (swim_body as Sprite2D).texture
+		and absf(swim_body.rotation) < 0.1)
 	check("stage 21: HUD renang", main.hud_run_btn.text.contains("RENANG")
 		or main.hud_run_btn.text.contains("SANTAI"))
 	for kind_sea in ["jellyfish", "shark", "whirlpool", "reef"]:

@@ -419,7 +419,10 @@ var boss_attack_cycle := 0     # pola: api/sapuan/api/hujan berulang
 var boss_attacks: Array = []   # sapuan + meteor bertelegraph aktif
 var meteor_queue := 0
 var meteor_timer := 0.0
-var boss_cutscene := ""        # ""/portal/war/mountain
+var boss_cutscene := ""        # ""/party/seal/strike/reveal
+var seal_node: Node2D = null   # segel layer terpisah ending Stage 20
+var velyn_node: Node2D = null  # penerima segel (party hero)
+var strike_nodes: Array = []   # berkas serangan party (layer terpisah)
 var boss_cutscene_t := 0.0
 var cutscene_nodes: Array = [] # {node, from, to, delay}
 var mountain_node: Node2D
@@ -1714,45 +1717,53 @@ func make_rig(kind: String, pos: Vector2, scale_v: float,
 		var root_s := Node2D.new()
 		root_s.position = pos
 		sprite_layer.add_child(root_s)
+		# Riak/wake memanjang vertikal di belakang badan (bawah),
+		# mengikuti arah renang ke atas layar.
 		var ripple := Polygon2D.new()
 		var rpts := PackedVector2Array()
 		for i in 36:
 			var ang := TAU * float(i) / 36.0
-			rpts.append(Vector2(cos(ang) * 118.0, sin(ang) * 34.0))
+			rpts.append(Vector2(cos(ang) * 72.0, sin(ang) * 108.0))
 		ripple.polygon = rpts
-		ripple.color = Color(0.75, 0.97, 1.0, 0.30)
-		ripple.position = Vector2(0, 66)
+		ripple.color = Color(0.75, 0.97, 1.0, 0.26)
+		ripple.position = Vector2(0, 92)
 		root_s.add_child(ripple)
 		var body_s := Sprite2D.new()
 		body_s.texture = textures_sea["heri_swim_0"]
-		body_s.scale = Vector2.ONE * (300.0
-			/ float(textures_sea["heri_swim_0"].get_height()))
-		# Diagonal gaya bebas: kepala di depan-atas, kaki di
-		# belakang-bawah terendam garis air (QC v0.13.20).
-		body_s.rotation = 0.58
-		body_s.position = Vector2(-6, -18)
+		var swim_sc := 330.0 \
+			/ float(textures_sea["heri_swim_0"].get_height())
+		# Squash vertikal: badan terbaca mengapung horizontal di
+		# permukaan, bukan berdiri tegak di air dangkal.
+		body_s.scale = Vector2(swim_sc, swim_sc * 0.72)
+		body_s.modulate = Color(0.82, 0.87, 0.96)  # basah, jubah gelap menempel
+		# Renang KE DEPAN searah gerak/halangan (feedback Guren
+		# 2026-12-28): tampak belakang-atas, kepala di atas,
+		# badan vertikal, jubah basah menempel. Bukan menyamping.
+		body_s.position = Vector2(0, 30)
+		body_s.rotation = -0.06
+		body_s.set_meta("swim_forward", true)
 		body_s.set_meta("base_pos", Vector2.ZERO)
 		root_s.add_child(body_s)
 		# Garis air: lapisan laut tembus pandang menutup kaki/boot
 		# + buih di tepinya, agar badan terbaca terendam.
 		var waterline := Polygon2D.new()
 		waterline.polygon = PackedVector2Array([
-			Vector2(-128, 42), Vector2(-70, 30), Vector2(-10, 44),
-			Vector2(52, 32), Vector2(118, 46), Vector2(128, 96),
-			Vector2(-118, 104)])
+			Vector2(-84, 62), Vector2(-44, 50), Vector2(0, 64),
+			Vector2(44, 52), Vector2(84, 66), Vector2(90, 150),
+			Vector2(-90, 150)])
 		waterline.color = Color(0.10, 0.52, 0.66, 0.55)
 		root_s.add_child(waterline)
 		var foam := Line2D.new()
 		foam.points = PackedVector2Array([
-			Vector2(-128, 42), Vector2(-70, 30), Vector2(-10, 44),
-			Vector2(52, 32), Vector2(118, 46)])
+			Vector2(-84, 62), Vector2(-44, 50), Vector2(0, 64),
+			Vector2(44, 52), Vector2(84, 66)])
 		foam.width = 7.0
 		foam.default_color = Color(0.92, 1.0, 1.0, 0.85)
 		root_s.add_child(foam)
 		# Cipratan kayuh di sekitar tangan/kaki.
 		var splash := Node2D.new()
-		for sp in [[-96, 26, 9], [-64, 12, 6], [38, -72, 7],
-				[64, -44, 5], [-112, 58, 6], [88, 20, 6]]:
+		for sp in [[52, -158, 8], [-58, -6, 8], [66, -120, 5],
+				[-70, 28, 5], [-34, 128, 7], [36, 138, 6]]:
 			var drop := Polygon2D.new()
 			var dpts := PackedVector2Array()
 			for i in 12:
@@ -1767,8 +1778,8 @@ func make_rig(kind: String, pos: Vector2, scale_v: float,
 		# Tali derek paket: tangan Heri -> pelampung paket.
 		var rope := Line2D.new()
 		rope.points = PackedVector2Array([
-			Vector2(28, -6), Vector2(58, 16), Vector2(76, 34)])
-		rope.width = 5.0
+			Vector2(14, 58), Vector2(34, 96), Vector2(44, 122)])
+		rope.width = 6.0
 		rope.default_color = Color(0.55, 0.40, 0.24, 0.95)
 		root_s.add_child(rope)
 		var float_ring := Polygon2D.new()
@@ -1777,15 +1788,15 @@ func make_rig(kind: String, pos: Vector2, scale_v: float,
 			var fang := TAU * float(i) / 28.0
 			fpts.append(Vector2(cos(fang) * 62.0, sin(fang) * 20.0))
 		float_ring.polygon = fpts
-		float_ring.color = Color(0.95, 0.55, 0.25, 0.95)
-		float_ring.position = Vector2(96, 52)
+		float_ring.color = Color(0.92, 0.97, 1.0, 0.85)
+		float_ring.position = Vector2(56, 140)
 		root_s.add_child(float_ring)
 		var pkg_s := Sprite2D.new()
 		pkg_s.texture = textures_result.get("paket-isekai-mulus", null)
 		if pkg_s.texture:
 			pkg_s.scale = Vector2.ONE * (104.0
 				/ float(pkg_s.texture.get_height()))
-		pkg_s.position = Vector2(96, 18)
+		pkg_s.position = Vector2(56, 106)
 		root_s.add_child(pkg_s)
 		return {"root": root_s,
 			"parts": {"body": body_s, "ripple": ripple,
@@ -2076,17 +2087,20 @@ func pose_rig(rig: Dictionary, mode: String, phase: float,
 			1.0 - hit * 0.35) if hit > 0.0 else Color.WHITE
 		root_w.position = (rig["base_pos"] as Vector2) + Vector2(
 			sin(hit * 34.0) * 9.0 * hit, sin(phase * 2.0) * 5.0)
-		root_w.rotation = lean_v * 0.8 + sin(phase) * 0.045 \
-			+ (0.06 if burst else 0.0)
+		root_w.rotation = lean_v * 0.5 + sin(phase) * 0.03 \
+			+ (0.04 if burst else 0.0)
+		# Roll badan kecil bergantian mengikuti kayuh, tetap
+		# menghadap depan (tidak pernah menyamping).
+		body_w.rotation = sin(phase) * 0.045
 		var ripple_w := (rig["parts"] as Dictionary)["ripple"] as Polygon2D
 		var rp := 1.0 + sin(phase * 2.0) * 0.14
 		ripple_w.scale = Vector2(rp, 1.0 + sin(phase * 2.0) * 0.22)
 		var pkg_w := (rig["parts"] as Dictionary)["package"] as Sprite2D
 		var ring_w := (rig["parts"] as Dictionary)["float"] as Polygon2D
 		var bob_w := sin(phase * 2.0 - 0.7) * 5.0
-		pkg_w.position = Vector2(96, 18 + bob_w)
+		pkg_w.position = Vector2(56, 106 + bob_w)
 		pkg_w.rotation = sin(phase - 0.7) * 0.06
-		ring_w.position = Vector2(96, 52 + bob_w)
+		ring_w.position = Vector2(56, 140 + bob_w)
 		var splash_w := (rig["parts"] as Dictionary).get(
 			"splash", null) as Node2D
 		if splash_w:
@@ -3042,7 +3056,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.20"}),
+	pill_label(L("menu.footer", {"version": "0.13.21"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3160,7 +3174,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.20"}),
+	label(L("settings.about", {"version": "0.13.21"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -4113,10 +4127,10 @@ func _build_hud() -> void:
 	var prog0 := GameData.xp_progress(int(data.get("xp", 0)))
 	exp_display_frac = float(prog0[1]) / float(prog0[2])
 	if stage["world"] == "boss":
-		# meter Dimensional Teleport: label | bar | persen (menggantikan
-		# bar HP boss; penuh = portal dimensional terbuka)
+		# meter bantuan party: label | bar | persen (penuh = party
+		# hero tiba sendiri, Heri antar segel; tanpa portal)
 		panel_wood(Rect2(16, 172, 688, 46), 12)
-		label("DIMENSIONAL", Vector2(32, 179), Vector2(150, 32), 20,
+		label(L("hud.boss_meter"), Vector2(28, 182), Vector2(156, 32), 16,
 			Color(0.75, 0.92, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
 		var bg := ColorRect.new()
 		_place(bg, Rect2(190, 182, 394, 26))
@@ -4230,11 +4244,13 @@ func _update_hud() -> void:
 		# gunung tidak lagi terbaca "portal terbuka")
 		hud_mid.text = L("hud.boss_survive") \
 			if boss_cutscene == "" else \
-			(L("hud.boss_portal") \
-			if boss_cutscene == "portal" else \
-			(L("hud.boss_war") \
-			if boss_cutscene == "war" else \
-			L("hud.boss_reveal")))
+			(L("hud.boss_party") \
+			if boss_cutscene == "party" else \
+			(L("hud.boss_seal") \
+			if boss_cutscene == "seal" else \
+			(L("hud.boss_strike") \
+			if boss_cutscene == "strike" else \
+			L("hud.boss_reveal"))))
 		if boss_bar_fg:
 			boss_bar_fg.size.x = boss_bar_full_w \
 				* clampf(dim_meter, 0.0, 100.0) / 100.0
@@ -5991,7 +6007,11 @@ func _silhouette_poly(pos: Vector2, h: float, color: Color,
 
 
 func _start_boss_cutscene() -> void:
-	boss_cutscene = "portal"
+	# Ending final Stage 20 (keputusan Guren 2026-12-28): party
+	# hero tiba SENDIRI lewat gerbang suplai (bukan portal Heri,
+	# bukan portal gunung); Heri mengantar segel ke Velyn, party
+	# yang menumbangkan mimic. Heri menang sebagai logistik.
+	boss_cutscene = "party"
 	boss_cutscene_t = 0.0
 	boss_attacks.clear()
 	meteor_queue = 0
@@ -6005,19 +6025,13 @@ func _start_boss_cutscene() -> void:
 		(pk["node"] as Node).queue_free()
 	pickups.clear()
 	invuln = 99.0
-	play_sound("portal")
+	play_sound("horn")
 	shake = 0.5
-	toast("Meter penuh! Portal terbuka di belakang Heri — " \
-		+ "Heri mengantar party hero dan pasukan kerajaan!", 4.0, true)
-	# v0.11 komposisi berlapis: 3 portal sprite di belakang Heri,
-	# baris belakang pasukan (kecil/gelap, parallax) -> party hero
-	# besar di tengah -> baris depan pasukan + bendera ritmis.
-	for spec in [[138.0, 1108.0, 50.0, 84.0],
-			[360.0, 1148.0, 44.0, 64.0],
-			[582.0, 1108.0, 50.0, 84.0]]:
-		_spawn_big_portal(Vector2(spec[0], spec[1]), spec[2], spec[3])
-		_spawn_teleport_fx(Vector2(spec[0], spec[1] + 62.0),
-			Vector2(spec[0], spec[1] + 18.0))
+	toast(L("toast.ending.party"), 4.0, true)
+	# Komposisi berlapis: baris belakang pasukan (kecil/gelap,
+	# parallax) -> party hero besar di tengah -> baris depan
+	# pasukan + bendera ritmis. Semua masuk berlari dari bawah
+	# layar (gerbang suplai), tanpa portal.
 	var hero_cols := [Color(0.62, 0.44, 0.16), Color(0.10, 0.42, 0.42),
 		Color(0.38, 0.24, 0.58), Color(0.58, 0.30, 0.12)]
 	for i in 4:
@@ -6025,11 +6039,24 @@ func _start_boss_cutscene() -> void:
 		var hero := _silhouette(Vector2(hx, 1164.0), 144.0,
 			hero_cols[i], "hero", i)
 		hero.modulate.a = 0.0
+		hero.set_meta("party_hero", true)
+		if i == 2:
+			velyn_node = hero  # Velyn (rambut ungu) penerima segel
+		# Penanda cincin emas di kaki party agar terbedakan dari
+		# pasukan latar.
+		var ring := Polygon2D.new()
+		var rpts2 := PackedVector2Array()
+		for k in 24:
+			var ang3 := TAU * float(k) / 24.0
+			rpts2.append(Vector2(cos(ang3) * 46.0, sin(ang3) * 13.0))
+		ring.polygon = rpts2
+		ring.color = Color(0.98, 0.80, 0.32, 0.55)
+		ring.position = Vector2(0, 4)
+		hero.add_child(ring)
 		cutscene_nodes.append({"node": hero, "from": Vector2(hx, 1164.0),
 			"to": Vector2(hx, 1096.0), "delay": float(i) * 0.16,
 			"war_scale": 0.82,
-			"war_to": Vector2(140.0, 768.0 + float(i) * 112.0) if i < 2 else
-				Vector2(580.0, 768.0 + float(i - 2) * 112.0)})
+			"war_to": Vector2(150.0 + float(i) * 140.0, 872.0)})
 	for i in 12:
 		var back_row := i >= 6
 		var col := i % 6
@@ -6061,7 +6088,7 @@ func _update_boss_cutscene(delta: float) -> void:
 	_sync_demon_army()
 	boss_cutscene_t += delta
 	var t := boss_cutscene_t
-	if boss_cutscene == "portal":
+	if boss_cutscene == "party":
 		for cn in cutscene_nodes:
 			var n := cn["node"] as Node2D
 			var lt := clampf((t - float(cn["delay"])) / 0.8, 0.0, 1.0)
@@ -6069,37 +6096,95 @@ func _update_boss_cutscene(delta: float) -> void:
 			n.modulate.a = lt * (0.82 if n.modulate.r < 0.8 else 1.0)
 			n.z_index = 80 + int(n.position.y / 8.0)
 		if t >= 2.3:
-			boss_cutscene = "war"
+			boss_cutscene = "seal"
 			boss_cutscene_t = 0.0
 			for cn in cutscene_nodes:
 				cn["from"] = (cn["node"] as Node2D).position
-			toast("Pasukan kerajaan menahan pasukan iblis di latar! " \
-				+ "Raja Iblis fokus ke Heri...", 3.6, true)
-			play_sound("horn")
+			_spawn_seal_layer()
+			toast(L("toast.ending.seal"), 3.6, true)
+			play_sound("swipe")
 			_update_hud()
-	elif boss_cutscene == "war":
+	elif boss_cutscene == "seal":
+		# Pasukan menyebar ke tepi menahan iblis di latar; Heri
+		# berlari membawa segel (layer terpisah di tangannya)
+		# menembus serangan mimic ke Velyn, lalu kembali. Heri
+		# tidak menyerang boss sama sekali.
 		for cn in cutscene_nodes:
 			var n := cn["node"] as Node2D
 			var lt := clampf(t / 1.5, 0.0, 1.0)
 			lt = lt * lt * (3.0 - 2.0 * lt)
 			n.scale = Vector2.ONE * lerpf(1.0,
-				float(cn.get("war_scale", 0.86)), lt)  # perspektif latar
+				float(cn.get("war_scale", 0.86)), lt)
 			n.position = (cn["from"] as Vector2).lerp(cn["war_to"], lt) \
 				+ Vector2(sin(time_alive * 5.0 + n.position.y) * 2.0,
 					sin(time_alive * 7.0 + n.position.x) * 3.0)
 			n.rotation = sin(time_alive * 5.0 + n.position.y * 0.1) * 0.03
 			n.z_index = int(n.position.y / 8.0)
-		if t >= 2.4:
+		var velyn_pos := velyn_node.position if velyn_node \
+			else Vector2(316, 880)
+		var heri_home := Vector2(player_x, PLAYER_Y)
+		var go := clampf(t / 1.6, 0.0, 1.0)
+		go = go * go * (3.0 - 2.0 * go)
+		var back := clampf((t - 1.9) / 1.1, 0.0, 1.0)
+		var heri_pos := heri_home.lerp(
+			Vector2(velyn_pos.x + 86.0, velyn_pos.y + 26.0), go)
+		heri_pos = heri_pos.lerp(heri_home, back)
+		if player_node:
+			player_node.position = heri_pos
+			player_node.z_index = int((heri_pos.y + 240.0) / 4.0) + 40
+		if seal_node:
+			# Segel di tangan Heri, berpindah ke Velyn saat sampai.
+			var hand := heri_pos + Vector2(38, -150)
+			var give := clampf((t - 1.6) / 0.35, 0.0, 1.0)
+			seal_node.position = hand.lerp(
+				velyn_pos + Vector2(38, -78), give)
+			seal_node.rotation = sin(time_alive * 3.0) * 0.08
+			seal_node.z_index = 220
+		if boss_node and t < 1.9:
+			# Mimic menggetarkan wujud pola berulang saat Heri
+			# menembus serangannya; Heri tetap tidak menyerang.
+			boss_node.rotation = sin(t * 18.0) * 0.02
+		if t >= 3.1:
+			boss_cutscene = "strike"
+			boss_cutscene_t = 0.0
+			_spawn_party_strike()
+			toast(L("toast.ending.strike"), 3.6, true)
+			play_sound("horn")
+			_update_hud()
+	elif boss_cutscene == "strike":
+		# Party hero menyerang bersama (berkas layer terpisah dari
+		# tiap hero ke mimic); Heri sudah kembali, tidak ikut
+		# menyerang. Segel bersinar di tangan Velyn.
+		var lt2 := clampf(t / 0.55, 0.0, 1.0)
+		for sn in strike_nodes:
+			var beam := sn["node"] as Line2D
+			var a2: Vector2 = sn["from"]
+			var b2: Vector2 = sn["to"]
+			beam.points = PackedVector2Array([a2, a2.lerp(b2, lt2)])
+			beam.modulate.a = 1.0 - clampf((t - 1.2) / 0.6, 0.0, 1.0)
+		if boss_node:
+			boss_node.rotation = sin(t * 26.0) * 0.035
+			boss_node.modulate = Color(1.0 + lt2 * 0.5,
+				1.0 - lt2 * 0.25, 1.0 - lt2 * 0.25)
+		if seal_node:
+			var sp := 1.0 + sin(t * 9.0) * 0.12
+			seal_node.scale = Vector2.ONE * sp
+		if t >= 1.9:
 			boss_cutscene = "reveal"
 			boss_cutscene_t = 0.0
+			for sn in strike_nodes:
+				(sn["node"] as Node).queue_free()
+			strike_nodes.clear()
+			if seal_node:
+				seal_node.queue_free()
+				seal_node = null
 			_spawn_mimic_reveal()
-			toast("Wujudnya bergetar... tanduknya tidak sama panjang!",
-				3.2, true)
+			toast(L("toast.ending.reveal"), 3.2, true)
 			_update_hud()
 	elif boss_cutscene == "reveal":
-		# INTERIM (ending pengganti OPEN, keputusan Guren
-		# 2026-12-28: tanpa portal gunung): mimic runtuh ke
-		# wujud asli — menyusut + memudar jadi asap segel.
+		# Reveal final: sesudah ditumbangkan party, mimic runtuh
+		# ke wujud asli — menyusut + memudar jadi asap segel.
+		# Seed tanduk kiri pendek + pola berulang dibayar di sini.
 		var fall := clampf(t / 1.6, 0.0, 1.0)
 		if boss_node:
 			var bs0: float = boss_rig.get("base_scale", 1.0)
@@ -6115,7 +6200,7 @@ func _update_boss_cutscene(delta: float) -> void:
 		if fall >= 1.0 and boss_flash <= 0.0:
 			boss_flash = 0.01
 			shake = 0.6
-			toast("Itu bukan Raja Iblis — itu mimic penirunya!",
+			toast(L("toast.ending.mimic"),
 				3.6, true)
 		if t >= 2.7:
 			boss_cutscene = ""
@@ -6150,10 +6235,87 @@ func _spawn_big_portal(center: Vector2, rx: float, ry: float) -> void:
 		cutscene_layer.add_child(spr)
 
 
+func _spawn_seal_layer() -> void:
+	# Segel sebagai layer terpisah: cakram rune emas + inti
+	# bercahaya + paket kecil di bawahnya, digabung di tangan
+	# Heri lalu berpindah ke Velyn. Bukan gambar utuh.
+	var root := Node2D.new()
+	root.name = "ending_seal"
+	var disc := Polygon2D.new()
+	var dpts := PackedVector2Array()
+	for i in 28:
+		var ang := TAU * float(i) / 28.0
+		dpts.append(Vector2(cos(ang) * 34.0, sin(ang) * 34.0))
+	disc.polygon = dpts
+	disc.color = Color(0.98, 0.80, 0.32, 0.95)
+	root.add_child(disc)
+	var inner := Polygon2D.new()
+	var ipts := PackedVector2Array()
+	for i in 20:
+		var ang2 := TAU * float(i) / 20.0
+		ipts.append(Vector2(cos(ang2) * 19.0, sin(ang2) * 19.0))
+	inner.polygon = ipts
+	inner.color = Color(1.0, 0.95, 0.70, 1.0)
+	root.add_child(inner)
+	for i in 6:
+		var rune := Polygon2D.new()
+		var ra := TAU * float(i) / 6.0
+		var rc := Vector2(cos(ra) * 27.0, sin(ra) * 27.0)
+		rune.polygon = PackedVector2Array([rc + Vector2(0, -6),
+			rc + Vector2(5, 4), rc + Vector2(-5, 4)])
+		rune.color = Color(0.55, 0.32, 0.10, 1.0)
+		root.add_child(rune)
+	var pkg := Sprite2D.new()
+	pkg.texture = textures_result.get("paket-isekai-mulus", null)
+	if pkg.texture:
+		pkg.scale = Vector2.ONE * (56.0
+			/ float(pkg.texture.get_height()))
+	pkg.position = Vector2(0, 44)
+	root.add_child(pkg)
+	root.position = Vector2(player_x + 38.0, PLAYER_Y - 150.0)
+	root.z_index = 220
+	cutscene_layer.add_child(root)
+	seal_node = root
+
+
+func _spawn_party_strike() -> void:
+	# Berkas serangan party hero: layer terpisah dari tiap hero
+	# ke mimic. Warna per hero, Heri tidak ikut menyerang.
+	var cols := [Color(1.0, 0.85, 0.40), Color(0.55, 0.95, 1.0),
+		Color(0.80, 0.60, 1.0), Color(1.0, 0.60, 0.40)]
+	var heroes: Array = []
+	for cn in cutscene_nodes:
+		var n := cn["node"] as Node2D
+		if not n.get_meta("party_hero", false):
+			continue
+		heroes.append(n)
+	heroes.sort_custom(func(a, b): return a.position.y < b.position.y)
+	var boss_pos := boss_node.position + Vector2(0, -38) \
+		if boss_node else Vector2(360, 460)
+	for i in mini(heroes.size(), 4):
+		var from_p := (heroes[i] as Node2D).position + Vector2(18, -72)
+		var to_p := boss_pos + Vector2(float(i - 1) * 12.0,
+			float(i) * 8.0)
+		# Glow lebar transparan di bawah berkas inti bertaper.
+		for spec in [[34.0, 0.35], [15.0, 0.95]]:
+			var beam := Line2D.new()
+			beam.width = spec[0]
+			beam.default_color = Color(cols[i], spec[1])
+			var curve := Curve.new()
+			curve.add_point(Vector2(0, 0.35))
+			curve.add_point(Vector2(0.7, 1.0))
+			curve.add_point(Vector2(1, 0.15))
+			beam.width_curve = curve
+			beam.z_index = 209 if spec[0] > 20.0 else 210
+			cutscene_layer.add_child(beam)
+			strike_nodes.append({"node": beam,
+				"from": from_p, "to": to_p})
+
+
 func _spawn_mimic_reveal() -> void:
-	# Reveal interim mimic (ending pengganti portal gunung masih
-	# OPEN keputusan Guren 2026-12-28): asap segel di posisi boss,
-	# wujud runtuh di _update_boss_cutscene fase "reveal".
+	# Reveal mimic final (ending antar segel, keputusan Guren
+	# 2026-12-28): asap segel di posisi boss, wujud runtuh di
+	# _update_boss_cutscene fase "reveal".
 	play_sound("portal")
 	if textures_ending.has("seal_smoke"):
 		var spr := Sprite2D.new()
@@ -9848,7 +10010,7 @@ func _draw() -> void:
 						if active:
 							draw_circle(Vector2(lx2, PLAYER_Y - 30.0),
 								30.0, Color(1.0, 0.62, 0.18, 0.75))
-			if boss_cutscene == "war":
+			if boss_cutscene in ["seal", "strike"]:
 				# percik bentrokan pasukan di latar tepi (bukan gameplay)
 				for sx2 in [118.0, 602.0]:
 					for i in 5:
@@ -9856,7 +10018,7 @@ func _draw() -> void:
 							+ sin(time_alive * 9.0 + float(i)) * 8.0
 						draw_circle(Vector2(sx2, sy), 5.0,
 							Color(1.0, 0.85, 0.40, 0.85))
-			if boss_cutscene in ["war", "reveal"]:
+			if boss_cutscene in ["seal", "strike", "reveal"]:
 				# god rays krem-emas dari portal atas + debu melayang
 				var ray_a := 0.10 + 0.05 * sin(time_alive * 2.2)
 				for spec in [[360.0, 120.0, 90.0], [300.0, 60.0, 210.0],
@@ -10866,6 +11028,22 @@ func _setup_screenshot(shot: String, out: String) -> void:
 					show_rest()
 				_shot_hide_prompt()
 				_update_hud()
+		"ending_seal", "ending_strike":
+			data["stars"] = {}
+			data["unlocked_stage"] = 20
+			start_stage(20)
+			for dn in dialog_nodes:
+				if is_instance_valid(dn):
+					(dn as CanvasItem).visible = false
+			dim_meter = 100.0
+			_start_boss_cutscene()
+			_update_boss_cutscene(2.5)  # party -> seal
+			_update_boss_cutscene(2.15)  # segel sampai di tangan Velyn
+			if shot == "ending_strike":
+				_update_boss_cutscene(1.1)  # seal -> strike
+				_update_boss_cutscene(0.7)  # berkas party ke mimic
+			_shot_hide_prompt()
+			_update_hud()
 		"ending_reveal", "ending_reveal_en":
 			if shot == "ending_reveal_en":
 				cfg_set("language", "en")

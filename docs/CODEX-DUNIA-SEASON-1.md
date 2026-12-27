@@ -3,14 +3,19 @@
 > **REVISI KEPUTUSAN GUREN 2026-12-28 (supersede bagian terkait di
 > bawah):** Boss Stage 20 game adalah **monster mimic yang meniru
 > rupa Raja Iblis**, bukan clone. **Tidak ada portal memanggil
-> gunung di Stage 20** (terlalu dini untuk Heri); ending pengganti
-> masih **OPEN** menunggu keputusan Guren — staging reveal interim
-> di game (mimic runtuh jadi asap segel) bukan canon terkunci.
+> gunung di Stage 20** (terlalu dini untuk Heri). **Ending final
+> Stage 20 (keputusan Guren 2026-12-28): Heri mengantar segel
+> menembus serangan mimic ke Velyn/party hero yang tiba sendiri**
+> (bukan dipanggil portal Heri); **party hero yang menumbangkan
+> mimic**, Heri menang sebagai logistik/porter dan tidak
+> menyerang boss. Reveal: mimic runtuh jadi asap segel.
 > Seed mimic: ucapan/pola serangan berulang persis + detail rupa
 > meleset (tanduk kiri lebih pendek). Mimic sebagai alat/boneka
 > 4 jenderal kudeta = **PROPOSED** (menjaga kontinuitas plot
 > kudeta, belum dikunci). **Stage 21** pasca Stage 20: pengiriman
-> renang menyeberangi laut kepulauan Artanusa; nama desa tujuan
+> renang **menghadap ke depan searah gerak/halangan** (tampak
+> belakang-atas, bukan menyamping; feedback Guren 2026-12-28)
+> menyeberangi laut kepulauan Artanusa; nama desa tujuan
 > "Desa Karang Sari" **PROPOSED**. **Divergensi film:** canon film
 > tidak ikut berubah — Episode 12 film memakai Raja Iblis asli
 > yang mundur sebagai jembatan Season 2 (keputusan Guren
