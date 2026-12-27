@@ -330,6 +330,9 @@ var _dialog_hidden: Array = []  # [node, visible] snapshot saat modal
 var _shape_cache: Dictionary = {}
 var hud_run_fg: ColorRect
 var hud_run_btn: Button
+var hud_rest_btn: Button
+var hud_run_label: Label
+var hud_run_bg: ColorRect
 var village_heri: HumanSkeleton
 var village_target := Vector2(360, 900)
 var village_npcs: Array = []
@@ -1251,56 +1254,97 @@ func max_run_stamina() -> float:
 
 
 func run_mode_factor() -> float:
-	# Lari 1,22x drain; jalan 0,62x (+bonus mount) regen sambil main.
+	# Hierarki kecepatan (balance Guren): jalan 0,50x < lari 0,92x
+	# < kuda 1,18x < serigala 1,28x. Tunggangan terasa lebih cepat
+	# dari lari kaki; gerobak hanya membantu mode jalan.
+	if str(stage.get("world", "")) == "real":
+		return 1.15 * weight_speed_factor()  # motor kota
+	var mount_factor := float(mount_equipped().get("speed_factor", 0.0))
+	if mount_factor > 0.0:
+		return mount_factor * weight_speed_factor()
 	if run_mode:
-		return 1.22 * weight_speed_factor()
-	return (0.62 + float(mount_equipped().get("walk_speed_bonus", 0.0))) * weight_speed_factor()
+		return 0.92 * weight_speed_factor()
+	return (0.50 + float(mount_equipped().get("walk_speed_bonus", 0.0))) * weight_speed_factor()
 
 
 func show_rest() -> void:
-	# Scene istirahat singkat: duduk bawah pohon, stamina lari pulih,
-	# biaya 8 detik waktu in-game (bukan menit asli). Pertama kali
-	# ditonton 2,5 dtk, berikutnya skippable langsung.
-	if screen != "game" or finished or str(stage.get("world", "")) == "boss":
-		return
-	if run_stamina > max_run_stamina() * 0.6:
-		toast("Belum capek — stamina lari masih cukup.")
+	# Cutscene istirahat di bawah pohon: scene visual (pohon + Heri
+	# duduk idle + paket di tanah di sampingnya, terikat posisi),
+	# stamina lari pulih penuh, biaya 8 detik jadwal antar.
+	# Skippable langsung lewat tombol / ketuk layar.
+	if screen != "game" or finished or str(stage.get("world", "")) != "isekai" \
+			or float(mount_equipped().get("speed_factor", 0.0)) > 0.0:
 		return
 	paused = true
-	time_left = maxf(time_left - 8.0, 1.0)
+	var was_full := run_stamina >= max_run_stamina() - 0.5
+	if not was_full:
+		time_left = maxf(time_left - 8.0, 1.0)
 	run_stamina = max_run_stamina()
-	run_mode = true  # pulih penuh, langsung bisa lari lagi
+	run_mode = true
+	data["rest_seen"] = true
+	save_game()
 	var rest_nodes: Array = []
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.05, 0.03, 0.88)
+	dim.color = Color(0.03, 0.08, 0.05, 0.94)
 	_place(dim, Rect2(-40, -40, W + 80, H + 80))
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(dim)
 	rest_nodes.append(dim)
-	rest_nodes.append(panel(Rect2(60, 340, 600, 460), Color(0.08, 0.14, 0.10, 0.97), 28))
-	rest_nodes.append(label("🌳", Vector2(90, 430), Vector2(540, 44), 36, C_CREAM))
-	rest_nodes.append(label("Istirahat sebentar", Vector2(90, 380), Vector2(540, 60), 38, C_CREAM))
-	rest_nodes.append(label("Heri duduk di bawah pohon, minum,\nnapas dulu. Stamina lari pulih penuh.\nBiaya: 8 detik jadwal antar.",
-		Vector2(90, 470), Vector2(540, 150), 27, C_CREAM))
-	var first := not bool(data.get("rest_seen", false))
-	var btn := button("Lanjut antar ▶" if not first else "Sebentar…",
-		Rect2(210, 690, 300, 72), func() -> void:
-			data["rest_seen"] = true
-			save_game()
-			paused = false
-			for n in rest_nodes:
-				if is_instance_valid(n):
-					n.queue_free()
-			_update_hud(), C_GREEN, 28, first)
+	# Tanah + bayangan pohon: paket dan Heri menapak garis yang sama.
+	rest_nodes.append(panel(Rect2(40, 760, 640, 90), Color(0.16, 0.26, 0.14, 0.98), 36))
+	if textures_v6.has("isekai_tree_0"):
+		var tree := TextureRect.new()
+		tree.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tree.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tree.custom_minimum_size = Vector2.ZERO
+		tree.texture = textures_v6["isekai_tree_0"]
+		_place(tree, Rect2(70, 300, 430, 500))
+		tree.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(tree)
+		rest_nodes.append(tree)
+	if textures_canon.has("heri_idle_isekai_0"):
+		var heri := TextureRect.new()
+		heri.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		heri.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		heri.custom_minimum_size = Vector2.ZERO
+		heri.texture = textures_canon["heri_idle_isekai_0"]
+		_place(heri, Rect2(360, 520, 220, 300))
+		heri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(heri)
+		rest_nodes.append(heri)
+	if textures.has("package_reguler"):
+		var pkg := TextureRect.new()
+		pkg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pkg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pkg.custom_minimum_size = Vector2.ZERO
+		pkg.texture = textures["package_reguler"]
+		# Paket di tanah tepat di samping Heri (alas sama y=820),
+		# tidak melayang terpisah.
+		_place(pkg, Rect2(540, 720, 110, 100))
+		pkg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(pkg)
+		rest_nodes.append(pkg)
+	rest_nodes.append(label("Z z z", Vector2(500, 470), Vector2(160, 50), 36, C_CREAM))
+	rest_nodes.append(label(L("rest.title"), Vector2(60, 170), Vector2(600, 60), 40, C_CREAM))
+	rest_nodes.append(label("Heri duduk, minum, napas dulu.\nStamina lari pulih penuh." +
+		("" if was_full else "\nBiaya: 8 detik jadwal antar."),
+		Vector2(60, 880), Vector2(600, 110), 27, C_CREAM))
+	var close_rest := func() -> void:
+		paused = false
+		for n in rest_nodes:
+			if is_instance_valid(n):
+				n.queue_free()
+		_update_hud()
+	var btn := button(L("rest.continue"), Rect2(210, 1030, 300, 76),
+		close_rest, C_GREEN, 30)
 	rest_nodes.append(btn)
-	if first:
-		await get_tree().create_timer(2.5).timeout
-		if is_instance_valid(btn):
-			btn.disabled = false
-			btn.text = "Lanjut antar ▶"
-
+	rest_nodes.append(label("(ketuk tombol untuk skip)", Vector2(160, 1120), Vector2(400, 34), 19, Color(1, 1, 1, 0.75)))
+	_update_hud()
 
 func toggle_run_mode() -> void:
+	if str(stage.get("world", "")) != "isekai" \
+			or float(mount_equipped().get("speed_factor", 0.0)) > 0.0:
+		return
 	if not run_mode and run_stamina < 20.0:
 		toast("Stamina lari belum cukup — jalan dulu sebentar.")
 		return
@@ -1866,7 +1910,7 @@ func _pose_canon(rig: Dictionary, mode: String, phase: float,
 		root.rotation = lean_v + sin(phase - 0.6) * 0.02
 		root.scale = Vector2(pose_scale,
 			pose_scale * (1.0 + sin(phase * 2.0) * 0.01))
-	elif mode == "run":
+	elif mode in ["run", "walk"]:
 		# State machine lari (koreksi pengguna): LURUS ke depan dari
 		# belakang = default (loop mengikuti fase kecepatan); frame
 		# lurus 1 & 4 (indeks 0 & 3) ternyata pose nyamping 3/4 yang
@@ -1895,12 +1939,16 @@ func _pose_canon(rig: Dictionary, mode: String, phase: float,
 		rig["run_state"] = "hit" if hit > 0.25 else ("dash" if burst \
 			else ("right" if side > 0 else ("left" if side < 0 \
 			else "straight")))
-		var bob := -absf(cos(phase)) * (4.0 if side == 0 else 7.0)
+		# Jalan: bob kecil, badan tegak, squash minim — beda tegas
+		# dari lari yang condong dan memantul.
+		var walking := mode == "walk" and not burst and hit <= 0.25
+		var bob := -absf(cos(phase)) * (1.5 if walking else (4.0 if side == 0 else 7.0))
 		root.position = base_pos + Vector2(sin(hit * 34.0) * 9.0 * hit, bob)
-		root.rotation = lean_v * (1.0 if side != 0 else 0.45) \
+		root.rotation = lean_v * (0.6 if walking else (1.0 if side != 0 else 0.45)) \
 			+ (0.06 if burst else 0.0) - hit * 0.10
-		root.scale = Vector2(bs * (1.0 - 0.02 * sin(phase * 2.0)),
-			bs * (1.0 + 0.025 * sin(phase * 2.0) + (0.05 if burst else 0.0)))
+		var squash := 0.008 if walking else 0.025
+		root.scale = Vector2(bs * (1.0 - squash * 0.8 * sin(phase * 2.0)),
+			bs * (1.0 + squash * sin(phase * 2.0) + (0.05 if burst else 0.0)))
 	else:
 		var seq := [0, 1, 0, 2, 0, 4, 5, 0, 1, 0, 3, 0]
 		var idx := int(floor(t / 0.42)) % seq.size()
@@ -2844,7 +2892,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.14"}),
+	pill_label(L("menu.footer", {"version": "0.13.19"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -2863,6 +2911,15 @@ func _vol_step(key: String) -> void:
 		v = 0.0
 	cfg_set(key, snappedf(v, 0.1))
 	show_settings()
+
+
+func apply_unlock_code(code: String) -> bool:
+	if code.strip_edges().to_lower() != "sawit":
+		return false
+	data["unlocked_stage"] = 20
+	data["isekai_started"] = true
+	save_game()
+	return true
 
 
 func show_settings() -> void:
@@ -2953,10 +3010,25 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.14"}),
+	label(L("settings.about", {"version": "0.13.19"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
-	y += 100
+	y += 92
+	# Kode unlock stage (Guren): ketik "sawit" -> semua 20 stage
+	# terbuka, tersimpan di save.
+	var code_edit := LineEdit.new()
+	code_edit.placeholder_text = L("settings.unlock_code_hint")
+	code_edit.max_length = 24
+	_place(code_edit, Rect2(124, y, 300, 58))
+	code_edit.add_theme_font_size_override("font_size", 26)
+	ui_layer.add_child(code_edit)
+	button(L("settings.unlock_code_apply"), Rect2(440, y, 156, 58), func() -> void:
+		if apply_unlock_code(code_edit.text):
+			toast(L("settings.unlock_code_ok"))
+			show_settings()
+		else:
+			toast(L("settings.unlock_code_wrong")), C_GREEN, 24)
+	y += 72
 	button(L("settings.reset_progress") if not reset_armed \
 			else L("settings.reset_confirm"), Rect2(124, y, 472, 60),
 		func() -> void:
@@ -3315,13 +3387,18 @@ func show_profile() -> void:
 	clear_screen()
 	queue_redraw()
 	# Split portrait ala RPG: atas karakter + slot gear kiri/kanan, bawah inventory.
-	label("PROFIL HERI", Vector2(20, 36), Vector2(680, 54), 40, C_CREAM)
+	# Anchor distribusi: layout mengisi rasio tinggi (20:9) tanpa
+	# strip kosong besar atas-bawah; 16:9 tetap persis.
+	_anchor_begin(anchor_top_shift())
+	label("PROFIL HERI", Vector2(20, 12), Vector2(680, 50), 42, C_CREAM)
 	label("Koin: %d   Lv.%d   %s" % [int(data.get("coins", 0)), level(),
-		MetaData.active_title_label(data)], Vector2(40, 92), Vector2(640, 40), 26, C_CREAM)
-	panel(Rect2(52, 164, 616, 382), Color(0.08, 0.10, 0.08, 0.88), 10, 1.0, false)
-	add_ui_frame("res://assets/ui_frames/equipment_frame.png", Rect2(8, 118, 704, 474))
+		MetaData.active_title_label(data)], Vector2(40, 62), Vector2(640, 38), 27, C_CREAM)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(340.0))
+	panel(Rect2(44, 138, 632, 404), Color(0.08, 0.10, 0.08, 0.88), 10, 1.0, false)
+	add_ui_frame("res://assets/ui_frames/equipment_frame.png", Rect2(8, 104, 704, 452))
 	var profile_rig := make_rig("heri_porter" if bool(data.get("isekai_started", false)) else "heri_motor",
-		Vector2(360, 360), 1.45, true)
+		Vector2(360, 348 + anchor_dist_shift(340.0)), 1.62, true)
 	# Panel profil ada di ui_layer (z60) di atas sprite_layer; tanpa ini
 	# Heri tertutup panel alpha dan terbaca gelap (QC v0.13.13).
 	(profile_rig["root"] as Node2D).z_index = 65
@@ -3337,21 +3414,23 @@ func show_profile() -> void:
 	for i in slots.size():
 		var col := i % 2
 		var row := i / 2
-		var x := 52.0 if col == 0 else 548.0
-		var y := 168.0 + row * 128.0
-		panel(Rect2(x, y, 120, 112), C_PAPER, 14)
-		label(slots[i][0], Vector2(x + 6, y + 10), Vector2(108, 34), 21, C_INK)
-		label(slots[i][1], Vector2(x + 6, y + 48), Vector2(108, 54), 20, C_INK)
-	panel(Rect2(150, 516, 420, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
-	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(150, 522), Vector2(420, 32), 22, C_CREAM)
+		var x := 44.0 if col == 0 else 544.0
+		var y := 148.0 + row * 132.0
+		panel(Rect2(x, y, 132, 122), C_PAPER, 14)
+		label(slots[i][0], Vector2(x + 6, y + 12), Vector2(120, 36), 22, C_INK)
+		label(slots[i][1], Vector2(x + 6, y + 54), Vector2(120, 56), 21, C_INK)
+	_anchor_end()
+	_anchor_begin(anchor_dist_shift(820.0))
+	panel(Rect2(140, 562, 440, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
+	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(140, 568), Vector2(440, 32), 23, C_CREAM)
 	# Tas kulit: bingkai cokelat, tali+gesper emas, grid seolah di dalam tas.
-	var cell := minf(74.0, minf(560.0 / inv_cols(), 300.0 / inv_rows()))
-	var bag_w := cell * inv_cols() + 72.0
-	var bag_h := cell * inv_rows() + 86.0
-	var bag_x := (720.0 - bag_w) / 2.0
-	panel(Rect2(bag_x + 30, 584, bag_w - 60, bag_h - 48), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
+	var cell := minf(82.0, minf(600.0 / inv_cols(), 328.0 / inv_rows()))
+	var bag_w := 704.0
+	var bag_h := 412.0
+	var bag_x := 8.0
+	panel(Rect2(44, 650, 632, 354), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
-	var gy0 := 610.0
+	var gy0 := 662.0 + (328.0 - cell * inv_rows()) / 2.0
 	var occ := inv_occupied()
 	var origins := {}
 	for it in data.get("inventory_placed", []):
@@ -3386,12 +3465,14 @@ func show_profile() -> void:
 				elif inv_remove_at(xx, yy):
 					show_profile())
 			ui_layer.add_child(cell_btn)
-	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x - 34, 540, bag_w + 68, bag_h + 56))
+	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x, 608, bag_w, bag_h))
 	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
-	panel(Rect2(210, 562, 300, 36), Color(0.10, 0.06, 0.03, 0.92), 12)
+	panel(Rect2(200, 620, 320, 38), Color(0.10, 0.06, 0.03, 0.92), 12)
 	label("TAS PORTER %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
-		Vector2(210, 566), Vector2(300, 32), 23, Color(0.95, 0.85, 0.60))
-	var tray_y := gy0 + cell * inv_rows() + 50.0
+		Vector2(200, 625), Vector2(320, 32), 24, Color(0.95, 0.85, 0.60))
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
+	var tray_y := 1026.0
 	label("Barang kiriman (tap, rotasi, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var tray: Array = data.get("inventory_tray", [])
 	var pages := maxi(int(ceil(float(tray.size()) / 3.0)), 1)
@@ -3402,17 +3483,19 @@ func show_profile() -> void:
 			break
 		var sid := str(tray[i])
 		var def: Dictionary = shape_defs().get(sid, {})
-		var tray_rect := Rect2(40 + pi * 146, tray_y + 36, 140, 72)
+		var tray_rect := Rect2(40 + pi * 146, tray_y + 34, 140, 68)
 		button("", tray_rect, func() -> void:
 			inv_selected = -1 if inv_selected == i else i
 			inv_rot = 0
 			show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19, false, false, true)
 		draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
 			Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
-		label("%s %s %dkg" % [str(def.get("glyph", "📦")), str(def.get("label_id", sid)).replace("Paket ", ""),
+		var tray_l := label("%s %s %dkg" % [str(def.get("glyph", "📦")), str(def.get("label_id", sid)).replace("Paket ", ""),
 			int(def.get("weight_kg", 0))],
-			tray_rect.position + Vector2(2, 40), Vector2(136, 26), 16, C_CREAM)
-	var rot_rect := Rect2(478, tray_y + 36, 96, 72)
+			tray_rect.position + Vector2(2, 40), Vector2(136, 26), 15, C_CREAM)
+		tray_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		tray_l.clip_text = true
+	var rot_rect := Rect2(478, tray_y + 34, 96, 68)
 	button("", rot_rect, func() -> void:
 		inv_rot = (inv_rot + 1) % 4
 		show_profile(), C_BLUE, 20, false, false, true)
@@ -3421,7 +3504,7 @@ func show_profile() -> void:
 			Rect2(rot_rect.position + Vector2(24, 4), Vector2(48, 32)))
 	label("⟳ %d°" % (inv_rot * 90), rot_rect.position + Vector2(2, 38),
 		Vector2(92, 26), 19, C_CREAM)
-	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 36, 100, 72), func() -> void:
+	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 34, 100, 68), func() -> void:
 		inv_page = (inv_page + 1) % pages
 		show_profile(), C_BLUE, 18)
 	for mi in 2:
@@ -3429,13 +3512,14 @@ func show_profile() -> void:
 		var mdef := MetaData.mount_by_id(mid2)
 		var mlabel := "%s %s" % ["Gerobak" if mid2 == "gerobak" else "Kuda",
 			"dipakai" if str(data.get("mount_equipped", "")) == mid2 else ("pakai" if mid2 in data.get("mount_owned", []) else "%d koin" % int(mdef.get("cost", 0)))]
-		button(mlabel, Rect2(40 + mi * 220, 1078, 210, 58), func() -> void:
+		button(mlabel, Rect2(40 + mi * 220, 1140, 210, 58), func() -> void:
 			if buy_mount(mid2):
 				show_profile()
 			else:
 				toast("Koin tidak cukup!"), C_GREEN, 21)
-	button("Upgrade tas →", Rect2(480, 1078, 200, 58), show_shop, C_BLUE, 22)
-	button("← Kembali", Rect2(210, 1150, 300, 58), show_menu, C_RED, 26)
+	button("Upgrade tas →", Rect2(480, 1140, 200, 58), show_shop, C_BLUE, 22)
+	button("← Kembali", Rect2(210, 1206, 300, 58), show_menu, C_RED, 26)
+	_anchor_end()
 
 
 func show_shop() -> void:
@@ -3629,6 +3713,7 @@ func _start(st: Dictionary, daily: bool) -> void:
 	player_rig = make_rig("heri_motor" if stage["world"] == "real" else "heri_porter",
 		Vector2(player_x, PLAYER_Y), 0.74 if stage["world"] == "real" else 0.76)
 	player_node = player_rig["root"]
+	player_node.z_index = int((PLAYER_Y + 240.0) / 4.0) + 40
 	pose_rig(player_rig, "run", anim_phase)
 	_build_hud()
 	prompt_text = str(stage.get("tutorial", ""))
@@ -3811,7 +3896,8 @@ func _build_hud() -> void:
 	hud_stamina_fg.color = C_UNGU_L
 	ui_layer.add_child(hud_stamina_fg)
 	# Mode lari/jalan + bar stamina lari (terpisah dari skill)
-	var run_bg := ColorRect.new()
+	hud_run_bg = ColorRect.new()
+	var run_bg := hud_run_bg
 	_place(run_bg, Rect2(20, 1006, 154, 18))
 	run_bg.color = Color(0, 0, 0, 0.55)
 	ui_layer.add_child(run_bg)
@@ -3819,22 +3905,22 @@ func _build_hud() -> void:
 	_place(hud_run_fg, Rect2(22, 1008, 150, 14))
 	hud_run_fg.color = Color(0.45, 0.95, 0.55)
 	ui_layer.add_child(hud_run_fg)
-	var run_label := label("Stamina lari", Vector2(20, 978), Vector2(154, 26), 18, C_CREAM,
+	hud_run_label = label("Stamina lari", Vector2(20, 978), Vector2(154, 26), 18, C_CREAM,
 		HORIZONTAL_ALIGNMENT_LEFT)
 	hud_run_btn = button("🏃 LARI", Rect2(20, 1030, 154, 62), toggle_run_mode, C_GREEN, 24)
-	var rest_btn := button("🌳 Istirahat", Rect2(186, 1030, 124, 62), show_rest, C_BROWN, 19)
-	hud_controls.append_array([run_bg, hud_run_fg, run_label, hud_run_btn,
-		rest_btn])
+	hud_rest_btn = button("🌳 Istirahat", Rect2(186, 1030, 124, 62), show_rest, C_BROWN, 19)
+	hud_controls.append_array([run_bg, hud_run_fg, hud_run_label, hud_run_btn,
+		hud_rest_btn])
 	# Track progres rute: ikon paket -> bendera rect 40px (konten
 	# tampil 32-35px, aset ui_objective Wowo) di ujung kanan. Boss:
 	# track disembunyikan di _update_hud (meter Dimensional di bawah).
 	var route_bg := ColorRect.new()
 	route_bg.name = "hud_route_track"
-	_place(route_bg, Rect2(104, 138, 476, 8))
+	_place(route_bg, Rect2(104, 132, 476, 8))
 	route_bg.color = Color(0, 0, 0, 0.55)
 	ui_layer.add_child(route_bg)
 	hud_route_fg = ColorRect.new()
-	_place(hud_route_fg, Rect2(104, 138, 0, 8))
+	_place(hud_route_fg, Rect2(104, 132, 0, 8))
 	hud_route_fg.color = Color(0.20, 0.75, 0.70)
 	ui_layer.add_child(hud_route_fg)
 	if textures_objective.has("paket"):
@@ -3843,7 +3929,7 @@ func _build_hud() -> void:
 		hud_route_pkg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		hud_route_pkg.custom_minimum_size = Vector2.ZERO
 		hud_route_pkg.texture = textures_objective["paket"]
-		_place(hud_route_pkg, Rect2(84, 122, 40, 40))
+		_place(hud_route_pkg, Rect2(86, 118, 36, 36))
 		hud_route_pkg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_layer.add_child(hud_route_pkg)
 	if textures_objective.has("bendera"):
@@ -3852,7 +3938,7 @@ func _build_hud() -> void:
 		hud_route_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		hud_route_flag.custom_minimum_size = Vector2.ZERO
 		hud_route_flag.texture = textures_objective["bendera"]
-		_place(hud_route_flag, Rect2(582, 122, 40, 40))
+		_place(hud_route_flag, Rect2(584, 118, 36, 36))
 		hud_route_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_layer.add_child(hud_route_flag)
 	# EXP menyusut: strip tipis 6px di dasar panel + "Lv.X" kecil;
@@ -4056,8 +4142,8 @@ func _update_hud() -> void:
 		hud_route_fg.size.x = 476.0 * route_frac
 	if hud_route_pkg:
 		hud_route_pkg.visible = route_vis
-		_place(hud_route_pkg, Rect2(104.0 + 476.0 * route_frac - 20.0,
-			122, 40, 40))
+		_place(hud_route_pkg, Rect2(104.0 + 476.0 * route_frac - 18.0,
+			118, 36, 36))
 	if hud_route_flag:
 		hud_route_flag.visible = route_vis
 	if route_vis and not route_near_toast_done and route_frac >= 0.75 \
@@ -4071,6 +4157,17 @@ func _update_hud() -> void:
 	if hud_run_fg:
 		hud_run_fg.size.x = 150.0 * clampf(run_stamina / max_run_stamina(), 0.0, 1.0)
 		hud_run_fg.color = Color(0.45, 0.95, 0.55) if run_mode else Color(0.95, 0.80, 0.40)
+	# Opsi jalan/istirahat hanya saat Heri lari kaki di isekai.
+	# Naik motor (bumi) / tunggangan: tidak ada opsi jalan.
+	var on_foot := str(stage.get("world", "")) == "isekai" \
+		and float(mount_equipped().get("speed_factor", 0.0)) <= 0.0
+	for n in [hud_run_bg, hud_run_fg, hud_run_label, hud_run_btn, hud_rest_btn]:
+		if n and is_instance_valid(n):
+			n.visible = on_foot
+			if n is Button and n.has_meta("ornate_nodes"):
+				for on in n.get_meta("ornate_nodes"):
+					if is_instance_valid(on):
+						on.visible = on_foot
 	if hud_run_btn:
 		hud_run_btn.text = "🏃 LARI" if run_mode else "🚶 JALAN"
 	if player_node and is_instance_valid(player_node):
@@ -4180,19 +4277,19 @@ func show_pause() -> void:
 		engine_player.stream_paused = true
 	pause_child_start = ui_layer.get_child_count()
 	panel(Rect2(104, 300, 512, 556), C_PAPER)
-	label("II JEDA", Vector2(128, 324), Vector2(464, 64), 48, C_RED_D)
-	button("▶ Lanjut", Rect2(164, 412, 392, 84), resume_game, C_GREEN, 34)
-	button("↻ Ulangi Stage", Rect2(164, 512, 392, 84), func() -> void:
+	label(L("pause.title"), Vector2(128, 324), Vector2(464, 64), 48, C_RED_D)
+	button(L("pause.resume"), Rect2(164, 412, 392, 84), resume_game, C_GREEN, 34)
+	button(L("pause.restart_stage"), Rect2(164, 512, 392, 84), func() -> void:
 		discard_route_exp()
 		if is_daily:
 			start_daily()
 		else:
 			start_stage(int(stage["id"])), C_BLUE, 32)
-	button("⚙ Pengaturan", Rect2(164, 612, 392, 84), func() -> void:
+	button(L("menu.settings"), Rect2(164, 612, 392, 84), func() -> void:
 		settings_return = "pause"
 		reset_armed = false
 		show_settings(), Color(0.35, 0.33, 0.32), 32)
-	button("Menu Utama", Rect2(164, 712, 392, 84), func() -> void:
+	button(L("common.main_menu"), Rect2(164, 712, 392, 84), func() -> void:
 		discard_route_exp()
 		show_menu(), C_BROWN, 32)
 
@@ -4206,7 +4303,7 @@ func resume_game() -> void:
 		for i in range(children.size() - 1, pause_child_start - 1, -1):
 			children[i].queue_free()
 		pause_child_start = -1
-	toast("Lanjut!")
+	toast(L("pause.resumed"))
 
 
 func discard_route_exp() -> void:
@@ -4585,7 +4682,9 @@ func use_decoy() -> void:
 	play_sound("throw")
 	var proj := Sprite2D.new()
 	proj.texture = textures["package_mendesak"]
-	proj.position = Vector2(player_x, PLAYER_Y - 90.0)
+	# Paket berangkat dari tangan Heri di tengah lajurnya, bukan
+	# melayang terpisah di bawah/samping lane.
+	proj.position = Vector2(LANES[lane], PLAYER_Y - 110.0)
 	proj.scale = Vector2.ONE * 0.55
 	fx_layer.add_child(proj)
 	# Target TIDAK ditandai doomed: musuh tetap bisa menabrak Heri
@@ -4824,14 +4923,15 @@ func _update_game(delta: float) -> void:
 		move_speed *= 1.25
 	if stage["world"] == "boss":
 		move_speed = 13.0 + absf(LANES[lane] - player_x) * 0.05
-	anim_phase += delta * move_speed * 0.55
+	# Siklus langkah jalan jauh lebih pelan dari lari.
+	anim_phase += delta * move_speed * (0.55 if run_mode else 0.30)
 	update_lean(delta)
 	if player_node and not player_rig.is_empty():
 		player_rig["base_pos"] = Vector2(player_x, PLAYER_Y)
 		# burst hanya Dash; kedatangan teleport pose run skala normal
 		# (QC v0.7 siklus 1: pose dash berskala besar saat mendarat)
-		pose_rig(player_rig, "run", anim_phase, lean, hit_react,
-			dash_timer > 0.0)
+		pose_rig(player_rig, "run" if run_mode else "walk", anim_phase,
+			lean, hit_react, dash_timer > 0.0)
 		var sh := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake * 10.0
 		player_node.position += sh
 		# kedip kebal biasa; saat blink portal yang bicara, Heri utuh
@@ -6258,12 +6358,13 @@ func _pose_enemy_parts(o: Dictionary, parts: Dictionary, ph: float) -> void:
 					or float(o["y"]) > PLAYER_Y - 460.0 \
 				and not bool(o.get("passed", false))
 			_rot(parts, "arm_weapon", (-0.95 + tremble) if gready
-				else sin(ph * 0.9) * 0.38 - 0.08 + atk * 1.15)
-			_rot(parts, "arm_r", -sin(ph) * 0.30)
-			_rot(parts, "leg_l", sin(ph) * 0.10)
-			_rot(parts, "leg_r", -sin(ph) * 0.10)
-			_rot(parts, "head", sin(ph * 0.9 - 0.5) * 0.09)
-			_rot(parts, "torso", sin(ph) * 0.07)
+				else sin(ph * 0.45) * 0.10 - 0.08 + atk * 1.15)
+			_rot(parts, "arm_r", sin(ph * 0.45) * 0.06)
+			# Standby menghadang: kaki diam, bukan siklus langkah maju.
+			_rot(parts, "leg_l", 0.04)
+			_rot(parts, "leg_r", -0.04)
+			_rot(parts, "head", sin(ph * 0.45 - 0.5) * 0.05)
+			_rot(parts, "torso", sin(ph * 0.45) * 0.03)
 		"wolf":  # ekor kibas lebar, kaki trot, kepala menunduk telegraph
 			_part_scale(parts, "body", Vector2(1.0,
 				1.0 + sin(t * 3.4) * 0.035))
@@ -6334,6 +6435,11 @@ func pose_obstacle(o: Dictionary, delta: float) -> void:
 		o["attack_timer"] = maxf(0.0,
 			float(o.get("attack_timer", 0.0)) - delta)
 	var node := o["node"] as Node2D
+	# Layer Y-sort: yang lebih bawah (dekat kamera) di atas.
+	# Lubang/jebakan = permukaan jalan, selalu di bawah kendaraan/
+	# monster yang melewatinya (bug Guren: mobil di bawah lubang).
+	var ground := str(o["kind"]) in ["hole", "trap", "rubble"]
+	node.z_index = int((float(o["y"]) + 240.0) / 4.0) + (0 if ground else 40)
 	# Perspektif jarak v0.8: skala tampil = skala chart x faktor y.
 	# Hitbox (half_h + collision_lateral) TIDAK ikut perspektif.
 	var pf := perspective_factor(float(o["y"]))
@@ -6389,14 +6495,10 @@ func pose_obstacle(o: Dictionary, delta: float) -> void:
 			else:
 				node.scale = Vector2(bs * (1.0 + sq * 0.14), bs * (1.0 - sq * 0.14))
 			node.position.y -= absf(cos(ph * 1.35)) * 12.0
-		"goblin":  # langkah 2 frame + bob + miring bergantian
+		"goblin":  # standby menghadang + telegraph, bukan berjalan maju
 			if _v5_ok("goblin"):
-				_set_obstacle_frame(o, "goblin_0" if sin(ph) >= 0.0 else "goblin_1")
-				node.rotation = sin(ph) * 0.05
-			else:
-				node.rotation = sin(ph) * 0.09
-			node.position.y -= absf(sin(ph)) * 13.0
-			node.rotation += sin(ph) * 0.03
+				_set_obstacle_frame(o, "goblin_0")
+			node.rotation = sin(ph * 0.45) * 0.02
 		"trap":  # jebakan sihir berputar + berdenyut
 			node.rotation = fmod(time_alive * 1.4 + float(o.get("phase", 0.0)), TAU)
 			var pu := 1.0 + sin(time_alive * 6.0 + float(o.get("phase", 0.0))) * 0.08
@@ -7525,9 +7627,9 @@ func _build_draft_overlay() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(dim)
 	var pending := int(data.get("pending_levelups", 0))
-	var title := "NAIK LEVEL! Lv.%d — Pilih 1 skill" % level()
+	var title := L("draft.title", {"level": level()})
 	if pending > 1:
-		title += "  (sisa %d)" % pending
+		title += L("draft.remaining", {"count": pending})
 	# panel latar judul: HUD di belakang overlay tidak menembus judul
 	# (QC v0.7 siklus 1: "Lv.1" dan "0/80" terbaca menimpa judul)
 	_anchor_begin(anchor_top_shift())
@@ -7536,7 +7638,7 @@ func _build_draft_overlay() -> void:
 	tl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	tl.add_theme_constant_override("shadow_offset_x", 2)
 	tl.add_theme_constant_override("shadow_offset_y", 2)
-	label("Ketuk kartu, lalu Ambil Skill. Dua kartu lain kembali ke pool.",
+	label(L("draft.hint"),
 		Vector2(36, 120), Vector2(648, 36), 21, Color(1, 1, 1, 0.85))
 	_anchor_end()
 	_anchor_begin(anchor_dist_shift(500.0))
@@ -7557,7 +7659,8 @@ func _build_draft_overlay() -> void:
 			if draft_lock_timer <= 0.0:
 				draft_selected = id
 				_build_draft_overlay(), outer, 20, false, false)
-		card_btn.disabled = draft_lock_timer > 0.0
+		# Jangan disable kartu: lock 0,4 dtk hanya guard di callback.
+		# Disabled saat build tidak pernah di-enable lagi (bug Guren).
 		if selected:
 			for state in ["normal", "hover", "pressed", "disabled"]:
 				var sbx := card_btn.get_theme_stylebox(state) as StyleBoxFlat
@@ -7640,12 +7743,12 @@ func _build_draft_overlay() -> void:
 			Vector2(56, 940), Vector2(608, 30), 21, C_TEAL_D)
 		label("Node permanen, tanpa respec — pilih untuk gaya kaburmu.",
 			Vector2(56, 972), Vector2(608, 26), 17, C_BROWN)
-	var take := button("Ambil Skill", Rect2(180, 836, 360, 84),
+	var take := button(L("draft.take"), Rect2(180, 836, 360, 84),
 		func() -> void: pick_draft(draft_selected), C_GREEN, 34,
-		draft_selected == "" or draft_lock_timer > 0.0)
-	take.disabled = draft_selected == "" or draft_lock_timer > 0.0
+		draft_selected == "")
+	take.disabled = draft_selected == "" 
 	if draft_return != "game":
-		button("Nanti", Rect2(260, 936, 200, 64), func() -> void:
+		button(L("draft.later"), Rect2(260, 936, 200, 64), func() -> void:
 			_close_draft_overlay()
 			if draft_return == "result":
 				_show_result(last_result_success, last_result_reason,
@@ -7680,7 +7783,7 @@ func _build_draft_overlay() -> void:
 
 
 func pick_draft(id: String) -> void:
-	if id == "" or not draft_open:
+	if id == "" or not draft_open or draft_lock_timer > 0.0:
 		return
 	var offer: Array = data.get("pending_draft", [])
 	if not offer.has(id):
@@ -7720,7 +7823,7 @@ func pick_draft(id: String) -> void:
 			return
 		# hitung mundur lanjut 0,5 dtk agar tidak dihukum keluar menu
 		resume_timer = 0.5
-		resume_label = label("Siap…", Vector2(210, 520), Vector2(300, 80),
+		resume_label = label(L("pause.ready"), Vector2(210, 520), Vector2(300, 80),
 			54, C_CREAM)
 		resume_label.add_theme_color_override("font_shadow_color",
 			Color(0, 0, 0, 0.8))
@@ -9151,8 +9254,10 @@ func _draw_side_props(world: String, scroll_px: float) -> void:
 	if frac < 0.0:
 		frac += seg
 	for i in range(-2, 9):
-		var idx := base + i
-		var seg_top := float(i) * seg - frac
+		# Prop diam di dunia: layar bergerak turun secepat scroll jalan
+		# (sama arah tile jalan), bukan naik melawan scroll.
+		var idx := base - i
+		var seg_top := float(i - 1) * seg + frac
 		var base_y := seg_top + seg
 		for side in 2:
 			var cx := 42.0 if side == 0 else 678.0
@@ -9919,16 +10024,16 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 				Color(1.03, 1.0, 0.96))
 		_draw_v8_tile(tile8, scroll_px, horizon,
 			Color(0.89, 0.85, 0.83) if world == "isekai"
-			else Color(0.98, 0.92, 0.86))
+			else Color(0.78, 0.84, 0.94))  # aspal kota dingin, bukan oren hutan
 		for i in 36:
 			var t8 := float(i) / 36.0
 			var yy8 := horizon - 110.0 + t8 * 250.0
 			var soil_a := 0.62 * sin(t8 * PI)
-			draw_rect(Rect2(-view_offset.x, yy8, view_size.x, 8),
-				Color(0.84, 0.62, 0.36, soil_a) if world == "isekai"
-				else Color(0.55, 0.52, 0.50, soil_a * 0.8))
-			draw_rect(Rect2(-view_offset.x, yy8, view_size.x, 8),
-				Color(1.0, 0.88, 0.66, 0.30 * sin(t8 * PI)))
+			if world == "isekai":
+				draw_rect(Rect2(-view_offset.x, yy8, view_size.x, 8),
+					Color(0.84, 0.62, 0.36, soil_a))
+				draw_rect(Rect2(-view_offset.x, yy8, view_size.x, 8),
+					Color(1.0, 0.88, 0.66, 0.30 * sin(t8 * PI)))
 		var edge_l := "real_edge_left" if world == "real" \
 			else "isekai_forest_edge_left"
 		var edge_r := "real_edge_right" if world == "real" \
@@ -9941,6 +10046,9 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 					_draw_v8(spec8[0], Rect2(float(spec8[1]), ey, 160, 600),
 						Color(0.96, 0.98, 0.94, 0.94))
 					ey += 600.0
+		if world == "real":
+			# Jalan raya kota: gedung + lampu taman di tepi aspal.
+			_draw_side_props("real", scroll_px)
 		if world == "isekai":
 			if _big_road(world):
 				_draw_paving(scroll_px)
@@ -10036,8 +10144,8 @@ func _draw_mana_lamps(scroll_px: float) -> void:
 	var base := int(scroll_px / spacing)
 	for i in range(-1, 4):
 		var idx := base + i
-		var y := i * spacing - fmod(scroll_px, spacing) + 360.0
-		var left := idx % 2 == 0
+		var y := (i - 1) * spacing + fmod(scroll_px, spacing) + 360.0
+		var left := (base - i) % 2 == 0
 		var x := 74.0 if left else W - 74.0
 		var broken := _hash01(idx * 37 + 11) < 0.4
 		# tiang + rangka lentera
@@ -10077,8 +10185,8 @@ func _draw_forest_party(scroll_px: float) -> void:
 	var base := int(scroll_px / spacing)
 	for i in range(-1, 3):
 		var idx := base + i
-		var y := i * spacing - fmod(scroll_px, spacing) + 420.0
-		var left := idx % 2 == 0
+		var y := (i - 1) * spacing + fmod(scroll_px, spacing) + 420.0
+		var left := (base - i) % 2 == 0
 		var cx := 66.0 if left else W - 66.0
 		var dir := 1.0 if left else -1.0
 		var bob := sin(time_alive * 6.0 + float(idx)) * 4.0

@@ -818,5 +818,12 @@
   "codex.jambu_mana.name": "Jambu Mana",
   "codex.jambu_mana.desc": "Buah seperti jambu biji yang bijinya kristal mana, sumber energi sihir kerajaan. Sang Penguasa menghabiskan anggaran menanamnya dan memperluas kebun ke hutan, mengusik habitat monster, sementara jalan dan lampu mana rakyat terbengkalai.",
   "codex.lampu_mana.name": "Lampu Batu Mana",
-  "codex.lampu_mana.desc": "Lampu batu mana di jalan antar kerajaan, kota, dan desa yang cahayanya menjauhkan monster. Proyeknya dikorupsi sehingga sebagian rusak dan gelap; di celah perlindungan itulah goblin dan slime berani menghadang pengantar paket."
+  "codex.lampu_mana.desc": "Lampu batu mana di jalan antar kerajaan, kota, dan desa yang cahayanya menjauhkan monster. Proyeknya dikorupsi sehingga sebagian rusak dan gelap; di celah perlindungan itulah goblin dan slime berani menghadang pengantar paket.",
+  "draft.take": "Ambil Skill",
+  "rest.title": "Istirahat di bawah pohon",
+  "rest.continue": "Lanjut antar ▶",
+  "settings.unlock_code_hint": "Kode unlock stage",
+  "settings.unlock_code_apply": "Pakai",
+  "settings.unlock_code_ok": "Semua 20 stage terbuka!",
+  "settings.unlock_code_wrong": "Kode tidak dikenal."
 }

@@ -710,8 +710,8 @@ func _run() -> void:
 	check("slime chibi squash prosedural berubah + half_h tetap 60",
 		absf((slime_o["node"] as Node2D).scale.y - slime_sq0) > 0.002
 		and float(slime_o["half_h"]) == 60.0)
-	check("goblin chibi bob/miring prosedural + half_h tetap 66",
-		absf((goblin_o["node"] as Node2D).rotation - gob_arm0) > 0.02
+	check("goblin standby diam (tanpa bob langkah) + half_h tetap 66",
+		absf((goblin_o["node"] as Node2D).rotation - gob_arm0) < 0.02
 		and float(goblin_o["half_h"]) == 66.0)
 	main.show_menu()
 	await process_frame
@@ -749,12 +749,12 @@ func _run() -> void:
 			birds_v5 = false
 	check("cutscene burung memakai pigeon_fly v5 (6 ekor)", birds_v5)
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
-	check("versi proyek 0.13.18",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.18")
+	check("versi proyek 0.13.19",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.19")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 32 / 0.13.18 di kedua preset",
-		presets.count("version/code=32") == 2
-		and presets.count('version/name="0.13.18"') == 2
+	check("export presets versionCode 33 / 0.13.19 di kedua preset",
+		presets.count("version/code=33") == 2
+		and presets.count('version/name="0.13.19"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1254,6 +1254,11 @@ func _run() -> void:
 	var draft_offer_now: Array = main.data["pending_draft"]
 	check("draft tengah rute membuka 3 kartu dan mem-pause",
 		main.draft_open and main.paused and draft_offer_now.size() == 3)
+	var enabled_cards := 0
+	for c in main.ui_layer.get_children():
+		if c is Button and not c.disabled and c.size.x >= 200.0 and c.size.y >= 600.0:
+			enabled_cards += 1
+	check("3 kartu draft bisa diklik (tidak terkunci disabled)", enabled_cards == 3)
 	main.draft_lock_timer = 0.0
 	main.pick_draft(str(draft_offer_now[0]))
 	check("pilih kartu: node dimiliki, antrean habis, countdown lanjut",
@@ -1400,9 +1405,9 @@ func _run() -> void:
 		and main.hud_exp_fg.size.y <= 6.0
 		and main.hud_exp_text.text == ""
 		and main.hud_route_pkg != null
-		and main.hud_route_pkg.size == Vector2(40, 40)
+		and main.hud_route_pkg.size == Vector2(36, 36)
 		and main.hud_route_flag != null
-		and main.hud_route_flag.size == Vector2(40, 40))
+		and main.hud_route_flag.size == Vector2(36, 36))
 	main.show_draft("game")
 	await process_frame
 	var draft_pad_ok := true
@@ -1550,8 +1555,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.18 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.18")
+	check("versi 0.13.19 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.19")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2379,7 +2384,7 @@ func _run() -> void:
 	main.distance_done = float(main.stage["distance"]) * 0.5
 	main._update_hud()
 	check("poin5 ikon paket di tengah track saat fraksi 0,5",
-		absf(main.hud_route_pkg.position.x - 322.0) < 1.0
+		absf(main.hud_route_pkg.position.x - 324.0) < 1.0
 		and absf(main.hud_route_fg.size.x - 238.0) < 1.0)
 	main.start_stage(1)
 	await process_frame
@@ -2729,10 +2734,14 @@ func _run() -> void:
 	check("mount beli koin + boost stamina lari",
 		main.buy_mount("kuda") and int(main.data["coins"]) == 200
 		and main.max_run_stamina() == 130.0
-		and main.run_mode_factor() == 1.22)
+		and absf(main.run_mode_factor() - 1.18) < 0.001)
+	main.data["mount_equipped"] = "none"
+	main.run_mode = true
+	var run_f: float = main.run_mode_factor()
 	main.run_mode = false
-	check("mode jalan lebih lambat + bonus mount",
-		absf(main.run_mode_factor() - 0.74) < 0.001)
+	check("hierarki jalan 0,50 < lari 0,92 < kuda 1,18",
+		absf(main.run_mode_factor() - 0.50) < 0.001
+		and absf(run_f - 0.92) < 0.001)
 	main.run_stamina = 5.0
 	main.toggle_run_mode()
 	check("lari terkunci sampai stamina >=20", not main.run_mode)
@@ -2854,7 +2863,7 @@ func _run() -> void:
 		not main.paused and main.dialog_lines.is_empty()
 		and (skill_btn as Button).visible
 		and not (skill_btn as Button).disabled
-		and main.hud_run_btn.visible)
+		and not main.hud_run_btn.visible)  # boss: tanpa opsi jalan
 	# Replay stage 20 (sudah berbintang): dialog tidak mengulang.
 	main.data["stars"] = {"20": 3}
 	main.start_stage(20)

@@ -239,7 +239,7 @@
   "result.retry": "↻ Retry",
   "draft.title": "LEVEL UP! Lv.{level} — Pick 1 skill",
   "draft.remaining": "  ({count} left)",
-  "draft.hint": "Tap a card, then Take Skill. The other two go back to the pool.",
+  "draft.hint": "Tap a card, then Take Skill. The other two return to the pool.",
   "draft.filler_card": "Filler Card",
   "draft.filler_foot": "Filler: unlocks no node",
   "draft.root_foot": "Root • Min Lv. {level}",
@@ -818,5 +818,12 @@
   "codex.jambu_mana.name": "Mana Guava",
   "codex.jambu_mana.desc": "A guava-like fruit whose seeds are mana crystals, the kingdom's source of magic. The Ruler spends the budget planting it and expanding orchards into the forest, disturbing monster habitats, while the people's roads and mana lamps are neglected.",
   "codex.lampu_mana.name": "Mana Stone Lamps",
-  "codex.lampu_mana.desc": "Mana stone lamps along the roads between kingdoms, cities, and villages whose light keeps monsters away. The project was corrupted, so some stand broken and dark; in those gaps goblins and slimes dare to block couriers."
+  "codex.lampu_mana.desc": "Mana stone lamps along the roads between kingdoms, cities, and villages whose light keeps monsters away. The project was corrupted, so some stand broken and dark; in those gaps goblins and slimes dare to block couriers.",
+  "draft.take": "Take Skill",
+  "rest.title": "Rest under the tree",
+  "rest.continue": "Continue delivery ▶",
+  "settings.unlock_code_hint": "Stage unlock code",
+  "settings.unlock_code_apply": "Apply",
+  "settings.unlock_code_ok": "All 20 stages unlocked!",
+  "settings.unlock_code_wrong": "Unknown code."
 }
