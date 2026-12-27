@@ -692,15 +692,18 @@ penyabot adalah ancaman administratif dan bayaran, bukan lawan
 nasib faksi penyabot — adalah materi Season 2, sama seperti
 pendahulu porter (§1.3.1).
 
-### 1.7 Party kelas S–F dan istana: raja, Ratu Pertama, selir **[PROPOSED]**
+### 1.7 Party kelas S–F dan istana: raja, Ratu Pertama, Ratu Kedua **[PROPOSED; keluarga kerajaan dikunci §1.11]**
 
 Arahan pengguna (2026-12-26): ada codex party pahlawan kelas S
 dan party-party lain kelas F/E/D/C/B/A; ada pasukan kerajaan,
-raja, ratu, dan concubine/selir sebagai ibu putri di party
-pahlawan; Ratu Pertama ingin anaknya satu-satunya pewaris
-sehingga menyabotase (§1.6). Semua nama proper tetap
-PROPOSED/OPEN — bagian ini menetapkan fungsi dan kelas, bukan
-nama.
+raja, ratu, dan ibu putri di party pahlawan; Ratu Pertama ingin
+anaknya satu-satunya pewaris sehingga menyabotase (§1.6). Semua
+nama proper tetap PROPOSED/OPEN — bagian ini menetapkan fungsi dan
+kelas, bukan nama. **Pembaruan canon 2026-12-27 (§1.11):** ibu
+putri bukan selir melainkan **Ratu Kedua**, elf istri kedua raja
+dari aliansi Manusia–Elf 20 tahun lalu, dan putri adalah half-elf
+19 tahun; sebutan "selir/anak selir" di bawah dibaca sebagai
+gambaran lama yang digantikan §1.11.
 
 **Sistem kelas party.** Kelas adalah penilaian guild atas party
 sebagai kesatuan, bukan level individu: rekam misi selesai,
@@ -757,7 +760,7 @@ perbatasan (memegang pos dan celah rute, paling sering
 berinteraksi dengan guild porter), dan milisi kota/desa (jaga
 tembok, bukan perang front). Dua faksi membelahnya secara
 politik, bukan seragam: **faksi loyal** — setia pada raja dan
-garis suksesi sah termasuk putri anak selir — dan **faksi Ratu
+garis suksesi sah termasuk putri half-elf anak Ratu Kedua — dan **faksi Ratu
 Pertama** — perwira dan pejabat logistik yang kariernya terikat
 pada anak Ratu Pertama sebagai pewaris tunggal. Pasukan yang
 Heri antar lewat portal di ending (§1.6) wajib faksi loyal;
@@ -765,11 +768,12 @@ faksi Ratu Pertama tidak perlu jadi pasukan jahat terbuka,
 cukup lambat, salah kirim, dan "menunggu perintah" pada momen
 kritis.
 
-**Raja, Ratu Pertama, selir.** Tiga fungsi, tanpa nama terkunci:
+**Raja, Ratu Pertama, Ratu Kedua.** Tiga fungsi, tanpa nama
+terkunci; rincian canon keluarga kerajaan §1.11:
 
 - **Raja** — penguasa yang menua/sakit atau terikat front
   politik sehingga suksesi jadi pertanyaan terbuka; ia yang
-  mengakui putri anak selir sebagai pewaris sah, pengakuan yang
+  mengakui putri half-elf anak Ratu Kedua sebagai pewaris sah, pengakuan yang
   tidak bisa dicabut Ratu Pertama secara terbuka. Ciri desain
   (keputusan pengguna 2026-12-26 22:42, PROPOSED menunggu
   penguncian): **bertubuh pendek dan gemuk**, wajah orisinal
@@ -795,27 +799,17 @@ kritis.
   saingan gugur "karena perang" dengan penyangkalan penuh. Ia
   bukan sekutu Raja Iblis dan tidak perlu berkekuatan sihir;
   kekuatannya administratif — gudang, segel, jadwal, antrean.
-- **Selir/concubine** — ibu putri di party pahlawan. Statusnya
-  di istana rendah meski anaknya pewaris sah; ia tidak punya
-  faksi, dan itu sebabnya putri memilih front daripada istana:
-  di party S ia dinilai dari kemampuan, di istana dari asal
-  ibunya. Paralel tema dengan Heri disengaja: putri anak selir
-  dan porter sama-sama dipandang rendah oleh tangga resmi,
-  sama-sama membuktikan diri lewat pekerjaan yang benar-benar
-  sampai — dan saling mengenali itu sebelum istana
-  mengakuinya.
+- **Ratu Kedua** — elf istri kedua raja, ibu putri half-elf di
+  party pahlawan, pengikat aliansi Manusia–Elf 20 tahun lalu.
+  Rincian canon §1.11. (Gambaran lama "selir berstatus rendah"
+  digantikan canon ini.)
 
-**Referensi visual.** Pengguna memberi gambar putri muda vs
-ratu dewasa berkuasa
-(`workspace/user/media_library/image/image-943f5c9f.png`)
-sebagai referensi dinamika: kontras usia, kuasa, dan sikap —
-putri muda yang terkejut/terancam berhadapan dengan ratu dewasa
-yang tenang mengendalikan ruangan. Yang diambil hanya dinamika
-dan kontras itu; karakter, kostum, dan desain gambar referensi
-tidak disalin — putri dan Ratu Pertama Heri Porter adalah
-desain orisinal yang belum dibuat. Untuk sekarang karakter
-party S dan istana cukup **siluet berlabel peran** (sheet
-`concepts/siluet-party-istana-v1.png`), bukan desain final.
+**Referensi visual.** Sheet keluarga kerajaan terkunci ada di
+`concepts/kerajaan/` (§1.11): Sang Penguasa, Ratu Pertama, Putra
+Ratu Pertama, Ratu Kedua, Putri Ratu Kedua. Gambar referensi lama
+putri muda vs ratu dewasa
+(`workspace/user/media_library/image/image-943f5c9f.png`) hanya
+acuan dinamika kontras usia/kuasa/sikap, bukan desain yang disalin.
 
 **Scope jujur.** Kelas party dan istana adalah lapisan
 codex/cerita. Dampak gameplay S1 cukup teks dan event: sebutan
@@ -837,7 +831,7 @@ bumi/isekai yang sudah ada
 acuan bahasa visualnya.
 
 - **Satu bahasa style untuk semua karakter** — party kelas S–F,
-  istana (raja, Ratu Pertama, selir, putri), musuh/monster, dan NPC
+  istana (raja, Ratu Pertama, Ratu Kedua, putra, putri), musuh/monster, dan NPC
   memakai bahasa visual yang sama: bentuk, garis, shading, dan palet
   satu keluarga (teal-oranye-ungu-emas-krem medieval). Karakter dari
   sumber/referensi berbeda tidak boleh masuk apa adanya; wajib
@@ -966,6 +960,97 @@ aktif = zona perlindungan; lampu mana rusak = area rawan monster
 retak di tepi jalan); jalan berlubang = rintangan lane; ekspansi
 kebun = penggeser habitat monster; penasihat = penyembunyi kondisi
 rakyat dari raja.
+
+### 1.11 Keluarga kerajaan dan konflik politik istana **[LOCKED — canon pengguna 2026-12-27]**
+
+Sheet desain di `concepts/kerajaan/` (README folder itu memuat ciri
+terkunci per tokoh): `ratu-pertama-sheet.png`,
+`putra-ratu-pertama-sheet.jpg`, `ratu-kedua-sheet.jpg`,
+`putri-ratu-kedua-sheet.jpg`, melengkapi
+`sang-penguasa-sheet.png` §1.10. Nama personal semua tokoh tetap
+TBD/OPEN; usia di bawah adalah usia sheet. Bagian ini mengunci
+fungsi, hubungan, dan konflik keluarga kerajaan, menggantikan
+gambaran lama §1.7 soal "selir" sebagai ibu putri — ibu putri adalah
+**Ratu Kedua**, istri kedua raja dari aliansi elf. Sistem kelas party
+§1.7 dan sabotase §1.6 tetap berlaku.
+
+Pembagian antagonis terkunci: **Raja/Sang Penguasa sumber konflik
+ekonomi dan infrastruktur** (§1.10: Jambu Mana, anggaran, jalan,
+lampu mana), **Ratu Pertama sumber konflik politik dan intrik
+kerajaan**. Heri terjebak di antara keduanya tanpa awalnya berniat
+terlibat urusan istana; konflik politik ini bagian dari gameplay
+Heri (paket, resi, rute, segel, antrean suplai), bukan sekadar latar
+cerita.
+
+- **Ratu Pertama** (usia sheet 50) — istri pertama raja, antagonis
+  politik istana. Anggun, berwibawa, manipulatif, ambisius, menjaga
+  citra ratu sempurna di hadapan rakyat, pencemburu, penuh
+  perhitungan. Menganggap anak istri kedua ancaman terhadap
+  kekuasaan dan garis suksesi; memakai pengaruh politik, jaringan
+  istana, dan intrik untuk menjadikan anaknya satu-satunya pewaris.
+  Pusat faksi penyabot §1.6: kekuatannya administratif — gudang,
+  segel, jadwal, antrean — bukan sihir, dan ia bukan sekutu Raja
+  Iblis. Antagonis tidak langsung bagi Heri. Ciri: rambut hitam
+  beruban sebagian disanggul, mahkota ametis, gaun ungu tua + jubah
+  hitam sulaman emas (kerajaan) / gaun merah marun (privat);
+  perlengkapan cincin segel, surat rahasia, silsilah kerajaan,
+  liontin ametis.
+- **Putra Ratu Pertama** (usia sheet 23) — pangeran, calon penerus
+  takhta, konfliknya tidak menyukai politik. Bukan penjahat murni:
+  manja, terbiasa dituruti, elegan dan artistik, menghindari
+  konflik, mendambakan kebebasan, terikat ambisi ibunya; minat
+  musik, seni, busana, hidup mewah; kelemahan tidak terbiasa
+  ditolak dan bergantung pada orang lain. Kontradiksi inti: ibunya
+  menyingkirkan pesaing demi takhta untuk dia, dia sendiri tidak
+  menginginkan takhta itu. Karakter abu-abu, berpotensi lawan
+  ataupun sekutu; Heri bisa jadi orang pertama yang berani menolak
+  permintaannya tanpa takut status kerajaan, dan hubungan mereka
+  dapat berkembang dari saling menyebalkan menjadi persahabatan tak
+  terduga. Ciri: tampan feminin, rambut hitam panjang bergelombang
+  mengikuti ibu, palet ungu tua-emas-hitam-krem; perlengkapan
+  kecapi, buku sketsa, cincin pewaris, kipas sutra.
+- **Ratu Kedua** — elf bangsawan, putri Raja Elf, istri kedua Raja
+  Manusia. Pernikahannya **20 tahun lalu** adalah aliansi strategis
+  Kerajaan Manusia dan Kerajaan Elf: menjaga kestabilan hubungan,
+  menetapkan pembagian/batas wilayah, mencegah konflik militer,
+  memperkuat diplomasi antarras. Ia simbol hidup perjanjian itu,
+  sehingga sabotase terhadap anaknya berpotensi berkembang menjadi
+  konflik diplomatik dua kerajaan, bukan hanya perselisihan
+  keluarga istana. Lembut dan bijaksana, diplomatis, teguh
+  pendirian, penyayang, menjaga perdamaian, melindungi keluarga.
+  Dilemanya: melindungi anak, mempertahankan perdamaian, dan
+  menjaga kepentingan kerajaan asalnya — terutama bila ekspansi
+  perkebunan Jambu Mana (§1.10) mendekati batas wilayah Kerajaan Elf
+  dan mengancam perjanjian 20 tahun itu. Ciri: telinga elf, rambut
+  pirang kepang panjang, gaun teal-krem sulaman emas motif tumbuhan
+  elf (kerajaan) / gaun teal sederhana (privat); warisan aliansi
+  perjanjian damai, peta pembagian wilayah, lambang kerajaan elf,
+  liontin kerajaan. Usia pasti dan kemampuan sihir OPEN.
+- **Putri Ratu Kedua** (usia sheet 19, konsisten pernikahan orang
+  tuanya 20 tahun lalu) — putri kerajaan, **half-elf** dengan ciri
+  fisik elf dominan sehingga sangat mirip ibunya; orang tua Raja
+  Manusia dan Ratu Elf. Konfliknya intrik Ratu Pertama. Penyayang,
+  diplomatis, teguh dan keras kepala, berani mengambil risiko,
+  mandiri, naif soal intrik istana; kelemahan kadang bertindak
+  terlalu cepat karena yakin keputusannya benar. Bukan antagonis
+  seperti ayahnya. Ia putri di party pahlawan kelas S §1.7 dan
+  target sabotase §1.6. Ciri: rambut pirang panjang bergelombang,
+  telinga elf, tiara elf; gaun teal-ungu-krem sulaman emas
+  (kerajaan) / armor perak-teal + jubah ungu (petualangan);
+  perlengkapan pedang kerajaan, tiara elf, pengait jubah, peta
+  perjalanan. Kemampuan sihir dan hubungan pribadinya dengan Heri
+  OPEN, belum lore resmi.
+
+Kontras saudara tiri terkunci sebagai dinamika: Putra Ratu Pertama
+23 manusia manja menyukai seni menghindari konflik didorong menjadi
+raja, berhadapan Putri Ratu Kedua 19 half-elf mandiri menyukai
+petualangan berani menghadapi konflik dan menjadi target intrik
+perebutan takhta — tanpa harus saling membenci.
+
+Scope jujur S1: keluarga kerajaan adalah lapisan codex/cerita dan
+event teks; dampak gameplay lewat paket/resi/segel/antrean suplai
+dan sabotase §1.6. Konfrontasi politik penuh istana tetap materi
+Season 2 (§1.6/§1.7); tidak ada boss istana yang dijanjikan di S1.
 
 ---
 
@@ -2122,13 +2207,10 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     menentukan prioritas paket; party kelas rendah berfungsi
     sebagai penghuni rute tanpa semua harus bernama; pasukan
     kerajaan terbagi faksi loyal vs faksi Ratu Pertama; raja
-    mengakui putri anak selir sebagai pewaris sah, Ratu Pertama
-    pusat faksi penyabot §1.6 demi anaknya satu-satunya pewaris,
-    selir ibu putri berstatus rendah di istana (paralel tema
-    porter dipandang remeh); referensi visual pengguna hanya
-    untuk dinamika putri muda vs ratu dewasa berkuasa, desain
-    orisinal, karakter lain siluet dulu
-    (`concepts/siluet-party-istana-v1.png`); dampak gameplay S1
+    mengakui putri half-elf anak Ratu Kedua sebagai pewaris sah,
+    Ratu Pertama pusat faksi penyabot §1.6 demi anaknya
+    satu-satunya pewaris; keluarga kerajaan dikunci §1.11 (butir
+    23, menggantikan gambaran lama selir); dampak gameplay S1
     hanya teks/event, konfrontasi istana materi Season 2.
 16. **Pembuka isekai dramatis (§1.9, arahan pengguna 2026-12-26
     22:41):** prolog bumi 7 chapter, lalu isekai Chapter 1 Heri
@@ -2228,3 +2310,17 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     antara terimplementasi: Pahlawan Logistik Kerajaan). Materi publik/listing tidak
     men-spoiler clone dan tidak mengklaim mengalahkan Raja Iblis
     asli; hook gunung tetap. Detail: timeline TL-11.
+23. **Keluarga kerajaan dan konflik politik (§1.11, canon
+    pengguna 2026-12-27, LOCKED):** Raja/Sang Penguasa sumber
+    konflik ekonomi/infrastruktur (§1.10), Ratu Pertama (usia sheet
+    50) sumber konflik politik/intrik dan pusat faksi penyabot
+    demi anaknya satu-satunya pewaris; Putra Ratu Pertama (23)
+    pangeran manja artistik yang tidak menginginkan politik/takhta
+    tetapi terikat ambisi ibu, abu-abu berpotensi lawan/sekutu
+    Heri; Ratu Kedua elf putri Raja Elf, pernikahan aliansi
+    Manusia–Elf 20 tahun lalu, lembut/diplomatis/teguh, sabotase
+    anaknya berisiko konflik diplomatik; Putri Ratu Kedua (19)
+    half-elf penyayang/diplomatis sekaligus keras kepala/berani,
+    naif intrik, target Ratu Pertama. Sheet terkunci di
+    `concepts/kerajaan/`; nama personal, usia pasti Ratu Kedua,
+    kemampuan sihir, dan hubungan pribadi putri–Heri tetap OPEN.
