@@ -907,7 +907,7 @@ misteri jangka panjang, terhubung benih pendahulu §1.3.1/§8.13).
 Season 1 hanya menunjukkan Heri dipindahkan, tanpa pelaku,
 tanpa petunjuk yang mengunci jawaban ini.
 
-### 1.10 Sang Penguasa, Jambu Mana, dan kenapa jalan berbahaya **[LOCKED — canon pengguna 2026-12-27]**
+### 1.10 Sang Penguasa, biji Savit, dan kenapa jalan berbahaya **[LOCKED — canon pengguna 2026-12-27; nama biji diperbarui 2026-12-28]**
 
 Sheet desain: `concepts/kerajaan/sang-penguasa-sheet.png` (bumi:
 presiden fiktif; isekai: raja; usia sheet 65). Nama personal terkunci
@@ -916,18 +916,20 @@ adalah sebutan perannya.
 Tokoh dan kebijakannya fiksi satir, bukan klaim faktual mengenai
 tokoh nyata mana pun.
 
-**Jambu Mana adalah Buah Savit** (rekonsiliasi §1.14): buah berduri
-seperti jambu biji yang bijinya kristal mana; tandannya diperas dan
-dipanaskan dengan Batu Hitam menjadi **Mana Cair**, sumber energi
-sihir kerajaan dan komoditas ekonomi. "Jambu Mana" adalah nama
-sehari-hari rakyat Savitania untuk Buah Savit, "Buah Savit" nama
-resmi/alkemisnya — satu tanaman yang sama, bukan dua komoditas. Sang
-Penguasa menghabiskan anggaran menanamnya: prioritasnya ekspansi
-kebun Jambu Mana, termasuk memperluas perkebunan ke hutan.
+**Biji Savit adalah biji Buah Savit** (§1.14): Buah Savit buah
+berduri yang bijinya kristal mana; tandannya diperas dan dipanaskan
+dengan Batu Hitam menjadi **Mana Cair**, sumber energi sihir
+kerajaan dan komoditas ekonomi. Nama lama **"Jambu Mana"
+tersupersede** (canon pengguna 2026-12-28) dan tidak lagi dipakai
+untuk tanaman/komoditas ini — istilah canonnya **biji Savit**
+(Buah Savit). Pasangannya di daratan demon Batuvara adalah **biji
+Vara**, sumber mana demon (§1.14). Sang Penguasa menghabiskan
+anggaran menanamnya: prioritasnya ekspansi kebun Savit penghasil
+biji Savit, termasuk memperluas perkebunan ke hutan.
 
 Rantai sebab-akibat yang menggerakkan rintangan perjalanan Heri:
 
-1. Raja memprioritaskan perkebunan Jambu Mana untuk meningkatkan
+1. Raja memprioritaskan perkebunan Savit untuk meningkatkan
    produksi sumber sihir.
 2. Ekspansi perkebunan mengurangi wilayah hutan dan mengganggu
    habitat monster — monster berkeliaran karena rumahnya diusik.
@@ -960,7 +962,7 @@ Beat cerita terkunci:
   Stage 11 jalan paving pasar). Nama raja terkunci Wowah the Great (§1.14); nama
   penasihat dan episode parade film belum dikunci.
 
-Fungsi gameplay: Jambu Mana = sumber sihir/komoditas; lampu mana
+Fungsi gameplay: biji Savit = sumber sihir/komoditas; lampu mana
 aktif = zona perlindungan; lampu mana rusak = area rawan monster
 (tag "Lampu mana rusak!" pada sebagian slime/goblin + lampu gelap
 retak di tepi jalan); jalan berlubang = rintangan lane; ekspansi
@@ -983,7 +985,7 @@ gambaran lama §1.7 soal "selir" sebagai ibu putri — ibu putri adalah
 §1.7 dan sabotase §1.6 tetap berlaku.
 
 Pembagian antagonis terkunci: **Raja/Sang Penguasa sumber konflik
-ekonomi dan infrastruktur** (§1.10: Jambu Mana, anggaran, jalan,
+ekonomi dan infrastruktur** (§1.10: biji Savit, anggaran, jalan,
 lampu mana), **Ratu Pertama sumber konflik politik dan intrik
 kerajaan**. Heri terjebak di antara keduanya tanpa awalnya berniat
 terlibat urusan istana; konflik politik ini bagian dari gameplay
@@ -1028,7 +1030,7 @@ cerita.
   pendirian, penyayang, menjaga perdamaian, melindungi keluarga.
   Dilemanya: melindungi anak, mempertahankan perdamaian, dan
   menjaga kepentingan kerajaan asalnya — terutama bila ekspansi
-  perkebunan Jambu Mana (§1.10) mendekati batas wilayah Kerajaan Elf
+  perkebunan Savit (§1.10) mendekati batas wilayah Kerajaan Elf
   dan mengancam perjanjian 20 tahun itu. Ciri: telinga elf, rambut
   pirang kepang panjang, gaun teal-krem sulaman emas motif tumbuhan
   elf (kerajaan) / gaun teal sederhana (privat); warisan aliansi
@@ -1087,7 +1089,7 @@ mengikuti Heri yang menghindar/mengantar, bukan menyerang:
    kontrak terbakar, ditandu rakyat kurus. Arogan, pengecut, merasa
    korban/pahlawan pembangunan, tidak bertarung sendiri; perisai
    emas, mencuri koin/item dari tas Heri, menumbalkan anak buah.
-   Nyambung canon Jambu Mana dan lampu mana rusak §1.10. Heri
+   Nyambung canon biji Savit dan lampu mana rusak §1.10. Heri
    menang dengan mengantar bukti/resi melewati kroni-kroninya.
 2. **Fortuna-Kreditor — judol + pinjol, satu tubuh dua kepala.**
    Judol dan pinjol satu ekosistem, jadi tidak dipisah: kepala
@@ -1116,9 +1118,9 @@ mengikuti Heri yang menghindar/mengantar, bukan menyerang:
 **Kudeta empat jenderal (LOCKED).** Secara resmi keempat jenderal
 adalah bawahan Raja Iblis, tetapi diam-diam membangkang dan
 merencanakan kudeta. Raja Iblis asli menghalangi kepentingan mereka
-karena menentang ekspansi Jambu Mana di wilayah demon, dan
+karena menentang ekspansi kebun Savit di wilayah demon, dan
 perdamaian manusia–demon akan mengurangi sumber kekuatan mereka —
-Mammon-Rex ingin menguasai sumber daya/perdagangan Jambu Mana,
+Mammon-Rex ingin menguasai sumber daya/perdagangan biji Savit,
 Fortuna-Kreditor mempertahankan kemiskinan dan ketergantungan,
 Sang Hakim Cermin mengendalikan hukum/propaganda/legitimasi,
 Syamsuu D. End memanfaatkan ketakutan dan keputusasaan akibat
@@ -1136,7 +1138,7 @@ bermain.
 **Sang Penelan Hutan TERSUPERSEDE (keputusan pengguna
 2026-12-27):** jenderal mafia tanah & perusak alam diganti Sang
 Dukun Sesat karena perusak alam sudah diwakili sisi manusia —
-Raja manusia lewat ekspansi Jambu Mana (§1.10) — jadi jenderalnya
+Raja manusia lewat ekspansi kebun Savit (§1.10) — jadi jenderalnya
 dobel. **Sang Pendakwah Emas** (penipuan berkedok agama &
 investasi bodong, citra putih borok di belakang) dan **buzzer**
 (hoaks & adu domba, alat pemerintah/kerajaan) juga berada di sisi
@@ -1152,7 +1154,7 @@ Luxuria, penguasa Batuvara; kulit ungu, tanduk melengkung,
 mahkota emas permata teal, mata teal menyala, zirah/jubah ungu tua
 bordir emas. Temperamental, protektif, gengsi tinggi, tegas keras
 kepala, pendendam, pragmatis — abu-abu secara moral, bukan penjahat
-sejati dan bukan karakter suci. Ia **melawan ekspansi Jambu Mana**
+sejati dan bukan karakter suci. Ia **melawan ekspansi kebun Savit**
 karena hutan itu wilayah demon dan habitat monster, dan
 mempertahankan wilayahnya. Di balik politik kerajaan yang mau
 ekspansi, ia berada di sisi yang melawan itu, tetapi
@@ -1237,7 +1239,7 @@ jubah/aksen teal-emas dan bros/lambang matahari teal.
   dan perisai baja; tinggi kekar, rambut pendek, janggut, bekas luka
   pipi, zirah baja aksen teal-emas. **Mantan penjaga kerajaan** yang
   mengundurkan diri setelah melihat ketidakadilan terhadap desa;
-  pernah mengawal proyek ekspansi Jambu Mana (§1.10), menyaksikan
+  pernah mengawal proyek ekspansi kebun Savit (§1.10), menyaksikan
   kerusakan hutan dan penderitaan warga, lalu menjadi petualang
   independen. Tenang, disiplin, protektif, bicara seperlunya, teguh
   janji, humor kering; tidak menyukai bangsawan yang
@@ -1250,7 +1252,7 @@ jubah/aksen teal-emas dan bros/lambang matahari teal.
   pertama** tempat Heri tiba di isekai dan **kerabat jauh Lilia**,
   wanita desa mirip kakak Heri yang menyelamatkannya (§1.14). Belajar pengobatan
   herbal dari tetua desa; menjadi petualang karena serangan monster
-  meningkat akibat ekspansi Jambu Mana, dan menyadari monster
+  meningkat akibat ekspansi kebun Savit, dan menyadari monster
   menyerang karena kehilangan habitat, bukan perintah Raja Iblis
   (§1.12). Hangat, perhatian, tenang saat darurat, teliti hemat
   mana, tegas soal keselamatan, tidak mudah menyerah; sedikit mirip
@@ -1259,7 +1261,7 @@ jubah/aksen teal-emas dan bros/lambang matahari teal.
   angin, busur dan pisau utilitas; rambut hitam berantakan, bulu
   jingga ciri khas, jubah teal, busana penyamaran hijau. Tumbuh di
   desa sekitar hutan, terbiasa berburu dan membaca jejak; salah
-  satu yang pertama menyadari ekspansi Jambu Mana mengubah hutan
+  satu yang pertama menyadari ekspansi kebun Savit mengubah hutan
   dan monster bermigrasi mendekati permukiman. Lincah, usil, jeli
   membaca jejak, percaya diri, suka jalan pintas dan risiko, setia
   pada kawan; sumber humor party dan pembuka rute pengiriman baru
@@ -1278,20 +1280,23 @@ menyerap mana murni pepohonan purba, demon menyalurkan panas bumi
 daratan vulkanik selatan, makhluk air memanfaatkan arus pasang surut
 samudra; manusia tanpa afinitas sihir alami hidup tertinggal di
 lembah-lembah sempit. Tiga abad lalu alkemis manusia Savitania
-menemukan rahasia **Buah Savit** — tanaman endemik berduri di tanah
-tropis. Tandan buahnya diperas dan dipanaskan dengan **Batu Hitam**
+menemukan rahasia **biji Savit** di dalam **Buah Savit** — tanaman
+endemik berduri di tanah tropis yang bijinya kristal mana. Tandan
+buahnya diperas dan dipanaskan dengan **Batu Hitam**
 (batu bara vulkanik impor Batuvara), ekstrak minyaknya menjadi
 **Mana Cair (Liquid Mana)**. Revolusi Industri Sihir: manusia tak
 lagi butuh bakat lahir — mesin pembakar batu bara dan tangki minyak
 Savit menggerakkan meriam sihir, kapal besi tanpa layar, dan kota
 yang menyala sepanjang malam.
 
-**Rekonsiliasi Jambu Mana = Buah Savit.** Jambu Mana §1.10 dan Buah
-Savit adalah **satu tanaman yang sama**: "Buah Savit" nama
-resmi/alkemis, "Jambu Mana" nama sehari-hari rakyat Savitania
-(bentuknya seperti jambu biji, bijinya kristal mana). Rantai
+**Biji Savit dan biji Vara (canon pengguna 2026-12-28).** Nama lama
+"Jambu Mana" untuk komoditas §1.10 **tersupersede**: istilah
+canonnya **biji Savit**, biji kristal mana dari Buah Savit, sumber
+mana Savitania/manusia. Pasangannya adalah **biji Vara** di daratan
+demon Batuvara — sumber mana demon yang menyimpan mana panas bumi
+daratan vulkaniknya, sejajar biji Savit di sisi manusia. Rantai
 §1.10 tetap berlaku penuh di atas fondasi ini: ekspansi kebun
-Savit/Jambu Mana Wowah adalah kelanjutan tiga abad Revolusi Mana
+Savit penghasil biji Savit oleh Wowah adalah kelanjutan tiga abad Revolusi Mana
 Cair yang kini memakan hutan perbatasan; lampu batu mana adalah
 infrastruktur Mana Cair yang dikorupsi; limbah pengolahan minyak
 Savit (**Sludge Mana**) menghitamkan sungai Savitania. Batu Hitam
@@ -1339,7 +1344,9 @@ Dirgantara kepulauan terapung di atas pegunungan timur laut.
    melawan Savitania, meski keduanya saling membutuhkan secara
    ekonomi: aliansi dagang mutlak, Batuvara mengekspor Batu Hitam
    bahan bakar tungku dunia dan mengimpor pangan serta minyak
-   Savit. Jacko V dikambinghitamkan atas monster yang terusir itu;
+   Savit. Sumber mana demon setempat adalah **biji Vara**, pasangan
+   biji Savit (§1.10): biji Savit menggerakkan Mana Cair manusia,
+   biji Vara menyimpan mana panas bumi Batuvara. Jacko V dikambinghitamkan atas monster yang terusir itu;
    clone dan kudeta empat jenderal (§1.12) bermain di atas
    ketegangan ini.
 4. **Konfederasi Artanusa (makhluk air & kepulauan)** — Samudra Raya
@@ -2693,7 +2700,7 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     judol + pinjol satu tubuh dua kepala, Sang Hakim Cermin mafia
     hukum & pencitraan, Sang Dukun Sesat santet/pesugihan/tumbal/
     pengganda uang/jimat palsu (Penelan Hutan tersupersede karena
-    perusak alam diwakili Raja manusia ekspansi Jambu Mana;
+    perusak alam diwakili Raja manusia ekspansi kebun Savit;
     Pendakwah Emas dan buzzer sisi manusia/pemerintah, bukan
     jenderal); penyakit manusia sendiri, bukan ciptaan Raja Iblis,
     resmi bawahannya tetapi diam-diam mengkudetanya — clone raja
@@ -2701,7 +2708,7 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     perancang politik, Luxuria pewaris ancaman yang diremehkan
     karena usil. Raja
     Iblis antagonis semu abu-abu temperamental yang melawan ekspansi
-    Jambu Mana dan dikambinghitamkan kerajaan; clone stage 20
+    kebun Savit dan dikambinghitamkan kerajaan; clone stage 20
     tumbang bukan akhir dan Luxuria belum naik takhta Season 1.
     Luxuria half-demon putri Raja Iblis, usil/playful/kesepian,
     bisa mencegat Heri iseng di tengah permainan karena tidak punya
@@ -2713,7 +2720,7 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     LOCKED):** cukup 4 orang, tidak perlu anggota kelima — Velyn
     putri half-elf magic swordsman (nama Velyn terkunci untuk Putri
     Ratu Kedua §1.11), Bram tank mantan penjaga kerajaan yang
-    mundur setelah mengawal ekspansi Jambu Mana, Laras healer desa
+    mundur setelah mengawal ekspansi kebun Savit, Laras healer desa
     pertama kerabat jauh wanita mirip kakak Heri, Taji scout yang
     diam-diam suka Laras tetapi tidak berani mengungkapkannya.
     Heri logistik/utilitas di luar formasi tempur, bukan petarung
@@ -2723,8 +2730,9 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
 26. **Panca Loka dan nama terkunci (§1.14, canon pengguna
     2026-12-27, LOCKED):** Revolusi Mana Cair tiga abad lalu — Buah
     Savit diperas dan dipanaskan dengan Batu Hitam Batuvara menjadi
-    Mana Cair; **Jambu Mana §1.10 adalah Buah Savit yang sama**
-    (nama rakyat vs nama resmi/alkemis), ekspansi kebun Wowah
+    Mana Cair; komoditas §1.10 adalah **biji Savit** (biji Buah
+    Savit; nama lama "Jambu Mana" tersupersede 2026-12-28, butir
+    28), ekspansi kebun Wowah
     kelanjutan revolusi itu. Lima kerajaan: Savitania (manusia,
     Adipati Lahan, Sludge Mana), Kalpatara (elf, hutan purba
     menyusut, kabut asap), Batuvara (demon, ekspor Batu Hitam,
@@ -2754,3 +2762,11 @@ disetujui, kecuali butir yang ditandai LOCKED (keputusan pengguna
     alternatif via Artanusa), udara (cepat; biaya tinggi/badai
     mana). Empat zona konflik: Perbatasan Rimba, Perbatasan
     Batuvara, Palung Kristal, Puncak Awan.
+28. **Biji Savit dan biji Vara (§1.10/§1.14, canon pengguna
+    2026-12-28, LOCKED):** nama lama "Jambu Mana" tersupersede —
+    istilah canonnya **biji Savit**, biji kristal mana Buah Savit,
+    sumber mana Savitania/manusia dan komoditas ekspansi kebun
+    Wowah. Pasangannya **biji Vara** di daratan demon Batuvara,
+    sumber mana demon penyimpan mana panas bumi daratan
+    vulkaniknya. Rujukan "Jambu Mana" di §1.10/§1.14 dan butir
+    keputusan terkait disesuaikan ke biji Savit/kebun Savit.
