@@ -377,6 +377,23 @@
         "en": "Round purple shield on left arm, small hammer in right hand"
       },
       "overrides": {}
+    },
+    {
+      "id": "skeleton_guren",
+      "label_id": "Skeleton Guren (base body)",
+      "character": "heri",
+      "skeleton_character": "heri",
+      "scale": 1.0,
+      "status": "ready",
+      "parts": {
+        "head": "res://assets/skeleton_guren/godot/head.png",
+        "torso": "res://assets/skeleton_guren/godot/torso.png",
+        "arm_l": "res://assets/skeleton_guren/godot/arm_l.png",
+        "arm_r": "res://assets/skeleton_guren/godot/arm_r.png",
+        "leg_l": "res://assets/skeleton_guren/godot/leg_l.png",
+        "leg_r": "res://assets/skeleton_guren/godot/leg_r.png"
+      },
+      "note": "Base body dari sheet green-screen Guren 2026-12-27, belum berkostum; bukan skin default gameplay."
     }
   ],
   "characters": {

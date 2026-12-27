@@ -1,0 +1,30 @@
+{
+  "source": "source-sheet-greenscreen.png (895x1120) dari Guren 2026-12-27",
+  "method": "chroma-key hijau + connected components, despill; part di parts/*.png transparan",
+  "pivot_fraction": {
+    "head_full": [0.50, 0.90], "torso": [0.50, 0.92], "pelvis_shorts": [0.50, 0.18],
+    "upper_arm_r": [0.55, 0.06], "upper_arm_l": [0.45, 0.06],
+    "lower_arm_r": [0.55, 0.05], "lower_arm_l": [0.45, 0.05],
+    "hand_r": [0.55, 0.06], "hand_l": [0.45, 0.06],
+    "thigh_r": [0.50, 0.05], "thigh_l": [0.50, 0.05],
+    "shin_r": [0.50, 0.05], "shin_l": [0.50, 0.05],
+    "foot_r": [0.55, 0.08], "foot_l": [0.30, 0.08]
+  },
+  "joints_canvas_512x860": {
+    "hip_y": 452, "shoulder_x_offset": 58, "shoulder_y": 272, "hip_x_offset": 40,
+    "note": "elbow = upper_arm local (0.5,0.86); knee/ankle/wrist = local (0.5,0.97)"
+  },
+  "godot_parts": "godot/{head,torso,arm_l,arm_r,leg_l,leg_r,full}.png kanvas 512x640 segmen idle, skin id skeleton_guren di data/skins.json",
+  "unused": ["ear_elf_r", "ear_elf_l"],
+  "defects": [
+    "Kepala sheet 164x205 vs torso 172x206: proporsi kepala besar/panjang, harus diskala 0.70 agar dewasa; dagu panjang.",
+    "Rambut lebih kecil dari tengkorak, diskala 1.18; kacamata diskala 1.0 agar pas mata.",
+    "Telinga elf tersedia tapi TIDAK dipakai Heri (manusia); disimpan untuk NPC elf.",
+    "Ekspresi hanya mata terbuka + mulut terbuka kecil; mata tertutup/mulut garis di sheet terlalu kecil/terpisah untuk dipakai bersih.",
+    "Bahu/siku/kaki: ujung part membulat terpisah, sendi terlihat manekin; tidak ada overlap/inpaint di ketiak-siku-lutut.",
+    "Torso berotot dewasa vs kepala anime: gaya campur, belum satu style MC chibi game.",
+    "Run depan: rotasi bidang gambar = ayun menyamping, terbaca shuffle/splay, bukan lari maju; perlu set belakang/samping 3/4 untuk lane/hub.",
+    "Belum berkostum (torso telanjang + celana pendek): base body saja, bukan skin gameplay final.",
+    "Sisa spill hijau tipis di tepi rambut/kacamata setelah despill."
+  ]
+}
