@@ -218,6 +218,7 @@ var textures_dialog := {}  # v0.13.15 bust pembicara dialog bos/ending
 var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
+var textures_frames := {}  # v0.13.23 bingkai slot + kartu rarity aset Guren
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
 var textures_result := {}  # v0.13.3 adegan serah terima + paket state
 var result_anchors := {}  # anchor overlay paket dari manifest result_v14
@@ -662,7 +663,7 @@ func _load_assets() -> void:
 			"heri_run_straight_0", "heri_run_straight_1",
 			"heri_run_straight_2", "heri_run_straight_3",
 			"heri_run_straight_4", "heri_run_straight_5",
-			"heri_front_isekai", "heri_front_real", "heri_bust_real",
+			"heri_front_isekai", "heri_front_real", "heri_bust_real", "heri_duduk",
 			"heri_idle_isekai_0", "heri_idle_isekai_1", "heri_idle_isekai_2",
 			"heri_idle_isekai_3", "heri_idle_isekai_4", "heri_idle_isekai_5",
 			"heri_idle_real_0", "heri_idle_real_1", "heri_idle_real_2",
@@ -730,6 +731,24 @@ func _load_assets() -> void:
 				mtex = ImageTexture.create_from_image(mimg)
 		if mtex:
 			textures_mount[n] = mtex
+	# Bingkai v0.13.23 aset Guren: slot persegi + kartu rarity.
+	for n in ["slot_biasa", "slot_legend", "slot_besi", "slot_terkunci",
+			"card_biasa", "card_langka", "card_legend", "istirahat_pohon"]:
+		var fp := ("res://assets/rest_v23/%s.png" % n) if n == "istirahat_pohon" else ("res://assets/ui_frames_v23/%s.png" % n)
+		var ftex: Texture2D = load(fp) if ResourceLoader.exists(fp) else null
+		if ftex == null and FileAccess.file_exists(fp):
+			var fimg := Image.load_from_file(ProjectSettings.globalize_path(fp))
+			if fimg:
+				ftex = ImageTexture.create_from_image(fimg)
+		if ftex:
+			textures_frames[n] = ftex
+	# Sprite duduk istirahat: fallback sama sebelum import ctex.
+	if textures_canon.get("heri_duduk") == null:
+		var dp := "res://assets/sprites_v8_canon/heri_duduk.png"
+		if FileAccess.file_exists(dp):
+			var dimg := Image.load_from_file(ProjectSettings.globalize_path(dp))
+			if dimg:
+				textures_canon["heri_duduk"] = ImageTexture.create_from_image(dimg)
 	# Ikon objektif HUD (paket -> bendera, palet teal-oranye-emas §1.8).
 	for n in ["paket", "bendera"]:
 		var op := "res://assets/ui_objective/%s.png" % n
@@ -1308,10 +1327,10 @@ func run_mode_factor() -> float:
 
 
 func show_rest() -> void:
-	# Cutscene istirahat di bawah pohon: scene visual (pohon + Heri
-	# duduk idle + paket di tanah di sampingnya, terikat posisi),
-	# stamina lari pulih penuh, biaya 8 detik jadwal antar.
-	# Skippable langsung lewat tombol / ketuk layar.
+	# Cutscene istirahat v0.13.23 (feedback Guren): pohon besar
+	# tinggi menaungi, Heri benar-benar duduk bersandar batang
+	# (sprite heri_duduk), paket di tanah sampingnya, satu tombol
+	# rapi di tengah; kontrol gameplay disembunyikan selama modal.
 	if screen != "game" or finished or str(stage.get("world", "")) != "isekai" \
 			or float(mount_equipped().get("speed_factor", 0.0)) > 0.0:
 		return
@@ -1323,63 +1342,48 @@ func show_rest() -> void:
 	run_mode = true
 	data["rest_seen"] = true
 	save_game()
+	_set_gameplay_controls_visible(false)
+	if player_node and is_instance_valid(player_node):
+		player_node.visible = false
 	var rest_nodes: Array = []
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.08, 0.05, 0.94)
-	_place(dim, Rect2(-40, -40, W + 80, H + 80))
+	dim.color = Color(0.03, 0.08, 0.05, 0.97)
+	dim.position = -view_offset
+	dim.size = view_size
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(dim)
 	rest_nodes.append(dim)
-	# Tanah + bayangan pohon: paket dan Heri menapak garis yang sama.
-	rest_nodes.append(panel(Rect2(40, 760, 640, 90), Color(0.16, 0.26, 0.14, 0.98), 36))
-	if textures_v6.has("isekai_tree_0"):
-		var tree := TextureRect.new()
-		tree.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tree.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tree.custom_minimum_size = Vector2.ZERO
-		tree.texture = textures_v6["isekai_tree_0"]
-		_place(tree, Rect2(70, 300, 430, 500))
-		tree.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ui_layer.add_child(tree)
-		rest_nodes.append(tree)
-	if textures_canon.has("heri_idle_isekai_0"):
-		var heri := TextureRect.new()
-		heri.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		heri.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		heri.custom_minimum_size = Vector2.ZERO
-		heri.texture = textures_canon["heri_idle_isekai_0"]
-		_place(heri, Rect2(360, 520, 220, 300))
-		heri.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ui_layer.add_child(heri)
-		rest_nodes.append(heri)
-	if textures.has("package_reguler"):
-		var pkg := TextureRect.new()
-		pkg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pkg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pkg.custom_minimum_size = Vector2.ZERO
-		pkg.texture = textures["package_reguler"]
-		# Paket di tanah tepat di samping Heri (alas sama y=820),
-		# tidak melayang terpisah.
-		_place(pkg, Rect2(540, 720, 110, 100))
-		pkg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ui_layer.add_child(pkg)
-		rest_nodes.append(pkg)
-	rest_nodes.append(label("Z z z", Vector2(500, 470), Vector2(160, 50), 36, C_CREAM))
-	rest_nodes.append(label(L("rest.title"), Vector2(60, 170), Vector2(600, 60), 40, C_CREAM))
+	rest_nodes.append(label(L("rest.title"), Vector2(60, 64), Vector2(600, 60), 42, C_CREAM))
+	# Aset Guren: Heri duduk bawah pohon tinggi minum (green screen
+	# dihapus). Satu gambar cutscene, button di bawah tidak menutupi.
+	if textures_frames.has("istirahat_pohon"):
+		var scene_tex := TextureRect.new()
+		scene_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		scene_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		scene_tex.custom_minimum_size = Vector2.ZERO
+		scene_tex.texture = textures_frames["istirahat_pohon"]
+		_place(scene_tex, Rect2(30, 132, 660, 640))
+		scene_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(scene_tex)
+		rest_nodes.append(scene_tex)
+	rest_nodes.append(label("Z z z", Vector2(540, 360), Vector2(150, 50), 36, C_CREAM))
 	rest_nodes.append(label("Heri duduk, minum, napas dulu.\nStamina lari pulih penuh." +
 		("" if was_full else "\nBiaya: 8 detik jadwal antar."),
-		Vector2(60, 880), Vector2(600, 110), 27, C_CREAM))
+		Vector2(60, 792), Vector2(600, 104), 27, C_CREAM))
 	var close_rest := func() -> void:
 		paused = false
 		for n in rest_nodes:
 			if is_instance_valid(n):
 				n.queue_free()
+		if player_node and is_instance_valid(player_node):
+			player_node.visible = true
+		_set_gameplay_controls_visible(true)
 		_update_hud()
-	var btn := button(L("rest.continue"), Rect2(210, 1030, 300, 76),
-		close_rest, C_GREEN, 30)
+	# Satu tombol tengah, tanpa frame ornate ganda.
+	var btn := button(L("rest.continue"), Rect2(180, 916, 360, 84),
+		close_rest, C_GREEN, 32, false, false)
 	rest_nodes.append(btn)
-	rest_nodes.append(label("(ketuk tombol untuk skip)", Vector2(160, 1120), Vector2(400, 34), 19, Color(1, 1, 1, 0.75)))
-	_update_hud()
+	rest_nodes.append(label("(ketuk tombol untuk skip)", Vector2(160, 1014), Vector2(400, 34), 19, Color(1, 1, 1, 0.75)))
 
 func toggle_run_mode() -> void:
 	if str(stage.get("world", "")) != "isekai" \
@@ -1435,6 +1439,10 @@ func shield_cooldown() -> float:
 
 
 func collision_lateral() -> float:
+	# Naik mount: sprite dikecilkan, hitbox ikut lebih ramping agar
+	# adil di lane (feedback Guren mount kuda terlalu besar).
+	if active_mount_id() != "":
+		return 56.0 if has_skill_node("badan_licin") else 64.0
 	return 74.0 if has_skill_node("badan_licin") else 86.0
 
 
@@ -1753,12 +1761,12 @@ func make_rig(kind: String, pos: Vector2, scale_v: float,
 		var spts := PackedVector2Array()
 		for i in 28:
 			var ang := TAU * float(i) / 28.0
-			spts.append(Vector2(cos(ang) * 62.0, sin(ang) * 17.0))
+			spts.append(Vector2(cos(ang) * 50.0, sin(ang) * 14.0))
 		shadow.polygon = spts
 		shadow.color = Color(0, 0, 0, 0.28)
 		shadow.position = Vector2(0, 118)
 		root_m.add_child(shadow)
-		var mount_h := 300.0 if mid == "kuda" else 278.0
+		var mount_h := 248.0 if mid == "kuda" else 232.0  # dikecilkan: hitbox adil di lane (Guren)
 		var mount_s := Sprite2D.new()
 		mount_s.texture = textures_mount["%s_0" % mid]
 		mount_s.scale = Vector2.ONE * (mount_h
@@ -1767,7 +1775,7 @@ func make_rig(kind: String, pos: Vector2, scale_v: float,
 		root_m.add_child(mount_s)
 		var rider := Sprite2D.new()
 		rider.texture = textures_mount["heri_rider"]
-		var rider_h := 172.0
+		var rider_h := 142.0
 		rider.scale = Vector2.ONE * (rider_h
 			/ float(rider.texture.get_height()))
 		# Pelana di ~42% tinggi mount dari atas; pantat rider ~62%
@@ -1782,8 +1790,8 @@ func make_rig(kind: String, pos: Vector2, scale_v: float,
 		if pkg_m.texture:
 			pkg_m.scale = Vector2.ONE * (46.0
 				/ float(pkg_m.texture.get_height()))
-		pkg_m.position = Vector2(44, -18)
-		pkg_m.set_meta("base_y", -18.0)
+		pkg_m.position = Vector2(36, -14)
+		pkg_m.set_meta("base_y", -14.0)
 		root_m.add_child(pkg_m)
 		return {"root": root_m,
 			"parts": {"body": rider, "mount": mount_s,
@@ -3658,6 +3666,19 @@ func add_ui_frame(path: String, rect: Rect2) -> void:
 	_place(tr, rect)
 	ui_layer.add_child(tr)
 
+func add_frame_tex(name: String, rect: Rect2) -> bool:
+	if not textures_frames.has(name):
+		return false
+	var tr := TextureRect.new()
+	tr.texture = textures_frames[name]
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(tr, rect)
+	ui_layer.add_child(tr)
+	return true
+
+
 func show_profile() -> void:
 	screen = "profile"
 	clear_screen()
@@ -3702,9 +3723,12 @@ func show_profile() -> void:
 		var row := i / 2
 		var x := 44.0 if col == 0 else 544.0
 		var y := 148.0 + row * 132.0
-		panel(Rect2(x, y, 132, 122), C_PAPER, 14)
-		label(slots[i][0], Vector2(x + 6, y + 12), Vector2(120, 36), 22, C_INK)
-		label(slots[i][1], Vector2(x + 6, y + 54), Vector2(120, 56), 21, C_INK)
+		var slot_frame := "slot_terkunci" if slots[i][0] == "—" else \
+			("slot_legend" if i == 0 and prof_mid in ["kuda", "serigala"] else "slot_biasa")
+		if not add_frame_tex(slot_frame, Rect2(x, y, 132, 122)):
+			panel(Rect2(x, y, 132, 122), C_PAPER, 14)
+		label(slots[i][0], Vector2(x + 14, y + 16), Vector2(104, 30), 19, C_CREAM)
+		label(slots[i][1], Vector2(x + 14, y + 48), Vector2(104, 56), 18, Color(0.95, 0.88, 0.70))
 	_anchor_end()
 	_anchor_begin(anchor_dist_shift(820.0))
 	panel(Rect2(140, 562, 440, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
@@ -3728,12 +3752,15 @@ func show_profile() -> void:
 			var col := Color(0.05, 0.05, 0.05, 0.96)
 			if shape_here != "":
 				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.25)
-			var slot_panel := panel(rect, col, 8, 1.0, false)
-			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
-			if ssb:
-				ssb.border_color = Color(0.85, 0.64, 0.28)
-				ssb.set_border_width_all(2)
-				ssb.shadow_size = 0
+			var sq := minf(rect.size.x, rect.size.y)
+			var sq_rect := Rect2(rect.position + (rect.size - Vector2(sq, sq)) / 2.0, Vector2(sq, sq))
+			if not add_frame_tex("slot_biasa" if shape_here != "" else "slot_besi", sq_rect):
+				var slot_panel := panel(rect, col, 8, 1.0, false)
+				var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
+				if ssb:
+					ssb.border_color = Color(0.85, 0.64, 0.28)
+					ssb.set_border_width_all(2)
+					ssb.shadow_size = 0
 			if shape_here != "" and origins.has(Vector2i(xx, yy)):
 				var sdef: Dictionary = shape_defs()[shape_here]
 				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)
@@ -8077,22 +8104,14 @@ func _build_draft_overlay() -> void:
 				if sbx:
 					sbx.border_color = Color(1.0, 0.85, 0.35)
 					sbx.set_border_width_all(6)
-		var card_tex: String = {"licin": "draft_card_ungu",
-			"tangguh": "draft_card_amber",
-			"kabur": "draft_card_teal"}.get(branch, "draft_card_frame")
-		if textures_v8.has(card_tex):
-			var cf := NinePatchRect.new()
-			cf.texture = textures_v8[card_tex]
-			cf.patch_margin_left = 56
-			cf.patch_margin_right = 56
-			cf.patch_margin_top = 64
-			cf.patch_margin_bottom = 64
-			_place(cf, rect)
-			cf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			ui_layer.add_child(cf)
-		# kertas di ATAS frame: ornamen tepi tetap terlihat, teks aman
-		panel(Rect2(rect.position + Vector2(20, 30),
-			rect.size - Vector2(40, 60)), C_PAPER, 12)
+		# Rarity dari level node: >=7 legend permata biru, >=4 langka,
+		# selain itu besi biasa (bingkai aset Guren v0.13.23).
+		var node_level := int(info.get("level", 1))
+		var rarity := "LEGEND" if node_level >= 7 else ("LANGKA" if node_level >= 4 else "BIASA")
+		var card_name := "card_legend" if rarity == "LEGEND" else ("card_langka" if rarity == "LANGKA" else "card_biasa")
+		if not add_frame_tex(card_name, rect):
+			panel(Rect2(rect.position + Vector2(20, 30),
+				rect.size - Vector2(40, 60)), C_PAPER, 12)
 		var x := rect.position.x
 		var y := rect.position.y
 		medallion("eligible", Vector2(x + 108, y + 58), 72.0)
@@ -8104,17 +8123,16 @@ func _build_draft_overlay() -> void:
 			dicon.add_theme_constant_override("shadow_offset_x", 1)
 			dicon.add_theme_constant_override("shadow_offset_y", 2)
 		label(str(info.get("label", id)), Vector2(x + 26, y + 92),
-			Vector2(164, 56), 23, C_INK)
+			Vector2(164, 56), 23, C_CREAM)
 		var branch_label := "Kartu Pengisi" if branch == "" \
 			else str(GameData.BRANCHES[branch]["label"])
-		label(branch_label, Vector2(x + 26, y + 148), Vector2(164, 28), 18,
-			_branch_color(branch).darkened(0.15))
-		label(str(info.get("type", "")).to_upper(), Vector2(x + 26, y + 176),
-			Vector2(164, 26), 15, Color(0.4, 0.36, 0.32))
+		label(branch_label, Vector2(x + 26, y + 148), Vector2(164, 28), 18, Color(0.95, 0.82, 0.50))
+		label(("%s • " % rarity) + str(info.get("type", "")).to_upper(), Vector2(x + 26, y + 176),
+			Vector2(164, 26), 15, Color(0.85, 0.88, 0.92))
 		# desc: kotak 164x258 fs16 menampung desc terpanjang semua
 		# kartu (Lempar Pengalih 253px) tanpa potong — diaudit smoke
 		var desc_l := label(str(info.get("desc", "")), Vector2(x + 26, y + 204),
-			Vector2(164, 258), 16, C_INK, HORIZONTAL_ALIGNMENT_CENTER,
+			Vector2(164, 258), 16, C_CREAM, HORIZONTAL_ALIGNMENT_CENTER,
 			VERTICAL_ALIGNMENT_TOP)
 		desc_l.clip_text = false
 		var foot := ""
@@ -8137,7 +8155,7 @@ func _build_draft_overlay() -> void:
 				if unlocks.size() > 2:
 					foot += " +%d" % (unlocks.size() - 2)
 		var foot_l := label(foot, Vector2(x + 26, y + 468), Vector2(164, 112), 15,
-			Color(0.35, 0.3, 0.26), HORIZONTAL_ALIGNMENT_CENTER,
+			Color(0.88, 0.84, 0.74), HORIZONTAL_ALIGNMENT_CENTER,
 			VERTICAL_ALIGNMENT_TOP)
 		foot_l.clip_text = false
 		if selected:
@@ -10520,6 +10538,45 @@ func _draw_road(world: String, scroll_px: float = -1.0) -> void:
 			while y < H:
 				draw_rect(Rect2(lx - 4, y + 560, 8, 48), Color(0.85, 0.65, 0.95, 0.55))
 				y += 90.0
+		return
+	if world == "real":
+		# Jalan bumi v0.13.23 (feedback Guren): aspal abu-abu polos,
+		# sisi kiri trotoar saja, tanpa strip tepi/gambar orang samar
+		# dan tanpa prop gedung di sisi jalan.
+		if _v8tex("real_far") != null:
+			var sway_r := sin(time_alive * 0.11) * 6.0
+			_draw_v8("real_far", Rect2(-12 + sway_r - view_offset.x,
+				-view_offset.y, view_size.x + 24, 377.0 + view_offset.y),
+				Color(1.03, 1.0, 0.96))
+		var top_y := 250.0 - view_offset.y
+		var bot_y := H + view_offset.y
+		# Trotoar kiri: paving abu terang + garis slab scroll + curb.
+		draw_rect(Rect2(-view_offset.x, top_y, ROAD_L + view_offset.x, bot_y - top_y),
+			Color(0.62, 0.63, 0.64))
+		var slab_y := top_y - fmod(scroll_px, 92.0)
+		while slab_y < bot_y:
+			draw_rect(Rect2(-view_offset.x, slab_y, ROAD_L + view_offset.x, 4),
+				Color(0.48, 0.49, 0.50))
+			slab_y += 92.0
+		draw_rect(Rect2(ROAD_L - 10, top_y, 10, bot_y - top_y), Color(0.42, 0.43, 0.44))
+		# Aspal abu-abu.
+		draw_rect(Rect2(ROAD_L, top_y, W - ROAD_L + view_offset.x, bot_y - top_y),
+			Color(0.23, 0.24, 0.26))
+		for row in 34:
+			var ry := top_y + row * 34.0 - fmod(scroll_px, 34.0)
+			var seed_row := int(scroll_px / 34.0) + row
+			for k in 6:
+				var sx := ROAD_L + 18.0 + _hash01(seed_row * 41 + k * 11) * (W - ROAD_L - 36.0)
+				draw_circle(Vector2(sx, ry + _hash01(seed_row * 19 + k * 3) * 26.0),
+					1.6 + _hash01(seed_row + k) * 2.2, Color(1, 1, 1, 0.06))
+		# Garis tepi + marka lajur putih scroll.
+		draw_rect(Rect2(ROAD_L + 4, top_y, 6, bot_y - top_y), Color(0.92, 0.92, 0.90, 0.9))
+		for lx in [270.0, 450.0]:
+			var dy := top_y - fmod(scroll_px, 120.0)
+			while dy < bot_y:
+				draw_rect(Rect2(lx - 5, dy, 10, 62), Color(0.95, 0.95, 0.93, 0.92))
+				dy += 120.0
+		_draw_opposite_lane(world, scroll_px)
 		return
 	var far_name := "real_far" if world == "real" else "isekai_far"
 	var tile8 := "real_road_tile" if world == "real" else "isekai_path_tile"
