@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.43",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.43")
+	check("versi proyek 0.13.44",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.44")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 57 / 0.13.43 di kedua preset",
-		presets.count("version/code=57") == 2
-		and presets.count('version/name="0.13.43"') == 2
+	check("export presets versionCode 58 / 0.13.44 di kedua preset",
+		presets.count("version/code=58") == 2
+		and presets.count('version/name="0.13.44"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.43 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.43")
+	check("versi 0.13.44 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.44")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -1803,21 +1803,45 @@ func _run() -> void:
 	check("hujan meteor boss terantre", main.meteor_queue == 3)
 	# audio: file ada/ter-load + state musik per layar + mute
 	var audio_ok := true
-	for an in ["music_menu", "music_isekai", "music_boss", "rock",
-			"mountain", "perfect", "swipe", "portal", "click", "coin",
-			"crash", "horn", "success", "fail", "upgrade", "engine",
-			"shot", "throw", "boss_hit"]:
+	for an in ["horn", "upgrade", "engine", "shot", "throw", "boss_hit",
+			"rock", "mountain"]:
 		if not ResourceLoader.exists("res://assets/audio/%s.wav" % an) \
 				or not main.sounds.has(an) or main.sounds[an] == null:
 			audio_ok = false
-	check("audio v0.10: 3 musik + 16 SFX ada dan ter-load", audio_ok)
-	check("state musik per layar/world",
+	for pair in [["music_menu", "bgm/bgm_menu"],
+			["music_isekai", "bgm/bgm_gameplay_isekai"],
+			["music_boss", "bgm/bgm_boss"],
+			["music_cutscene", "bgm/bgm_cutscene"],
+			["music_earth", "bgm/bgm_earth"],
+			["click", "sfx/sfx_ui_click"], ["coin", "sfx/sfx_coin"],
+			["crash", "sfx/sfx_hit_collision"],
+			["success", "sfx/sfx_delivery_success"],
+			["delivery", "sfx/sfx_delivery_success"],
+			["fail", "sfx/sfx_game_over"],
+			["swipe", "sfx/sfx_dash_lane"],
+			["portal", "sfx/sfx_jump_blink"],
+			["perfect", "sfx/sfx_near_miss"],
+			["near_miss", "sfx/sfx_near_miss"],
+			["panel", "sfx/sfx_panel_open_pause"],
+			["stage_clear", "sfx/sfx_stage_clear"]]:
+		if not ResourceLoader.exists(
+				"res://assets/audio_aganim/%s.ogg" % str(pair[1])) \
+				or not main.sounds.has(str(pair[0])) \
+				or main.sounds[str(pair[0])] == null:
+			audio_ok = false
+	check("audio aganim v0.13.44: 5 BGM + 10 SFX Ogg + 8 SFX lama ter-load",
+		audio_ok)
+	check("state musik per layar/world/dialog",
 		main.music_state_for("menu", "", false) == "music_menu"
-		and main.music_state_for("game", "real", false) == "music_menu"
+		and main.music_state_for("game", "real", false) == "music_earth"
 		and main.music_state_for("game", "isekai", false) == "music_isekai"
 		and main.music_state_for("game", "isekai", true) == "music_boss"
 		and main.music_state_for("game", "boss", false) == "music_boss"
-		and main.music_state_for("shop", "", false) == "music_menu")
+		and main.music_state_for("shop", "", false) == "music_menu"
+		and main.music_state_for("story", "", false) == "music_cutscene"
+		and main.music_state_for("intro", "", false) == "music_cutscene"
+		and main.music_state_for("game", "isekai", false, true)
+			== "music_cutscene")
 	main.data["muted"] = true
 	main._refresh_music(0.1)
 	var music_muted := true
@@ -3350,7 +3374,7 @@ func _run() -> void:
 		and "membership card" in str(loc_en["cutscene.serikat.pre18"])
 		and loc_id.has("cutscene.speaker.resepsionis")
 		and loc_en.has("cutscene.speaker.resepsionis"))
-	# Lore terkunci §1.15 v0.13.43: mana napas pohon menipis,
+	# Lore terkunci §1.15 v0.13.44: mana napas pohon menipis,
 	# Wowah kambinghitamkan Raja Iblis, jenderal mantan pejabat
 	# bermutasi, Aline bernama; canon lama tidak bocor ke teks.
 	check("lore §1.15: parade mana tipis + ending jenderal mantan pejabat",

@@ -940,11 +940,32 @@ func _load_assets() -> void:
 			textures_ending[en] = load(ep)
 	if ResourceLoader.exists("res://assets/fonts/LiberationSerif-Bold.ttf"):
 		font_serif = load("res://assets/fonts/LiberationSerif-Bold.ttf")
-	for n in ["click", "coin", "crash", "horn", "success", "fail", "upgrade",
-			"swipe", "engine", "shot", "portal", "throw", "boss_hit",
-			"rock", "mountain", "perfect",
-			"music_menu", "music_isekai", "music_boss"]:
+	# SFX lama yang belum ada padanannya di paket aganim.
+	for n in ["horn", "upgrade", "engine", "shot", "throw", "boss_hit",
+			"rock", "mountain"]:
 		sounds[n] = load("res://assets/audio/%s.wav" % n)
+	# Paket audio aganim v0.13.44 (CC0, sintesis original): 5 BGM +
+	# 10 SFX Ogg. Nama event lama dipertahankan agar call site tidak
+	# berubah; event baru: panel, stage_clear, delivery, near_miss.
+	for pair in [["music_menu", "bgm/bgm_menu"],
+			["music_isekai", "bgm/bgm_gameplay_isekai"],
+			["music_boss", "bgm/bgm_boss"],
+			["music_cutscene", "bgm/bgm_cutscene"],
+			["music_earth", "bgm/bgm_earth"],
+			["click", "sfx/sfx_ui_click"],
+			["coin", "sfx/sfx_coin"],
+			["crash", "sfx/sfx_hit_collision"],
+			["success", "sfx/sfx_delivery_success"],
+			["delivery", "sfx/sfx_delivery_success"],
+			["fail", "sfx/sfx_game_over"],
+			["swipe", "sfx/sfx_dash_lane"],
+			["portal", "sfx/sfx_jump_blink"],
+			["perfect", "sfx/sfx_near_miss"],
+			["near_miss", "sfx/sfx_near_miss"],
+			["panel", "sfx/sfx_panel_open_pause"],
+			["stage_clear", "sfx/sfx_stage_clear"]]:
+		sounds[str(pair[0])] = load(
+			"res://assets/audio_aganim/%s.ogg" % str(pair[1]))
 	for i in 2:
 		var mp := AudioStreamPlayer.new()
 		mp.volume_db = -60.0
@@ -964,14 +985,19 @@ func _load_assets() -> void:
 	add_child(engine_player)
 
 
-func music_state_for(scr: String, world: String, midboss: bool) -> String:
-	# Peta state musik v0.10 (murni, diuji smoke): menu/dunia nyata
-	# ringan, isekai petualangan, mid-boss/boss tegang.
+func music_state_for(scr: String, world: String, midboss: bool,
+		dialog: bool = false) -> String:
+	# Peta state musik aganim v0.13.44 (murni, diuji smoke): dialog/
+	# story/intro memakai BGM cutscene lembut, Bumi BGM earth,
+	# isekai gameplay, mid-boss/boss tegang, sisanya menu.
+	if dialog or scr in ["story", "intro"]:
+		return "music_cutscene"
 	if scr == "game":
 		if midboss or world == "boss":
 			return "music_boss"
 		if world == "isekai":
 			return "music_isekai"
+		return "music_earth"
 	return "music_menu"
 
 
@@ -980,16 +1006,16 @@ func _refresh_music(delta: float) -> void:
 	if music_players.is_empty():
 		return
 	var want := music_state_for(screen, str(stage.get("world", "")),
-		midboss_active)
+		midboss_active, not dialog_lines.is_empty())
 	if want != music_state:
 		music_state = want
 		music_active = 1 - music_active
 		var next_p := music_players[music_active]
 		if not music_streams.has(want):
-			var stream: AudioStreamWAV = sounds[want].duplicate()
-			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			stream.loop_begin = 0
-			stream.loop_end = int(stream.get_length() * stream.mix_rate)
+			# BGM aganim Ogg loop utuh satu file (ekor membungkus
+			# batas loop); cukup loop=true tanpa loop point.
+			var stream: AudioStreamOggVorbis = sounds[want].duplicate()
+			stream.loop = true
 			music_streams[want] = stream
 		next_p.stream = music_streams[want]
 		next_p.volume_db = -60.0
@@ -997,7 +1023,10 @@ func _refresh_music(delta: float) -> void:
 			next_p.play()
 		music_fade = 0.0
 	music_fade = minf(music_fade + delta / 1.2, 1.0)
-	var target_db := -17.0 + linear_to_db(maxf(float(cfg().get("music_vol", 0.8)), 0.001))
+	# Saran paket aganim: bus Music -6 dB + per-track -6 (cutscene
+	# -8) relatif RMS -17 dBFS; target dasar -12, cutscene -14.
+	var target_db := (-14.0 if music_state == "music_cutscene" else -12.0) \
+			+ linear_to_db(maxf(float(cfg().get("music_vol", 0.8)), 0.001))
 	for i in music_players.size():
 		var mp := music_players[i]
 		if bool(data.get("muted", false)) \
@@ -1019,6 +1048,12 @@ func play_sound(name: String, vol_db: float = 0.0) -> void:
 	if bool(data.get("muted", false)) \
 			or not bool(cfg().get("sfx_on", true)):
 		return
+	# Offset per-event saran manifest aganim (peak SFX dekat 0 dBFS).
+	vol_db += float({"click": -4.0, "coin": -5.0, "crash": -1.0,
+			"success": -2.0, "delivery": -2.0, "fail": -3.0,
+			"swipe": -3.0, "portal": -3.0, "perfect": -4.0,
+			"near_miss": -4.0, "panel": -6.0,
+			"stage_clear": -2.0}.get(name, 0.0))
 	vol_db += linear_to_db(maxf(float(cfg().get("sfx_vol", 1.0)), 0.001))
 	for p in audio_players:
 		if not p.playing:
@@ -1462,6 +1497,7 @@ func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable,
 	dialog_on_done = on_done
 	dialog_skip_key = skip_key
 	dialog_choice = -1
+	play_sound("panel")
 	# VN full-screen: sprite gameplay (Heri lari di lane) tidak
 	# boleh bocor di atas interior/kotak dialog (QC v0.13.38).
 	_vn_hidden_layers.clear()
@@ -8672,7 +8708,7 @@ func finish_stage(success: bool, reason: String) -> void:
 			var shape_ids := ["kecil", "kotak_perhiasan", "karpet_gulung", "kotak_kayu_besar", "bentuk_l", "palu_perang", "pistol_mana", "cangkul", "akar_mandragora", "keju", "apel", "jamur", "rempah", "emas_batangan", "madu", "peta", "peti_buah", "karung_gandum", "guci", "ransel_petualang", "kristal_ungu", "lentera", "tabung_panah", "timbangan", "crossbow", "pancingan", "teropong", "kuali_ramuan", "kecapi", "beliung", "tong_anggur", "patung", "peti_kerajaan", "mesin_mana", "telur_naga"]
 			tray0.append(shape_ids[int(stage.get("id", 1)) % shape_ids.size()])
 			data["inventory_tray"] = tray0
-		play_sound("success")
+		play_sound("stage_clear")
 	else:
 		play_sound("fail")
 	# Komit EXP menghindar rute: kumulatif cap stage belum first-clear

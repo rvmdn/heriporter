@@ -1,3 +1,20 @@
+## v0.13.44 — Integrasi audio aganim
+- Paket audio aganim (CC0, sintesis original, 889 KB) terintegrasi:
+  5 BGM Ogg loop utuh (menu, gameplay isekai, boss, cutscene/dialog,
+  Bumi) + 10 SFX (klik UI, dash lajur, blink, koin, antar sukses,
+  tabrakan, near-miss, game over, stage clear, panel) di
+  `assets/audio_aganim/` beserta LICENSE + manifest.
+- State musik baru: dialog/story/intro -> BGM cutscene lembut,
+  stage Bumi -> BGM earth, isekai/boss/menu seperti sebelumnya;
+  crossfade 1,2 dtk dipertahankan. Volume mengikuti saran manifest
+  (target -12 dB, cutscene -14 dB, offset SFX per event).
+- SFX lama tanpa padanan (klakson, mesin, tembakan, lempar, batu,
+  gunung, boss hit, upgrade) dipertahankan. Dialog story membuka
+  dengan SFX panel; hasil stage sukses memakai fanfare stage clear.
+- Preview previews/v01344/ (menu, bengkel BGM cutscene, pengaturan
+  audio). Kualitas musikal/volume speaker HP belum terverifikasi —
+  uji dengar Guren di HP fisik.
+
 ## v0.13.43 — Story selaras lore terkunci Panca Loka §1.15
 - Audit cutscene vs canon terkunci 2026-12-28: teks playable
   dibersihkan dari canon lama (Jambu Mana -> Biji Savit,

@@ -1,0 +1,16 @@
+Heri Porter: Antar Paket! — Audio Package
+==========================================
+
+All audio files in this package (.ogg) are ORIGINAL works, synthesized
+from scratch (sine/triangle/noise primitives) with the included generator
+script (tools/generate_audio.py). No samples, loops, or downloaded assets
+were used.
+
+License: CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+To the extent possible under law, the creator has waived all copyright
+and related or neighboring rights to these audio files. You may copy,
+modify, distribute, and use them, including in commercial projects,
+without asking permission and without attribution (attribution is
+appreciated but not required).
