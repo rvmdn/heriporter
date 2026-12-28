@@ -226,6 +226,7 @@ var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
 var textures_frames := {}  # v0.13.23 bingkai slot + kartu rarity aset Guren
+var textures_buttons := {}  # v0.13.30 tombol panjang 9-slice ungu/hijau/cokelat aset Guren
 var texture_guild: Texture2D = null  # v0.13.29 meja Serikat aset Guren
 var guild_drag_idx := -1
 var guild_ghost: TextureRect = null
@@ -756,6 +757,19 @@ func _load_assets() -> void:
 				ftex = ImageTexture.create_from_image(fimg)
 		if ftex:
 			textures_frames[n] = ftex
+	# Tombol panjang v0.13.30 aset Guren: ungu/hijau/cokelat
+	# 9-slice, teks tetap render game di atasnya.
+	for n in ["btn_ungu", "btn_hijau", "btn_cokelat", "btn_point_ungu",
+			"btn_point_cokelat", "btn_point_hijau", "btn_point_normal",
+			"btn_point_hover", "btn_point_pressed", "btn_point_disabled"]:
+		var bp := "res://assets/ui_buttons_v30/%s.png" % n
+		var btex: Texture2D = load(bp) if ResourceLoader.exists(bp) else null
+		if btex == null and FileAccess.file_exists(bp):
+			var bimg := Image.load_from_file(ProjectSettings.globalize_path(bp))
+			if bimg:
+				btex = ImageTexture.create_from_image(bimg)
+		if btex:
+			textures_buttons[n] = btex
 	# Meja Serikat v0.13.29 aset Guren (barang di meja atas,
 	# tas Heri di bawah; menggantikan tray ungu di profil).
 	var gp := "res://assets/guild_v29/serikat_meja.jpg"
@@ -2921,11 +2935,30 @@ func _ornate_frame(rect: Rect2) -> Array:
 
 func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 		font_size: int = 34, disabled: bool = false,
-		ornate: bool = true, plain: bool = false) -> Button:
+		ornate: bool = true, plain: bool = false,
+		pointed: String = "") -> Button:
+	# pointed "ungu"/"cokelat": tombol kosong runcing aset Guren
+	# (Rotasi/Meja/Profil Serikat) 9-slice dengan tekstur state
+	# Normal/Hover/Pressed/Disabled, teks render game.
 	# plain: StyleBoxFlat warna palet tanpa tekstur btn_primary (fleur/
 	# corak tengahnya mencoret judul node & angka tile, QC v0.9 s1).
+	# Tombol panjang (>=170px) memakai aset 9-slice Guren
+	# ungu/hijau/cokelat sesuai hue warna; ornamen emasnya
+	# sudah bawaan aset, jadi _ornate_frame tidak ditumpuk.
+	var long_tex := ""
+	if pointed != "" and textures_buttons.has("btn_point_" + pointed):
+		long_tex = "pointed_" + pointed
+	elif not plain and rect.size.x >= 170.0 and rect.size.y >= 50.0:
+		if color.g > color.r and color.g >= color.b:
+			long_tex = "btn_hijau"
+		elif color.b > color.r:
+			long_tex = "btn_ungu"
+		else:
+			long_tex = "btn_cokelat"
+		if not textures_buttons.has(long_tex):
+			long_tex = ""
 	var ornate_nodes: Array = []
-	if ornate and rect.size.x >= 100.0 and rect.size.y >= 54.0:
+	if ornate and long_tex == "" and rect.size.x >= 100.0 and rect.size.y >= 54.0:
 		ornate_nodes = _ornate_frame(rect)
 	var b := Button.new()
 	if not ornate_nodes.is_empty():
@@ -2937,6 +2970,11 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 	# sempit (tile peta 104px -> area teks 36px, "Kunci" tembus).
 	# 10% lebar, lantai 10, langit 34 untuk tombol lebar.
 	var margin_x := clampf(rect.size.x * 0.10, 10.0, 34.0)
+	if long_tex != "":
+		# Teks render game di tengah, bebas ornamen ujung aset.
+		margin_x = clampf(rect.size.x * 0.16, 42.0, 88.0)
+	if long_tex.begins_with("pointed_"):
+		margin_x = 46.0
 	var margin_y := clampf(rect.size.y * 0.14, 6.0, 10.0)
 	var fitted := _fit_font_size(text, font_size,
 		rect.size.x - margin_x * 2.0, rect.size.y - margin_y * 2.0)
@@ -2958,6 +2996,47 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 	elif color.b > color.r:
 		btn_tex = "btn_primary_ungu"
 	for state in ["normal", "hover", "pressed", "disabled"]:
+		if long_tex != "":
+			var lsb := StyleBoxTexture.new()
+			if long_tex.begins_with("pointed_"):
+				# State aset: ungu punya tekstur Normal/Hover/
+				# Pressed/Disabled; cokelat normal dari baris
+				# kosong, hover/pressed modulate, disabled abu.
+				if state == "disabled":
+					lsb.texture = textures_buttons["btn_point_disabled"]
+				elif long_tex == "pointed_ungu":
+					lsb.texture = textures_buttons["btn_point_" + state]
+				else:
+					lsb.texture = textures_buttons["btn_point_cokelat"]
+					if state == "hover":
+						lsb.modulate_color = Color(1.14, 1.14, 1.14)
+					elif state == "pressed":
+						lsb.modulate_color = Color(0.80, 0.80, 0.80)
+				lsb.texture_margin_left = 42
+				lsb.texture_margin_right = 42
+				lsb.texture_margin_top = 14
+				lsb.texture_margin_bottom = 14
+			else:
+				lsb.texture = textures_buttons[long_tex]
+				# 9-slice: cap ornamen 64px tujuan tidak meregang,
+				# tengah damask yang memanjang (tekstur 418x60).
+				lsb.texture_margin_left = 64
+				lsb.texture_margin_right = 64
+				lsb.texture_margin_top = 18
+				lsb.texture_margin_bottom = 18
+			lsb.content_margin_left = margin_x
+			lsb.content_margin_right = margin_x
+			lsb.content_margin_top = margin_y
+			lsb.content_margin_bottom = margin_y
+			if not long_tex.begins_with("pointed_"):
+				if state == "disabled":
+					lsb.modulate_color = Color(0.55, 0.53, 0.58)
+				elif state == "hover":
+					lsb.modulate_color = Color(1.12, 1.12, 1.12)
+				elif state == "pressed":
+					lsb.modulate_color = Color(0.82, 0.82, 0.82)
+			b.add_theme_stylebox_override(state, lsb)
+			continue
 		if not plain and textures_v8.has(btn_tex):
 			var tsb := StyleBoxTexture.new()
 			tsb.texture = textures_v8[btn_tex]
@@ -3293,7 +3372,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.29"}),
+	pill_label(L("menu.footer", {"version": "0.13.30"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3411,7 +3490,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.29"}),
+	label(L("settings.about", {"version": "0.13.30"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3799,7 +3878,7 @@ func add_frame_tex(name: String, rect: Rect2) -> bool:
 	return true
 
 
-func add_item_icon(shape_id: String, rect: Rect2, rot: int = 0) -> bool:
+func add_item_icon(shape_id: String, rect: Rect2, rot: int = 0, tilt_deg: float = 0.0) -> bool:
 	if not textures_items.has(shape_id):
 		return false
 	var tr := TextureRect.new()
@@ -3815,7 +3894,7 @@ func add_item_icon(shape_id: String, rect: Rect2, rot: int = 0) -> bool:
 			Vector2(rect.size.y, rect.size.x))
 	_place(tr, draw_rect)
 	tr.pivot_offset = draw_rect.size / 2.0
-	tr.rotation = float(rot % 4) * PI / 2.0
+	tr.rotation = float(rot % 4) * PI / 2.0 + deg_to_rad(tilt_deg)
 	ui_layer.add_child(tr)
 	return true
 
@@ -3824,19 +3903,21 @@ func add_lock_silhouette(rect: Rect2) -> void:
 	# v0.13.29 (keluhan Guren): gembok sel terkunci hanya siluet
 	# hitam kecil transparan, bukan emoji emas mencolok, agar
 	# fokus mata tetap ke barang di sel terbuka tengah.
+	# v0.13.30: lebih kecil + pudar lagi (alpha 0.34) supaya
+	# area terkunci terbaca satu bidang redup, bukan 28 ikon.
 	var c := Control.new()
 	c.name = "lock_silhouette"
 	c.set_meta("lock_silhouette", true)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(c, rect)
 	c.draw.connect(func() -> void:
-		var col := Color(0, 0, 0, 0.55)
+		var col := Color(0.05, 0.03, 0.02, 0.34)
 		var ctr := c.size / 2.0
-		c.draw_arc(ctr + Vector2(0, -3), 7.0, PI, TAU, 24, col, 4.5, true)
+		c.draw_arc(ctr + Vector2(0, -2), 5.5, PI, TAU, 24, col, 3.5, true)
 		var body := StyleBoxFlat.new()
 		body.bg_color = col
 		body.set_corner_radius_all(4)
-		c.draw_style_box(body, Rect2(ctr + Vector2(-11, -4), Vector2(22, 17))))
+		c.draw_style_box(body, Rect2(ctr + Vector2(-8, -3), Vector2(16, 13))))
 	ui_layer.add_child(c)
 	c.queue_redraw()
 
@@ -3850,22 +3931,30 @@ func _bag_grid(gx0: float, gy0: float, cell: float, refresh: Callable) -> void:
 		origins[Vector2i(int(it["x"]), int(it["y"]))] = true
 	for yy in inv_rows():
 		for xx in inv_cols():
-			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
 			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
 			var unlocked := inv_cell_unlocked(xx, yy)
+			# Sel terkunci inset 1px (hampir menyatu) vs terbuka 2px:
+			# area terkunci terbaca satu bidang redup, bukan kotak-
+			# kotak beroutline hitam (keluhan Guren v0.13.30).
+			var inset := 2.0 if unlocked else 1.0
+			var rect := Rect2(gx0 + xx * cell + inset, gy0 + yy * cell + inset,
+				cell - inset * 2.0, cell - inset * 2.0)
 			# Terbuka kosong: cokelat hangat interior tas. Terkunci:
-			# abu-abu gelap transparan (v0.13.29, keluhan Guren:
-			# sel terkunci jangan menyaingi barang di tengah).
-			var col := Color(0.23, 0.16, 0.09, 0.98) if unlocked else Color(0.13, 0.13, 0.15, 0.52)
+			# taupe hangat transparan menyatu kulit tas, sedikit
+			# lebih gelap dari sel terbuka, tanpa kesan hitam.
+			var col := Color(0.23, 0.16, 0.09, 0.98) if unlocked else Color(0.19, 0.155, 0.115, 0.66)
 			if shape_here != "":
 				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.45 if textures_items.has(shape_here) else 0.25)
 			# Sel tas tetap kotak-kotak lama tanpa bingkai persegi
 			# (koreksi Guren: bingkai itu hanya untuk gear/mount,
 			# bagian luar tas sudah sesuai).
-			var slot_panel := panel(rect, col, 8, 1.0, false)
+			var slot_panel := panel(rect, col, 8 if unlocked else 5, 1.0, false)
 			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
 			if ssb:
-				ssb.border_color = Color(0.85, 0.64, 0.28) if unlocked else Color(0, 0, 0, 0.30)
+				# Terkunci: garis pisah nyaris tak terlihat (krem
+				# 5% alpha), BUKAN outline hitam yang aneh/menyaingi
+				# barang. Terbuka tetap bingkai emas tipis.
+				ssb.border_color = Color(0.85, 0.64, 0.28) if unlocked else Color(0.95, 0.82, 0.58, 0.05)
 				ssb.set_border_width_all(2 if unlocked else 1)
 				ssb.shadow_size = 0
 			if shape_here != "" and origins.has(Vector2i(xx, yy)) and not textures_items.has(shape_here):
@@ -3934,8 +4023,9 @@ func show_profile() -> void:
 			Vector2(468, 428 + anchor_dist_shift(340.0)), Vector2(m_w, m_h))
 		mrect.z_index = 64
 	# v0.13.29 (bug Guren): tiap slot berlabel jelas termasuk
-	# yang kosong (Aksesori), kotak gear/mount simetris persis:
-	# ukuran sama 136x124, margin kiri=kanan 40, pitch baris sama.
+	# yang kosong (Aksesori). v0.13.30: kotak gear/mount
+	# PERSEGI 124x124 simetris (margin kiri=kanan 46, pitch
+	# baris sama), tekstur slot sudah dipad persegi.
 	var mount_label := str(mount_equipped().get("label_id", "Kosong"))
 	if prof_mid == "none" or mount_label == "":
 		mount_label = "Kosong"
@@ -3950,14 +4040,20 @@ func show_profile() -> void:
 	for i in slots.size():
 		var col := i % 2
 		var row := i / 2
-		var x := 40.0 if col == 0 else 720.0 - 40.0 - 136.0
+		var x := 46.0 if col == 0 else 720.0 - 46.0 - 124.0
 		var y := 146.0 + row * 132.0
 		var slot_frame := "slot_terkunci" if slots[i][0] == "Aksesori" else \
 			("slot_legend" if i == 0 and prof_mid in ["kuda", "serigala"] else "slot_biasa")
-		if not add_frame_tex(slot_frame, Rect2(x, y, 136, 124)):
-			panel(Rect2(x, y, 136, 124), C_PAPER, 14)
-		label(slots[i][0], Vector2(x + 18, y + 15), Vector2(100, 28), _fit_font_size(str(slots[i][0]), 19, 74.0), C_CREAM)
-		label(slots[i][1], Vector2(x + 18, y + 47), Vector2(100, 60), _fit_font_size(str(slots[i][1]), 18, 96.0), Color(0.95, 0.88, 0.70))
+		if not add_frame_tex(slot_frame, Rect2(x, y, 124, 124)):
+			panel(Rect2(x, y, 124, 124), C_PAPER, 14)
+		if slots[i][0] == "Aksesori":
+			# Gembok di tengah tekstur: judul di atas, Kosong
+			# di bawah, tidak menimpa ikon gembok.
+			label(slots[i][0], Vector2(x, y + 10), Vector2(124, 26), _fit_font_size(str(slots[i][0]), 18, 84.0), C_CREAM)
+			label(slots[i][1], Vector2(x, y + 86), Vector2(124, 26), 17, Color(0.95, 0.88, 0.70))
+		else:
+			label(slots[i][0], Vector2(x, y + 16), Vector2(124, 28), _fit_font_size(str(slots[i][0]), 19, 76.0), C_CREAM)
+			label(slots[i][1], Vector2(x, y + 50), Vector2(124, 44), _fit_font_size(str(slots[i][1]), 18, 96.0), Color(0.95, 0.88, 0.70))
 	_anchor_end()
 	_anchor_begin(anchor_dist_shift(820.0))
 	pill_label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Rect2(140, 562, 440, 40), 23, Color(0.98, 0.90, 0.72))
@@ -3968,7 +4064,7 @@ func show_profile() -> void:
 	var bag_w := 704.0
 	var bag_h := 412.0
 	var bag_x := 8.0
-	panel(Rect2(96, 648, 528, 336), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
+	panel(Rect2(96, 648, 528, 336), Color(0.145, 0.10, 0.06, 0.98), 10, 1.0, false)
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
 	var gy0 := 656.0
 	_bag_grid(gx0, gy0, cell, show_profile)
@@ -4067,6 +4163,19 @@ func _guild_drag_event(event: InputEvent, idx: int, sid: String) -> void:
 		show_guild()
 
 
+func _table_ellipse(ctr: Vector2, radii: Vector2, color: Color) -> void:
+	# Elips datar di permukaan meja (bayangan/glow barang
+	# berserakan Serikat), bukan kotak.
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(c, Rect2(ctr - radii, radii * 2.0))
+	c.draw.connect(func() -> void:
+		c.draw_set_transform(radii, 0.0, Vector2(1.0, radii.y / radii.x))
+		c.draw_circle(Vector2.ZERO, radii.x, color))
+	ui_layer.add_child(c)
+	c.queue_redraw()
+
+
 func show_guild() -> void:
 	# Menu Serikat Kurir (v0.13.29, aset Guren): barang kiriman
 	# berserakan di meja atas, drag ke tas Heri di bawah.
@@ -4083,39 +4192,104 @@ func show_guild() -> void:
 	inv_page = clampi(inv_page, 0, pages - 1)
 	if tray.is_empty():
 		label("Meja kosong — semua barang sudah di tas.", Vector2(60, 300), Vector2(600, 40), 24, C_CREAM)
+	# v0.13.30 (keluhan Guren): barang TIDAK lagi disusun box
+	# 4x2 berlabel; barang berserakan acak di permukaan meja
+	# tanpa kotak, ukuran mengikuti footprint, miring sedikit,
+	# bayangan elips di bawahnya. Posisi deterministik per
+	# barang (hash id+kemunculan) agar stabil saat layar
+	# refresh dan barang lain tidak melompat saat satu diambil.
+	# Terpilih = glow emas elips lembut (bukan ring kotak);
+	# nama+berat tampil di baris petunjuk bawah meja.
+	var anchors := [Vector2(132, 238), Vector2(318, 208), Vector2(496, 244),
+		Vector2(618, 212), Vector2(108, 378), Vector2(286, 404),
+		Vector2(466, 372), Vector2(606, 400)]
+	var used_anchor := {}
+	var entries: Array = []
 	for pi in 8:
 		var i := inv_page * 8 + pi
 		if i >= tray.size():
 			break
 		var sid := str(tray[i])
-		var def: Dictionary = shape_defs().get(sid, {})
-		var col := pi % 4
-		var row := pi / 4
-		var jitter := Vector2(float((pi * 37) % 17) - 8.0, float((pi * 23) % 13) - 6.0)
-		var slot := Rect2(52.0 + col * 156.0 + jitter.x, 198.0 + row * 142.0 + jitter.y, 140, 128)
+		var occ_n := 0
+		for j in i:
+			if str(tray[j]) == sid:
+				occ_n += 1
+		var h := absi(hash(sid + "#" + str(occ_n)))
+		var ai := h % anchors.size()
+		while used_anchor.has(ai):
+			ai = (ai + 1) % anchors.size()
+		used_anchor[ai] = true
+		var bnd := shape_bounds(sid, 0)
+		var iw := clampf(float(bnd.x) * 54.0, 78.0, 172.0)
+		var ih := clampf(float(bnd.y) * 54.0, 66.0, 156.0)
+		var ctr: Vector2 = anchors[ai] + Vector2(float((h >> 3) % 37) - 18.0,
+			float((h >> 9) % 29) - 14.0)
+		# Baris belakang meja lebih sempit (prop buku/lentera di
+		# sudut), baris depan lebih lebar: barang tidak menabrak
+		# prop gambar meja.
+		if ctr.y < 300.0:
+			ctr.x = clampf(ctr.x, 150.0 + iw * 0.45, 588.0 - iw * 0.45)
+		else:
+			ctr.x = clampf(ctr.x, 92.0 + iw * 0.5, 628.0 - iw * 0.5)
+		ctr.y = clampf(ctr.y, 196.0, 448.0 - ih * 0.32)
+		entries.append({"i": i, "sid": sid, "ctr": ctr, "w": iw, "h": ih,
+			"tilt": float((h >> 15) % 17) - 8.0})
+	# Relaksasi anti-tumpang-tindih: barang berserakan boleh
+	# berdekatan tapi tidak saling menimpa sampai tak terbaca.
+	for _pass in 3:
+		for a_i in entries.size():
+			for b_i in range(a_i + 1, entries.size()):
+				var ea: Dictionary = entries[a_i]
+				var eb: Dictionary = entries[b_i]
+				var ca := ea["ctr"] as Vector2
+				var cb := eb["ctr"] as Vector2
+				var need_x := (float(ea["w"]) + float(eb["w"])) * 0.41
+				var need_y := (float(ea["h"]) + float(eb["h"])) * 0.34
+				var d := cb - ca
+				if absf(d.x) < need_x and absf(d.y) < need_y:
+					var push := (need_x - absf(d.x)) * 0.5 + 2.0
+					var dir := 1.0 if d.x >= 0.0 else -1.0
+					ca.x = clampf(ca.x - dir * push, 96.0, 624.0)
+					cb.x = clampf(cb.x + dir * push, 96.0, 624.0)
+					ea["ctr"] = ca
+					eb["ctr"] = cb
+	# Barang lebih dekat (y besar) digambar & menerima sentuhan
+	# di depan barang belakang, seperti tumpukan di meja nyata.
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return (a["ctr"] as Vector2).y < (b["ctr"] as Vector2).y)
+	for e in entries:
+		var i := int(e["i"])
+		var sid := str(e["sid"])
+		var ctr := e["ctr"] as Vector2
+		var iw := float(e["w"])
+		var ih := float(e["h"])
+		_table_ellipse(ctr + Vector2(0, ih * 0.36),
+			Vector2(iw * 0.46, 13.0), Color(0.10, 0.04, 0.01, 0.38))
 		if i == inv_selected:
-			var ring := panel(slot, Color(1, 0.85, 0.35, 0.16), 16, 1.0, false)
-			var rsb := ring.get_theme_stylebox("panel") as StyleBoxFlat
-			if rsb:
-				rsb.border_color = Color(1, 0.82, 0.30, 0.95)
-				rsb.set_border_width_all(3)
-				rsb.shadow_size = 0
-		if not add_item_icon(sid, Rect2(slot.position + Vector2(10, 0), Vector2(120, 88))):
-			draw_shape_mini(sid, 0, Rect2(slot.position + Vector2(24, 8), Vector2(92, 72)))
-		var name_text := "%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""), int(def.get("weight_kg", 0))]
-		var nl := label(name_text, slot.position + Vector2(-8, 90), Vector2(156, 30), 16 if name_text.length() > 15 else 18, C_CREAM)
-		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+			_table_ellipse(ctr + Vector2(0, ih * 0.34),
+				Vector2(iw * 0.66, 22.0), Color(1.0, 0.82, 0.30, 0.34))
+		var icon_rect := Rect2(ctr - Vector2(iw, ih) / 2.0, Vector2(iw, ih))
+		if not add_item_icon(sid, icon_rect, 0, float(e["tilt"])):
+			draw_shape_mini(sid, 0, icon_rect.grow(-8.0))
 		var hit := Control.new()
+		hit.name = "guild_item_%d" % i
+		hit.set_meta("guild_scatter", true)
 		hit.mouse_filter = Control.MOUSE_FILTER_STOP
-		_place(hit, slot)
+		_place(hit, icon_rect.grow(10.0))
 		var idx := i
 		var shape_id := sid
 		hit.gui_input.connect(func(event: InputEvent) -> void:
 			_guild_drag_event(event, idx, shape_id))
 		ui_layer.add_child(hit)
-	label("Drag barang ke tas di bawah (atau tap barang, tap sel)", Vector2(40, 492), Vector2(640, 34), 21, C_CREAM)
+	var hint := "Drag barang di meja ke tas di bawah"
+	if inv_selected >= 0 and inv_selected < tray.size():
+		var sdef: Dictionary = shape_defs().get(str(tray[inv_selected]), {})
+		hint = "%s %dkg — drag ke tas di bawah" % [
+			str(sdef.get("label_id", tray[inv_selected])),
+			int(sdef.get("weight_kg", 0))]
+	label(hint, Vector2(40, 492), Vector2(640, 34), 21, C_CREAM)
 	# Tas Heri di bawah, di atas panel ungu gambar Serikat.
-	panel(Rect2(96, 660, 528, 336), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
+	panel(Rect2(96, 660, 528, 336), Color(0.145, 0.10, 0.06, 0.98), 10, 1.0, false)
 	guild_grid_origin = Vector2(104, 668)
 	_bag_grid(guild_grid_origin.x, guild_grid_origin.y, 64.0, show_guild)
 	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(8, 620, 704, 412))
@@ -4123,11 +4297,12 @@ func show_guild() -> void:
 		Rect2(120, 632, 480, 38), 23, Color(0.98, 0.88, 0.62))
 	button("⟳ Rotasi %d°" % (inv_rot * 90), Rect2(52, 1052, 190, 62), func() -> void:
 		inv_rot = (inv_rot + 1) % 4
-		show_guild(), C_BLUE, 21)
+		show_guild(), C_BLUE, 21, false, true, false, "ungu")
 	button("Meja %d/%d ›" % [inv_page + 1, pages], Rect2(262, 1052, 196, 62), func() -> void:
 		inv_page = (inv_page + 1) % pages
-		show_guild(), C_BLUE, 21)
-	button("← Profil", Rect2(478, 1052, 190, 62), show_profile, C_RED, 23)
+		show_guild(), C_BLUE, 21, false, true, false, "ungu")
+	button("← Profil", Rect2(478, 1052, 190, 62), show_profile, C_RED, 23,
+		false, true, false, "cokelat")
 	label("Terpasang di tas: +%d%% koin" % inv_coin_bonus_pct(), Vector2(40, 1126), Vector2(640, 34), 21, C_CREAM)
 
 
