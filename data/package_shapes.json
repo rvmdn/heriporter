@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "note": "Barang kiriman isekai polyomino di tas kulit. Sprite final Guren/Claude; placeholder glyph+label per barang.",
-    "icon_status": "placeholder-guren-claude",
+    "note": "Barang kiriman isekai polyomino di tas kulit. Ikon 1 kotak aset Guren terpasang di assets/items/<id>.png; barang multi-kotak masih glyph+label placeholder.",
+    "icon_status": "1-kotak-terpasang-v0.13.25 (kecil/potion/surat/kristal/bunga/kantong_koin/roti); multi-kotak placeholder",
     "sprite_slot": "assets/items/<id>.png"
   },
   "shapes": [

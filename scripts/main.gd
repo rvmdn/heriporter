@@ -219,6 +219,7 @@ var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
 var textures_frames := {}  # v0.13.23 bingkai slot + kartu rarity aset Guren
+var textures_items := {}  # v0.13.25 ikon barang kiriman assets/items/<id>.png
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
 var textures_result := {}  # v0.13.3 adegan serah terima + paket state
 var result_anchors := {}  # anchor overlay paket dari manifest result_v14
@@ -742,6 +743,17 @@ func _load_assets() -> void:
 				ftex = ImageTexture.create_from_image(fimg)
 		if ftex:
 			textures_frames[n] = ftex
+	# Ikon barang kiriman v0.13.25: 1 kotak aset Guren terpasang;
+	# id lain otomatis ikut bila file assets/items/<id>.png tiba.
+	for iid in shape_defs().keys():
+		var ip := "res://assets/items/%s.png" % str(iid)
+		var itex: Texture2D = load(ip) if ResourceLoader.exists(ip) else null
+		if itex == null and FileAccess.file_exists(ip):
+			var iimg := Image.load_from_file(ProjectSettings.globalize_path(ip))
+			if iimg:
+				itex = ImageTexture.create_from_image(iimg)
+		if itex:
+			textures_items[str(iid)] = itex
 	# Sprite duduk istirahat: fallback sama sebelum import ctex.
 	if textures_canon.get("heri_duduk") == null:
 		var dp := "res://assets/sprites_v8_canon/heri_duduk.png"
@@ -3679,6 +3691,19 @@ func add_frame_tex(name: String, rect: Rect2) -> bool:
 	return true
 
 
+func add_item_icon(shape_id: String, rect: Rect2) -> bool:
+	if not textures_items.has(shape_id):
+		return false
+	var tr := TextureRect.new()
+	tr.texture = textures_items[shape_id]
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(tr, rect)
+	ui_layer.add_child(tr)
+	return true
+
+
 func show_profile() -> void:
 	screen = "profile"
 	clear_screen()
@@ -3751,7 +3776,7 @@ func show_profile() -> void:
 			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
 			var col := Color(0.05, 0.05, 0.05, 0.96)
 			if shape_here != "":
-				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.25)
+				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.45 if textures_items.has(shape_here) else 0.25)
 			# Sel tas tetap kotak-kotak lama tanpa bingkai persegi
 			# (koreksi Guren: bingkai itu hanya untuk gear/mount,
 			# bagian luar tas sudah sesuai).
@@ -3761,7 +3786,7 @@ func show_profile() -> void:
 				ssb.border_color = Color(0.85, 0.64, 0.28)
 				ssb.set_border_width_all(2)
 				ssb.shadow_size = 0
-			if shape_here != "" and origins.has(Vector2i(xx, yy)):
+			if shape_here != "" and origins.has(Vector2i(xx, yy)) and not textures_items.has(shape_here):
 				var sdef: Dictionary = shape_defs()[shape_here]
 				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)
 			var cell_btn := Button.new()
@@ -3778,6 +3803,15 @@ func show_profile() -> void:
 				elif inv_remove_at(xx, yy):
 					show_profile())
 			ui_layer.add_child(cell_btn)
+	# Ikon barang utuh mengikuti footprint sel yang ditempati
+	# (1 kotak sekarang; multi-kotak otomatis membentang bounds).
+	for it in data.get("inventory_placed", []):
+		var isid := str(it["shape"])
+		if textures_items.has(isid):
+			var ib := shape_bounds(isid, int(it["rot"]))
+			add_item_icon(isid, Rect2(gx0 + int(it["x"]) * cell + 4,
+				gy0 + int(it["y"]) * cell + 4,
+				ib.x * cell - 8, ib.y * cell - 8))
 	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x, 608, bag_w, bag_h))
 	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
 	panel(Rect2(200, 620, 320, 38), Color(0.10, 0.06, 0.03, 0.92), 12)
@@ -3801,9 +3835,10 @@ func show_profile() -> void:
 			inv_selected = -1 if inv_selected == i else i
 			inv_rot = 0
 			show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19, false, false, true)
-		draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
-			Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
-		var tray_l := label("%s %s %dkg" % [str(def.get("glyph", "📦")), str(def.get("label_id", sid)).replace("Paket ", ""),
+		if not add_item_icon(sid, Rect2(tray_rect.position + Vector2(48, 0), Vector2(44, 40))):
+			draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
+				Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
+		var tray_l := label("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""),
 			int(def.get("weight_kg", 0))],
 			tray_rect.position + Vector2(2, 40), Vector2(136, 26), 15, C_CREAM)
 		tray_l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -3813,8 +3848,10 @@ func show_profile() -> void:
 		inv_rot = (inv_rot + 1) % 4
 		show_profile(), C_BLUE, 20, false, false, true)
 	if inv_selected >= 0 and inv_selected < tray.size():
-		draw_shape_mini(str(tray[inv_selected]), inv_rot,
-			Rect2(rot_rect.position + Vector2(24, 4), Vector2(48, 32)))
+		if not add_item_icon(str(tray[inv_selected]),
+				Rect2(rot_rect.position + Vector2(28, 0), Vector2(40, 36))):
+			draw_shape_mini(str(tray[inv_selected]), inv_rot,
+				Rect2(rot_rect.position + Vector2(24, 4), Vector2(48, 32)))
 	label("⟳ %d°" % (inv_rot * 90), rot_rect.position + Vector2(2, 38),
 		Vector2(92, 26), 19, C_CREAM)
 	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 34, 100, 68), func() -> void:
