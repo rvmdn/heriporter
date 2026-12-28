@@ -1132,7 +1132,7 @@
         "xp_completion_replay": 16,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Kapten Kapal: \"Undangan ini bayar di tempat. Di jalan ada patroli pengawal Raja Iblis — tombaknya menyapu lajur sebelah, jangan salah menghindar.\"",
+      "intro_text_id": "Kapten Kapal: \"Undangan ini bayar di tempat. Di jalan ada patroli yang disebut pengawal Raja Iblis — tombaknya menyapu lajur sebelah, jangan salah menghindar.\"",
       "outro_text_id": "Kapten Kapal: \"Koin pas, surat sampai. Sampai jumpa, Porter.\"",
       "tutorial_text_id": null
     },
@@ -1250,7 +1250,7 @@
         "xp_completion_replay": 20,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
+      "intro_text_id": "Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Yang disebut pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
       "outro_text_id": "Penjaga Gerbang Istana: \"Suratnya kuterima. Dengar, Porter — sosok di dalam itu ucapannya berulang persis sama, tanduk kirinya lebih pendek. Hati-hati.\"",
       "tutorial_text_id": null
     },

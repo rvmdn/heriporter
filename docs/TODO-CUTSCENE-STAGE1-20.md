@@ -45,6 +45,15 @@ Preview: `previews/v01336/`.
   mengikuti build existing. O6 tetap label peran.
 - Uji HP fisik versi ini menunggu Guren.
 
+
+**Update v0.13.43 (lore §1.15):** teks cutscene/codex diselaraskan
+ke canon terkunci (mana napas pohon menipis, Wowah
+kambinghitamkan Raja Iblis, Thorin dwarf Batuvara, Jacko di
+Dark Continent, empat jenderal mantan pejabat bermutasi,
+Aline). Masih TODO: CG/bust §7, reveal identitas Joyo
+pertengahan cerita (perlu scene + keputusan slot stage),
+menu Serikat/Order Harian dikunci sampai Stage 11.
+
 Tabel §3 adalah audit v0.13.35 (historis); status kini §0 ini.
 Keputusan canon yang belum dikunci Guren ditandai **OPEN** dan tidak boleh
 dianggap terkunci hanya karena tertulis di sini.

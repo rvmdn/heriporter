@@ -4050,7 +4050,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.34"}),
+	pill_label(L("menu.footer", {"version": str(ProjectSettings.get_setting("application/config/version"))}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -4168,7 +4168,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.34"}),
+	label(L("settings.about", {"version": str(ProjectSettings.get_setting("application/config/version"))}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -10260,8 +10260,8 @@ const STORY := {
 	# sampai reveal halaman ke-2 ini.
 	"ending": [
 		"Party hero menahan pasukan iblis di gerbang suplai. Heri mengantar segel menembus serangan sosok di singgasana — lalu wujudnya bergetar, tanduknya tidak sama panjang.",
-		"Sosok itu runtuh jadi asap segel — bukan daging. Party hero sadar: itu mimic yang meniru rupa Raja Iblis. Yang asli diduga masih di Benua Kelam bersama para jenderalnya.",
-		"Upeti desa-desa dikembalikan, dan kerajaan bernapas lagi — untuk sekarang. Order berikutnya sudah menunggu: menyeberang ke kepulauan.",
+		"Sosok itu runtuh jadi asap segel — bukan daging. Party hero sadar: itu mimic yang meniru rupa Raja Iblis. Yang asli diduga masih di Benua Kelam; empat jenderal penyakit sosial adalah mantan pejabat Savitania-Batuvara yang bermutasi mana pekat.",
+		"Desa-desa bernapas lagi — untuk sekarang. Tapi mana di udara tetap menipis dan kebun Savit tetap meluas. Order berikutnya sudah menunggu: menyeberang ke kepulauan.",
 		"Dari kurir motor di gang sempit, tertembak lewat jendela kamarnya di malam yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar segel menembus istana mimic.",
 		"TAMAT — terima kasih sudah mengantar bersama Heri!\n\nBenua Kelam masih menunggu di cakrawala. Stage 21 kepulauan, mode bebas, dan Order Harian terbuka.",
 	],

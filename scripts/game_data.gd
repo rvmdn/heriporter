@@ -452,7 +452,7 @@ static func stages() -> Array:
 		"Perawat Danau: \"Warnanya tetap jernih. Bagus, nggak terguncang di jalan.\""))
 	list.append(_s(17, "Undangan Kota Pelabuhan", "isekai", "mendesak", "cod",
 		1300, 81, 21, 1.0, 200, 56, 16,
-		"Kapten Kapal: \"Undangan ini bayar di tempat. Di jalan ada patroli pengawal Raja Iblis — tombaknya menyapu lajur sebelah, jangan salah menghindar.\"",
+		"Kapten Kapal: \"Undangan ini bayar di tempat. Di jalan ada patroli yang disebut pengawal Raja Iblis — tombaknya menyapu lajur sebelah, jangan salah menghindar.\"",
 		"Kapten Kapal: \"Koin pas, surat sampai. Sampai jumpa, Porter.\""))
 	list.append(_s(18, "Jembatan Akar Runtuh", "isekai", "reguler", "rain",
 		1350, 75, 21, 0.98, 210, 60, 17,
@@ -460,7 +460,7 @@ static func stages() -> Array:
 		"Kepala Desa Seberang: \"Lewat juga. Jembatannya memang sudah waktunya diganti — untung kau nggak ikut nyemplung.\""))
 	list.append(_s(19, "Gerbang Istana", "isekai", "rapuh", "gate",
 		1400, 74, 22, 0.94, 240, 68, 18,
-		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
+		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Yang disebut pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
 		"Penjaga Gerbang Istana: \"Suratnya kuterima. Dengar, Porter — sosok di dalam itu ucapannya berulang persis sama, tanduk kirinya lebih pendek. Hati-hati.\""))
 	# Boss Stage 20 = mimic peniru Raja Iblis (keputusan Guren
 	# 2026-12-28, menggantikan clone). Label sebelum reveal tetap

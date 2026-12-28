@@ -172,7 +172,7 @@ Stamina: 100
 - **cutscene.speaker.pemesan**: Pemesan Guci
 - **cutscene.speaker.nelayan**: Nelayan
 - **cutscene.speaker.petugas_serikat**: Petugas Serikat
-- **cutscene.speaker.resepsionis**: Resepsionis
+- **cutscene.speaker.resepsionis**: Aline
 - **cutscene.speaker.kurir_senior**: Kurir Senior
 - **cutscene.speaker.penyihir_muda**: Penyihir Muda
 - **cutscene.speaker.laras**: Laras
@@ -315,7 +315,7 @@ Stamina: 100
 
 ## cutscene.stage17
 
-- **cutscene.stage17.pre1**: Undangan ini bayar di tempat, Porter. Tapi dengar: patroli pengawal Raja Iblis di jalan itu bukan patroli biasa.
+- **cutscene.stage17.pre1**: Undangan ini bayar di tempat, Porter. Tapi dengar: patroli yang disebut pengawal Raja Iblis di jalan itu bukan patroli biasa.
 - **cutscene.stage17.pre2**: Mereka mengincar undangan ini?
 - **cutscene.stage17.pre3**: Mengincar daftar tamu pelabuhan di dalamnya. Siapa yang datang, kapal mana yang berlayar. Rute suplai kami mereka incar.
 - **cutscene.stage17.pre4**: Berarti undangan ini paket biasa yang isinya tidak biasa. Saya antar seperti biasa: sampai.
@@ -337,7 +337,7 @@ Stamina: 100
 
 ## cutscene.stage19
 
-- **cutscene.stage19.pre1**: Surat peringatan ini untuk gerbang istana, Porter. Pengawal Raja Iblis berpatroli di hutan gerbang.
+- **cutscene.stage19.pre1**: Surat peringatan ini untuk gerbang istana, Porter. Yang disebut pengawal Raja Iblis berpatroli di hutan gerbang.
 - **cutscene.stage19.pre2**: Heri, aku Velyn — Laras, Bram, dan Taji menyebut namamu. Aku datang menitipkan segel ini: party kami masuk gerbang depan dan pasti digeledah.
 - **cutscene.stage19.pre3**: Digeledah siapa, Putri? Dan kenapa harus saya yang membawanya?
 - **cutscene.stage19.pre4**: Sosok di singgasana mengawasi gerbang depan; porter rute suplai tidak diperiksa. Simpan segelnya, antar ke tanganku nanti di dalam. Jangan lawan dia.
@@ -394,7 +394,7 @@ Stamina: 100
 - **cutscene.parade.line2**: Jalannya mulus sekali di sini. Lampu mananya juga menyala semua. Beda sama jalan ke desa kemarin, lubangnya bisa buat nanam singkong.
 - **cutscene.parade.line3**: Ya iyalah, Nak. Parade cuma lewat kota besar. Kampung saya tidak pernah dilewati, jadi lubangnya awet, lampu mananya mati sejak musim lalu.
 - **cutscene.parade.line4**: Berarti yang dilihat cuma yang sudah bagus ya. Yang rusak nggak pernah sampai ke laporan.
-- **cutscene.parade.line5**: Hati-hati di celah lampu yang rusak itu, Nak. Di situlah slime sama goblin berani menghadang. Bukan hutannya yang jahat — lampunya yang tidak diperbaiki.
+- **cutscene.parade.line5**: Hati-hati di celah lampu rusak itu, Nak. Pohon dulu mengembuskan mana ke udara; kebun Savit memadatkannya jadi biji istana. Udara menipis, lampu redup — slime berani menghadang.
 
 ## cutscene.sabotase
 
@@ -431,7 +431,7 @@ Stamina: 100
 - **cutscene.transition.t3**: Desa pertama sudah seperti rumah singgah. Tapi kiriman berikutnya alamatnya di luar desa — obat untuk Kota Batu, ditunggu sebelum gelap. Untuk pertama kalinya, Heri berangkat lebih jauh dari yang bisa ia lihat dari gerbang.
 - **cutscene.transition.t4**: Ukiran Pak Joyo terbungkus kain di tas Heri. Jalan tanah berganti paving, lampu mana menyala semua. Di kota ini ada Serikat Pekerja — tempat Porter resmi mengambil order. Heri membawa tasnya masuk.
 - **cutscene.transition.t5**: Kantong bercap gudang kerajaan itu tidak Heri tinggalkan. Ia simpan di tas, di antara resi dan salinan surat perintah. Ada yang membayar orang untuk menghentikan kiriman kerajaan sendiri. Dan sekarang, yang membawa buktinya adalah dia.
-- **cutscene.transition.t6**: Sesudah pondok itu, rute Heri tidak lagi rute biasa. Setiap pos pemeriksaan ia perhatikan dua kali. Kiriman berikutnya membawanya ke kota pelabuhan — dan patroli pengawal Raja Iblis sudah terlihat di jalan.
+- **cutscene.transition.t6**: Sesudah pondok itu, rute Heri tidak lagi rute biasa. Setiap pos pemeriksaan ia perhatikan dua kali. Kiriman berikutnya membawanya ke kota pelabuhan — dan patroli yang disebut pengawal Raja Iblis sudah terlihat di jalan.
 - **cutscene.transition.t7**: Segel itu sekarang di tas Heri. Penerimanya Velyn, dan jalannya menembus gerbang yang dijaga sosok yang ucapannya selalu sama persis. Heri memeriksa tali tasnya sekali lagi. Ia tidak datang untuk berantem. Ia datang mengantar.
 - **cutscene.transition.t8**: Mimic tumbang, tapi rute tidak berhenti. Order pertama dari seberang laut masuk ke Serikat: obat untuk kepulauan Artanusa, perahu pengantarnya kandas. Porter lain menolak. Heri melihat peta, lalu melihat laut.
 - **cutscene.transition.t8_summary**: Order pertama dari seberang laut masuk ke Serikat Kurir.
@@ -453,10 +453,10 @@ Stamina: 100
 - **cutscene.ending.reveal1**: Di lantai singgasana tinggal gumpalan asap segel yang menyusut — bukan tubuh, bukan daging.
 - **cutscene.ending.reveal2**: Pola serangannya berulang persis, ucapannya hafalan, tanduknya meleset sebelah... Ini bukan Raja Iblis. Ini mimic yang ditinggal untuk memimpin invasi.
 - **cutscene.ending.reveal3**: Jadi yang asli tidak pernah ke sini.
-- **cutscene.ending.reveal4**: Yang asli mungkin masih di Benua Kelam, bersama para jenderalnya. Perang yang lebih besar belum mulai, Porter.
+- **cutscene.ending.reveal4**: Yang asli mungkin masih di Benua Kelam. Empat jenderal penyakit sosial itu bukan bawahan setianya sejak awal — mereka mantan pejabat Savitania dan Batuvara yang bermutasi mana pekat. Ada yang untung kalau semua kesalahan ditimpakan ke Raja Iblis, Porter.
 - **cutscene.ending.reveal5**: Tapi desa-desa yang saya antar musim ini... malam ini mereka tidur tanpa pasukan di gerbangnya. Itu bukan kemenangan palsu, kan?
 - **cutscene.ending.reveal6**: Bukan. Ancaman musim ini sudah berhenti — karena ada porter yang berani mengantar sampai ke singgasananya. Sisanya urusan musim berikutnya.
-- **cutscene.ending.reveal7**: Heri, atas nama kerajaan kau kuangkat Pahlawan Logistik Kerajaan. Bukti sabotase yang kau bawa akan membongkar faksi penyabot di pengadilan.
+- **cutscene.ending.reveal7**: Heri, atas nama kerajaan kau kuangkat Pahlawan Logistik Kerajaan. Bukti sabotase yang kau bawa akan membongkar faksi penyabot di pengadilan — termasuk siapa yang membuat mimic ini dan menyalahkan Benua Kelam.
 - **cutscene.ending.reveal8**: Gelarnya saya terima, Putri. Tapi kontrak eksklusif istana tidak. Kalau saya cuma antar untuk istana, desa di ujung jalan siapa yang antar?
 - **cutscene.ending.reveal9**: Kalau begitu Serikat akan mencatat rute bebasmu. Pulanglah lewat desa pertamamu dulu — ada makan malam yang menunggumu di sana.
 
@@ -499,7 +499,7 @@ Stamina: 100
 
 - **cutscene.serikat.pre1**: Pintu Serikat Pekerja terbuka. Di dalam, pekerja mengambil kontrak, mengangkut peti, dan berbicara dengan petugas.
 - **cutscene.serikat.pre2**: Sepertinya ini tempatnya. Serikat Pekerja...
-- **cutscene.serikat.pre3**: Selamat datang di Serikat Pekerja! Ada yang bisa saya bantu?
+- **cutscene.serikat.pre3**: Selamat datang di Serikat Pekerja! Saya Aline. Ada yang bisa saya bantu?
 - **cutscene.serikat.pre4**: Saya mau mendaftar.
 - **cutscene.serikat.pre5**: Boleh. Di sini semua pekerjaan non-combat: Porter mengantar barang, Pengangkut muatan besar, Pengrajin, Pengumpul bahan, dan Pekerja Gudang. Kamu mau ambil bidang apa?
 - **cutscene.serikat.choice**: (Bidang apa, ya...)

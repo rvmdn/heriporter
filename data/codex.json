@@ -261,7 +261,7 @@
         "portrait": "ready",
         "chibi": "ready"
       },
-      "notes": "Letnan Pride, penghalang elite stage 19 memakai pool kapten pengawal; nama PROPOSED (codex §3.3)."
+      "notes": "Penghalang elite stage 19 memakai pool kapten pengawal; nama PROPOSED (codex §3.3)."
     },
     {
       "id": "region_lembah_embun",
@@ -356,7 +356,7 @@
     {
       "id": "jenderal_pride",
       "category": "jenderal",
-      "label": "Pride (Kesombongan) — Vesskar",
+      "label": "Empat Jenderal Penyakit Sosial",
       "name_key": "codex.jenderal_pride.name",
       "desc_key": "codex.jenderal_pride.desc",
       "canon_status": "PROPOSED",
@@ -563,7 +563,7 @@
     {
       "id": "jambu_mana",
       "category": "dunia",
-      "label": "Jambu Mana",
+      "label": "Biji Savit",
       "name_key": "codex.jambu_mana.name",
       "desc_key": "codex.jambu_mana.desc",
       "canon_status": "LOCKED",

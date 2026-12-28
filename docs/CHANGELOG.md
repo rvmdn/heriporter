@@ -1,3 +1,22 @@
+## v0.13.43 — Story selaras lore terkunci Panca Loka §1.15
+- Audit cutscene vs canon terkunci 2026-12-28: teks playable
+  dibersihkan dari canon lama (Jambu Mana -> Biji Savit,
+  jenderal Pride/tujuh dosa -> empat jenderal penyakit sosial
+  mantan pejabat Savitania-Batuvara bermutasi mana pekat,
+  ending tidak lagi menyebut jenderal sebagai bawahan Jacko).
+- Lore ditanam di scene existing tanpa CG baru: pengumuman
+  istana mengkambinghitamkan Raja Iblis (isekai), parade
+  menjelaskan mana napas pohon dipadatkan jadi biji Savit
+  hingga udara menipis dan lampu redup, patroli Stage 17/19
+  disebut "yang disebut pengawal Raja Iblis", reveal ending
+  mempertanyakan siapa untung menyalahkan Benua Kelam.
+- Resepsionis Serikat kini bernama Aline (sheet profil) dan
+  memperkenalkan diri di VN pendaftaran.
+- Codex locale/data, fallback game_data/main/stages, dan
+  docs/SEMUA-PERCAKAPAN-CUTSCENE.md diselaraskan. Visual CG
+  §7 tetap TODO; reveal Joyo pertengahan cerita belum
+  diimplementasikan. Uji HP fisik menunggu Guren.
+
 ## v0.13.42 — Background bengkel crop manual center
 - Koreksi visual arahan Guren: crop background bengkel v0.13.40/
   v0.13.41 tidak terpusat (rak perkakas di kiri, wajah bocor di
