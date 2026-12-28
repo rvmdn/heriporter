@@ -646,8 +646,8 @@ func _run() -> void:
 	var pill_ok := false
 	for c in main.ui_layer.get_children():
 		if c is Label and (c as Label).text.begins_with("Koin "):
-			pill_ok = (c as Label).position.x >= 124.0 + 20.0 \
-				and (c as Label).position.x + (c as Label).size.x <= 124.0 + 472.0 - 20.0
+			pill_ok = (c as Label).position.x >= 56.0 + 20.0 \
+				and (c as Label).position.x + (c as Label).size.x <= 56.0 + 356.0 - 20.0
 	check("menu: label pill koin inset >=20 dari tepi pill", pill_ok)
 	# Panel hasil kasus terburuk: naik level + skill + COD + nyaris + catatan
 	main.stage = GameData.stage_by_id(17)
@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.32",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.32")
+	check("versi proyek 0.13.33",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.33")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 46 / 0.13.32 di kedua preset",
-		presets.count("version/code=46") == 2
-		and presets.count('version/name="0.13.32"') == 2
+	check("export presets versionCode 47 / 0.13.33 di kedua preset",
+		presets.count("version/code=47") == 2
+		and presets.count('version/name="0.13.33"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.32 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.32")
+	check("versi 0.13.33 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.33")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2289,23 +2289,25 @@ func _run() -> void:
 	main.cfg_set("language", "id")
 	main.show_menu()
 	await process_frame
-	var corak_btn := 0
-	var corak_pill := 0
+	# v0.13.33: grid menu memakai bingkai runcing aset Guren
+	# (bukan kotak corak lama); pill status tidak tertimpa
+	# tombol Profil/Desa.
+	var grid_pointed := 0
+	var profil_rect := Rect2()
+	var desa_rect := Rect2()
 	for c in main.ui_layer.get_children():
 		if c is Button and c.size == Vector2(252, 72):
-			for ch in c.get_children():
-				if ch.has_meta("corak_overlay") and ch.modulate.a >= 0.25:
-					corak_btn += 1
-		if c is Panel:
-			for ch in c.get_children():
-				if ch.has_meta("corak_overlay") and ch.modulate.a >= 0.25:
-					corak_pill += 1
-	var corak_lbl := 0
-	for c in main.ui_layer.get_children():
-		if c.has_meta("corak_label"):
-			corak_lbl += 1
-	check("corak menu: 8 tombol grid + pill koin/title bercorak terbaca",
-		corak_btn == 8 and corak_lbl == 8 and corak_pill >= 2)
+			if str(c.get_meta("button_frame", "")).begins_with("pointed_"):
+				grid_pointed += 1
+		if c is Button and (c as Button).text == "Profil":
+			profil_rect = (c as Button).get_global_rect()
+		if c is Button and (c as Button).text == "Desa*":
+			desa_rect = (c as Button).get_global_rect()
+	check("grid menu 8 tombol bingkai runcing aset Guren",
+		grid_pointed == 8)
+	check("pill title tidak tertimpa Profil/Desa runcing",
+		profil_rect.position.x >= 412.0 and desa_rect.end.x <= 692.0
+		and profil_rect.size == Vector2(128, 62))
 
 	# Title Heri metadata-based (data/titles.json): 8 tier, aktif =
 	# tier tertinggi terpenuhi, diturunkan dari save (retroaktif).
@@ -2721,6 +2723,19 @@ func _run() -> void:
 			gate_bubble_ok = true
 	check("bubble gerbang anak desa lebar 648, tinggi 2 baris <=160",
 		gate_bubble_ok)
+	# v0.13.33: chip "TV warung — pidato Sang Penguasa" tidak
+	# terpotong (lebar >300) dan teks bubble tanpa outline tebal.
+	main.show_intro("ch2")
+	await process_frame
+	var tv_chip_ok := false
+	var bubble_text_light := false
+	for c in main.ui_layer.get_children():
+		if c is Label and "pidato Sang Penguasa" in (c as Label).text:
+			tv_chip_ok = c.size.x > 300.0
+		if c is Label and c.name == "intro_bubble_text":
+			bubble_text_light = c.get_theme_constant("outline_size") == 0
+	check("chip TV warung tidak terpotong, teks cutscene ringan",
+		tv_chip_ok and bubble_text_light)
 	# Kostum kolor stage 4 sebelum intro selesai
 	main.data = SaveManager.default_data()
 	main.stage = GameData.stage_by_id(4)
@@ -2944,6 +2959,8 @@ func _run() -> void:
 	await process_frame
 	var scatter_n := 0
 	var shadow_n := 0
+	var scatter_ctrs: Array = []
+	var shadow_ctrs: Array = []
 	var scatter_center_ok := true
 	var guild_frames_ok := true
 	var hint_ok := false
@@ -2954,8 +2971,11 @@ func _run() -> void:
 				- main.view_offset
 			if ctr.x < 180.0 or ctr.x > 540.0:
 				scatter_center_ok = false
+			scatter_ctrs.append(ctr)
 		if ch.has_meta("guild_shadow"):
 			shadow_n += 1
+			shadow_ctrs.append((ch as Control).get_global_rect().get_center()
+				- main.view_offset)
 		if ch is Button and (ch as Button).size.x >= 140.0:
 			if not str(ch.get_meta("button_frame", "")).begins_with("pointed_"):
 				guild_frames_ok = false
@@ -2965,8 +2985,20 @@ func _run() -> void:
 		main.texture_guild != null and main.screen == "guild")
 	check("barang meja berserakan tanpa box, nama terpilih di petunjuk",
 		scatter_n == 2 and hint_ok)
+	# v0.13.33: contact shadow rapat di alas barang — pusat tiap
+	# salinan blur tidak boleh terlepas jauh di bawah pusat barang
+	# terdekat (offset lama +30% tinggi ikon membuatnya melayang).
+	var shadow_contact_ok := shadow_ctrs.size() >= 34
+	for sctr in shadow_ctrs:
+		var nearest_dy := 9999.0
+		for ictr in scatter_ctrs:
+			nearest_dy = minf(nearest_dy, absf((sctr as Vector2).y - (ictr as Vector2).y))
+		if nearest_dy > 30.0:
+			shadow_contact_ok = false
 	check("barang Serikat cluster tengah meja, shadow siluet blur bentuk benda",
 		scatter_center_ok and shadow_n >= 34)
+	check("shadow barang Serikat contact rapat di alas, tidak melayang",
+		shadow_contact_ok)
 	check("bingkai semua tombol Serikat seragam runcing", guild_frames_ok)
 	check("tombol panjang + runcing state 9-slice ter-load",
 		main.textures_buttons.size() == 20)

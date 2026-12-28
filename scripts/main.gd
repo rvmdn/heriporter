@@ -1241,8 +1241,10 @@ func _render_dialog_overlay() -> void:
 		text_w = 404.0
 	label(L(str(line["speaker"])), Vector2(text_x, 246), Vector2(300, 36), 25, C_BROWN,
 		HORIZONTAL_ALIGNMENT_LEFT)
-	label(L(str(line["text"])), Vector2(text_x, 288), Vector2(text_w, 176), 27, C_INK,
-		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	_readable_text(label(L(str(line["text"])), Vector2(text_x, 288),
+		Vector2(text_w, 176), 27, C_INK,
+		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP),
+		Color(0.34, 0.23, 0.14))
 	label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
 		Vector2(540, 246), Vector2(120, 36), 22, C_BROWN)
 	button("Lewati", Rect2(64, 484, 170, 62), _skip_dialog_overlay, C_BROWN, 24)
@@ -2620,6 +2622,20 @@ func label(text: String, pos: Vector2, size: Vector2, font_size: int,
 	return l
 
 
+func _readable_text(l: Label, color: Color) -> Label:
+	# v0.13.33 (keluhan Guren): teks cutscene serif Bold +
+	# outline 6 + shadow terasa terlalu tebal/gelap, tidak
+	# nyaman dibaca. Teks narasi: tanpa outline/shadow,
+	# warna cokelat lembut di atas krem (kontras tetap aman).
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 0)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 0)
+	l.add_theme_constant_override("line_spacing", 5)
+	return l
+
+
 func _corak_overlay(rect: Rect2, color: Color, parent: Control = null,
 		alpha_scale: float = 1.0, menu_corak: bool = false) -> TextureRect:
 	# v0.9: tekstur corak subtil di atas bidang panel agar tidak ada
@@ -2985,7 +3001,7 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 	var long_tex := ""
 	if pointed != "" and textures_buttons.has("btn_point_" + pointed):
 		long_tex = "pointed_" + pointed
-	elif not plain and rect.size.x >= 140.0 and rect.size.y >= 50.0:
+	elif not plain and rect.size.x >= 110.0 and rect.size.y >= 50.0:
 		if color.g > color.r and color.g >= color.b:
 			long_tex = "pointed_hijau"
 		elif color.b > color.r:
@@ -3013,7 +3029,7 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 		# margin = cap ornamen + 6, bukan persen lebar (margin
 		# lama 42-88 menjepit teks tombol kecil/Serikat).
 		if long_tex.begins_with("pointed_"):
-			margin_x = 30.0 if rect.size.x < 240.0 else 48.0
+			margin_x = (24.0 if rect.size.x < 160.0 else 30.0) if rect.size.x < 240.0 else 48.0
 		elif long_tex.ends_with("_s"):
 			margin_x = 38.0
 		else:
@@ -3228,41 +3244,14 @@ func menu_grid_rect(col: int, row: int) -> Rect2:
 func menu_grid_button(text: String, col: int, row: int, cb: Callable,
 		color: Color, font_size: int = 24, disabled: bool = false) -> Button:
 	var rect := menu_grid_rect(col, row)
-	var b := button(text, rect, cb, color, font_size, disabled, true, true)
+	# v0.13.33 (keluhan Guren): grid menu masih aset lama kotak
+	# membulat + corak, tidak menyatu dengan tombol runcing aset
+	# Guren di layar lain. Kini plain=false -> keluarga runcing
+	# 9-slice yang sama, warna per fungsi, teks render game.
+	var b := button(text, rect, cb, color, font_size, disabled)
 	# clip_text: teks dua baris Daily tidak boleh membesarkan sel
 	# melewati rect grid (72->74px, simetri baris rusak).
 	b.clip_text = true
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		var sb := b.get_theme_stylebox(state) as StyleBoxFlat
-		if sb:
-			sb.content_margin_top = 4
-			sb.content_margin_bottom = 4
-	# Tanpa b.size = rect.size (bypass safe-area lama): _place sudah
-	# menolkan custom_minimum_size, jadi min-size teks dua baris
-	# tidak lagi membesarkan sel melewati rect grid.
-	_corak_overlay(rect, color, b, 1.0, true)
-	# Teks tombol asli disembunyikan (tetap ada untuk aksesibilitas/
-	# smoke) dan digambar ulang sebagai label di ATAS corak, agar
-	# motif damask/salju tidak menembus huruf.
-	for state in ["font_color", "font_hover_color", "font_pressed_color",
-			"font_focus_color", "font_disabled_color"]:
-		b.add_theme_color_override(state, Color(1, 1, 1, 0))
-	# Label sibling di ui_layer (bukan anak tombol: min-size label
-	# dua baris sempat membesarkan sel Daily 72->74px).
-	var l := label(text, rect.position + Vector2(20, 10),
-		rect.size - Vector2(40, 20),
-		_fit_font_size(text, font_size, rect.size.x - 44.0),
-		Color(0.85, 0.85, 0.85) if disabled else Color.WHITE)
-	l.name = "corak_label"
-	l.set_meta("corak_label", true)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	l.clip_text = true
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-	l.add_theme_constant_override("shadow_offset_x", 1)
-	l.add_theme_constant_override("shadow_offset_y", 2)
-	l.add_theme_color_override("font_outline_color",
-		Color(0.20, 0.10, 0.03, 0.85))
-	l.add_theme_constant_override("outline_size", 5)
 	return b
 
 
@@ -3312,14 +3301,15 @@ func menu_locked_cell(text: String, col: int, row: int) -> Panel:
 	p.name = "daily_locked_panel"
 	p.set_meta("daily_locked_panel", true)
 	_place(p, rect)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.23, 0.21, 0.26, 0.92)
-	sb.set_corner_radius_all(20)
-	sb.border_color = Color(0.45, 0.42, 0.48, 0.8)
-	sb.set_border_width_all(2)
-	sb.shadow_color = Color(0, 0, 0, 0.30)
-	sb.shadow_size = 4
-	sb.shadow_offset = Vector2(0, 2)
+	# Alas runcing disabled yang sama dengan tombol menu aktif
+	# (v0.13.33), bukan panel kotak membulat lama.
+	var sb := StyleBoxTexture.new()
+	if textures_buttons.has("btn_point_disabled"):
+		sb.texture = textures_buttons["btn_point_disabled"]
+		sb.texture_margin_left = 42
+		sb.texture_margin_right = 42
+		sb.texture_margin_top = 14
+		sb.texture_margin_bottom = 14
 	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(p)
@@ -3369,13 +3359,18 @@ func show_menu() -> void:
 	idle_rigs.append(make_rig("heri_porter" if isekai else "heri_motor",
 		Vector2(360, 402 + anchor_dist_shift(402.0)), 1.28, true))
 	_anchor_begin(anchor_dist_shift(640.0))
-	panel(Rect2(124, 606, 472, 70), C_PAPER, 32, 1.5, true, true)
+	# v0.13.33 (bug Guren): pill lama 472px tertimpa tombol
+	# Profil/Desa 82px oval di kanannya, teks "Stage" terpotong.
+	# Pill kini 356px di kiri, dua tombol runcing 128px di kanan,
+	# tanpa tumpang tindih (56+356=412 < 424; 564+128=692).
+	panel(Rect2(56, 606, 356, 70), C_PAPER, 32, 1.5, true, true)
 	var lv_text := L("menu.level", {"level": level()}) if isekai else L("menu.role_courier")
-	# label inset 24px dari tepi pill (sebelumnya teks ~12px dari border)
-	label(L("menu.stats", {"coins": int(data.get("coins", 0)), "level_label": lv_text, "stage": unlocked}),
-		Vector2(148, 606), Vector2(424, 70), 29)
-	button("Profil", Rect2(452, 614, 82, 54), show_profile, C_BLUE, 20)
-	button("Desa*", Rect2(540, 614, 82, 54), show_village, C_GREEN, 20)
+	var stats_text := L("menu.stats", {"coins": int(data.get("coins", 0)), "level_label": lv_text, "stage": unlocked})
+	var stats_lbl := label(stats_text, Vector2(76, 606), Vector2(308, 70),
+		_fit_font_size(stats_text, 27, 300.0))
+	stats_lbl.add_theme_constant_override("outline_size", 2)
+	button("Profil", Rect2(424, 610, 128, 62), show_profile, C_BLUE, 21)
+	button("Desa*", Rect2(564, 610, 128, 62), show_village, C_GREEN, 21)
 	_anchor_end()
 	var next_id := mini(unlocked, 21)
 	var next_stage := GameData.stage_by_id(next_id)
@@ -3419,7 +3414,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.32"}),
+	pill_label(L("menu.footer", {"version": "0.13.33"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3537,7 +3532,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.32"}),
+	label(L("settings.about", {"version": "0.13.33"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -4220,21 +4215,26 @@ func _table_item_shadow(sid: String, rect: Rect2, tilt_deg: float,
 	# hitam transparan, dipipihkan vertikal seperti benda
 	# tidur di permukaan meja, lalu di-blur dengan beberapa
 	# salinan offset kecil beralpha rendah mengikuti bentuk.
+	# v0.13.33 (keluhan Guren): bayangan sebelumnya terlalu
+	# jauh dari meja/barang terkesan melayang. Contact shadow
+	# kini rapat di alas benda: pusat hanya +16% tinggi ikon
+	# (sebelumnya +30%), geser x 3px, blur diperkecil 2,5/5px
+	# (sebelumnya 4/8px) agar menempel, bukan terlepas di bawah.
 	if not textures_items.has(sid):
 		return
 	var base := Rect2(
-		rect.get_center() + Vector2(6.0, rect.size.y * 0.30)
+		rect.get_center() + Vector2(2.0, rect.size.y * 0.08)
 			- Vector2(rect.size.x * 1.04 + grow_px * 2.0,
-				rect.size.y * 0.62 + grow_px) / 2.0,
+				rect.size.y * 0.58 + grow_px) / 2.0,
 		Vector2(rect.size.x * 1.04 + grow_px * 2.0,
-			rect.size.y * 0.62 + grow_px))
+			rect.size.y * 0.58 + grow_px))
 	var offsets := [Vector2.ZERO]
 	for k in 8:
 		var ang := TAU * float(k) / 8.0
-		offsets.append(Vector2(cos(ang), sin(ang)) * 4.0)
+		offsets.append(Vector2(cos(ang), sin(ang)) * 2.0)
 	for k in 8:
 		var ang2 := TAU * float(k) / 8.0 + PI / 8.0
-		offsets.append(Vector2(cos(ang2), sin(ang2)) * 8.0)
+		offsets.append(Vector2(cos(ang2), sin(ang2)) * 4.0)
 	for oi in offsets.size():
 		var tr := TextureRect.new()
 		tr.name = "guild_item_shadow"
@@ -4327,7 +4327,7 @@ func show_guild() -> void:
 			_table_item_shadow(sid, icon_rect, float(e["tilt"]),
 				Color(1.0, 0.78, 0.25, 0.55), 14.0)
 		_table_item_shadow(sid, icon_rect, float(e["tilt"]),
-			Color(0.08, 0.03, 0.01, 0.34))
+			Color(0.08, 0.03, 0.01, 0.40))
 		if not add_item_icon(sid, icon_rect, 0, float(e["tilt"])):
 			draw_shape_mini(sid, 0, icon_rect.grow(-8.0))
 		var hit := Control.new()
@@ -9323,7 +9323,7 @@ func _show_intro_panel() -> void:
 	_anchor_begin(anchor_top_shift())
 	button("✕ Menu", Rect2(548, 36, 136, 54), func() -> void:
 		intro_replay = false
-		show_menu(), Color(0.16, 0.13, 0.20, 0.92), 24, false, false, true)
+		show_menu(), Color(0.16, 0.13, 0.20, 0.92), 24)
 	pill_label(_intro_text(str(seg["label"])), Rect2(36, 36, 500, 54), 21,
 		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	_anchor_end()
@@ -9417,8 +9417,12 @@ func _show_intro_panel() -> void:
 			"Kakak": "Kakak Heri"}.get(speaker, speaker)
 		if is_thought:
 			disp = "💭 " + disp + " (pikiran)"
-		var chip_w := clampf(font.get_string_size(disp,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 36.0, 110.0, 300.0)
+		# Lebar chip diukur font serif nyata, batas 440: label
+		# "TV warung — pidato Sang Penguasa" sebelumnya terpotong
+		# di batas lama 300px (QC v0.13.33).
+		var chip_font: Font = font_serif if _medieval_font_ok(disp, 20) else font
+		var chip_w := clampf(chip_font.get_string_size(disp,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 44.0, 110.0, 440.0)
 		var chip_x := bubble_x + 18.0 if side < 0 \
 			else bubble_x + bubble_w - 18.0 - chip_w
 		var chip := pill_label(disp,
@@ -9426,11 +9430,14 @@ func _show_intro_panel() -> void:
 			Color(1.0, 0.82, 0.30))
 		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
 		chip.clip_text = true
-	label(text, Vector2(bubble_x + pad,
+	var bubble_lbl := label(text, Vector2(bubble_x + pad,
 		bubble_y + pad + (16.0 if not is_caption else 0.0)),
-		Vector2(text_w, text_h), 27,
+		Vector2(text_w, text_h + 20.0), 27,
 		C_CREAM if is_caption else C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	bubble_lbl.name = "intro_bubble_text"
+	_readable_text(bubble_lbl,
+		Color(0.96, 0.92, 0.82) if is_caption else Color(0.34, 0.23, 0.14))
 	# --- footer: indikator panel + Lewati/Lanjut ---
 	if not is_choice:
 		label("▼", Vector2(252, footer_y + 14), Vector2(34, 36), 22,
@@ -9474,15 +9481,14 @@ func _show_intro_panel() -> void:
 				Vector2(40, 68), 62, Color(1.0, 0.82, 0.30))
 			card_y += card_h[i] + 14.0
 		button("Lewati", Rect2(516, footer_y, 132, 52), _intro_skip,
-			Color(0.30, 0.27, 0.34), 23, false, false, true)
+			Color(0.30, 0.27, 0.34), 23)
 	elif intro_showing_summary:
 		button("Lanjut ▶", Rect2(492, footer_y, 156, 52),
-			_intro_finish_segment, C_PURPLE, 25, false, false, true)
+			_intro_finish_segment, C_PURPLE, 25)
 	else:
 		button("Lewati", Rect2(372, footer_y, 132, 52), _intro_skip,
-			Color(0.30, 0.27, 0.34), 23, false, false, true)
-		button("Lanjut ▶", Rect2(516, footer_y, 132, 52), _intro_advance,
-			C_PURPLE, 24, false, false, true)
+			Color(0.30, 0.27, 0.34), 23)
+		button("Lanjut ▶", Rect2(516, footer_y, 132, 52), _intro_advance, C_PURPLE, 24)
 	_anchor_end()
 
 
