@@ -711,7 +711,8 @@ func _load_assets() -> void:
 		if ResourceLoader.exists(bp):
 			textures_dialog[bn] = load(bp)
 	# VN Serikat v0.13.38 (aset Guren): interior Serikat Pekerja
-	# (image-ceb633e4) + resepsionis full-body transparan
+	# (image-ceb633e4) + resepsionis transparan (di-render
+	# bust pusar-ke-atas + mirror, lihat _vn_portrait)
 	# (image-34b48bc8) + salinan Heri chibi (asli sprites_v8_canon/
 	# heri_front_isekai ter-exclude export). Fallback raw file
 	# untuk preview sebelum editor selesai import, pola mount.
@@ -1523,7 +1524,8 @@ func _render_dialog_overlay() -> void:
 		dialog_nodes.append(ui_layer.get_child(i))
 
 
-func _vn_portrait(name: String, rect: Rect2, active: bool) -> void:
+func _vn_portrait(name: String, rect: Rect2, active: bool,
+		flip: bool = false, crop: Rect2 = Rect2(0, 0, 1, 1)) -> void:
 	var tex: Texture2D = textures_vn.get(name, null)
 	if tex == null:
 		return
@@ -1531,7 +1533,19 @@ func _vn_portrait(name: String, rect: Rect2, active: bool) -> void:
 	tr.name = "vn_portrait_" + name
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.texture = tex
+	# Bust pusar-ke-atas (arahan Guren): crop region atas aset
+	# full-body, bukan menampilkan kaki; bagian bawah bust
+	# masuk ke belakang chatbox semi-transparan.
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	var ts := tex.get_size()
+	at.region = Rect2(crop.position.x * ts.x, crop.position.y * ts.y,
+		crop.size.x * ts.x, crop.size.y * ts.y)
+	tr.texture = at
+	# Resepsionis di sisi kanan di-mirror menghadap kiri ke Heri
+	# (tangan terbuka + arah badan ke lawan bicara, bukan keluar
+	# layar); Heri di kiri tidak di-mirror.
+	tr.flip_h = flip
 	# Pembicara terang penuh; lawan bicara redup keabu-abuan
 	# agar mata pemain langsung tahu siapa yang bicara.
 	tr.modulate = Color.WHITE if active \
@@ -1542,9 +1556,9 @@ func _vn_portrait(name: String, rect: Rect2, active: bool) -> void:
 
 
 func _render_vn_overlay(line: Dictionary, before: int) -> void:
-	# Visual novel Serikat: interior full-bleed, portrait Heri
-	# kiri + resepsionis kanan berdiri di belakang kotak dialog
-	# bawah (referensi Guren gambar VN), nama pembicara di plat
+	# Visual novel Serikat: interior full-bleed, bust Heri kiri
+	# + resepsionis kanan (mirror menghadap Heri) di belakang
+	# chatbox semi-transparan bawah, nama pembicara di plat
 	# atas kotak, pilihan jawaban sebagai kartu di tengah.
 	var who := str(line.get("portrait", ""))
 	var bg_tex: Texture2D = textures_vn.get("interior", null)
@@ -1577,19 +1591,27 @@ func _render_vn_overlay(line: Dictionary, before: int) -> void:
 			tap.add_theme_stylebox_override(st, tsb)
 		tap.pressed.connect(_dialog_next)
 		ui_layer.add_child(tap)
-	_vn_portrait("heri", Rect2(-24, 378, 298, 528), who == "heri")
-	_vn_portrait("resepsionis", Rect2(364, 402, 368, 497),
-		who == "resepsionis")
+	# Bust besar pusar-ke-atas: dasar bust tenggelam di belakang
+	# chatbox (y884), jadi yang terbaca di atas kotak hanya
+	# kepala-dada-pinggang, bukan full-body berkaki.
+	_vn_portrait("heri", Rect2(-12, 338, 388, 582), who == "heri",
+		false, Rect2(0.10, 0.0, 0.84, 0.62))
+	_vn_portrait("resepsionis", Rect2(244, 378, 466, 544),
+		who == "resepsionis", true, Rect2(0.28, 0.0, 0.72, 0.58))
 	if not choices.is_empty():
 		for i in choices.size():
 			var opt := i
 			var ob := button(L(str(choices[i])),
-				Rect2(80, 636 + i * 92, 560, 80),
+				Rect2(80, 692 + i * 92, 560, 80),
 				func() -> void: _dialog_pick_choice(opt),
 				C_PURPLE if i == 0 else C_GREEN, 25)
 			ob.name = "vn_choice_%d" % i
-	# Kotak dialog bawah + plat nama pembicara.
-	panel(Rect2(28, 884, 664, 272), C_PAPER, 22)
+	# Kotak dialog bawah semi-transparan (arahan Guren) + plat
+	# nama: dasar bust samar terlihat menembus kertas, teks
+	# tetap di atasnya dan terbaca (alpha 0,80).
+	var chatbox := panel(Rect2(28, 884, 664, 272),
+		Color(C_PAPER.r, C_PAPER.g, C_PAPER.b, 0.80), 22)
+	chatbox.name = "vn_chatbox"
 	var speaker := L(str(line["speaker"]))
 	var chip_w := clampf(speaker.length() * 15.0 + 56.0, 140.0, 360.0)
 	pill_label(speaker, Rect2(52, 862, chip_w, 44), 22,

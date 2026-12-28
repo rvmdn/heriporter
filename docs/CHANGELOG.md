@@ -1,3 +1,20 @@
+## v0.13.39 — VN Serikat: mirror resepsionis + bust + chatbox transparan
+- Koreksi posisi arahan Guren: resepsionis di sisi kanan kini
+  di-mirror (flip_h) menghadap kiri ke Heri — tangan terbuka
+  mengarah ke lawan bicara/tengah, clipboard di sisi luar;
+  sebelumnya tangan mengarah keluar layar kanan.
+- Portrait VN bukan full-body lagi: bust crop pusar-ke-atas
+  (AtlasTexture region atas aset) diperbesar, dasar bust
+  tenggelam di belakang chatbox; tombol pilihan jawaban turun
+  ke area torso agar tidak menimpa wajah.
+- Chatbox VN semi-transparan (alpha kertas 0,80): dasar bust
+  dan interior samar terlihat menembus, teks tetap terbaca
+  (QC preview ID + EN teks terpanjang).
+- Smoke 462/462 (check baru mirror+bust+alpha chatbox),
+  preview previews/v01339/ (720x1280 + 720x1600 + EN).
+  Uji HP fisik menunggu Guren.
+
+
 ## v0.13.38 — VN Serikat Pekerja: pendaftaran Porter Stage 11
 - Stage 11 pre menjadi scene visual novel full-screen: interior
   Serikat Pekerja aset Guren (image-ceb633e4), portrait Heri kiri
