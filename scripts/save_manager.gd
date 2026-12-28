@@ -56,7 +56,7 @@ static func default_data() -> Dictionary:
 		"mount_equipped": "none",
 		"rest_seen": false,
 		"inventory_placed": [],  # [{shape,x,y,rot}] grid tas
-		"inventory_tray": ["kecil","panjang","kotak","bentuk_l"],
+		"inventory_tray": ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l"],
 	}
 
 
@@ -219,12 +219,17 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	data["mount_owned"] = mount_owned_arr
 	if str(data.get("mount_equipped", "none")) not in mount_owned_arr:
 		data["mount_equipped"] = "none"
+	# v0.13.26: domino->kotak_perhiasan, daging_asap->botol_anggur,
+	# panjang->karpet_gulung, ramuan_besar->tabung_mana_cair.
+	var shape_alias := {"domino": "kotak_perhiasan", "daging_asap": "botol_anggur", "panjang": "karpet_gulung", "ramuan_besar": "tabung_mana_cair", "kotak": "kotak_kayu_besar"}
 	var inv_placed: Array = []
 	if data.get("inventory_placed", []) is Array:
 		for it in data.get("inventory_placed", []):
-			if it is Dictionary and str(it.get("shape","")) in ["kecil","panjang","kotak","bentuk_l","bentuk_t","domino"]:
-				inv_placed.append({"shape":str(it["shape"]),"x":clampi(int(it.get("x",0)),0,7),"y":clampi(int(it.get("y",0)),0,5),"rot":clampi(int(it.get("rot",0)),0,3)})
-	var shapes_cells := {"kecil":[[0,0]],"domino":[[0,0],[1,0]],"panjang":[[0,0],[1,0],[2,0]],"kotak":[[0,0],[1,0],[0,1],[1,1]],"bentuk_l":[[0,0],[0,1],[0,2],[1,2]],"bentuk_t":[[0,0],[1,0],[2,0],[1,1]]}
+			if it is Dictionary:
+				var sid := str(shape_alias.get(str(it.get("shape", "")), str(it.get("shape", ""))))
+				if sid in ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l","bentuk_t","kotak_perhiasan","dagger","scroll","botol_anggur","pedang","tabung_mana_cair","kain_sutra","sabit","tombak","tongkat_sihir","tameng","telur_monster","buku_sihir"]:
+					inv_placed.append({"shape":sid,"x":clampi(int(it.get("x",0)),0,7),"y":clampi(int(it.get("y",0)),0,5),"rot":clampi(int(it.get("rot",0)),0,3)})
+	var shapes_cells := {"kecil":[[0,0]],"kotak_perhiasan":[[0,0],[1,0]],"dagger":[[0,0],[1,0]],"scroll":[[0,0],[1,0]],"botol_anggur":[[0,0],[1,0]],"karpet_gulung":[[0,0],[1,0],[2,0]],"pedang":[[0,0],[1,0],[2,0]],"tabung_mana_cair":[[0,0],[1,0],[2,0]],"kain_sutra":[[0,0],[1,0],[2,0]],"sabit":[[0,0],[1,0],[1,1]],"tombak":[[0,0],[1,0],[2,0],[3,0]],"tongkat_sihir":[[0,0],[1,0],[2,0],[3,0]],"kotak_kayu_besar":[[0,0],[1,0],[0,1],[1,1]],"tameng":[[0,0],[1,0],[0,1],[1,1]],"telur_monster":[[0,0],[1,0],[0,1],[1,1]],"buku_sihir":[[0,0],[1,0],[0,1],[1,1]],"bentuk_l":[[0,0],[0,1],[0,2],[1,2]],"bentuk_t":[[0,0],[1,0],[2,0],[1,1]]}
 	var cols := 4 + int(up.get("tas", 0)); var rows := 4 + int(up.get("tas", 0)) / 2
 	var occ := {}; var clean: Array = []; var back: Array = []
 	for it in inv_placed:
@@ -250,8 +255,9 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	var inv_tray: Array = []
 	if data.get("inventory_tray", []) is Array:
 		for sh in data.get("inventory_tray", []):
-			if str(sh) in ["kecil","panjang","kotak","bentuk_l","bentuk_t","domino"] and inv_tray.size() < 24:
-				inv_tray.append(str(sh))
+			var sid2 := str(shape_alias.get(str(sh), str(sh)))
+			if sid2 in ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l","bentuk_t","kotak_perhiasan","dagger","scroll","botol_anggur","pedang","tabung_mana_cair","kain_sutra","sabit","tombak","tongkat_sihir","tameng","telur_monster","buku_sihir"] and inv_tray.size() < 24:
+				inv_tray.append(sid2)
 	for b in data.get("_inv_back", []): inv_tray.append(b)
 	data.erase("_inv_back")
 	data["inventory_tray"] = inv_tray

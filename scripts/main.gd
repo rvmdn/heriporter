@@ -743,8 +743,8 @@ func _load_assets() -> void:
 				ftex = ImageTexture.create_from_image(fimg)
 		if ftex:
 			textures_frames[n] = ftex
-	# Ikon barang kiriman v0.13.25: 1 kotak aset Guren terpasang;
-	# id lain otomatis ikut bila file assets/items/<id>.png tiba.
+	# Ikon barang kiriman aset Guren: 1 kotak v0.13.25, 2 kotak
+	# v0.13.26 (2+3 kotak); id lain otomatis ikut bila file tiba.
 	for iid in shape_defs().keys():
 		var ip := "res://assets/items/%s.png" % str(iid)
 		var itex: Texture2D = load(ip) if ResourceLoader.exists(ip) else null
@@ -3185,7 +3185,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.22"}),
+	pill_label(L("menu.footer", {"version": "0.13.26"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3303,7 +3303,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.22"}),
+	label(L("settings.about", {"version": "0.13.26"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3691,7 +3691,7 @@ func add_frame_tex(name: String, rect: Rect2) -> bool:
 	return true
 
 
-func add_item_icon(shape_id: String, rect: Rect2) -> bool:
+func add_item_icon(shape_id: String, rect: Rect2, rot: int = 0) -> bool:
 	if not textures_items.has(shape_id):
 		return false
 	var tr := TextureRect.new()
@@ -3699,7 +3699,15 @@ func add_item_icon(shape_id: String, rect: Rect2) -> bool:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(tr, rect)
+	# Rotasi ganjil: gambar di rect tertukar lalu diputar di tengah
+	# footprint agar ikon multi-kotak tidak menyusut.
+	var draw_rect := rect
+	if rot % 2 == 1:
+		draw_rect = Rect2(rect.get_center() - Vector2(rect.size.y, rect.size.x) / 2.0,
+			Vector2(rect.size.y, rect.size.x))
+	_place(tr, draw_rect)
+	tr.pivot_offset = draw_rect.size / 2.0
+	tr.rotation = float(rot % 4) * PI / 2.0
 	ui_layer.add_child(tr)
 	return true
 
@@ -3811,7 +3819,7 @@ func show_profile() -> void:
 			var ib := shape_bounds(isid, int(it["rot"]))
 			add_item_icon(isid, Rect2(gx0 + int(it["x"]) * cell + 4,
 				gy0 + int(it["y"]) * cell + 4,
-				ib.x * cell - 8, ib.y * cell - 8))
+				ib.x * cell - 8, ib.y * cell - 8), int(it["rot"]))
 	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x, 608, bag_w, bag_h))
 	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
 	panel(Rect2(200, 620, 320, 38), Color(0.10, 0.06, 0.03, 0.92), 12)
@@ -3835,12 +3843,14 @@ func show_profile() -> void:
 			inv_selected = -1 if inv_selected == i else i
 			inv_rot = 0
 			show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19, false, false, true)
-		if not add_item_icon(sid, Rect2(tray_rect.position + Vector2(48, 0), Vector2(44, 40))):
+		if not add_item_icon(sid, Rect2(tray_rect.position + Vector2(34, 0), Vector2(72, 40))):
 			draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
 				Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
-		var tray_l := label("%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""),
-			int(def.get("weight_kg", 0))],
-			tray_rect.position + Vector2(2, 40), Vector2(136, 26), 15, C_CREAM)
+		var tray_text := "%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""),
+			int(def.get("weight_kg", 0))]
+		var tray_l := label(tray_text,
+			tray_rect.position + Vector2(2, 40), Vector2(136, 26),
+			12 if tray_text.length() > 16 else 15, C_CREAM)
 		tray_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		tray_l.clip_text = true
 	var rot_rect := Rect2(478, tray_y + 34, 96, 68)
@@ -3849,7 +3859,7 @@ func show_profile() -> void:
 		show_profile(), C_BLUE, 20, false, false, true)
 	if inv_selected >= 0 and inv_selected < tray.size():
 		if not add_item_icon(str(tray[inv_selected]),
-				Rect2(rot_rect.position + Vector2(28, 0), Vector2(40, 36))):
+				Rect2(rot_rect.position + Vector2(16, 0), Vector2(64, 36)), inv_rot):
 			draw_shape_mini(str(tray[inv_selected]), inv_rot,
 				Rect2(rot_rect.position + Vector2(24, 4), Vector2(48, 32)))
 	label("⟳ %d°" % (inv_rot * 90), rot_rect.position + Vector2(2, 38),
@@ -7542,7 +7552,7 @@ func finish_stage(success: bool, reason: String) -> void:
 		data["total_deliveries"] = int(data.get("total_deliveries", 0)) + 1
 		var tray0: Array = data.get("inventory_tray", [])
 		if tray0.size() < 24:
-			var shape_ids := ["kecil", "domino", "panjang", "kotak", "bentuk_l", "bentuk_t"]
+			var shape_ids := ["kecil", "kotak_perhiasan", "karpet_gulung", "kotak_kayu_besar", "bentuk_l", "bentuk_t"]
 			tray0.append(shape_ids[int(stage.get("id", 1)) % shape_ids.size()])
 			data["inventory_tray"] = tray0
 		play_sound("success")

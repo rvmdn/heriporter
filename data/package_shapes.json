@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "note": "Barang kiriman isekai polyomino di tas kulit. Ikon 1 kotak aset Guren terpasang di assets/items/<id>.png; barang multi-kotak masih glyph+label placeholder.",
-    "icon_status": "1-kotak-terpasang-v0.13.25 (kecil/potion/surat/kristal/bunga/kantong_koin/roti); multi-kotak placeholder",
+    "note": "Barang kiriman isekai polyomino di tas kulit. Ikon 1-3 kotak, sabit L kecil, 1x4, 2x2 aset Guren terpasang; sisa L/T/S 4 kotak glyph+label placeholder.",
+    "icon_status": "v0.13.26: 2/3 kotak, sabit, 1x4, 2x2 terpasang (+1 kotak v0.13.25); sisa L/T/S placeholder",
     "sprite_slot": "assets/items/<id>.png"
   },
   "shapes": [
@@ -18,8 +18,8 @@
       "weight_kg": 1
     },
     {
-      "id": "panjang",
-      "label_id": "Paket Panjang",
+      "id": "karpet_gulung",
+      "label_id": "Karpet Gulung",
       "cells": [
         [
           0,
@@ -34,12 +34,16 @@
           0
         ]
       ],
-      "color": "#4da3a2",
-      "weight_kg": 2
+      "color": "#a83d3d",
+      "weight_kg": 4,
+      "trait": "berat",
+      "glyph": "≋",
+      "sprite": "assets/items/karpet_gulung.png",
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
-      "id": "kotak",
-      "label_id": "Paket Kotak",
+      "id": "kotak_kayu_besar",
+      "label_id": "Kotak Kayu Besar",
       "cells": [
         [
           0,
@@ -58,8 +62,12 @@
           1
         ]
       ],
-      "color": "#8a6fc9",
-      "weight_kg": 6
+      "color": "#a8763d",
+      "weight_kg": 6,
+      "trait": "berat",
+      "glyph": "▣",
+      "sprite": "assets/items/kotak_kayu_besar.png",
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "bentuk_l",
@@ -110,8 +118,8 @@
       "weight_kg": 5
     },
     {
-      "id": "domino",
-      "label_id": "Paket Domino",
+      "id": "kotak_perhiasan",
+      "label_id": "Kotak Perhiasan",
       "cells": [
         [
           0,
@@ -122,8 +130,12 @@
           0
         ]
       ],
-      "color": "#d9c25a",
-      "weight_kg": 3
+      "color": "#b03a4d",
+      "weight_kg": 2,
+      "trait": "mahal",
+      "glyph": "◆",
+      "sprite": "assets/items/kotak_perhiasan.png",
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "potion",
@@ -239,7 +251,7 @@
       "trait": "tajam",
       "glyph": "†",
       "sprite": "assets/items/dagger.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "scroll",
@@ -259,7 +271,7 @@
       "trait": "rapuh",
       "glyph": "≡",
       "sprite": "assets/items/scroll.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "pedang",
@@ -283,7 +295,7 @@
       "trait": "tajam",
       "glyph": "⚔",
       "sprite": "assets/items/pedang.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "tombak",
@@ -311,7 +323,7 @@
       "trait": "panjang",
       "glyph": "↑",
       "sprite": "assets/items/tombak.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "tameng",
@@ -339,7 +351,7 @@
       "trait": "berat",
       "glyph": "▣",
       "sprite": "assets/items/tameng.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "zirah",
@@ -395,7 +407,7 @@
       "trait": "rapuh",
       "glyph": "◐",
       "sprite": "assets/items/telur_monster.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "busur",
@@ -434,15 +446,15 @@
           0
         ],
         [
-          0,
-          1
-        ],
-        [
-          0,
-          2
-        ],
-        [
           1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
           0
         ]
       ],
@@ -451,11 +463,11 @@
       "trait": "rapuh",
       "glyph": "✦",
       "sprite": "assets/items/tongkat_sihir.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
-      "id": "ramuan_besar",
-      "label_id": "Ramuan Besar",
+      "id": "tabung_mana_cair",
+      "label_id": "Tabung Mana Cair",
       "cells": [
         [
           0,
@@ -466,16 +478,16 @@
           0
         ],
         [
-          0,
-          1
+          2,
+          0
         ]
       ],
-      "color": "#5f9e5a",
-      "weight_kg": 3,
+      "color": "#3d8ac9",
+      "weight_kg": 5,
       "trait": "rapuh",
       "glyph": "⬢",
-      "sprite": "assets/items/ramuan_besar.png",
-      "sprite_status": "placeholder"
+      "sprite": "assets/items/tabung_mana_cair.png",
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "perkakas",
@@ -531,7 +543,7 @@
       "trait": "mahal",
       "glyph": "▤",
       "sprite": "assets/items/buku_sihir.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
       "id": "kain_sutra",
@@ -555,11 +567,11 @@
       "trait": "mahal",
       "glyph": "≋",
       "sprite": "assets/items/kain_sutra.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.26"
     },
     {
-      "id": "daging_asap",
-      "label_id": "Daging Asap",
+      "id": "botol_anggur",
+      "label_id": "Botol Anggur",
       "cells": [
         [
           0,
@@ -570,12 +582,36 @@
           0
         ]
       ],
-      "color": "#b05a4d",
-      "weight_kg": 3,
-      "trait": "berwaktu",
+      "color": "#7a2a3d",
+      "weight_kg": 2,
+      "trait": "rapuh",
       "glyph": "⬭",
-      "sprite": "assets/items/daging_asap.png",
-      "sprite_status": "placeholder"
+      "sprite": "assets/items/botol_anggur.png",
+      "sprite_status": "terpasang-v0.13.26"
+    },
+    {
+      "id": "sabit",
+      "label_id": "Sabit",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#c9a83d",
+      "weight_kg": 2,
+      "trait": "tajam",
+      "glyph": "☾",
+      "sprite": "assets/items/sabit.png",
+      "sprite_status": "terpasang-v0.13.26"
     }
   ]
 }

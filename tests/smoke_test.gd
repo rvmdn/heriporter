@@ -784,13 +784,13 @@ func _run() -> void:
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
-	check("ikon 1 kotak v25 ter-load 7 barang", main.textures_items.size() == 7 and main.textures_items.has("potion") and main.textures_items.has("roti"))
-	check("versi proyek 0.13.25",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.25")
+	check("ikon 1+2+3+L+1x4 v26 ter-load 22 barang", main.textures_items.size() == 22 and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
+	check("versi proyek 0.13.26",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.26")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 39 / 0.13.25 di kedua preset",
-		presets.count("version/code=39") == 2
-		and presets.count('version/name="0.13.25"') == 2
+	check("export presets versionCode 40 / 0.13.26 di kedua preset",
+		presets.count("version/code=40") == 2
+		and presets.count('version/name="0.13.26"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.25 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.25")
+	check("versi 0.13.26 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.26")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2914,21 +2914,21 @@ func _run() -> void:
 	main.data["upgrades"] = {"tas": 0, "sepatu": 0, "jubah": 0}
 	main.data["mount_equipped"] = "none"
 	main.data["inventory_placed"] = []
-	main.data["inventory_tray"] = ["panjang", "kotak"]
+	main.data["inventory_tray"] = ["karpet_gulung", "kotak_kayu_besar"]
 	check("inventory grid tas lv0 4x4", main.inv_cols() == 4 and main.inv_rows() == 4)
-	check("rotasi panjang 1x3 jadi vertikal", main.shape_cells("panjang", 1).size() == 3
-		and main.inv_can_place("panjang", 3, 0, 1)
-		and not main.inv_can_place("panjang", 2, 0, 0))
+	check("rotasi karpet_gulung 1x3 jadi vertikal", main.shape_cells("karpet_gulung", 1).size() == 3
+		and main.inv_can_place("karpet_gulung", 3, 0, 1)
+		and not main.inv_can_place("karpet_gulung", 2, 0, 0))
 	main.inv_selected = 0
 	main.inv_rot = 1
 	check("placement paket ke tas", main.inv_place_selected(3, 0)
 		and main.data["inventory_tray"].size() == 1)
-	check("tabrakan paket ditolak", not main.inv_can_place("kotak", 2, 0, 0))
-	check("berat paket terhitung", main.total_weight_kg() == 2)
-	main.data["inventory_placed"] = [{"shape": "kotak", "x": 0, "y": 0, "rot": 0},
-		{"shape": "kotak", "x": 2, "y": 0, "rot": 0},
-		{"shape": "kotak", "x": 0, "y": 2, "rot": 0},
-		{"shape": "kotak", "x": 2, "y": 2, "rot": 0}]
+	check("tabrakan paket ditolak", not main.inv_can_place("kotak_kayu_besar", 2, 0, 0))
+	check("berat paket terhitung", main.total_weight_kg() == 4)
+	main.data["inventory_placed"] = [{"shape": "kotak_kayu_besar", "x": 0, "y": 0, "rot": 0},
+		{"shape": "kotak_kayu_besar", "x": 2, "y": 0, "rot": 0},
+		{"shape": "kotak_kayu_besar", "x": 0, "y": 2, "rot": 0},
+		{"shape": "kotak_kayu_besar", "x": 2, "y": 2, "rot": 0}]
 	check("berat berlebih turunkan kecepatan + naikkan drain",
 		main.total_weight_kg() == 24 and main.comfort_weight_kg() == 10
 		and main.weight_speed_factor() < 1.0 and main.weight_drain_factor() > 1.0)
@@ -2942,8 +2942,8 @@ func _run() -> void:
 		and str(main.shape_defs()["telur_monster"].get("trait", "")) == "rapuh"
 		and str(main.shape_defs()["bunga"].get("trait", "")) == "berwaktu"
 		and int(main.shape_defs()["kantong_koin"].get("weight_kg", 0)) >= 5)
-	check("mini polyomino tray bounds+rotasi", main.shape_bounds("panjang", 0) == Vector2i(3, 1)
-		and main.shape_bounds("panjang", 1) == Vector2i(1, 3)
+	check("mini polyomino tray bounds+rotasi", main.shape_bounds("karpet_gulung", 0) == Vector2i(3, 1)
+		and main.shape_bounds("karpet_gulung", 1) == Vector2i(1, 3)
 		and main.shape_bounds("bentuk_l", 0) == Vector2i(2, 3))
 	check("dialog bos 5/10/15 pre+post ter-wire", main.boss_dialog_lines(5, "pre").size() == 4
 		and main.boss_dialog_lines(10, "post").size() == 3
