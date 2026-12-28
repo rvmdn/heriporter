@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.37",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.37")
+	check("versi proyek 0.13.38",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.38")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 51 / 0.13.37 di kedua preset",
-		presets.count("version/code=51") == 2
-		and presets.count('version/name="0.13.37"') == 2
+	check("export presets versionCode 52 / 0.13.38 di kedua preset",
+		presets.count("version/code=52") == 2
+		and presets.count('version/name="0.13.38"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.37 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.37")
+	check("versi 0.13.38 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.38")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -3311,14 +3311,77 @@ func _run() -> void:
 		and "jangan lepas" in main.L("cutscene.sabotase.teleport1")
 		and "istirahat semalam" in main.L("cutscene.sabotase.teleport2"))
 	check("beat Serikat/Laras/Bram-Taji/Velyn ter-plant",
-		"nomor perintah kerajaan selalu urut" in main.L("cutscene.stage11.pre4")
-		and "diremehkan" not in main.L("cutscene.stage11.pre1")
+		"nomor perintah kerajaan selalu urut" in main.L("cutscene.serikat.pre20")
+		and "non-combat" in main.L("cutscene.serikat.pre5")
 		and "Laras" in main.L("cutscene.stage12.pre4")
 		and "Bram" in main.L("cutscene.stage14.pre2")
 		and "Taji" in main.L("cutscene.stage14.pre3")
 		and "makan malam" in main.L("cutscene.stage14.post3")
 		and "Velyn" in main.L("cutscene.stage19.pre2")
 		and "segel" in main.L("cutscene.stage19.pre4"))
+	# VN Serikat Pekerja Stage 11 pre (v0.13.38): interior +
+	# portrait Heri/resepsionis ter-load, 25 panel, satu pilihan
+	# jawaban Heri, profesi non-combat + kartu + quest pertama.
+	var vn_lines: Array = main.serikat_vn_lines()
+	var vn_choice_at := -1
+	for vi in vn_lines.size():
+		if (vn_lines[vi] as Dictionary).has("choice"):
+			vn_choice_at = vi
+	check("VN Serikat: aset interior+portrait ter-load",
+		main.textures_vn.has("interior")
+		and main.textures_vn.has("resepsionis")
+		and main.textures_vn.has("heri"))
+	check("VN Serikat: 25 panel vn, pilihan di panel Heri",
+		vn_lines.size() == 25 and vn_choice_at == 5
+		and bool(vn_lines[0].get("vn", false))
+		and str(vn_lines[vn_choice_at]["portrait"]) == "heri"
+		and (vn_lines[vn_choice_at]["choice"] as Array).size() == 2
+		and str(vn_lines[2]["portrait"]) == "resepsionis")
+	check("VN Serikat: naskah pendaftaran ID+EN utuh",
+		"Pengangkut" in str(loc_id["cutscene.serikat.pre5"])
+		and "Pekerja Gudang" in str(loc_id["cutscene.serikat.pre5"])
+		and "kartu anggotamu" in str(loc_id["cutscene.serikat.pre18"])
+		and "QUEST BARU" in str(loc_id["cutscene.serikat.pre24"])
+		and "Workers' Guild" in str(loc_en["cutscene.serikat.pre3"])
+		and "membership card" in str(loc_en["cutscene.serikat.pre18"])
+		and loc_id.has("cutscene.speaker.resepsionis")
+		and loc_en.has("cutscene.speaker.resepsionis"))
+	# Runtime: Stage 11 first-clear membuka T4 gelap lalu VN;
+	# lompat ke panel pilihan, pilih opsi 2, lanjut panel berikut.
+	main.data["stars"] = {}
+	main.data["unlocked_stage"] = 11
+	main.start_stage(11)
+	await process_frame
+	check("stage 11 first-clear: T4 + VN Serikat 26 panel",
+		main.dialog_lines.size() == 26 and main.paused
+		and bool(main.dialog_lines[0].get("dark", false))
+		and bool(main.dialog_lines[1].get("vn", false)))
+	main.dialog_step = 1 + vn_choice_at
+	main._render_dialog_overlay()
+	await process_frame
+	var vn_nodes_ok := false
+	var choice_btn: Button = null
+	for n_vn in main.dialog_nodes:
+		if is_instance_valid(n_vn) and n_vn.name == "vn_serikat_bg":
+			vn_nodes_ok = true
+		if is_instance_valid(n_vn) and n_vn.name == "vn_choice_1":
+			choice_btn = n_vn
+	check("VN Serikat render: bg interior + tombol pilihan",
+		vn_nodes_ok and choice_btn != null)
+	if choice_btn:
+		choice_btn.pressed.emit()
+		await process_frame
+	check("VN Serikat pilihan jawaban tercatat + lanjut",
+		main.dialog_choice == 1
+		and main.dialog_step == 2 + vn_choice_at)
+	main._skip_dialog_overlay()
+	check("VN Serikat Lewati: ringkasan tetap di scene VN",
+		main.dialog_lines.size() == 1
+		and bool(main.dialog_lines[0].get("vn", false))
+		and str(main.dialog_lines[0]["text"]) \
+			== "cutscene.stage11.summary_skip")
+	main._finish_dialog_overlay()
+	await process_frame
 	# Logika titip segel Stage 19 (v0.13.37): Velyn datang menitipkan
 	# karena party masuk gerbang depan akan digeledah/diawasi sosok
 	# di singgasana; Heri lewat rute suplai tidak diperiksa dan segel

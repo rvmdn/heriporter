@@ -1,3 +1,24 @@
+## v0.13.38 — VN Serikat Pekerja: pendaftaran Porter Stage 11
+- Stage 11 pre menjadi scene visual novel full-screen: interior
+  Serikat Pekerja aset Guren (image-ceb633e4), portrait Heri kiri
+  + resepsionis kanan (image-34b48bc8, full-body transparan),
+  pembicara terang/lawan redup, kotak dialog + plat nama di
+  bawah, tap/Lanjut, Lewati = ringkasan tetap di scene.
+- Naskah pendaftaran 25 panel ID+EN: Serikat menaungi pekerjaan
+  non-combat (Porter/Pengangkut/Pengrajin/Pengumpul/Pekerja
+  Gudang), Heri fokus Porter, satu pilihan jawaban Heri, kartu
+  anggota, quest Pengiriman Pertama. Pelajaran baca resi
+  (nomor urut, cap satu kiri bawah) dipertahankan dari beat lama
+  sebagai fondasi bukti sabotase Stage 15-16; nada diremehkan
+  kurir senior diganti sambutan hangat resepsionis.
+- Layer gameplay disembunyikan selama VN (sprite lane tidak
+  bocor), font panel panjang adaptif, aset assets/serikat_v38/
+  masuk include export kedua preset.
+- Locale valid 1025 kunci berpasangan, smoke 461/461, preview
+  previews/v01338/ (720x1280 + 720x1600 + EN). Uji HP fisik
+  menunggu Guren.
+
+
 ## v0.13.37 — Logika titip segel Velyn Stage 19
 - Perbaiki ambiguitas pre2-pre4 (ID+EN, tanpa panel baru): Velyn
   datang sendiri menitipkan segel karena party-nya masuk gerbang

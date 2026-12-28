@@ -30,8 +30,10 @@ Preview: `previews/v01336/`.
 
 **Masih TODO / belum dikunci:**
 
-- Visual CG/bust §7 seluruhnya menyusul; pembicara baru tampil teks
-  saja (Velyn memakai bust putri existing).
+- Visual CG/bust §7 menyusul; pembicara baru tampil teks saja
+  (Velyn memakai bust putri existing). Pengecualian v0.13.38:
+  interior Serikat Pekerja + portrait Heri/resepsionis VN
+  pendaftaran Stage 11 sudah terpasang (aset Guren).
 - Menu Serikat/Order Harian belum dikunci sampai beat Stage 11.
 - Keputusan OPEN yang dipakai sebagai **PROPOSED** di teks v0.13.36
   (belum dikunci Guren): O2 aturan+biaya teleport membawa orang

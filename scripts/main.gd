@@ -222,6 +222,7 @@ var textures_canon := {}  # Heri canon berkacamata
 var textures_ending := {}  # v0.11 gunung/pasukan/portal detail
 var textures_intro := {}  # v0.12 bg panel + portrait intro
 var textures_dialog := {}  # v0.13.15 bust pembicara dialog bos/ending
+var textures_vn := {}  # v0.13.38 VN Serikat: interior + portrait Heri/resepsionis
 var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
@@ -342,6 +343,8 @@ var dialog_step := 0
 var dialog_title := ""
 var dialog_on_done := Callable()
 var dialog_skip_key := ""  # ringkasan aman saat Lewati (anti-spoiler)
+var dialog_choice := -1  # pilihan jawaban VN terakhir (0/1, -1 belum)
+var _vn_hidden_layers: Array = []  # layer gameplay disembunyikan selama VN
 var hud_controls: Array = []  # kontrol gameplay (pause/lari/istirahat)
 var _dialog_hidden: Array = []  # [node, visible] snapshot saat modal
 var _shape_cache: Dictionary = {}
@@ -707,6 +710,22 @@ func _load_assets() -> void:
 		var bp := "res://assets/dialog_bust/%s.png" % bn
 		if ResourceLoader.exists(bp):
 			textures_dialog[bn] = load(bp)
+	# VN Serikat v0.13.38 (aset Guren): interior Serikat Pekerja
+	# (image-ceb633e4) + resepsionis full-body transparan
+	# (image-34b48bc8) + salinan Heri chibi (asli sprites_v8_canon/
+	# heri_front_isekai ter-exclude export). Fallback raw file
+	# untuk preview sebelum editor selesai import, pola mount.
+	for vn_pair in [["interior", "interior.jpg"],
+			["resepsionis", "resepsionis.png"], ["heri", "heri.png"]]:
+		var vp := "res://assets/serikat_v38/" + str(vn_pair[1])
+		var vtex: Texture2D = load(vp) if ResourceLoader.exists(vp) else null
+		if vtex == null and FileAccess.file_exists(vp):
+			var vimg := Image.load_from_file(
+				ProjectSettings.globalize_path(vp))
+			if vimg:
+				vtex = ImageTexture.create_from_image(vimg)
+		if vtex:
+			textures_vn[str(vn_pair[0])] = vtex
 	# Chibi monster v0.13: muat per kind + ukur konten alpha.
 	for kind in CHIBI_MONSTER:
 		var chp := "res://assets/sprites_chibi_monster/%s.png" \
@@ -1176,9 +1195,6 @@ const STAGE_DIALOG_SPEC := {
 			["pedagang", "pre3"], ["heri", "pre4"]],
 		"post": [["pedagang", "post1"], ["heri", "post2"],
 			["pedagang", "post3"]]},
-	11: {"pre": [["petugas_serikat", "pre1"], ["heri", "pre2"],
-		["kurir_senior", "pre3"], ["kurir_senior", "pre4"],
-		["heri", "pre5"]]},
 	12: {"pre": [["penyihir_muda", "pre1"], ["heri", "pre2"],
 			["penyihir_muda", "pre3"], ["laras", "pre4"]],
 		"post": [["guru_menara", "post1"], ["laras", "post2"],
@@ -1219,6 +1235,40 @@ func _spec_lines(prefix: String, spec: Array) -> Array:
 	return out
 
 
+# VN pendaftaran Serikat Pekerja (Stage 11 pre, v0.13.38):
+# naskah Guren — Serikat menaungi pekerjaan non-combat (Porter,
+# Pengangkut, Pengrajin, Pengumpul, Pekerja Gudang), Heri fokus
+# Porter. Portrait Heri kiri / resepsionis kanan, pembicara
+# terang lawan redup, satu pilihan jawaban Heri yang menyatu
+# kembali. Pelajaran baca resi dipertahankan di sini (dulu
+# kurir senior) karena jadi fondasi bukti sabotase Stage 15-16.
+const SERIKAT_VN_SPEC := [
+	["narasi", "pre1"], ["heri", "pre2"], ["resepsionis", "pre3"],
+	["heri", "pre4"], ["resepsionis", "pre5"], ["heri", "choice"],
+	["resepsionis", "pre6"], ["resepsionis", "pre7"],
+	["heri", "pre8"], ["resepsionis", "pre9"], ["heri", "pre10"],
+	["resepsionis", "pre11"], ["heri", "pre12"],
+	["resepsionis", "pre13"], ["heri", "pre14"],
+	["resepsionis", "pre15"], ["resepsionis", "pre16"],
+	["heri", "pre17"], ["resepsionis", "pre18"], ["heri", "pre19"],
+	["resepsionis", "pre20"], ["heri", "pre21"],
+	["resepsionis", "pre22"], ["heri", "pre23"], ["narasi", "pre24"]]
+
+
+func serikat_vn_lines() -> Array:
+	var out: Array = []
+	for pair in SERIKAT_VN_SPEC:
+		var who := str(pair[0])
+		var line := {"speaker": "cutscene.speaker." + who,
+			"portrait": who, "vn": true,
+			"text": "cutscene.serikat." + str(pair[1])}
+		if str(pair[1]) == "choice":
+			line["choice"] = ["cutscene.serikat.choice1",
+				"cutscene.serikat.choice2"]
+		out.append(line)
+	return out
+
+
 func sabotage_dialog_lines() -> Array:
 	# Interlude sabotase Stage 16 (post ramuan): sebab sandera
 	# ditampilkan dulu (cause1-3), bukti kantong cap dibawa terus
@@ -1245,6 +1295,8 @@ func stage_dialog_lines(stage_id: int, phase: String) -> Array:
 		return boss_dialog_lines(stage_id, phase)
 	if stage_id == 20:
 		return ending_dialog_lines(phase)
+	if stage_id == 11 and phase == "pre":
+		return serikat_vn_lines()
 	if stage_id == 11 and phase == "post":
 		return parade_dialog_lines()
 	var spec: Dictionary = STAGE_DIALOG_SPEC.get(stage_id, {})
@@ -1322,6 +1374,17 @@ func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable,
 	dialog_step = 0
 	dialog_on_done = on_done
 	dialog_skip_key = skip_key
+	dialog_choice = -1
+	# VN full-screen: sprite gameplay (Heri lari di lane) tidak
+	# boleh bocor di atas interior/kotak dialog (QC v0.13.38).
+	_vn_hidden_layers.clear()
+	for ln in lines:
+		if bool((ln as Dictionary).get("vn", false)):
+			for layer in [sprite_layer, cutscene_layer, fx_layer]:
+				if layer and layer.visible:
+					_vn_hidden_layers.append(layer)
+					layer.visible = false
+			break
 	paused = true
 	_set_gameplay_controls_visible(false)
 	_render_dialog_overlay()
@@ -1418,6 +1481,9 @@ func _render_dialog_overlay() -> void:
 		for i in range(before, ui_layer.get_child_count()):
 			dialog_nodes.append(ui_layer.get_child(i))
 		return
+	if bool(cur_line.get("vn", false)):
+		_render_vn_overlay(cur_line, before)
+		return
 	panel(Rect2(36, 170, 648, 400), C_PAPER, 22)
 	label(L(dialog_title), Vector2(60, 190), Vector2(600, 40), 27, C_INK)
 	var line: Dictionary = dialog_lines[dialog_step]
@@ -1457,6 +1523,100 @@ func _render_dialog_overlay() -> void:
 		dialog_nodes.append(ui_layer.get_child(i))
 
 
+func _vn_portrait(name: String, rect: Rect2, active: bool) -> void:
+	var tex: Texture2D = textures_vn.get(name, null)
+	if tex == null:
+		return
+	var tr := TextureRect.new()
+	tr.name = "vn_portrait_" + name
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture = tex
+	# Pembicara terang penuh; lawan bicara redup keabu-abuan
+	# agar mata pemain langsung tahu siapa yang bicara.
+	tr.modulate = Color.WHITE if active \
+		else Color(0.52, 0.52, 0.58, 0.92)
+	_place(tr, rect)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(tr)
+
+
+func _render_vn_overlay(line: Dictionary, before: int) -> void:
+	# Visual novel Serikat: interior full-bleed, portrait Heri
+	# kiri + resepsionis kanan berdiri di belakang kotak dialog
+	# bawah (referensi Guren gambar VN), nama pembicara di plat
+	# atas kotak, pilihan jawaban sebagai kartu di tengah.
+	var who := str(line.get("portrait", ""))
+	var bg_tex: Texture2D = textures_vn.get("interior", null)
+	if bg_tex:
+		var bg := TextureRect.new()
+		bg.name = "vn_serikat_bg"
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.texture = bg_tex
+		bg.position = -view_offset
+		bg.size = view_size
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(bg)
+	_anchor_begin(anchor_top_shift())
+	pill_label(L(dialog_title), Rect2(36, 36, 500, 54), 21,
+		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
+		Vector2(556, 44), Vector2(128, 40), 22, C_CREAM)
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
+	# Tap area = lanjut (kecuali panel pilihan: wajib memilih).
+	var choices: Array = line.get("choice", [])
+	if choices.is_empty():
+		var tap := Button.new()
+		_place(tap, Rect2(0, 110, W, 760))
+		tap.mouse_filter = Control.MOUSE_FILTER_STOP
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var tsb := StyleBoxFlat.new()
+			tsb.bg_color = Color(0, 0, 0, 0)
+			tap.add_theme_stylebox_override(st, tsb)
+		tap.pressed.connect(_dialog_next)
+		ui_layer.add_child(tap)
+	_vn_portrait("heri", Rect2(-24, 378, 298, 528), who == "heri")
+	_vn_portrait("resepsionis", Rect2(364, 402, 368, 497),
+		who == "resepsionis")
+	if not choices.is_empty():
+		for i in choices.size():
+			var opt := i
+			var ob := button(L(str(choices[i])),
+				Rect2(80, 636 + i * 92, 560, 80),
+				func() -> void: _dialog_pick_choice(opt),
+				C_PURPLE if i == 0 else C_GREEN, 25)
+			ob.name = "vn_choice_%d" % i
+	# Kotak dialog bawah + plat nama pembicara.
+	panel(Rect2(28, 884, 664, 272), C_PAPER, 22)
+	var speaker := L(str(line["speaker"]))
+	var chip_w := clampf(speaker.length() * 15.0 + 56.0, 140.0, 360.0)
+	pill_label(speaker, Rect2(52, 862, chip_w, 44), 22,
+		Color(1.0, 0.82, 0.30))
+	# Panel panjang (pelajaran resi ID/EN) font mengecil agar
+	# 5 baris tidak menimpa tombol Lewati/Lanjut (QC v0.13.38).
+	var vn_text := L(str(line["text"]))
+	_readable_text(label(vn_text, Vector2(56, 918),
+		Vector2(608, 162), 25 if vn_text.length() > 170 else 28, C_INK,
+		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP),
+		Color(0.34, 0.23, 0.14))
+	button("Lewati", Rect2(52, 1092, 150, 56),
+		_skip_dialog_overlay, C_BROWN, 23)
+	if choices.is_empty():
+		button("Lanjut ▶", Rect2(478, 1092, 190, 56), _dialog_next,
+			C_GREEN, 25)
+	_anchor_end()
+	_raise_overlay_children(before)
+	for i in range(before, ui_layer.get_child_count()):
+		dialog_nodes.append(ui_layer.get_child(i))
+
+
+func _dialog_pick_choice(opt: int) -> void:
+	dialog_choice = opt
+	_dialog_next()
+
+
 func _dialog_next() -> void:
 	dialog_step += 1
 	if dialog_step >= dialog_lines.size():
@@ -1471,8 +1631,11 @@ func _skip_dialog_overlay() -> void:
 	if dialog_skip_key != "":
 		var key := dialog_skip_key
 		dialog_skip_key = ""
+		var was_vn := dialog_step < dialog_lines.size() \
+			and bool((dialog_lines[dialog_step] as Dictionary) \
+				.get("vn", false))
 		dialog_lines = [{"speaker": "cutscene.speaker.narasi",
-			"portrait": "narasi", "text": key}]
+			"portrait": "narasi", "text": key, "vn": was_vn}]
 		dialog_step = 0
 		_render_dialog_overlay()
 		return
@@ -1486,6 +1649,10 @@ func _finish_dialog_overlay() -> void:
 	dialog_nodes.clear()
 	dialog_lines = []
 	dialog_skip_key = ""
+	for layer in _vn_hidden_layers:
+		if is_instance_valid(layer):
+			layer.visible = true
+	_vn_hidden_layers.clear()
 	paused = false
 	_set_gameplay_controls_visible(true)
 	var cb := dialog_on_done
