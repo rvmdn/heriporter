@@ -2824,15 +2824,15 @@ func pill_label(text: String, rect: Rect2, font_size: int,
 	# Alas pill semi-transparan untuk teks di atas background ramai
 	# (QC v0.6 siklus 1: subjudul/order/footer menu + label peta).
 	# Label inset 16px horiz dari tepi pill, padding tetap rapi.
-	if asset_bg and textures_buttons.has("btn_cokelat_s"):
-		# Alas aset tombol cokelat 9-slice (v0.13.31) agar pill
-		# judul Serikat/tas satu bahasa dengan tombolnya.
+	if asset_bg and textures_buttons.has("btn_point_cokelat_s"):
+		# Alas runcing cokelat yang sama dengan semua tombol
+		# (v0.13.32) agar pill judul Serikat/tas seragam.
 		var np := NinePatchRect.new()
-		np.texture = textures_buttons["btn_cokelat_s"]
-		np.patch_margin_left = 32
-		np.patch_margin_right = 32
-		np.patch_margin_top = 9
-		np.patch_margin_bottom = 9
+		np.texture = textures_buttons["btn_point_cokelat_s"]
+		np.patch_margin_left = 21
+		np.patch_margin_right = 21
+		np.patch_margin_top = 7
+		np.patch_margin_bottom = 7
 		_place(np, rect)
 		np.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_layer.add_child(np)
@@ -2977,30 +2977,28 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 	# Normal/Hover/Pressed/Disabled, teks render game.
 	# plain: StyleBoxFlat warna palet tanpa tekstur btn_primary (fleur/
 	# corak tengahnya mencoret judul node & angka tile, QC v0.9 s1).
-	# Tombol panjang (>=170px) memakai aset 9-slice Guren
-	# ungu/hijau/cokelat sesuai hue warna; ornamen emasnya
-	# sudah bawaan aset, jadi _ornate_frame tidak ditumpuk.
+	# v0.13.32 (keluhan Guren): SEMUA tombol memakai satu
+	# keluarga bingkai runcing aset Guren, warna per fungsi
+	# (ungu utama, hijau aksi/mount, cokelat kembali/batal).
+	# Sebelumnya Serikat/Kembali runcing tetapi Gerobak/Kuda/
+	# Serigala/Upgrade kotak membulat, tidak seragam.
 	var long_tex := ""
 	if pointed != "" and textures_buttons.has("btn_point_" + pointed):
 		long_tex = "pointed_" + pointed
 	elif not plain and rect.size.x >= 140.0 and rect.size.y >= 50.0:
 		if color.g > color.r and color.g >= color.b:
-			long_tex = "btn_hijau"
+			long_tex = "pointed_hijau"
 		elif color.b > color.r:
-			long_tex = "btn_ungu"
+			long_tex = "pointed_ungu"
 		else:
-			long_tex = "btn_cokelat"
-		# Tombol sempit memakai varian kecil cap separuh (v0.13.31):
-		# cap 64px di tombol 150px menelan teks (Gerobak/Kuda lama
-		# malah jatuh ke tekstur lama karena di bawah ambang 170).
-		if rect.size.x < 240.0 and textures_buttons.has(long_tex + "_s"):
-			long_tex += "_s"
-		if not textures_buttons.has(long_tex):
+			long_tex = "pointed_cokelat"
+		if not textures_buttons.has("btn_point_" + long_tex.trim_prefix("pointed_")):
 			long_tex = ""
 	var ornate_nodes: Array = []
 	if ornate and long_tex == "" and rect.size.x >= 100.0 and rect.size.y >= 54.0:
 		ornate_nodes = _ornate_frame(rect)
 	var b := Button.new()
+	b.set_meta("button_frame", long_tex)
 	if not ornate_nodes.is_empty():
 		b.set_meta("ornate_nodes", ornate_nodes)
 	b.text = text
@@ -3053,7 +3051,8 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 				elif long_tex == "pointed_ungu":
 					lsb.texture = textures_buttons["btn_point_" + state + psuf]
 				else:
-					lsb.texture = textures_buttons["btn_point_cokelat" + psuf]
+					lsb.texture = textures_buttons[
+						"btn_point_" + long_tex.trim_prefix("pointed_") + psuf]
 					if state == "hover":
 						lsb.modulate_color = Color(1.14, 1.14, 1.14)
 					elif state == "pressed":
@@ -3420,7 +3419,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.31"}),
+	pill_label(L("menu.footer", {"version": "0.13.32"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3538,7 +3537,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.31"}),
+	label(L("settings.about", {"version": "0.13.32"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -4214,17 +4213,48 @@ func _guild_drag_event(event: InputEvent, idx: int, sid: String) -> void:
 		show_guild()
 
 
-func _table_ellipse(ctr: Vector2, radii: Vector2, color: Color) -> void:
-	# Elips datar di permukaan meja (bayangan/glow barang
-	# berserakan Serikat), bukan kotak.
-	var c := Control.new()
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(c, Rect2(ctr - radii, radii * 2.0))
-	c.draw.connect(func() -> void:
-		c.draw_set_transform(radii, 0.0, Vector2(1.0, radii.y / radii.x))
-		c.draw_circle(Vector2.ZERO, radii.x, color))
-	ui_layer.add_child(c)
-	c.queue_redraw()
+func _table_item_shadow(sid: String, rect: Rect2, tilt_deg: float,
+		color: Color, grow_px: float = 0.0) -> void:
+	# v0.13.32 (keluhan Guren): bayangan barang di meja bukan
+	# elips datar generik. Siluet ikon itu sendiri digambar
+	# hitam transparan, dipipihkan vertikal seperti benda
+	# tidur di permukaan meja, lalu di-blur dengan beberapa
+	# salinan offset kecil beralpha rendah mengikuti bentuk.
+	if not textures_items.has(sid):
+		return
+	var base := Rect2(
+		rect.get_center() + Vector2(6.0, rect.size.y * 0.30)
+			- Vector2(rect.size.x * 1.04 + grow_px * 2.0,
+				rect.size.y * 0.62 + grow_px) / 2.0,
+		Vector2(rect.size.x * 1.04 + grow_px * 2.0,
+			rect.size.y * 0.62 + grow_px))
+	var offsets := [Vector2.ZERO]
+	for k in 8:
+		var ang := TAU * float(k) / 8.0
+		offsets.append(Vector2(cos(ang), sin(ang)) * 4.0)
+	for k in 8:
+		var ang2 := TAU * float(k) / 8.0 + PI / 8.0
+		offsets.append(Vector2(cos(ang2), sin(ang2)) * 8.0)
+	for oi in offsets.size():
+		var tr := TextureRect.new()
+		tr.name = "guild_item_shadow"
+		tr.set_meta("guild_shadow", true)
+		tr.texture = textures_items[sid]
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		# SCALE (bukan keep-aspect): siluet dipipihkan jadi
+		# proyeksi benda tidur di meja.
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var a := color.a
+		if oi > 8:
+			a *= 0.35
+		elif oi > 0:
+			a *= 0.55
+		tr.modulate = Color(color.r, color.g, color.b, a)
+		_place(tr, Rect2(base.position + offsets[oi], base.size))
+		tr.pivot_offset = base.size / 2.0
+		tr.rotation = deg_to_rad(tilt_deg)
+		ui_layer.add_child(tr)
 
 
 func show_guild() -> void:
@@ -4243,17 +4273,18 @@ func show_guild() -> void:
 	inv_page = clampi(inv_page, 0, pages - 1)
 	if tray.is_empty():
 		label("Meja kosong — semua barang sudah di tas.", Vector2(60, 300), Vector2(600, 40), 24, C_CREAM)
-	# v0.13.30 (keluhan Guren): barang TIDAK lagi disusun box
-	# 4x2 berlabel; barang berserakan acak di permukaan meja
-	# tanpa kotak, ukuran mengikuti footprint, miring sedikit,
-	# bayangan elips di bawahnya. Posisi deterministik per
-	# barang (hash id+kemunculan) agar stabil saat layar
-	# refresh dan barang lain tidak melompat saat satu diambil.
-	# Terpilih = glow emas elips lembut (bukan ring kotak);
+	# v0.13.32 (keluhan Guren): barang berserakan acak di
+	# TENGAH meja (bukan di pinggir dekat prop buku/lentera),
+	# boleh saling tindih seperti tumpukan barang nyata, tanpa
+	# relaksasi anti-tumpang-tindih. Bayangan = siluet blur
+	# mengikuti bentuk benda tidur, bukan elips. Posisi
+	# deterministik per barang (hash id+kemunculan) agar stabil
+	# saat refresh dan barang lain tidak melompat saat satu
+	# diambil. Terpilih = glow emas siluet blur yang sama;
 	# nama+berat tampil di baris petunjuk bawah meja.
-	var anchors := [Vector2(132, 238), Vector2(318, 208), Vector2(496, 244),
-		Vector2(618, 212), Vector2(108, 378), Vector2(286, 404),
-		Vector2(466, 372), Vector2(606, 400)]
+	var anchors := [Vector2(252, 262), Vector2(362, 240), Vector2(472, 264),
+		Vector2(288, 342), Vector2(408, 326), Vector2(502, 352),
+		Vector2(332, 422), Vector2(458, 426)]
 	var used_anchor := {}
 	var entries: Array = []
 	for pi in 8:
@@ -4271,39 +4302,16 @@ func show_guild() -> void:
 			ai = (ai + 1) % anchors.size()
 		used_anchor[ai] = true
 		var bnd := shape_bounds(sid, 0)
-		var iw := clampf(float(bnd.x) * 54.0, 78.0, 172.0)
-		var ih := clampf(float(bnd.y) * 54.0, 66.0, 156.0)
-		var ctr: Vector2 = anchors[ai] + Vector2(float((h >> 3) % 37) - 18.0,
-			float((h >> 9) % 29) - 14.0)
-		# Baris belakang meja lebih sempit (prop buku/lentera di
-		# sudut), baris depan lebih lebar: barang tidak menabrak
-		# prop gambar meja.
-		if ctr.y < 300.0:
-			ctr.x = clampf(ctr.x, 150.0 + iw * 0.45, 588.0 - iw * 0.45)
-		else:
-			ctr.x = clampf(ctr.x, 92.0 + iw * 0.5, 628.0 - iw * 0.5)
-		ctr.y = clampf(ctr.y, 196.0, 448.0 - ih * 0.32)
+		var iw := clampf(float(bnd.x) * 48.0, 70.0, 152.0)
+		var ih := clampf(float(bnd.y) * 48.0, 60.0, 138.0)
+		var ctr: Vector2 = anchors[ai] + Vector2(float((h >> 3) % 53) - 26.0,
+			float((h >> 9) % 37) - 18.0)
+		# Cluster tengah meja saja: pusat barang tetap jauh dari
+		# pinggir/prop sudut; tindih antarbarang dibiarkan.
+		ctr.x = clampf(ctr.x, 205.0, 515.0)
+		ctr.y = clampf(ctr.y, 222.0, 442.0)
 		entries.append({"i": i, "sid": sid, "ctr": ctr, "w": iw, "h": ih,
-			"tilt": float((h >> 15) % 17) - 8.0})
-	# Relaksasi anti-tumpang-tindih: barang berserakan boleh
-	# berdekatan tapi tidak saling menimpa sampai tak terbaca.
-	for _pass in 3:
-		for a_i in entries.size():
-			for b_i in range(a_i + 1, entries.size()):
-				var ea: Dictionary = entries[a_i]
-				var eb: Dictionary = entries[b_i]
-				var ca := ea["ctr"] as Vector2
-				var cb := eb["ctr"] as Vector2
-				var need_x := (float(ea["w"]) + float(eb["w"])) * 0.41
-				var need_y := (float(ea["h"]) + float(eb["h"])) * 0.34
-				var d := cb - ca
-				if absf(d.x) < need_x and absf(d.y) < need_y:
-					var push := (need_x - absf(d.x)) * 0.5 + 2.0
-					var dir := 1.0 if d.x >= 0.0 else -1.0
-					ca.x = clampf(ca.x - dir * push, 96.0, 624.0)
-					cb.x = clampf(cb.x + dir * push, 96.0, 624.0)
-					ea["ctr"] = ca
-					eb["ctr"] = cb
+			"tilt": float((h >> 15) % 29) - 14.0})
 	# Barang lebih dekat (y besar) digambar & menerima sentuhan
 	# di depan barang belakang, seperti tumpukan di meja nyata.
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -4314,19 +4322,19 @@ func show_guild() -> void:
 		var ctr := e["ctr"] as Vector2
 		var iw := float(e["w"])
 		var ih := float(e["h"])
-		_table_ellipse(ctr + Vector2(0, ih * 0.36),
-			Vector2(iw * 0.46, 13.0), Color(0.10, 0.04, 0.01, 0.38))
-		if i == inv_selected:
-			_table_ellipse(ctr + Vector2(0, ih * 0.34),
-				Vector2(iw * 0.66, 22.0), Color(1.0, 0.82, 0.30, 0.34))
 		var icon_rect := Rect2(ctr - Vector2(iw, ih) / 2.0, Vector2(iw, ih))
+		if i == inv_selected:
+			_table_item_shadow(sid, icon_rect, float(e["tilt"]),
+				Color(1.0, 0.78, 0.25, 0.55), 14.0)
+		_table_item_shadow(sid, icon_rect, float(e["tilt"]),
+			Color(0.08, 0.03, 0.01, 0.34))
 		if not add_item_icon(sid, icon_rect, 0, float(e["tilt"])):
 			draw_shape_mini(sid, 0, icon_rect.grow(-8.0))
 		var hit := Control.new()
 		hit.name = "guild_item_%d" % i
 		hit.set_meta("guild_scatter", true)
 		hit.mouse_filter = Control.MOUSE_FILTER_STOP
-		_place(hit, icon_rect.grow(10.0))
+		_place(hit, icon_rect.grow(4.0))
 		var idx := i
 		var shape_id := sid
 		hit.gui_input.connect(func(event: InputEvent) -> void:

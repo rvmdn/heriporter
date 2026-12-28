@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.31",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.31")
+	check("versi proyek 0.13.32",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.32")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 45 / 0.13.31 di kedua preset",
-		presets.count("version/code=45") == 2
-		and presets.count('version/name="0.13.31"') == 2
+	check("export presets versionCode 46 / 0.13.32 di kedua preset",
+		presets.count("version/code=46") == 2
+		and presets.count('version/name="0.13.32"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.31 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.31")
+	check("versi 0.13.32 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.32")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2943,16 +2943,31 @@ func _run() -> void:
 	main.show_guild()
 	await process_frame
 	var scatter_n := 0
+	var shadow_n := 0
+	var scatter_center_ok := true
+	var guild_frames_ok := true
 	var hint_ok := false
 	for ch in main.ui_layer.get_children():
 		if ch.has_meta("guild_scatter"):
 			scatter_n += 1
+			var ctr: Vector2 = (ch as Control).get_global_rect().get_center() \
+				- main.view_offset
+			if ctr.x < 180.0 or ctr.x > 540.0:
+				scatter_center_ok = false
+		if ch.has_meta("guild_shadow"):
+			shadow_n += 1
+		if ch is Button and (ch as Button).size.x >= 140.0:
+			if not str(ch.get_meta("button_frame", "")).begins_with("pointed_"):
+				guild_frames_ok = false
 		if ch is Label and (ch as Label).text.begins_with("Potion"):
 			hint_ok = true
 	check("menu Serikat: meja aset ter-load, layar guild, drag pasang ke tas",
 		main.texture_guild != null and main.screen == "guild")
 	check("barang meja berserakan tanpa box, nama terpilih di petunjuk",
 		scatter_n == 2 and hint_ok)
+	check("barang Serikat cluster tengah meja, shadow siluet blur bentuk benda",
+		scatter_center_ok and shadow_n >= 34)
+	check("bingkai semua tombol Serikat seragam runcing", guild_frames_ok)
 	check("tombol panjang + runcing state 9-slice ter-load",
 		main.textures_buttons.size() == 20)
 	check("ikon gear tanpa kotak 6 slot ter-load", main.textures_gear.size() == 6)
@@ -2963,11 +2978,17 @@ func _run() -> void:
 		and FileAccess.file_exists("res://assets/mount_icons_v31/wyvern.png")
 		and FileAccess.file_exists("res://assets/mount_icons_v31/salamander.png"))
 	var moncat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/monster_catalog.json"))
-	check("katalog monster per medan 28 potongan tersimpan",
-		(moncat.get("monsters", []) as Array).size() == 28
-		and FileAccess.file_exists("res://assets/monster_sheet_v31/air/naga_laut.png")
-		and FileAccess.file_exists("res://assets/monster_sheet_v31/elf/treant.png")
-		and FileAccess.file_exists("res://assets/monster_sheet_v31/gunung_api/phoenix.png"))
+	var modular_ok := true
+	for mon in moncat.get("monsters", []):
+		if str(mon.get("role", "")) == "" or str(mon.get("pattern", "")) == "":
+			modular_ok = false
+	check("katalog monster per medan 28 potongan, sheet baru v32 + pola modular",
+		(moncat.get("monsters", []) as Array).size() == 28 and modular_ok
+		and FileAccess.file_exists("res://assets/monster_sheet_v32/air/naga_laut.png")
+		and FileAccess.file_exists("res://assets/monster_sheet_v32/elf/treant.png")
+		and FileAccess.file_exists("res://assets/monster_sheet_v32/udara/kapal_udara.png")
+		and FileAccess.file_exists("res://assets/monster_sheet_v32/gunung_api/phoenix.png")
+		and FileAccess.file_exists("res://docs/DESAIN-POLA-MODULAR-MONSTER.md"))
 	var _tev := InputEventScreenTouch.new()
 	_tev.position = Vector2(360, 732) + main.view_offset
 	_tev.pressed = false
