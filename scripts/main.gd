@@ -3752,15 +3752,15 @@ func show_profile() -> void:
 			var col := Color(0.05, 0.05, 0.05, 0.96)
 			if shape_here != "":
 				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.25)
-			var sq := minf(rect.size.x, rect.size.y)
-			var sq_rect := Rect2(rect.position + (rect.size - Vector2(sq, sq)) / 2.0, Vector2(sq, sq))
-			if not add_frame_tex("slot_biasa" if shape_here != "" else "slot_besi", sq_rect):
-				var slot_panel := panel(rect, col, 8, 1.0, false)
-				var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
-				if ssb:
-					ssb.border_color = Color(0.85, 0.64, 0.28)
-					ssb.set_border_width_all(2)
-					ssb.shadow_size = 0
+			# Sel tas tetap kotak-kotak lama tanpa bingkai persegi
+			# (koreksi Guren: bingkai itu hanya untuk gear/mount,
+			# bagian luar tas sudah sesuai).
+			var slot_panel := panel(rect, col, 8, 1.0, false)
+			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
+			if ssb:
+				ssb.border_color = Color(0.85, 0.64, 0.28)
+				ssb.set_border_width_all(2)
+				ssb.shadow_size = 0
 			if shape_here != "" and origins.has(Vector2i(xx, yy)):
 				var sdef: Dictionary = shape_defs()[shape_here]
 				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)

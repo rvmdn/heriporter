@@ -784,12 +784,12 @@ func _run() -> void:
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
-	check("versi proyek 0.13.23",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.23")
+	check("versi proyek 0.13.24",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.24")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 37 / 0.13.23 di kedua preset",
-		presets.count("version/code=37") == 2
-		and presets.count('version/name="0.13.23"') == 2
+	check("export presets versionCode 38 / 0.13.24 di kedua preset",
+		presets.count("version/code=38") == 2
+		and presets.count('version/name="0.13.24"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1666,8 +1666,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.23 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.23")
+	check("versi 0.13.24 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.24")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
