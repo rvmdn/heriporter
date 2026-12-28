@@ -3414,7 +3414,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.33"}),
+	pill_label(L("menu.footer", {"version": "0.13.34"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3532,7 +3532,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.33"}),
+	label(L("settings.about", {"version": "0.13.34"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -9070,7 +9070,9 @@ const INTRO_SEGMENTS := {
 		"panels": [
 			["Penjaga Gerbang", "@intro.isekai1.gate1", "penjaga", ""],
 			["Heri", "@intro.isekai1.gate2", "heri_isekai", ""],
-			["Anak Desa", "@intro.isekai1.gate3", "anak_desa", ""],
+			["Penjaga Gerbang", "@intro.isekai1.gate2b", "penjaga", ""],
+			["Heri", "@intro.isekai1.gate3", "heri_isekai", ""],
+			["Anak Desa", "@intro.isekai1.gate3b", "anak_desa", ""],
 			["Wanita Desa", "@intro.isekai1.gate4", "wanita_desa", ""],
 			["Heri", "@intro.isekai1.gate5", "heri_isekai", ""],
 			["Heri", "@intro.isekai1.gate6", "heri_isekai", "thought"],
@@ -9083,8 +9085,8 @@ const INTRO_SEGMENTS := {
 # CG full-bleed per panel intro (assets/cutscene_cg_v14). Urutan
 # mengikuti INTRO_SEGMENTS; panel tanpa CG jatuh ke BG intro_v12.
 # Kostum: Heri kolor sejak bangun isekai (cg-isekai-kolor-*) sampai
-# reveal pakaian porter di panel gerbang 8 (cg-gerbang-kolor-3),
-# paket pertama panel 9 (cg-gerbang-kolor-4). CG hoodie lama
+# reveal pakaian porter di panel gerbang 10 (cg-gerbang-kolor-3),
+# paket pertama panel 11 (cg-gerbang-kolor-4). CG hoodie lama
 # (cg-ch7-4/cg-gerbang-1..4) tidak dipakai + dikecualikan dari export.
 # Slot skin "cg.<nama>" bisa menimpa CG.
 const INTRO_CG := {
@@ -9114,6 +9116,8 @@ const INTRO_CG := {
 		"cg-isekai-kolor-3-asap-desa-kejauhan",
 		"cg-isekai-kolor-4-lari-ke-asap"],
 	"isekai_gate": ["cg-gerbang-kolor-1-dicegat-penjaga",
+		"cg-gerbang-kolor-1-dicegat-penjaga",
+		"cg-gerbang-kolor-1-dicegat-penjaga",
 		"cg-gerbang-kolor-1-dicegat-penjaga",
 		"cg-gerbang-kolor-2-selendang-wanita-desa",
 		"cg-gerbang-kolor-2-selendang-wanita-desa",

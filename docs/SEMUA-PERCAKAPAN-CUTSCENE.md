@@ -47,7 +47,7 @@ Sumber: data/locales/id.json (teks yang dipakai game). Intro Ch1-7 + gerbang des
 
 - **intro.ch3.title**: Chapter 3/7 • Pulang ke Rumah
 - **intro.ch3.summary**: Heri pulang ke rumah kakak, ipar, dan keponakannya. Hangat, tapi ada yang mengganjal.
-- **intro.ch3.line1**: Om Heri! Belum tidur, nunggu Om pulang. Mau lihat Om bawa apa.
+- **intro.ch3.line1**: Om Heri pulang! Bawa apa, Om? Bawa apa?
 - **intro.ch3.line2**: Ini cokelat buat kamu. Habis makan, sikat gigi ya.
 - **intro.ch3.line2b**: Iya, Om! Makasih!
 - **intro.ch3.line3**: Cuci tangan dulu, makanannya sudah siap. Tadi ada berita lagi di daerah pasar... pulangnya jangan terlalu malam ya.
@@ -103,9 +103,11 @@ Sumber: data/locales/id.json (teks yang dipakai game). Intro Ch1-7 + gerbang des
 - **intro.isekai1.line3**: Lv.0? Porter? Ini bukan aplikasi kurir mana pun yang saya kenal.
 - **intro.isekai1.line4**: Ada desa. Asap dapur, gerbang kayu... Orang beneran. Semoga ramah.
 - **intro.isekai1.line5**: Itu bukan kucing gang. Lari sekarang, mikirnya nanti di desa.
-- **intro.isekai1.gate1**: Berhenti! Orang asing dilarang masuk. Dan... kenapa cuma pakai kolor?
-- **intro.isekai1.gate2**: Saya juga bingung, Pak. Bangun-bangun sudah begini, terus dikejar monster.
-- **intro.isekai1.gate3**: Ibu, omnya pakai celana tidur! Dia kurir mimpi ya? Bawa paket buat aku nggak?
+- **intro.isekai1.gate1**: Berhenti. Siapa kamu? Kamu tidak terlihat seperti orang sini.
+- **intro.isekai1.gate2**: Pa... Paman?
+- **intro.isekai1.gate2b**: Paman? Sejak kapan aku nikah sama bibimu?
+- **intro.isekai1.gate3**: Maaf, Pak. Bangun di hutan, dikejar slime dan goblin. Lari ikut asap dapur ke sini.
+- **intro.isekai1.gate3b**: Ibu, omnya cuma pakai kolor, kakinya kotor. Dia habis dikejar apa?
 - **intro.isekai1.gate4**: Sudah, jangan ditonton. Pakai selendang ini dulu. Dia tamuku, biar masuk.
 - **intro.isekai1.gate5**: Ka— maaf, Bu. Wajah Ibu mirip kakak saya. Terima kasih sudah menolong.
 - **intro.isekai1.gate6**: Tenang, Heri. Nangis pakai selendang orang itu bukan layanan prima.

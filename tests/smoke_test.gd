@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.33",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.33")
+	check("versi proyek 0.13.34",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.34")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 47 / 0.13.33 di kedua preset",
-		presets.count("version/code=47") == 2
-		and presets.count('version/name="0.13.33"') == 2
+	check("export presets versionCode 48 / 0.13.34 di kedua preset",
+		presets.count("version/code=48") == 2
+		and presets.count('version/name="0.13.34"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.33 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.33")
+	check("versi 0.13.34 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.34")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2669,7 +2669,7 @@ func _run() -> void:
 		and str(SaveManager.default_data()["active_skin"]) == "canon"
 		and MetaData.valid_skin_id("tidak-ada") == "canon"
 		and MetaData.skin_skeleton_character("canon") == "heri")
-	# CG intro + gerbang 9 panel + bubble
+	# CG intro + gerbang 11 panel + bubble
 	check("CG cutscene v14 termuat 36 panel (kolor, tanpa hoodie)",
 		main.textures_cg.size() == 36
 		and main.textures_cg.has("cg-isekai-kolor-1-bangun-hutan")
@@ -2679,14 +2679,14 @@ func _run() -> void:
 	check("mapping CG ch7 kaos+kolor 3 panel (tanpa cg-ch7-4 hoodie)",
 		main.INTRO_CG["ch7"] == ["cg-ch7-1-laser-jendela-malam",
 			"cg-ch7-2-laser-jidat-closeup", "cg-ch7-3-burung-beterbangan"])
-	check("mapping CG kolor isekai 5 + gerbang 9 panel",
+	check("mapping CG kolor isekai 5 + gerbang 11 panel",
 		(main.INTRO_CG["isekai_open"] as Array).size() == 5
 		and str(main.INTRO_CG["isekai_open"][0]) == "cg-isekai-kolor-1-bangun-hutan"
 		and str(main.INTRO_CG["isekai_open"][4]) == "cg-isekai-kolor-4-lari-ke-asap"
-		and (main.INTRO_CG["isekai_gate"] as Array).size() == 9
+		and (main.INTRO_CG["isekai_gate"] as Array).size() == 11
 		and str(main.INTRO_CG["isekai_gate"][0]) == "cg-gerbang-kolor-1-dicegat-penjaga"
-		and str(main.INTRO_CG["isekai_gate"][7]) == "cg-gerbang-kolor-3-reveal-pakaian-porter"
-		and str(main.INTRO_CG["isekai_gate"][8]) == "cg-gerbang-kolor-4-paket-pertama")
+		and str(main.INTRO_CG["isekai_gate"][9]) == "cg-gerbang-kolor-3-reveal-pakaian-porter"
+		and str(main.INTRO_CG["isekai_gate"][10]) == "cg-gerbang-kolor-4-paket-pertama")
 	check("adegan hasil + paket state termuat",
 		main.textures_result.size() == 9
 		and main.textures_result.has("bg-guild")
@@ -2696,11 +2696,17 @@ func _run() -> void:
 		and not main.textures_result.has("adegan-isekai-party")
 		and main.result_anchors.has("adegan-bapak"))
 	var gate_panels: Array = main.INTRO_SEGMENTS["isekai_gate"]["panels"]
-	check("dialog gerbang 9 panel gate1-9 dari locale",
-		gate_panels.size() == 9
+	check("dialog gerbang 11 panel normal: berhenti/paman/bibimu",
+		gate_panels.size() == 11
 		and str(gate_panels[0][1]) == "@intro.isekai1.gate1"
-		and str(gate_panels[8][1]) == "@intro.isekai1.gate9"
-		and "kolor" in main._intro_text(str(gate_panels[0][1])))
+		and str(gate_panels[10][1]) == "@intro.isekai1.gate9"
+		and "Berhenti" in main._intro_text(str(gate_panels[0][1]))
+		and "Paman" in main._intro_text(str(gate_panels[1][1]))
+		and "bibimu" in main._intro_text(str(gate_panels[2][1]))
+		and not ("kurir mimpi" in main._intro_text(str(gate_panels[4][1]))))
+	check("dialog keponakan natural, bukan narator",
+		"Bawa apa" in main._intro_text("@intro.ch3.line1")
+		and not ("Belum tidur" in main._intro_text("@intro.ch3.line1")))
 	main.show_intro("isekai_gate")
 	await process_frame
 	var bubble_found := false
@@ -2708,10 +2714,9 @@ func _run() -> void:
 		if c.name == "intro_bubble":
 			bubble_found = true
 	check("intro bubble tampil di atas CG", bubble_found)
-	# QC v0.13.6: panel anak desa (gate3, teks panjang) bubble
-	# lebar penuh 648px 2 baris, tepi atas di bawah dagu anak
-	# (crop CG terangkat) — tidak menutupi kepala di 720x1280.
-	main.intro_panel = 2
+	# Panel penjelasan Heri (gate3, teks panjang) bubble lebar
+	# penuh 648px, tidak menutupi kepala di 720x1280.
+	main.intro_panel = 3
 	main._show_intro_panel()
 	await process_frame
 	# Bubble diidentifikasi dari geometri: nama node berubah
@@ -2721,7 +2726,7 @@ func _run() -> void:
 	for c in main.ui_layer.get_children():
 		if c is Panel and c.size.x >= 648.0 and c.size.y <= 160.0:
 			gate_bubble_ok = true
-	check("bubble gerbang anak desa lebar 648, tinggi 2 baris <=160",
+	check("bubble gerbang penjelasan Heri lebar 648, tinggi <=160",
 		gate_bubble_ok)
 	# v0.13.33: chip "TV warung — pidato Sang Penguasa" tidak
 	# terpotong (lebar >300) dan teks bubble tanpa outline tebal.
