@@ -1443,6 +1443,24 @@ beat gameplay yang dijanjikan untuk keduanya di S1, dan ultimatum
 Utusan Awan belum ditempatkan episode/stage-nya. Nama desa pertama,
 kota guild, dan penasihat Wowah tetap OPEN.
 
+
+### 1.15 Revisi canon Panca Loka: kudeta Wowah, Thorin, Dark Continent **[LOCKED — canon pengguna 2026-12-28]**
+
+Bagian ini **mengunci revisi lore** dan mengsupersede bagian §1.11–§1.14 yang bertentangan. Rincian lama yang tidak disebut tetap berlaku.
+
+**Pak Joyo, Wowah, dan Fufa.** Pak Joyo adalah **Sri Raja Joyodiningrat**, raja lama Savitania yang dikudeta sekitar **20 tahun lalu** oleh menteri militernya, **Wowah the Great**, sebelum Wowah menikahi Elvina dan sebelum Velyn lahir. Wowah kini raja Savitania yang ambisius memperluas perkebunan Savit. Joyo memalsukan kematian dan hidup sebagai tukang kayu desa; tujuannya keadilan dan kebenaran, bukan merebut takhta. **Fufa bukan putra mahkota** dan tidak mengetahui masa lalu ayahnya; ia anak desa berusia 8 tahun yang lahir sesudah kudeta. Ibu Fufa tetap misterius. Reveal identitas Joyo kepada Heri pertengahan cerita. Jembatan canon desa ke kota: Heri mengantar ukiran/perabot Joyo ke kota, lalu mendaftar Porter di Serikat Pekerja.
+
+**Mana sebagai napas pohon.** Di isekai, yang keluar dari pohon seperti oksigen disebut **mana**, sumber energi yang semestinya tersebar di udara untuk semua. Ekspansi Savit memadatkan mineral mana dari tanah menjadi **biji Savit** dan memonopolinya, sehingga densitas mana di udara makin tipis. Manusia menguasai produk Savit dan perdagangan lima kerajaan karena hanya memiliki lahan dan terus mengincar hutan. Wowah mengkambinghitamkan Raja Iblis atas monster dan penipisan mana. Produk yang diantar Heri lintas kerajaan adalah produk turunan dan komoditas dagang, bukan Mana Cair mentah untuk ras lain.
+
+**Batuvara dwarf dan Thorin.** Batuvara bukan kerajaan demon. Ras penguasanya **dwarf**, rajanya **Thorin Batuvara** (196 tahun, disiplin, militeristik, garda terdepan Panca Loka menghadapi Dark Continent; sheet `concepts/panca-loka/thorin-batuvara-sheet.png`). Batuvara tetap mengekspor Batu Hitam dan berbatasan darat dengan Savitania.
+
+**Jacko V dan Dark Continent.** Jacko V dan demon berada di **Dark Continent** terpisah, di luar aliansi Panca Loka. Kudeta empat jenderal terhadap Jacko **tidak jadi canon**; Jacko tetap kambing hitam Wowah. Luxuria tetap putri Jacko.
+
+**Empat jenderal.** Mammon-Rex, Fortuna-Kreditor, Sang Hakim Cermin, dan Syamsuu D. End adalah **mantan pejabat campuran Savitania dan Batuvara** yang bermutasi oleh mana pekat di perbatasan. Mereka cermin birokrasi dan penyakit sosial kedua kerajaan, bukan bawahan setia Jacko sejak awal.
+
+**Dirgantara watcher.** Dirgantara hanya pengamat di atas langit, tidak mengurusi urusan bawah langit, tetapi ada jalur langit khusus kurir bertunggangan terbang.
+
+
 ---
 
 ## 2. Region: iklim, penghuni, rute paket, pemetaan
