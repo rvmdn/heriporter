@@ -1,3 +1,13 @@
+## v0.13.41 — Background bengkel diluruskan
+- Koreksi visual arahan Guren: background scene bengkel kayu
+  v0.13.40 terlihat miring (rak perkakas menurun ke kanan).
+  Aset `assets/bengkel_v40/bengkel-bg.jpg` diluruskan dengan
+  shear vertikal 0,05 (sisi kanan naik ±36 px) lalu crop/resize
+  kembali ke kanvas 720x1280; garis vertikal perkakas tetap
+  vertikal, rak kini horizontal. Smoke 468/468. Preview
+  previews/v01341/ (720x1280 + 720x1600). Uji HP fisik
+  menunggu Guren.
+
 ## v0.13.40 — Canon Joyo-Fufa: jembatan desa -> kota -> Serikat
 - Scene bengkel kayu 28 panel ID+EN sebelum Stage 11: Fufa
   pendiam jawaban pendek diperkenalkan duluan, Pak Joyo muncul
