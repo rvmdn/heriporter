@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.39",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.39")
+	check("versi proyek 0.13.40",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.40")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 53 / 0.13.39 di kedua preset",
-		presets.count("version/code=53") == 2
-		and presets.count('version/name="0.13.39"') == 2
+	check("export presets versionCode 54 / 0.13.40 di kedua preset",
+		presets.count("version/code=54") == 2
+		and presets.count('version/name="0.13.40"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.39 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.39")
+	check("versi 0.13.40 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.40")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -3289,7 +3289,7 @@ func _run() -> void:
 		and not main.cutscene_should_show(16, "post", true, true)
 		and not main.cutscene_should_show(1, "pre", true, false))
 	var trans_ok := true
-	for pair_t in [[6, "t3"], [11, "t4"], [16, "t5"], [17, "t6"],
+	for pair_t in [[6, "t3"], [16, "t5"], [17, "t6"],
 			[20, "t7"], [21, "t8"]]:
 		var first_t: Dictionary = main.stage_pre_lines(int(pair_t[0]))[0]
 		trans_ok = trans_ok and bool(first_t.get("dark", false)) \
@@ -3299,6 +3299,10 @@ func _run() -> void:
 	var post4_lines: Array = main.stage_post_lines(4)
 	trans_ok = trans_ok and bool(post4_lines[post4_lines.size() - 1].get("dark", false)) \
 		and str(post4_lines[post4_lines.size() - 1]["text"]) == "cutscene.transition.t2"
+	var pre11_lines: Array = main.stage_pre_lines(11)
+	var t4_at: int = main.bengkel_dialog_lines().size()
+	trans_ok = trans_ok and bool(pre11_lines[t4_at].get("dark", false)) \
+		and str(pre11_lines[t4_at]["text"]) == "cutscene.transition.t4"
 	check("transisi gelap T2-T8 di titiknya", trans_ok)
 	var post16_texts: Array = []
 	for ln_16 in main.stage_dialog_lines(16, "post"):
@@ -3346,17 +3350,75 @@ func _run() -> void:
 		and "membership card" in str(loc_en["cutscene.serikat.pre18"])
 		and loc_id.has("cutscene.speaker.resepsionis")
 		and loc_en.has("cutscene.speaker.resepsionis"))
-	# Runtime: Stage 11 first-clear membuka T4 gelap lalu VN;
+	# Canon Joyo-Fufa v0.13.40: scene bengkel dialog kepala
+	# ekspresi (28 panel, pilihan Jok/Mul/abaikan) sebagai
+	# jembatan desa -> titipan ukiran -> kota -> Serikat.
+	var bengkel_lines: Array = main.bengkel_dialog_lines()
+	var bengkel_choice_at := -1
+	for bi in bengkel_lines.size():
+		if (bengkel_lines[bi] as Dictionary).has("choice"):
+			bengkel_choice_at = bi
+	check("bengkel Joyo-Fufa: 28 panel head, pilihan 3 di Heri",
+		bengkel_lines.size() == 28 and bengkel_choice_at == 20
+		and bool(bengkel_lines[0].get("head", false))
+		and str(bengkel_lines[2]["portrait"]) == "fufa"
+		and str(bengkel_lines[17]["expr"]) == "senang"
+		and str(bengkel_lines[23]["portrait"]) == "pak_joyo"
+		and str(bengkel_lines[23]["expr"]) == "mikir"
+		and (bengkel_lines[bengkel_choice_at]["choice"] as Array).size() == 3)
+	check("bengkel Joyo-Fufa: aset bg+ekspresi+bingkai ter-load",
+		main.textures_head.has("bengkel_bg")
+		and main.textures_head.has("chatbox")
+		and main.textures_head.has("bingkai_foto")
+		and main.textures_head.has("plat_biru")
+		and main.textures_head.has("fufa_netral")
+		and main.textures_head.has("fufa_senang")
+		and main.textures_head.has("joyo_senang")
+		and main.textures_head.has("joyo_mikir")
+		and main.textures_head.has("heri_netral"))
+	check("bengkel Joyo-Fufa: naskah jembatan ID+EN, tanpa reveal rahasia",
+		"Jangan sampai patah" in str(loc_id["cutscene.bengkel.pre25"])
+		and "Serikat Pekerja" in str(loc_id["cutscene.bengkel.pre27"])
+		and "Pak Jok" in str(loc_id["cutscene.bengkel.choice1"])
+		and "Workers' Guild" in str(loc_en["cutscene.bengkel.pre27"])
+		and "Mr. Mul" in str(loc_en["cutscene.bengkel.choice2"])
+		and loc_id.has("cutscene.speaker.fufa")
+		and loc_id.has("cutscene.speaker.pak_joyo"))
+	# Runtime: Stage 11 first-clear membuka bengkel, T4, lalu VN;
 	# lompat ke panel pilihan, pilih opsi 2, lanjut panel berikut.
 	main.data["stars"] = {}
 	main.data["unlocked_stage"] = 11
 	main.start_stage(11)
 	await process_frame
-	check("stage 11 first-clear: T4 + VN Serikat 26 panel",
-		main.dialog_lines.size() == 26 and main.paused
-		and bool(main.dialog_lines[0].get("dark", false))
-		and bool(main.dialog_lines[1].get("vn", false)))
-	main.dialog_step = 1 + vn_choice_at
+	check("stage 11 first-clear: bengkel 28 + T4 + VN Serikat 25 panel",
+		main.dialog_lines.size() == 54 and main.paused
+		and bool(main.dialog_lines[0].get("head", false))
+		and bool(main.dialog_lines[28].get("dark", false))
+		and bool(main.dialog_lines[29].get("vn", false)))
+	# Render panel pilihan bengkel: bg+chatbox+portrait+plat+3 opsi.
+	main.dialog_step = bengkel_choice_at
+	main._render_dialog_overlay()
+	await process_frame
+	var head_nodes := {}
+	for n_head in main.dialog_nodes:
+		if is_instance_valid(n_head):
+			head_nodes[str(n_head.name)] = n_head
+	check("bengkel render: bg+chatbox+portrait Heri+bingkai+plat+pilihan",
+		head_nodes.has("head_bengkel_bg")
+		and head_nodes.has("head_chatbox")
+		and head_nodes.has("head_portrait_heri")
+		and head_nodes.has("head_frame")
+		and head_nodes.has("head_nameplate")
+		and head_nodes.has("head_choice_0")
+		and head_nodes.has("head_choice_1")
+		and head_nodes.has("head_choice_2"))
+	(head_nodes["head_choice_1"] as Button).pressed.emit()
+	await process_frame
+	check("bengkel pilihan Pak Mul tercatat + lanjut ke Joyo",
+		main.dialog_choice == 1
+		and main.dialog_step == bengkel_choice_at + 1
+		and str(main.dialog_lines[main.dialog_step]["portrait"]) == "pak_joyo")
+	main.dialog_step = 29 + vn_choice_at
 	main._render_dialog_overlay()
 	await process_frame
 	var vn_nodes_ok := false
@@ -3400,7 +3462,7 @@ func _run() -> void:
 		await process_frame
 	check("VN Serikat pilihan jawaban tercatat + lanjut",
 		main.dialog_choice == 1
-		and main.dialog_step == 2 + vn_choice_at)
+		and main.dialog_step == 30 + vn_choice_at)
 	main._skip_dialog_overlay()
 	check("VN Serikat Lewati: ringkasan tetap di scene VN",
 		main.dialog_lines.size() == 1

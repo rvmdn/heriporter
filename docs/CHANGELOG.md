@@ -1,5 +1,24 @@
-## v0.13.39 — VN Serikat: mirror resepsionis + bust + chatbox transparan
-- Koreksi posisi arahan Guren: resepsionis di sisi kanan kini
+## v0.13.40 — Canon Joyo-Fufa: jembatan desa -> kota -> Serikat
+- Scene bengkel kayu 28 panel ID+EN sebelum Stage 11: Fufa
+  pendiam jawaban pendek diperkenalkan duluan, Pak Joyo muncul
+  dari aktivitas harian, punchline kemiripan wajah dengan
+  pilihan dialog "Loh, Pak Jok..." / "Loh, Pak Mul..." / abaikan,
+  lalu titipan ukiran ke pembeli di kota + saran daftar Porter
+  di Serikat Pekerja. Alur Stage 11 first-clear kini: bengkel
+  (desa) -> transisi gelap T4 perjalanan -> VN pendaftaran
+  Serikat Pekerja -> kontrak pertama. Identitas rahasia
+  Joyo/Fufa tidak diungkap (reveal pertengahan cerita).
+- Dialog kepala ekspresi pertama terintegrasi ke kode (bukan
+  mockup): bg bengkel, chatbox krem berbingkai emas 9-slice,
+  portrait kepala di bingkai foto, plat nama fleur-de-lis per
+  karakter, segitiga lanjut — semua aset Guren. Ekspresi
+  Joyo/Fufa di-crop dari panel kanan sheet profil mereka
+  (8 ekspresi masing-masing); kepala Heri dari chibi existing
+  (sheet ekspresi Heri resolusi besar belum ada).
+- Locale 1059 kunci berpasangan, smoke 467/467, preview
+  previews/v01340/ (720x1280 + 720x1600 + EN). Uji HP fisik
+  menunggu Guren.
+
   di-mirror (flip_h) menghadap kiri ke Heri — tangan terbuka
   mengarah ke lawan bicara/tengah, clipboard di sisi luar;
   sebelumnya tangan mengarah keluar layar kanan.
@@ -13,6 +32,9 @@
 - Smoke 462/462 (check baru mirror+bust+alpha chatbox),
   preview previews/v01339/ (720x1280 + 720x1600 + EN).
   Uji HP fisik menunggu Guren.
+
+
+## v0.13.39 — VN Serikat: mirror resepsionis + bust + chatbox transparan
 
 
 ## v0.13.38 — VN Serikat Pekerja: pendaftaran Porter Stage 11

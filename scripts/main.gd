@@ -223,6 +223,7 @@ var textures_ending := {}  # v0.11 gunung/pasukan/portal detail
 var textures_intro := {}  # v0.12 bg panel + portrait intro
 var textures_dialog := {}  # v0.13.15 bust pembicara dialog bos/ending
 var textures_vn := {}  # v0.13.38 VN Serikat: interior + portrait Heri/resepsionis
+var textures_head := {}  # v0.13.40 dialog kepala ekspresi + bingkai chatbox
 var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
@@ -727,6 +728,42 @@ func _load_assets() -> void:
 				vtex = ImageTexture.create_from_image(vimg)
 		if vtex:
 			textures_vn[str(vn_pair[0])] = vtex
+	# Dialog kepala v0.13.40 (canon Joyo-Fufa, arahan Guren):
+	# bg bengkel + crop ekspresi panel kanan sheet Joyo/Fufa +
+	# kepala Heri + bingkai chatbox/foto/plat nama aset Guren.
+	# Fallback raw file pola VN (preview sebelum import selesai).
+	for head_pair in [["bengkel_bg", "assets/bengkel_v40/bengkel-bg.jpg"],
+			["chatbox", "assets/dialog_frame_v40/chatbox-krem.png"],
+			["bingkai_foto", "assets/dialog_frame_v40/bingkai-foto.png"],
+			["plat_ungu", "assets/dialog_frame_v40/plat-nama-ungu.png"],
+			["plat_hijau", "assets/dialog_frame_v40/plat-nama-hijau.png"],
+			["plat_biru", "assets/dialog_frame_v40/plat-nama-biru.png"],
+			["plat_cokelat", "assets/dialog_frame_v40/plat-nama-cokelat.png"],
+			["segitiga", "assets/dialog_frame_v40/segitiga-lanjut.png"],
+			["heri_netral", "assets/bengkel_v40/heri-netral.png"]]:
+		var hp := "res://" + str(head_pair[1])
+		var htex: Texture2D = load(hp) if ResourceLoader.exists(hp) else null
+		if htex == null and FileAccess.file_exists(hp):
+			var himg := Image.load_from_file(
+				ProjectSettings.globalize_path(hp))
+			if himg:
+				htex = ImageTexture.create_from_image(himg)
+		if htex:
+			textures_head[str(head_pair[0])] = htex
+	for who_expr in ["joyo", "fufa"]:
+		for expr_name in ["netral", "senang", "kaget", "kesal",
+				"panik", "mikir", "pede", "lemas"]:
+			var ep := "res://assets/bengkel_v40/%s-%s.png" \
+				% [who_expr, expr_name]
+			var etex: Texture2D = load(ep) \
+				if ResourceLoader.exists(ep) else null
+			if etex == null and FileAccess.file_exists(ep):
+				var eimg := Image.load_from_file(
+					ProjectSettings.globalize_path(ep))
+				if eimg:
+					etex = ImageTexture.create_from_image(eimg)
+			if etex:
+				textures_head["%s_%s" % [who_expr, expr_name]] = etex
 	# Chibi monster v0.13: muat per kind + ukur konten alpha.
 	for kind in CHIBI_MONSTER:
 		var chp := "res://assets/sprites_chibi_monster/%s.png" \
@@ -1256,6 +1293,48 @@ const SERIKAT_VN_SPEC := [
 	["resepsionis", "pre22"], ["heri", "pre23"], ["narasi", "pre24"]]
 
 
+# Scene bengkel kayu (canon Joyo-Fufa, v0.13.40): jembatan
+# desa -> kota -> Serikat Pekerja. Fufa pendiam jawaban pendek,
+# Pak Joyo muncul dari aktivitas harian, punchline kemiripan
+# wajah (pilihan Jok/Mul/abaikan), lalu titipan ukiran ke
+# pembeli kota + saran daftar Porter. Identitas rahasia Joyo/
+# Fufa TIDAK diungkap di sini (reveal pertengahan cerita).
+# Dialog kepala: portrait ekspresi crop panel kanan sheet di
+# bingkai foto + chatbox/plat nama aset Guren.
+const BENGKEL_SPEC := [
+	["narasi", "netral", "pre1"], ["heri", "netral", "pre2"],
+	["fufa", "netral", "pre3"], ["fufa", "netral", "pre4"],
+	["heri", "netral", "pre5"], ["fufa", "netral", "pre6"],
+	["heri", "netral", "pre7"], ["fufa", "netral", "pre8"],
+	["heri", "netral", "pre9"], ["fufa", "netral", "pre10"],
+	["heri", "netral", "pre11"], ["fufa", "netral", "pre12"],
+	["heri", "netral", "pre13"], ["fufa", "netral", "pre14"],
+	["heri", "netral", "pre15"], ["fufa", "netral", "pre16"],
+	["pak_joyo", "senang", "pre17"], ["fufa", "senang", "pre18"],
+	["pak_joyo", "senang", "pre19"], ["heri", "netral", "pre20"],
+	["heri", "netral", "choice"], ["pak_joyo", "senang", "pre22"],
+	["heri", "netral", "pre23"], ["pak_joyo", "mikir", "pre24"],
+	["fufa", "netral", "pre25"], ["heri", "netral", "pre26"],
+	["pak_joyo", "senang", "pre27"], ["heri", "netral", "pre28"]]
+
+
+func bengkel_dialog_lines() -> Array:
+	var out: Array = []
+	for trio in BENGKEL_SPEC:
+		var who := str(trio[0])
+		var line := {"speaker": "cutscene.speaker." + who,
+			"portrait": who, "expr": str(trio[1]), "head": true,
+			"title": "cutscene.bengkel.title",
+			"text": "cutscene.bengkel." + str(trio[2])}
+		if str(trio[2]) == "choice":
+			line["text"] = "cutscene.bengkel.pre21"
+			line["choice"] = ["cutscene.bengkel.choice1",
+				"cutscene.bengkel.choice2",
+				"cutscene.bengkel.choice3"]
+		out.append(line)
+	return out
+
+
 func serikat_vn_lines() -> Array:
 	var out: Array = []
 	for pair in SERIKAT_VN_SPEC:
@@ -1317,6 +1396,13 @@ func transition_dialog_lines(tid: String) -> Array:
 
 func stage_pre_lines(stage_id: int) -> Array:
 	var out: Array = []
+	if stage_id == 11:
+		# Jembatan canon: bengkel Joyo/Fufa (desa) -> T4 perjalanan
+		# ke kota -> VN pendaftaran Serikat Pekerja.
+		out.append_array(bengkel_dialog_lines())
+		out.append_array(transition_dialog_lines("t4"))
+		out.append_array(serikat_vn_lines())
+		return out
 	if STAGE_PRE_TRANSITION.has(stage_id):
 		out.append_array(transition_dialog_lines(
 			str(STAGE_PRE_TRANSITION[stage_id])))
@@ -1380,7 +1466,8 @@ func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable,
 	# boleh bocor di atas interior/kotak dialog (QC v0.13.38).
 	_vn_hidden_layers.clear()
 	for ln in lines:
-		if bool((ln as Dictionary).get("vn", false)):
+		if bool((ln as Dictionary).get("vn", false)) \
+				or bool((ln as Dictionary).get("head", false)):
 			for layer in [sprite_layer, cutscene_layer, fx_layer]:
 				if layer and layer.visible:
 					_vn_hidden_layers.append(layer)
@@ -1443,6 +1530,10 @@ func _set_gameplay_controls_visible(show: bool) -> void:
 func _render_dialog_overlay() -> void:
 	for n in dialog_nodes:
 		if is_instance_valid(n):
+			# Lepas dulu agar nama node panel baru tidak bentrok
+			# dengan node lama yang menunggu queue_free.
+			if n.get_parent():
+				n.get_parent().remove_child(n)
 			n.queue_free()
 	dialog_nodes.clear()
 	var before := ui_layer.get_child_count()
@@ -1484,6 +1575,9 @@ func _render_dialog_overlay() -> void:
 		return
 	if bool(cur_line.get("vn", false)):
 		_render_vn_overlay(cur_line, before)
+		return
+	if bool(cur_line.get("head", false)):
+		_render_head_overlay(cur_line, before)
 		return
 	panel(Rect2(36, 170, 648, 400), C_PAPER, 22)
 	label(L(dialog_title), Vector2(60, 190), Vector2(600, 40), 27, C_INK)
@@ -1634,6 +1728,151 @@ func _render_vn_overlay(line: Dictionary, before: int) -> void:
 		dialog_nodes.append(ui_layer.get_child(i))
 
 
+
+func _render_head_overlay(line: Dictionary, before: int) -> void:
+	# Dialog kepala ekspresi (arahan Guren): bg scene tetap,
+	# chatbox krem berbingkai emas semi-transparan di bawah,
+	# portrait kepala pembicara (ekspresi per panel) di bingkai
+	# foto kiri chatbox, plat nama fleur-de-lis per karakter,
+	# segitiga lanjut. Narasi tanpa portrait, teks melebar.
+	var who := str(line.get("portrait", ""))
+	var bg_tex: Texture2D = textures_head.get("bengkel_bg", null)
+	if bg_tex:
+		var bg := TextureRect.new()
+		bg.name = "head_bengkel_bg"
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.texture = bg_tex
+		bg.position = -view_offset
+		bg.size = view_size
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(bg)
+	_anchor_begin(anchor_top_shift())
+	var title_key := str(line.get("title", ""))
+	pill_label(L(title_key) if title_key != "" else L(dialog_title),
+		Rect2(36, 36, 500, 54), 21, C_CREAM,
+		HORIZONTAL_ALIGNMENT_LEFT)
+	label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
+		Vector2(556, 44), Vector2(128, 40), 22, C_CREAM)
+	_anchor_end()
+	_anchor_begin(anchor_bottom_shift())
+	var choices: Array = line.get("choice", [])
+	if choices.is_empty():
+		var tap := Button.new()
+		_place(tap, Rect2(0, 110, W, 760))
+		tap.mouse_filter = Control.MOUSE_FILTER_STOP
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var tsb := StyleBoxFlat.new()
+			tsb.bg_color = Color(0, 0, 0, 0)
+			tap.add_theme_stylebox_override(st, tsb)
+		tap.pressed.connect(_dialog_next)
+		ui_layer.add_child(tap)
+	if not choices.is_empty():
+		for i in choices.size():
+			var opt := i
+			var ob := button(L(str(choices[i])),
+				Rect2(110, 612 + i * 88, 500, 76),
+				func() -> void: _dialog_pick_choice(opt),
+				[C_PURPLE, C_GREEN, C_BROWN][i % 3], 25)
+			ob.name = "head_choice_%d" % i
+	# Chatbox aset Guren 9-slice agar ornamen sudut tidak gepeng.
+	var chat_tex: Texture2D = textures_head.get("chatbox", null)
+	if chat_tex:
+		var chatbox := NinePatchRect.new()
+		chatbox.name = "head_chatbox"
+		chatbox.texture = chat_tex
+		chatbox.patch_margin_left = 48
+		chatbox.patch_margin_right = 48
+		chatbox.patch_margin_top = 36
+		chatbox.patch_margin_bottom = 36
+		chatbox.modulate = Color(1, 1, 1, 0.94)
+		_place(chatbox, Rect2(28, 884, 664, 272))
+		chatbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(chatbox)
+	else:
+		panel(Rect2(28, 884, 664, 272),
+			Color(C_PAPER.r, C_PAPER.g, C_PAPER.b, 0.94), 22)
+	# Portrait kepala ekspresi + bingkai foto emas.
+	var expr := str(line.get("expr", "netral"))
+	var face_key := ""
+	if who == "heri":
+		face_key = "heri_netral"
+	elif who == "fufa":
+		face_key = "fufa_" + expr
+	elif who == "pak_joyo":
+		face_key = "joyo_" + expr
+	var face_tex: Texture2D = textures_head.get(face_key, null)
+	var text_x := 64.0
+	var text_w := 592.0
+	if face_tex:
+		var face := TextureRect.new()
+		face.name = "head_portrait_" + who
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		face.texture = face_tex
+		_place(face, Rect2(62, 936, 140, 140))
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(face)
+		var frame_tex: Texture2D = textures_head.get("bingkai_foto", null)
+		if frame_tex:
+			var frame := TextureRect.new()
+			frame.name = "head_frame"
+			frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			frame.stretch_mode = TextureRect.STRETCH_SCALE
+			frame.texture = frame_tex
+			_place(frame, Rect2(52, 926, 160, 160))
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ui_layer.add_child(frame)
+		text_x = 240.0
+		text_w = 416.0
+	# Plat nama per karakter (ungu narasi, hijau Heri, biru Fufa,
+	# cokelat Pak Joyo); teks nama digeser melewati fleur-de-lis.
+	var plat_key: String = {"heri": "plat_hijau", "fufa": "plat_biru",
+		"pak_joyo": "plat_cokelat"}.get(who, "plat_ungu")
+	var plat_tex: Texture2D = textures_head.get(plat_key, null)
+	var speaker := L(str(line["speaker"]))
+	var plat_w := clampf(speaker.length() * 15.0 + 110.0, 220.0, 380.0)
+	if plat_tex:
+		var plat := TextureRect.new()
+		plat.name = "head_nameplate"
+		plat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plat.stretch_mode = TextureRect.STRETCH_SCALE
+		plat.texture = plat_tex
+		_place(plat, Rect2(text_x - 8, 896, plat_w, 52))
+		plat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(plat)
+		label(speaker, Vector2(text_x + 52, 906),
+			Vector2(plat_w - 64, 34), 23, C_CREAM,
+			HORIZONTAL_ALIGNMENT_LEFT)
+	else:
+		pill_label(speaker, Rect2(text_x, 896, plat_w, 44), 22,
+			Color(1.0, 0.82, 0.30))
+	var head_text := L(str(line["text"]))
+	_readable_text(label(head_text, Vector2(text_x, 958),
+		Vector2(text_w, 126), 24 if head_text.length() > 120 else 27,
+		C_INK, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP),
+		Color(0.34, 0.23, 0.14))
+	var tri_tex: Texture2D = textures_head.get("segitiga", null)
+	if tri_tex and choices.is_empty():
+		var tri := TextureRect.new()
+		tri.name = "head_next_triangle"
+		tri.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tri.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tri.texture = tri_tex
+		_place(tri, Rect2(640, 1046, 34, 26))
+		tri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_layer.add_child(tri)
+	button("Lewati", Rect2(240, 1092, 150, 56),
+		_skip_dialog_overlay, C_BROWN, 23)
+	if choices.is_empty():
+		button("Lanjut ▶", Rect2(478, 1092, 190, 56), _dialog_next,
+			C_GREEN, 25)
+	_anchor_end()
+	_raise_overlay_children(before)
+	for i in range(before, ui_layer.get_child_count()):
+		dialog_nodes.append(ui_layer.get_child(i))
+
+
 func _dialog_pick_choice(opt: int) -> void:
 	dialog_choice = opt
 	_dialog_next()
@@ -1653,11 +1892,13 @@ func _skip_dialog_overlay() -> void:
 	if dialog_skip_key != "":
 		var key := dialog_skip_key
 		dialog_skip_key = ""
-		var was_vn := dialog_step < dialog_lines.size() \
-			and bool((dialog_lines[dialog_step] as Dictionary) \
-				.get("vn", false))
+		var cur_skip: Dictionary = dialog_lines[dialog_step] \
+			if dialog_step < dialog_lines.size() else {}
 		dialog_lines = [{"speaker": "cutscene.speaker.narasi",
-			"portrait": "narasi", "text": key, "vn": was_vn}]
+			"portrait": "narasi", "expr": "netral", "text": key,
+			"vn": bool(cur_skip.get("vn", false)),
+			"head": bool(cur_skip.get("head", false)),
+			"title": str(cur_skip.get("title", ""))}]
 		dialog_step = 0
 		_render_dialog_overlay()
 		return

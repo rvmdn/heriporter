@@ -189,6 +189,8 @@ Stamina: 100
 - **cutscene.speaker.utusan**: Utusan Kerajaan
 - **cutscene.speaker.velyn**: Velyn
 - **cutscene.speaker.penjaga_gerbang_istana**: Penjaga Gerbang Istana
+- **cutscene.speaker.fufa**: Fufa
+- **cutscene.speaker.pak_joyo**: Pak Joyo
 
 ## cutscene.stage1
 
@@ -265,7 +267,7 @@ Stamina: 100
 ## cutscene.stage11
 
 - **cutscene.stage11.title**: Serikat Pekerja — Pendaftaran Porter
-- **cutscene.stage11.summary_skip**: Heri mendaftar sebagai Porter pemula di Serikat Pekerja dan mengambil kontrak pengiriman pertamanya.
+- **cutscene.stage11.summary_skip**: Pak Joyo menitipkan ukiran untuk pembeli di kota dan menyarankan Heri mendaftar sebagai Porter di Serikat Pekerja; Heri mengambil kontrak pertamanya.
 
 ## cutscene.stage12
 
@@ -427,7 +429,7 @@ Stamina: 100
 
 - **cutscene.transition.t2**: Roti sampai. Kepala desa tidak banyak bicara, tapi sore itu juga ada warga lain yang menitip. Heri masih menumpang. Ia membalas dengan mengantar apa saja yang bisa diantar, dan desa mulai memanggilnya dengan nama pekerjaannya: Porter.
 - **cutscene.transition.t3**: Desa pertama sudah seperti rumah singgah. Tapi kiriman berikutnya alamatnya di luar desa — obat untuk Kota Batu, ditunggu sebelum gelap. Untuk pertama kalinya, Heri berangkat lebih jauh dari yang bisa ia lihat dari gerbang.
-- **cutscene.transition.t4**: Jalan tanah berganti paving. Lampu mana menyala semua. Di kota sebesar ini, kata pedagang pasar, ada Serikat Kurir — tempat porter resmi mengambil order. Heri membawa tasnya masuk. Ia belum tahu apakah job serendah porter akan diterima di sana.
+- **cutscene.transition.t4**: Ukiran Pak Joyo terbungkus kain di tas Heri. Jalan tanah berganti paving, lampu mana menyala semua. Di kota ini ada Serikat Pekerja — tempat Porter resmi mengambil order. Heri membawa tasnya masuk.
 - **cutscene.transition.t5**: Kantong bercap gudang kerajaan itu tidak Heri tinggalkan. Ia simpan di tas, di antara resi dan salinan surat perintah. Ada yang membayar orang untuk menghentikan kiriman kerajaan sendiri. Dan sekarang, yang membawa buktinya adalah dia.
 - **cutscene.transition.t6**: Sesudah pondok itu, rute Heri tidak lagi rute biasa. Setiap pos pemeriksaan ia perhatikan dua kali. Kiriman berikutnya membawanya ke kota pelabuhan — dan patroli pengawal Raja Iblis sudah terlihat di jalan.
 - **cutscene.transition.t7**: Segel itu sekarang di tas Heri. Penerimanya Velyn, dan jalannya menembus gerbang yang dijaga sosok yang ucapannya selalu sama persis. Heri memeriksa tali tasnya sekali lagi. Ia tidak datang untuk berantem. Ia datang mengantar.
@@ -457,6 +459,41 @@ Stamina: 100
 - **cutscene.ending.reveal7**: Heri, atas nama kerajaan kau kuangkat Pahlawan Logistik Kerajaan. Bukti sabotase yang kau bawa akan membongkar faksi penyabot di pengadilan.
 - **cutscene.ending.reveal8**: Gelarnya saya terima, Putri. Tapi kontrak eksklusif istana tidak. Kalau saya cuma antar untuk istana, desa di ujung jalan siapa yang antar?
 - **cutscene.ending.reveal9**: Kalau begitu Serikat akan mencatat rute bebasmu. Pulanglah lewat desa pertamamu dulu — ada makan malam yang menunggumu di sana.
+
+## cutscene.bengkel
+
+- **cutscene.bengkel.title**: Di Depan Bengkel Kayu
+- **cutscene.bengkel.choice1**: Loh, Pak Jok...
+- **cutscene.bengkel.choice2**: Loh, Pak Mul...
+- **cutscene.bengkel.choice3**: Oh, tidak apa-apa, Pak.
+- **cutscene.bengkel.pre1**: Jalan desa masih sepi. Di depan bengkel kayu kecil, perabot tertata rapi. Seorang anak duduk di bangku pendek, mengukir sepotong kayu.
+- **cutscene.bengkel.pre2**: Halo, Dek.
+- **cutscene.bengkel.pre3**: ...
+- **cutscene.bengkel.pre4**: Iya?
+- **cutscene.bengkel.pre5**: Ini rumahnya tukang kayu, ya?
+- **cutscene.bengkel.pre6**: Iya. Kenapa?
+- **cutscene.bengkel.pre7**: Saya mau cari tukang kayunya. Bapaknya ada?
+- **cutscene.bengkel.pre8**: Ayah sedang keluar sebentar.
+- **cutscene.bengkel.pre9**: Oh, begitu. Kira-kira kapan pulangnya?
+- **cutscene.bengkel.pre10**: Sebentar lagi, mungkin.
+- **cutscene.bengkel.pre11**: Wah, itu kamu yang bikin?
+- **cutscene.bengkel.pre12**: Iya.
+- **cutscene.bengkel.pre13**: Bagus juga. Masih kecil sudah bisa mengukir.
+- **cutscene.bengkel.pre14**: Ayah yang mengajari.
+- **cutscene.bengkel.pre15**: Oh, pantesan. Rajin juga kamu. Kalau begitu saya tunggu sebentar, ya.
+- **cutscene.bengkel.pre16**: Silakan.
+- **cutscene.bengkel.pre17**: Fufa! Ayah pulang!
+- **cutscene.bengkel.pre18**: Ayah sudah pulang.
+- **cutscene.bengkel.pre19**: Lho, ada tamu rupanya.
+- **cutscene.bengkel.pre20**: Oh, ini Pak Joyo? (Lho... wajahnya kok...)
+- **cutscene.bengkel.pre21**: (Hampir saja keceplosan...)
+- **cutscene.bengkel.pre22**: Joyo saja, Nak. Ada yang bisa saya bantu?
+- **cutscene.bengkel.pre23**: Saya Heri, Pak. Sedang menumpang di desa ini. Biasanya saya membantu warga mengantar barang.
+- **cutscene.bengkel.pre24**: Pas sekali. Ukiran pesanan ini harus sampai ke pembeli di kota, tapi bengkel tidak bisa saya tinggal.
+- **cutscene.bengkel.pre25**: Jangan sampai patah.
+- **cutscene.bengkel.pre26**: Siap. Saya bungkus kain dulu, lalu antar sampai ke orangnya.
+- **cutscene.bengkel.pre27**: Di kota, sekalian mampir ke Serikat Pekerja. Daftar sebagai Porter — kerja antarmu resmi, bayarannya jelas.
+- **cutscene.bengkel.pre28**: Serikat Pekerja... Baik, Pak. Saya berangkat sekarang.
 
 ## cutscene.serikat
 
