@@ -1,3 +1,16 @@
+## v0.13.36 — Cutscene teks Stage 1-20 + transisi gelap T1-T8
+- Dialog pre/post first-clear data-driven semua Stage 1-20
+  (`stage_dialog_lines`), boss/parade/ending existing dipertahankan;
+  replay + Order Harian tidak diganggu, Lewati = summary anti-spoiler.
+- T1 malam pertama rumah wanita desa (gate9 lama dibuang), T2-T8
+  screen gelap teks saja; migrasi save lama intro_progress aman.
+- Beat Serikat Stage 11 + tanam baca resi, Laras 12, Bram/Taji +
+  surat wanita desa 14, interlude sabotase 16 (sebab sandera +
+  aturan/biaya teleport PROPOSED), Velyn memberi segel 19, ending
+  menyebut sabotase/bukti + gelar dari Velyn (spine mimic tetap).
+- Locale ID+EN berpasangan, smoke 453/453, preview previews/v01336/.
+- Visual CG/bust pembicara baru menyusul; uji HP fisik menunggu Guren.
+
 
 ## v0.13.11 — Stamina lari/jalan, profil mount, istirahat, desa prototype
 - Mode LARI (1,22x, stamina lari drain 6/dtk) / JALAN (0,62x+bonus mount,

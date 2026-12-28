@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.35",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.35")
+	check("versi proyek 0.13.36",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.36")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 49 / 0.13.35 di kedua preset",
-		presets.count("version/code=49") == 2
-		and presets.count('version/name="0.13.35"') == 2
+	check("export presets versionCode 50 / 0.13.36 di kedua preset",
+		presets.count("version/code=50") == 2
+		and presets.count('version/name="0.13.36"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.35 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.35")
+	check("versi 0.13.36 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.36")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2074,7 +2074,7 @@ func _run() -> void:
 	var inorm := SaveManager._normalize({"intro_progress": 99,
 		"intro_choice": "z", "unlocked_stage": 1})
 	check("intro normalize clamp progres + pilihan invalid dikosongkan",
-		int(inorm["intro_progress"]) == 16 and bool(inorm["intro_done"])
+		int(inorm["intro_progress"]) == 17 and bool(inorm["intro_done"])
 		and str(inorm["intro_choice"]) == "")
 	var iold := SaveManager._normalize({"isekai_started": true,
 		"unlocked_stage": 7, "intro_progress": 0, "intro_done": false})
@@ -2086,11 +2086,28 @@ func _run() -> void:
 		"unlocked_stage": 4, "intro_progress": 13, "intro_done": false})
 	check("pemain tengah intro isekai tidak dipaksa done",
 		not bool(imid["intro_done"]) and int(imid["intro_progress"]) == 13)
+	# Migrasi T1 v0.13.36: save lama done (16) -> 17 tidak mengulang
+	# stage4; lama 15 (lewat gerbang) -> t1_night sekali; save baru
+	# progres 16 (stage4 berikutnya, flag true) tidak dipaksa done.
+	var it1_old_done := SaveManager._normalize({"intro_progress": 16,
+		"intro_done": true, "unlocked_stage": 5})
+	var it1_old_gate := SaveManager._normalize({"intro_progress": 15,
+		"intro_done": false, "unlocked_stage": 4})
+	var it1_new := SaveManager._normalize({"intro_progress": 16,
+		"intro_done": false, "intro_t1_migrated": true,
+		"unlocked_stage": 4})
+	check("migrasi T1: save lama done/gate + save baru stage4 aman",
+		int(it1_old_done["intro_progress"]) == 17
+		and bool(it1_old_done["intro_done"])
+		and int(it1_old_gate["intro_progress"]) == 15
+		and not bool(it1_old_gate["intro_done"])
+		and int(it1_new["intro_progress"]) == 16
+		and not bool(it1_new["intro_done"]))
 	check("urutan flow intro persis desain",
 		main.INTRO_FLOW == ["ch1_open", "stage1", "ch1_close", "ch2",
 			"ch3", "ch4", "ch5_open", "stage2", "ch5_close", "ch6",
 			"ch7", "stage3", "shot", "isekai_open", "isekai_gate",
-			"stage4", "done"])
+			"t1_night", "stage4", "done"])
 	var summaries_ok := true
 	for seg_id in main.INTRO_REPLAY:
 		var seg: Dictionary = main.INTRO_SEGMENTS[seg_id]
@@ -2134,7 +2151,10 @@ func _run() -> void:
 	var guard := 0
 	while main.screen != "menu" and guard < 80:
 		guard += 1
-		if main.screen == "intro":
+		if not main.dialog_lines.is_empty():
+			# Post beat Stage 1-4 (+T2) di atas layar hasil.
+			main._finish_dialog_overlay()
+		elif main.screen == "intro":
 			if not visited.has(main.intro_segment):
 				visited.append(main.intro_segment)
 			if main.intro_showing_summary:
@@ -2161,7 +2181,7 @@ func _run() -> void:
 		visited == ["ch1_open", "stage1", "ch1_close", "ch2", "ch3",
 			"ch4", "ch5_open", "stage2", "ch5_close", "ch6", "ch7",
 			"stage3", "story_shot", "isekai_open", "isekai_gate",
-			"stage4"])
+			"t1_night", "stage4"])
 	# Replay panel saja tidak mengubah reward/unlocked/progres/pilihan.
 	var snap := [int(main.data["coins"]), int(main.data["unlocked_stage"]),
 		int(main.data["intro_progress"]), str(main.data["intro_choice"])]
@@ -2182,6 +2202,7 @@ func _run() -> void:
 	# Replay stage biasa (bukan langkah flow) tidak memicu intro.
 	main.data = SaveManager.default_data()
 	main.data["intro_progress"] = 3  # berikutnya ch2
+	main.data["stars"] = {"1": 3}  # replay sungguhan, bukan first-clear
 	main.start_stage(1)
 	await process_frame
 	main.finish_stage(true, "")
@@ -2551,6 +2572,10 @@ func _run() -> void:
 		main._update_hud()
 	check("poin6 alpha pulih saat lajur kanan bebas",
 		main.skill_threat_alpha > 0.9)
+	# Dialog pre Stage 11 first-clear ditutup dulu: swipe diuji di
+	# gameplay, bukan menembus modal cutscene.
+	if not main.dialog_lines.is_empty():
+		main._finish_dialog_overlay()
 	# poin6 swipe passthrough dari atas tombol
 	main.cfg()["control"] = "both"
 	main.lane = 1
@@ -2679,14 +2704,13 @@ func _run() -> void:
 	check("mapping CG ch7 kaos+kolor 3 panel (tanpa cg-ch7-4 hoodie)",
 		main.INTRO_CG["ch7"] == ["cg-ch7-1-laser-jendela-malam",
 			"cg-ch7-2-laser-jidat-closeup", "cg-ch7-3-burung-beterbangan"])
-	check("mapping CG kolor isekai 5 + gerbang 11 panel",
+	check("mapping CG kolor isekai 5 + gerbang 10 panel",
 		(main.INTRO_CG["isekai_open"] as Array).size() == 5
 		and str(main.INTRO_CG["isekai_open"][0]) == "cg-isekai-kolor-1-bangun-hutan"
 		and str(main.INTRO_CG["isekai_open"][4]) == "cg-isekai-kolor-4-lari-ke-asap"
-		and (main.INTRO_CG["isekai_gate"] as Array).size() == 11
+		and (main.INTRO_CG["isekai_gate"] as Array).size() == 10
 		and str(main.INTRO_CG["isekai_gate"][0]) == "cg-gerbang-kolor-1-dicegat-penjaga"
-		and str(main.INTRO_CG["isekai_gate"][9]) == "cg-gerbang-kolor-3-reveal-pakaian-porter"
-		and str(main.INTRO_CG["isekai_gate"][10]) == "cg-gerbang-kolor-4-paket-pertama")
+		and str(main.INTRO_CG["isekai_gate"][9]) == "cg-gerbang-kolor-3-reveal-pakaian-porter")
 	check("adegan hasil + paket state termuat",
 		main.textures_result.size() == 9
 		and main.textures_result.has("bg-guild")
@@ -2696,10 +2720,10 @@ func _run() -> void:
 		and not main.textures_result.has("adegan-isekai-party")
 		and main.result_anchors.has("adegan-bapak"))
 	var gate_panels: Array = main.INTRO_SEGMENTS["isekai_gate"]["panels"]
-	check("dialog gerbang 11 panel normal: berhenti/paman/bibimu",
-		gate_panels.size() == 11
+	check("dialog gerbang 10 panel normal: berhenti/paman/bibimu",
+		gate_panels.size() == 10
 		and str(gate_panels[0][1]) == "@intro.isekai1.gate1"
-		and str(gate_panels[10][1]) == "@intro.isekai1.gate9"
+		and str(gate_panels[9][1]) == "@intro.isekai1.gate8"
 		and "Berhenti" in main._intro_text(str(gate_panels[0][1]))
 		and "Paman" in main._intro_text(str(gate_panels[1][1]))
 		and "bibimu" in main._intro_text(str(gate_panels[2][1]))
@@ -2722,9 +2746,15 @@ func _run() -> void:
 	check("dialog audit: anak sandera takut, bukan minta paket",
 		"jemput kita" in main.L("cutscene.sabotase.pre6")
 		and not ("paket buat aku" in main.L("cutscene.sabotase.pre6")))
-	check("dialog audit: gerbang beri roti, stage4 antar roti itu",
-		"roti ini" in main._intro_text("@intro.isekai1.gate9")
-		and "Rotinya" in main.L("stage.4.intro"))
+	check("dialog audit: T1 pagi beri roti, stage4 antar roti itu",
+		"roti ini" in main._intro_text("@intro.t1.line3")
+		and "pagarnya miring" in main._intro_text("@intro.t1.line3")
+		and "Rotinya" in main.L("stage.4.intro")
+		and main.L("intro.isekai1.gate9") == "intro.isekai1.gate9")
+	check("dialog audit: nama monster pertama dari anak desa, bukan Heri",
+		not ("slime" in main._intro_text("@intro.isekai1.gate3"))
+		and not ("goblin" in main._intro_text("@intro.isekai1.gate3"))
+		and "slime" in main._intro_text("@intro.isekai1.gate3b"))
 	main.show_intro("isekai_gate")
 	await process_frame
 	var bubble_found := false
@@ -3125,12 +3155,16 @@ func _run() -> void:
 		and str(end_pre[0]["text"]) == "cutscene.ending.pre1"
 		and str(end_pre[1]["portrait"]) == "raja_iblis"
 		and str(end_pre[4]["text"]) == "cutscene.ending.pre5")
-	check("dialog ending post mid+reveal 10 baris urutan Bagian D",
-		end_post.size() == 10
+	check("dialog ending post mid+reveal+gelar Velyn 13 baris",
+		end_post.size() == 13
 		and str(end_post[0]["text"]) == "cutscene.ending.mid1"
 		and str(end_post[3]["portrait"]) == "narasi"
 		and str(end_post[5]["text"]) == "cutscene.ending.reveal2"
-		and str(end_post[9]["text"]) == "cutscene.ending.reveal6")
+		and str(end_post[9]["text"]) == "cutscene.ending.reveal6"
+		and str(end_post[10]["speaker"]) == "cutscene.speaker.velyn"
+		and str(end_post[10]["portrait"]) == "putri"
+		and "Pahlawan Logistik" in main.L("cutscene.ending.reveal7")
+		and "sabotase" in main.L("cutscene.ending.reveal7"))
 	check("dialog ending fase tak dikenal kosong",
 		main.ending_dialog_lines("epilog").is_empty())
 	var loc_id: Dictionary = JSON.parse_string(
@@ -3148,9 +3182,10 @@ func _run() -> void:
 		and loc_en.has("cutscene.ending.summary_skip")
 	check("locale ending ID+EN paritas + summary_skip", ending_keys_ok)
 	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
-	check("epilog PROPOSED + sabotase tidak dirujuk scripts",
+	check("epilog lama dibuang + sabotase terhubung Stage 16",
 		not main_src.contains("cutscene.ending.epilog")
-		and not main_src.contains("cutscene.sabotase"))
+		and main_src.contains("cutscene.sabotase")
+		and not loc_id.has("cutscene.ending.epilog1"))
 	check("bust portrait dialog termuat",
 		main.textures_dialog.has("heri")
 		and main.textures_dialog.has("raja_iblis")
@@ -3168,8 +3203,9 @@ func _run() -> void:
 		"teleportasi": true}
 	main.start_stage(20)
 	await process_frame
-	check("stage 20 first-clear: dialog pre terbuka + pause",
-		main.dialog_lines.size() == 5 and main.paused
+	check("stage 20 first-clear: T7 gelap + dialog pre terbuka + pause",
+		main.dialog_lines.size() == 6 and main.paused
+		and bool(main.dialog_lines[0].get("dark", false))
 		and main.route_first_clear)
 	var skill_btn: Variant = main.skill_buttons.get("move", null)
 	check("kontrol gameplay tersembunyi saat dialog modal",
@@ -3215,6 +3251,94 @@ func _run() -> void:
 	check("dialog parade Sang Penguasa 5 baris",
 		main.parade_dialog_lines().size() == 5
 		and str(main.parade_dialog_lines()[2]["speaker"]) == "cutscene.speaker.pedagang")
+	# v0.13.36: tiap Stage 1-20 pre+post first-clear (pre 1-4 panel
+	# intro existing), locale ID+EN semua baris/pembicara/judul/skip,
+	# replay + daily tidak memicu, transisi gelap di titiknya.
+	var cover_ok := true
+	var locale_ok := true
+	for sid_c in range(1, 21):
+		var pre_c: Array = main.stage_dialog_lines(sid_c, "pre")
+		var post_c: Array = main.stage_dialog_lines(sid_c, "post")
+		if pre_c.is_empty() and not main.STAGE_INTRO_PRE.has(sid_c):
+			cover_ok = false
+		if post_c.is_empty():
+			cover_ok = false
+		if sid_c in [6, 7, 8, 9, 12, 13, 14, 17, 18, 19] \
+				and (pre_c.size() < 3 or pre_c.size() > 5
+					or post_c.size() < 2 or post_c.size() > 4):
+			cover_ok = false
+		for ln_c in pre_c + post_c:
+			locale_ok = locale_ok and loc_id.has(str(ln_c["text"])) \
+				and loc_en.has(str(ln_c["text"])) \
+				and loc_id.has(str(ln_c["speaker"])) \
+				and loc_en.has(str(ln_c["speaker"]))
+		for phase_c in ["pre", "post"]:
+			locale_ok = locale_ok \
+				and loc_id.has(main.stage_dialog_title(sid_c, phase_c)) \
+				and loc_en.has(main.stage_dialog_title(sid_c, phase_c)) \
+				and loc_id.has(main.stage_dialog_skip_key(sid_c, phase_c)) \
+				and loc_en.has(main.stage_dialog_skip_key(sid_c, phase_c))
+	check("cutscene Stage 1-20 pre+post first-clear ter-cover", cover_ok)
+	check("cutscene Stage 1-20 locale ID+EN lengkap", locale_ok)
+	check("cutscene replay + daily tidak memicu, first-clear memicu",
+		main.cutscene_should_show(6, "pre", true, false)
+		and not main.cutscene_should_show(6, "pre", false, false)
+		and not main.cutscene_should_show(6, "pre", true, true)
+		and main.cutscene_should_show(16, "post", true, false)
+		and not main.cutscene_should_show(16, "post", false, false)
+		and not main.cutscene_should_show(16, "post", true, true)
+		and not main.cutscene_should_show(1, "pre", true, false))
+	var trans_ok := true
+	for pair_t in [[6, "t3"], [11, "t4"], [16, "t5"], [17, "t6"],
+			[20, "t7"], [21, "t8"]]:
+		var first_t: Dictionary = main.stage_pre_lines(int(pair_t[0]))[0]
+		trans_ok = trans_ok and bool(first_t.get("dark", false)) \
+			and str(first_t["text"]) == "cutscene.transition." + str(pair_t[1]) \
+			and loc_id.has(str(first_t["text"])) \
+			and loc_en.has(str(first_t["text"]))
+	var post4_lines: Array = main.stage_post_lines(4)
+	trans_ok = trans_ok and bool(post4_lines[post4_lines.size() - 1].get("dark", false)) \
+		and str(post4_lines[post4_lines.size() - 1]["text"]) == "cutscene.transition.t2"
+	check("transisi gelap T2-T8 di titiknya", trans_ok)
+	var post16_texts: Array = []
+	for ln_16 in main.stage_dialog_lines(16, "post"):
+		post16_texts.append(str(ln_16["text"]))
+	check("sabotase Stage 16: sebab sandera + aturan teleport + roti petani",
+		post16_texts.has("cutscene.sabotase.cause1")
+		and post16_texts.has("cutscene.sabotase.teleport1")
+		and post16_texts.has("cutscene.sabotase.teleport2")
+		and post16_texts.has("cutscene.sabotase.post9")
+		and "jangan lepas" in main.L("cutscene.sabotase.teleport1")
+		and "istirahat semalam" in main.L("cutscene.sabotase.teleport2"))
+	check("beat Serikat/Laras/Bram-Taji/Velyn ter-plant",
+		"nomor perintah kerajaan selalu urut" in main.L("cutscene.stage11.pre4")
+		and "diremehkan" not in main.L("cutscene.stage11.pre1")
+		and "Laras" in main.L("cutscene.stage12.pre4")
+		and "Bram" in main.L("cutscene.stage14.pre2")
+		and "Taji" in main.L("cutscene.stage14.pre3")
+		and "makan malam" in main.L("cutscene.stage14.post3")
+		and "Velyn" in main.L("cutscene.stage19.pre2")
+		and "segel" in main.L("cutscene.stage19.pre4"))
+	# Runtime Stage 6 first-clear: T3 gelap dulu, Lewati -> summary
+	# aman, tutup -> kontrol pulih; replay tanpa dialog.
+	main.data["stars"] = {}
+	main.data["unlocked_stage"] = 6
+	main.start_stage(6)
+	await process_frame
+	check("stage 6 first-clear: transisi gelap T3 + pause",
+		main.dialog_lines.size() == 5 and main.paused
+		and bool(main.dialog_lines[0].get("dark", false)))
+	main._skip_dialog_overlay()
+	check("stage 6 Lewati menampilkan summary_skip aman",
+		main.dialog_lines.size() == 1
+		and str(main.dialog_lines[0]["text"]) == "cutscene.stage6.summary_skip")
+	main._finish_dialog_overlay()
+	await process_frame
+	main.data["stars"] = {"6": 3}
+	main.start_stage(6)
+	await process_frame
+	check("replay stage 6 tanpa dialog pre",
+		main.dialog_lines.is_empty() and not main.route_first_clear)
 	var hole_pool_ok := true
 	for sid_h in [9, 13, 16]:
 		var has_hole := false
@@ -3228,6 +3352,12 @@ func _run() -> void:
 	main.data["unlocked_stage"] = 21
 	main.data["nodes_owned"] = ["dash_porter", "teleportasi"]
 	main.start_stage(21)
+	await process_frame
+	check("stage 21 first-clear: transisi gelap T8 sebelum renang",
+		main.dialog_lines.size() == 1
+		and bool(main.dialog_lines[0].get("dark", false))
+		and str(main.dialog_lines[0]["text"]) == "cutscene.transition.t8")
+	main._finish_dialog_overlay()
 	await process_frame
 	check("stage 21: rig renang berlayer (Heri+pelampung+paket+riak)",
 		bool(main.player_rig.get("swim", false))

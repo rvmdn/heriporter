@@ -1131,13 +1131,184 @@ func ending_dialog_lines(phase: String) -> Array:
 		spec = [["heri", "mid1"], ["putri", "mid2"], ["heri", "mid3"],
 			["narasi", "mid4"], ["narasi", "reveal1"], ["putri", "reveal2"],
 			["heri", "reveal3"], ["putri", "reveal4"], ["heri", "reveal5"],
-			["putri", "reveal6"]]
+			["putri", "reveal6"],
+			["velyn", "reveal7"], ["heri", "reveal8"],
+			["velyn", "reveal9"]]
 	var out: Array = []
 	for pair in spec:
 		out.append({"speaker": "cutscene.speaker." + str(pair[0]),
-			"portrait": str(pair[0]),
+			"portrait": "putri" if str(pair[0]) == "velyn" else str(pair[0]),
 			"text": "cutscene.ending." + str(pair[1])})
 	return out
+
+
+# v0.13.36: cutscene teks Stage 1-20 data-driven. Pre Stage 1-4
+# adalah panel intro existing (STAGE_INTRO_PRE) + T1; post-nya
+# dialog overlay. Boss 5/10/15, parade 11 (post), ending 20
+# mempertahankan kunci existing. Stage lain: kunci
+# cutscene.stage<N>.pre<i>/post<i> di locale ID+EN.
+const STAGE_INTRO_PRE := {1: "ch1_open", 2: "ch5_open", 3: "ch7",
+	4: "isekai_gate"}
+const STAGE_PRE_TRANSITION := {6: "t3", 11: "t4", 16: "t5", 17: "t6",
+	20: "t7", 21: "t8"}
+const STAGE_DIALOG_SPEC := {
+	1: {"post": [["bu_sari", "post1"], ["heri", "post2"],
+		["narasi", "post3"]]},
+	2: {"post": [["pak_dedi", "post1"], ["narasi", "post2"],
+		["heri", "post3"]]},
+	3: {"post": [["mbak_rina", "post1"], ["heri", "post2"],
+		["narasi", "post3"]]},
+	4: {"post": [["kepala_desa", "post1"], ["heri", "post2"],
+		["kepala_desa", "post3"]]},
+	6: {"pre": [["tabib", "pre1"], ["heri", "pre2"], ["tabib", "pre3"],
+			["heri", "pre4"]],
+		"post": [["keluarga_pasien", "post1"], ["heri", "post2"],
+			["keluarga_pasien", "post3"]]},
+	7: {"pre": [["pengrajin", "pre1"], ["heri", "pre2"],
+			["pengrajin", "pre3"], ["heri", "pre4"]],
+		"post": [["pemesan", "post1"], ["heri", "post2"],
+			["pemesan", "post3"]]},
+	8: {"pre": [["nelayan", "pre1"], ["heri", "pre2"], ["nelayan", "pre3"],
+			["heri", "pre4"]],
+		"post": [["nelayan", "post1"], ["heri", "post2"],
+			["nelayan", "post3"]]},
+	9: {"pre": [["pedagang", "pre1"], ["heri", "pre2"],
+			["pedagang", "pre3"], ["heri", "pre4"]],
+		"post": [["pedagang", "post1"], ["heri", "post2"],
+			["pedagang", "post3"]]},
+	11: {"pre": [["petugas_serikat", "pre1"], ["heri", "pre2"],
+		["kurir_senior", "pre3"], ["kurir_senior", "pre4"],
+		["heri", "pre5"]]},
+	12: {"pre": [["penyihir_muda", "pre1"], ["heri", "pre2"],
+			["penyihir_muda", "pre3"], ["laras", "pre4"]],
+		"post": [["guru_menara", "post1"], ["laras", "post2"],
+			["heri", "post3"]]},
+	13: {"pre": [["pemburu", "pre1"], ["heri", "pre2"], ["pemburu", "pre3"],
+			["heri", "pre4"]],
+		"post": [["pemburu", "post1"], ["heri", "post2"],
+			["pemburu", "post3"]]},
+	14: {"pre": [["panitia_festival", "pre1"], ["bram", "pre2"],
+			["taji", "pre3"], ["heri", "pre4"]],
+		"post": [["panitia_festival", "post1"], ["pedagang", "post2"],
+			["narasi", "post3"], ["heri", "post4"]]},
+	16: {"pre": [["alkemis", "pre1"], ["heri", "pre2"], ["alkemis", "pre3"],
+			["heri", "pre4"]],
+		"post": [["perawat_danau", "post1"], ["heri", "post2"]]},
+	17: {"pre": [["kapten_kapal", "pre1"], ["heri", "pre2"],
+			["kapten_kapal", "pre3"], ["heri", "pre4"]],
+		"post": [["kapten_kapal", "post1"], ["heri", "post2"],
+			["kapten_kapal", "post3"]]},
+	18: {"pre": [["penjaga_jembatan", "pre1"], ["heri", "pre2"],
+			["penjaga_jembatan", "pre3"], ["heri", "pre4"]],
+		"post": [["kepala_desa_seberang", "post1"], ["heri", "post2"],
+			["kepala_desa_seberang", "post3"]]},
+	19: {"pre": [["utusan", "pre1"], ["velyn", "pre2"], ["heri", "pre3"],
+			["velyn", "pre4"]],
+		"post": [["penjaga_gerbang_istana", "post1"], ["heri", "post2"],
+			["penjaga_gerbang_istana", "post3"]]},
+}
+
+
+func _spec_lines(prefix: String, spec: Array) -> Array:
+	var out: Array = []
+	for pair in spec:
+		var who := str(pair[0])
+		out.append({"speaker": "cutscene.speaker." + who,
+			"portrait": "putri" if who == "velyn" else who,
+			"text": prefix + str(pair[1])})
+	return out
+
+
+func sabotage_dialog_lines() -> Array:
+	# Interlude sabotase Stage 16 (post ramuan): sebab sandera
+	# ditampilkan dulu (cause1-3), bukti kantong cap dibawa terus
+	# sejak Stage 15, aturan+biaya teleport membawa orang eksplisit
+	# (PROPOSED, belum dikunci canon besar — lihat TODO cutscene).
+	var spec := [["narasi", "cause1"], ["wanita_desa", "cause2"],
+		["narasi", "cause3"], ["heri", "pre1"],
+		["kapten_pasukan", "pre2"], ["heri", "pre3"],
+		["kapten_pasukan", "pre4"], ["wanita_desa", "pre5"],
+		["anak_desa", "pre6"], ["heri", "pre7"],
+		["kapten_pasukan", "pre8"], ["heri", "pre9"],
+		["prajurit", "post1"], ["kapten_pasukan", "post2"],
+		["heri", "post3"], ["heri", "post4"], ["heri", "teleport1"],
+		["narasi", "post5"], ["narasi", "teleport2"],
+		["wanita_desa", "post6"], ["heri", "post7"],
+		["anak_desa", "post8"], ["heri", "post9"]]
+	return _spec_lines("cutscene.sabotase.", spec)
+
+
+func stage_dialog_lines(stage_id: int, phase: String) -> Array:
+	if phase not in ["pre", "post"]:
+		return []
+	if stage_id in [5, 10, 15]:
+		return boss_dialog_lines(stage_id, phase)
+	if stage_id == 20:
+		return ending_dialog_lines(phase)
+	if stage_id == 11 and phase == "post":
+		return parade_dialog_lines()
+	var spec: Dictionary = STAGE_DIALOG_SPEC.get(stage_id, {})
+	if not spec.has(phase):
+		return []
+	var out := _spec_lines("cutscene.stage%d." % stage_id, spec[phase])
+	if stage_id == 16 and phase == "post":
+		out.append_array(sabotage_dialog_lines())
+	return out
+
+
+func transition_dialog_lines(tid: String) -> Array:
+	# Screen gelap teks saja (T2-T8; T1 segmen intro dark).
+	return [{"speaker": "cutscene.speaker.narasi", "portrait": "narasi",
+		"text": "cutscene.transition." + tid, "dark": true}]
+
+
+func stage_pre_lines(stage_id: int) -> Array:
+	var out: Array = []
+	if STAGE_PRE_TRANSITION.has(stage_id):
+		out.append_array(transition_dialog_lines(
+			str(STAGE_PRE_TRANSITION[stage_id])))
+	out.append_array(stage_dialog_lines(stage_id, "pre"))
+	return out
+
+
+func stage_post_lines(stage_id: int) -> Array:
+	var out := stage_dialog_lines(stage_id, "post")
+	if stage_id == 4:
+		out.append_array(transition_dialog_lines("t2"))
+	return out
+
+
+func stage_dialog_title(stage_id: int, phase: String) -> String:
+	if stage_id in [5, 10, 15]:
+		return "cutscene.boss%d.title" % stage_id
+	if stage_id == 20:
+		return "cutscene.ending.title"
+	if stage_id == 11:
+		return "cutscene.stage11.title" if phase == "pre" \
+			else "cutscene.parade.title"
+	return "stage.%d.title" % stage_id
+
+
+func stage_dialog_skip_key(stage_id: int, phase: String) -> String:
+	if stage_id in [5, 10, 15]:
+		return "cutscene.boss%d.summary_skip" % stage_id
+	if stage_id == 20:
+		return "cutscene.ending.summary_skip"
+	if stage_id == 11 and phase == "post":
+		return "cutscene.parade.summary_skip"
+	if stage_id == 21:
+		return "cutscene.transition.t8_summary"
+	return "cutscene.stage%d.summary_skip" % stage_id
+
+
+func cutscene_should_show(stage_id: int, phase: String,
+		first_clear: bool, daily: bool) -> bool:
+	# First-clear saja; replay + Order Harian tidak diganggu.
+	if daily or not first_clear:
+		return false
+	var lines := stage_pre_lines(stage_id) if phase == "pre" \
+		else stage_post_lines(stage_id)
+	return not lines.is_empty()
 
 
 func show_dialog_overlay(title_key: String, lines: Array, on_done: Callable,
@@ -1216,6 +1387,37 @@ func _render_dialog_overlay() -> void:
 	_place(dim, Rect2(-40, -40, W + 80, H + 80))
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(dim)
+	var cur_line: Dictionary = dialog_lines[dialog_step]
+	if bool(cur_line.get("dark", false)):
+		# Transisi gelap: layar hitam penuh, teks krem di tengah,
+		# tombol di tepi bawah (tidak menimpa teks).
+		var black := ColorRect.new()
+		black.name = "dark_transition_bg"
+		black.color = Color(0.01, 0.01, 0.02, 1.0)
+		black.position = -view_offset
+		black.size = view_size
+		black.mouse_filter = Control.MOUSE_FILTER_STOP
+		ui_layer.add_child(black)
+		label(L(dialog_title), Vector2(60, 120), Vector2(600, 44), 25,
+			Color(0.85, 0.74, 0.52))
+		var dark_lbl := label(L(str(cur_line["text"])),
+			Vector2(64, 300), Vector2(592, 560), 30, C_CREAM,
+			HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+		dark_lbl.name = "dark_transition_text"
+		_readable_text(dark_lbl, Color(0.96, 0.92, 0.82))
+		label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
+			Vector2(540, 120), Vector2(120, 36), 22,
+			Color(0.85, 0.74, 0.52))
+		_anchor_begin(anchor_bottom_shift())
+		button("Lewati", Rect2(64, 1130, 170, 62),
+			_skip_dialog_overlay, C_BROWN, 24)
+		button("Lanjut ▶", Rect2(430, 1130, 226, 62), _dialog_next,
+			C_GREEN, 26)
+		_anchor_end()
+		_raise_overlay_children(before)
+		for i in range(before, ui_layer.get_child_count()):
+			dialog_nodes.append(ui_layer.get_child(i))
+		return
 	panel(Rect2(36, 170, 648, 400), C_PAPER, 22)
 	label(L(dialog_title), Vector2(60, 190), Vector2(600, 40), 27, C_INK)
 	var line: Dictionary = dialog_lines[dialog_step]
@@ -1248,15 +1450,19 @@ func _render_dialog_overlay() -> void:
 	label("%d/%d" % [dialog_step + 1, dialog_lines.size()],
 		Vector2(540, 246), Vector2(120, 36), 22, C_BROWN)
 	button("Lewati", Rect2(64, 484, 170, 62), _skip_dialog_overlay, C_BROWN, 24)
-	button("Lanjut ▶", Rect2(430, 484, 226, 62), func() -> void:
-		dialog_step += 1
-		if dialog_step >= dialog_lines.size():
-			_finish_dialog_overlay()
-		else:
-			_render_dialog_overlay(), C_GREEN, 26)
+	button("Lanjut ▶", Rect2(430, 484, 226, 62), _dialog_next,
+		C_GREEN, 26)
 	_raise_overlay_children(before)
 	for i in range(before, ui_layer.get_child_count()):
 		dialog_nodes.append(ui_layer.get_child(i))
+
+
+func _dialog_next() -> void:
+	dialog_step += 1
+	if dialog_step >= dialog_lines.size():
+		_finish_dialog_overlay()
+	else:
+		_render_dialog_overlay()
 
 
 func _skip_dialog_overlay() -> void:
@@ -4593,10 +4799,12 @@ func _start(st: Dictionary, daily: bool) -> void:
 		hud_prompt.text = prompt_text
 		hud_prompt.visible = true
 		(hud_prompt.get_meta("bg") as Control).visible = true
-	if prompt_text == "" and not (not daily and int(stage.get("id", 0)) == 20
-			and route_first_clear):
-		# stage.20.intro = duplikat cutscene.ending.pre2; dialog pre
-		# ending adalah satu-satunya jalur teks itu saat first-clear.
+	var pre_sid := int(stage.get("id", 0))
+	var show_pre := cutscene_should_show(pre_sid, "pre",
+		route_first_clear, daily)
+	if prompt_text == "" and not show_pre:
+		# Dialog pre first-clear menggantikan toast intro (tidak
+		# duplikasi teks); replay/daily toast seperti biasa.
 		toast(str(stage["intro"]), 4.2)
 	if overweight_penalty():
 		toast("! Paket %d kg > kapasitas %d kg: kecepatan -8%%. Upgrade Tas Porter!" %
@@ -4604,19 +4812,13 @@ func _start(st: Dictionary, daily: bool) -> void:
 	if stage["world"] == "real" and not bool(data.get("muted", false)):
 		engine_player.play()
 	queue_redraw()
-	# Dialog pre-bos 5/10/15 hanya first-clear (belum ada bintang),
-	# rute pause di belakang overlay; replay tidak diganggu.
-	var boss_sid := int(stage.get("id", 0))
-	if not daily and boss_sid in [5, 10, 15] and route_first_clear:
-		show_dialog_overlay("cutscene.boss%d.title" % boss_sid,
-			boss_dialog_lines(boss_sid, "pre"), Callable(),
-			"cutscene.boss%d.summary_skip" % boss_sid)
-	elif not daily and boss_sid == 20 and route_first_clear:
-		# Dialog tiba di kastil sebelum gameplay bertahan; flag sama
-		# pola bos (stars first-clear), replay tidak mengulang.
-		show_dialog_overlay("cutscene.ending.title",
-			ending_dialog_lines("pre"), Callable(),
-			"cutscene.ending.summary_skip")
+	# Dialog pre Stage 5-21 hanya first-clear (belum ada bintang),
+	# rute pause di belakang overlay; replay/daily tidak diganggu.
+	# Termasuk transisi gelap T3-T8 di depan dialognya.
+	if show_pre:
+		show_dialog_overlay(stage_dialog_title(pre_sid, "pre"),
+			stage_pre_lines(pre_sid), Callable(),
+			stage_dialog_skip_key(pre_sid, "pre"))
 
 
 func _skill_button(key: String, text: String, rect: Rect2,
@@ -7983,6 +8185,12 @@ func result_quote(stars: int) -> String:
 	return L(prefix + "low", {"speaker": speaker})
 
 
+func _post_dialog_callback(stage_id: int, next_cb: Callable) -> Callable:
+	return func() -> void: show_dialog_overlay(
+		stage_dialog_title(stage_id, "post"), stage_post_lines(stage_id),
+		next_cb, stage_dialog_skip_key(stage_id, "post"))
+
+
 func finish_stage(success: bool, reason: String) -> void:
 	if finished:
 		return
@@ -8072,44 +8280,36 @@ func finish_stage(success: bool, reason: String) -> void:
 		elif nxt == "done":
 			# Stage4 terakhir flow: hasil -> menu, intro selesai.
 			intro_cb = func() -> void: show_menu()
+		# Post beat Stage 1-4 sesudah hasil, sebelum langkah flow
+		# berikutnya (Stage 4 + transisi gelap T2).
+		if first_clear:
+			intro_cb = _post_dialog_callback(int(stage["id"]), intro_cb)
 		_show_result(success, reason, stars, reward, xp_gain,
 			level_before, level_after, intro_cb)
 		return
 	# Beat cerita: selesai stage 3 pertama kali -> tertembak -> isekai Lv.0
 	if success and not is_daily and int(stage["id"]) == 3 \
 			and not bool(data.get("isekai_started", false)):
+		var shot_cb: Callable = func() -> void: start_story("shot")
+		if first_clear:
+			shot_cb = _post_dialog_callback(3, shot_cb)
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
-			func() -> void: start_story("shot"))
+			shot_cb)
 		return
-	if success and not is_daily and int(stage["id"]) in [5, 10, 15] and first_clear:
+	if success and cutscene_should_show(int(stage["id"]), "post",
+			first_clear, is_daily):
+		# Post first-clear Stage 1-20 umum (boss/parade/ending
+		# mempertahankan teks existing; Stage 16 + interlude
+		# sabotase). Ending lanjut recap+TAMAT story line4-5.
 		var post_sid := int(stage["id"])
+		var after_post: Callable = show_map
+		if post_sid == 20:
+			after_post = func() -> void:
+				start_story("ending")
+				story_step = 3
+				_show_story_step()
 		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
-			func() -> void: show_dialog_overlay(
-				"cutscene.boss%d.title" % post_sid,
-				boss_dialog_lines(post_sid, "post"), show_map,
-				"cutscene.boss%d.summary_skip" % post_sid))
-		return
-	if success and not is_daily and int(stage["id"]) == 11 and first_clear:
-		# Parade Sang Penguasa sesudah first-clear jalan paving pasar
-		# (kota besar); replay tidak mengulang.
-		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
-			func() -> void: show_dialog_overlay("cutscene.parade.title",
-				parade_dialog_lines(), show_map,
-				"cutscene.parade.summary_skip"))
-		return
-	if success and not is_daily and int(stage["id"]) == 20 and first_clear:
-		# Satu jalur teks ending: dialog mid+reveal (Bagian D) sesudah
-		# layar hasil; story.ending.line1-3 (mimic/party) tidak
-		# dimainkan lagi agar tidak duplikasi. Penutup recap+TAMAT
-		# line4-5 tetap dimainkan (tidak diduplikasi dialog).
-		_show_result(success, reason, stars, reward, xp_gain, level_before, level_after,
-			func() -> void: show_dialog_overlay("cutscene.ending.title",
-				ending_dialog_lines("post"),
-				func() -> void:
-					start_story("ending")
-					story_step = 3
-					_show_story_step(),
-				"cutscene.ending.summary_skip"))
+			_post_dialog_callback(post_sid, after_post))
 		return
 	_show_result(success, reason, stars, reward, xp_gain, level_before, level_after, Callable())
 
@@ -8977,9 +9177,10 @@ func show_skill_tree(from: String) -> void:
 # hening, layar hitam.
 const INTRO_FLOW := ["ch1_open", "stage1", "ch1_close", "ch2", "ch3",
 	"ch4", "ch5_open", "stage2", "ch5_close", "ch6", "ch7", "stage3",
-	"shot", "isekai_open", "isekai_gate", "stage4", "done"]
+	"shot", "isekai_open", "isekai_gate", "t1_night", "stage4", "done"]
 const INTRO_REPLAY := ["ch1_open", "ch1_close", "ch2", "ch3", "ch4",
-	"ch5_open", "ch5_close", "ch6", "ch7", "isekai_open", "isekai_gate"]
+	"ch5_open", "ch5_close", "ch6", "ch7", "isekai_open", "isekai_gate",
+	"t1_night"]
 const INTRO_CHOICES := [
 	"Mengurus izin antre saja butuh tiga formulir. Yang sabar bukan warga, tapi kertasnya.",
 	"Katanya serba digital, tapi tetap diminta fotokopi tiga rangkap. Printer ikut lembur."]
@@ -9080,8 +9281,17 @@ const INTRO_SEGMENTS := {
 			["Heri", "@intro.isekai1.gate5", "heri_isekai", ""],
 			["Heri", "@intro.isekai1.gate6", "heri_isekai", "thought"],
 			["Wanita Desa", "@intro.isekai1.gate7", "wanita_desa", ""],
-			["Penjaga Gerbang", "@intro.isekai1.gate8", "penjaga", ""],
-			["Wanita Desa", "@intro.isekai1.gate9", "wanita_desa", ""]]},
+			["Penjaga Gerbang", "@intro.isekai1.gate8", "penjaga", ""]]},
+	# T1 malam pertama: screen gelap teks saja antara gerbang dan
+	# Stage 4; permintaan antar roti keesokan pagi ada di sini,
+	# bukan gate9 lama yang melompat tanpa transisi malam.
+	"t1_night": {"label": "@intro.t1.title", "bg": "",
+		"world": "isekai", "dark": true,
+		"summary": "@intro.t1.summary",
+		"panels": [
+			["@cutscene.speaker.narasi", "@intro.t1.line1", "", "dark"],
+			["@cutscene.speaker.narasi", "@intro.t1.line2", "", "dark"],
+			["@cutscene.speaker.narasi", "@intro.t1.line3", "", "dark"]]},
 }
 
 
@@ -9127,8 +9337,7 @@ const INTRO_CG := {
 		"cg-gerbang-kolor-2-selendang-wanita-desa",
 		"cg-gerbang-kolor-2-selendang-wanita-desa",
 		"cg-gerbang-kolor-2-selendang-wanita-desa",
-		"cg-gerbang-kolor-3-reveal-pakaian-porter",
-		"cg-gerbang-kolor-4-paket-pertama"],
+		"cg-gerbang-kolor-3-reveal-pakaian-porter"],
 }
 
 
@@ -9268,6 +9477,8 @@ func _draw_intro_bg() -> void:
 				"dark1": dark = 0.45
 				"dark2": dark = 0.75
 				"dark3": dark = 0.96
+	if bool(seg.get("dark", false)):
+		dark = 0.97
 	var tex: Texture2D = null
 	var cg_name := intro_cg_name()
 	if cg_name != "":
@@ -9308,6 +9519,9 @@ func _show_intro_panel() -> void:
 	clear_screen()
 	queue_redraw()
 	var seg: Dictionary = INTRO_SEGMENTS[intro_segment]
+	if bool(seg.get("dark", false)):
+		_show_dark_intro_panel(seg)
+		return
 	var panels: Array = seg["panels"]
 	var panel_data: Array = panels[mini(intro_panel, panels.size() - 1)]
 	var speaker_raw := "Ringkasan" if intro_showing_summary \
@@ -9499,6 +9713,50 @@ func _show_intro_panel() -> void:
 	_anchor_end()
 
 
+func _show_dark_intro_panel(seg: Dictionary) -> void:
+	# Screen gelap T1: teks krem di tengah, tanpa CG/bust/bubble.
+	# Tap/Lanjut lanjut, Lewati -> ringkasan satu baris (summary).
+	var panels: Array = seg["panels"]
+	var text := _intro_text(str(seg["summary"])) if intro_showing_summary \
+		else _intro_text(str(panels[mini(intro_panel, panels.size() - 1)][1]))
+	_anchor_begin(anchor_top_shift())
+	button("✕ Menu", Rect2(548, 36, 136, 54), func() -> void:
+		intro_replay = false
+		show_menu(), Color(0.16, 0.13, 0.20, 0.92), 24)
+	pill_label(_intro_text(str(seg["label"])), Rect2(36, 36, 500, 54), 21,
+		C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	_anchor_end()
+	var tap := Button.new()
+	_place(tap, Rect2(0, 110, W, 1040))
+	tap.mouse_filter = Control.MOUSE_FILTER_STOP
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var tsb := StyleBoxFlat.new()
+		tsb.bg_color = Color(0, 0, 0, 0)
+		tap.add_theme_stylebox_override(st, tsb)
+	tap.pressed.connect(_intro_advance)
+	ui_layer.add_child(tap)
+	var dark_lbl := label(text, Vector2(64, 320), Vector2(592, 500), 30,
+		C_CREAM, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER)
+	dark_lbl.name = "dark_transition_text"
+	_readable_text(dark_lbl, Color(0.96, 0.92, 0.82))
+	_anchor_begin(anchor_bottom_shift())
+	var ind := label("Panel %d/%d" % [mini(intro_panel + 1, panels.size()),
+			panels.size()] + (" • Ulang" if intro_replay else ""),
+		Vector2(60, 1194), Vector2(190, 40), 21,
+		Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
+	ind.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ind.clip_text = true
+	if intro_showing_summary:
+		button("Lanjut ▶", Rect2(492, 1182, 156, 52),
+			_intro_finish_segment, C_PURPLE, 25)
+	else:
+		button("Lewati", Rect2(372, 1182, 132, 52), _intro_skip,
+			Color(0.30, 0.27, 0.34), 23)
+		button("Lanjut ▶", Rect2(516, 1182, 132, 52), _intro_advance,
+			C_PURPLE, 24)
+	_anchor_end()
+
+
 func _intro_advance() -> void:
 	if screen != "intro":
 		return
@@ -9544,9 +9802,8 @@ func _intro_finish_segment() -> void:
 	var pos := INTRO_FLOW.find(intro_segment)
 	if pos >= 0:
 		data["intro_progress"] = pos + 1
-	# isekai_gate selesai -> langsung stage4: roti dari wanita desa
-	# diantar ke rumah ujung desa (urutan situasi v0.13.35; dulu
-	# stage4 dimainkan sebelum Heri sampai gerbang/dapat pakaian).
+	# isekai_gate -> T1 malam pertama -> stage4 antar roti ke rumah
+	# ujung desa keesokan pagi (v0.13.36; gate9 lama dibuang).
 	save_game()
 	_intro_resume()
 

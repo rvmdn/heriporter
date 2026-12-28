@@ -36,6 +36,7 @@ static func default_data() -> Dictionary:
 		"isekai_started": false,
 		"intro_progress": 0,
 		"intro_done": false,
+		"intro_t1_migrated": true,
 		"intro_choice": "",
 		"boss_beaten": false,
 		"daily_done_date": "",
@@ -142,20 +143,30 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	data["muted"] = bool(data.get("muted", false))
 	data["isekai_started"] = bool(data.get("isekai_started", false))
 	# Intro v0.12: progres = indeks langkah berikutnya di INTRO_FLOW
-	# main.gd (0..16, 16=done). Pemain lama yang sudah isekai /
-	# unlocked>3 tanpa progres intro dianggap sudah selesai agar
-	# tidak dipaksa mengulang prolog.
-	data["intro_progress"] = clampi(int(data.get("intro_progress", 0)), 0, 16)
+	# main.gd (0..17, 17=done sejak T1 v0.13.36 disisipkan sebelum
+	# stage4). Pemain lama yang sudah isekai / unlocked>3 tanpa
+	# progres intro dianggap sudah selesai agar tidak dipaksa
+	# mengulang prolog.
+	data["intro_progress"] = clampi(int(data.get("intro_progress", 0)), 0, 17)
 	data["intro_done"] = bool(data.get("intro_done", false))
 	if str(data.get("intro_choice", "")) not in ["", "a", "b"]:
 		data["intro_choice"] = ""
-	if data["intro_progress"] >= 16:
+	# Migrasi T1 sekali: save lama (tanpa flag) progres 16 = done
+	# lama -> 17, tidak mengulang stage4. Progres 15 lama (sudah
+	# lewat gerbang, belum stage4) kini menunjuk t1_night: scene
+	# baru itu ditampilkan sekali lalu stage4, tidak terjebak.
+	if not bool(data.get("intro_t1_migrated", false)):
+		if int(data["intro_progress"]) >= 16:
+			data["intro_progress"] = 17
+			data["intro_done"] = true
+		data["intro_t1_migrated"] = true
+	if data["intro_progress"] >= 17:
 		data["intro_done"] = true
 	elif not data["intro_done"] and data["intro_progress"] == 0 \
 			and (data["isekai_started"]
 				or int(data.get("unlocked_stage", 1)) > 3):
 		data["intro_done"] = true
-		data["intro_progress"] = 16
+		data["intro_progress"] = 17
 	data["boss_beaten"] = bool(data.get("boss_beaten", false))
 	data["daily_done_date"] = str(data.get("daily_done_date", ""))
 	var up: Dictionary = data.get("upgrades", {}) \
@@ -310,6 +321,10 @@ static func load_data(path: String = DEFAULT_PATH) -> Dictionary:
 			# migrasi "acak sekali": kosongkan bila save lama tidak punya.
 			if not parsed.has("run_seed"):
 				data["run_seed"] = 0
+		# Save sebelum v0.13.36 tidak punya flag migrasi T1; default
+		# true dari defaults tidak boleh menutupi deteksi save lama.
+		if not parsed.has("intro_t1_migrated"):
+			data["intro_t1_migrated"] = false
 			data = migrate_v6_to_v7(data)
 			if int(parsed.get("save_version", 0)) < 8:
 				data = migrate_stars_to_5(data)
