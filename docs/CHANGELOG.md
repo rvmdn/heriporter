@@ -1,3 +1,14 @@
+## v0.13.42 — Background bengkel crop manual center
+- Koreksi visual arahan Guren: crop background bengkel v0.13.40/
+  v0.13.41 tidak terpusat (rak perkakas di kiri, wajah bocor di
+  tepi kanan, hasil shear tetap tidak sesuai). Aset
+  `assets/bengkel_v40/bengkel-bg.jpg` diganti crop-copy manual
+  terpusat dari panel kiri sheet Fufa (depan bengkel kayu,
+  subjek di tengah frame, rasio 9:16, dari atas panel) disimpan sebagai aset
+  720x1280, tanpa shear/transform miring. Preview
+  previews/v01342/ (720x1280 + 720x1600). Uji HP fisik
+  menunggu Guren.
+
 ## v0.13.41 — Background bengkel diluruskan
 - Koreksi visual arahan Guren: background scene bengkel kayu
   v0.13.40 terlihat miring (rak perkakas menurun ke kanan).
