@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED",
+  "notes": "Sheet monster Guren 2026-12-28 dipotong per monster per medan. Katalog saja: penempatan stage/stat belum dikunci Guren, sprite lane existing belum diganti.",
+  "terrains": {
+    "darat": "Jalan/hutan Savitania",
+    "air": "Artanusa/laut",
+    "elf": "Kalpatara/hutan elf",
+    "udara": "Dirgantara/langit",
+    "gunung_api": "Batuvara/gunung api"
+  },
+  "monsters": [
+    {
+      "id": "slime",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/slime.png"
+    },
+    {
+      "id": "goblin",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/goblin.png"
+    },
+    {
+      "id": "serigala",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/serigala.png"
+    },
+    {
+      "id": "bandit",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/bandit.png"
+    },
+    {
+      "id": "penyihir",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/penyihir.png"
+    },
+    {
+      "id": "kesatria",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/kesatria.png"
+    },
+    {
+      "id": "golem",
+      "terrain": "darat",
+      "icon": "assets/monster_sheet_v31/darat/golem.png"
+    },
+    {
+      "id": "ubur_ubur",
+      "terrain": "air",
+      "icon": "assets/monster_sheet_v31/air/ubur_ubur.png"
+    },
+    {
+      "id": "kepiting",
+      "terrain": "air",
+      "icon": "assets/monster_sheet_v31/air/kepiting.png"
+    },
+    {
+      "id": "hiu",
+      "terrain": "air",
+      "icon": "assets/monster_sheet_v31/air/hiu.png"
+    },
+    {
+      "id": "gurita",
+      "terrain": "air",
+      "icon": "assets/monster_sheet_v31/air/gurita.png"
+    },
+    {
+      "id": "putri_duyung",
+      "terrain": "air",
+      "icon": "assets/monster_sheet_v31/air/putri_duyung.png"
+    },
+    {
+      "id": "naga_laut",
+      "terrain": "air",
+      "icon": "assets/monster_sheet_v31/air/naga_laut.png"
+    },
+    {
+      "id": "treant",
+      "terrain": "elf",
+      "icon": "assets/monster_sheet_v31/elf/treant.png"
+    },
+    {
+      "id": "laba_laba",
+      "terrain": "elf",
+      "icon": "assets/monster_sheet_v31/elf/laba_laba.png"
+    },
+    {
+      "id": "rusa_roh",
+      "terrain": "elf",
+      "icon": "assets/monster_sheet_v31/elf/rusa_roh.png"
+    },
+    {
+      "id": "peri_gelap",
+      "terrain": "elf",
+      "icon": "assets/monster_sheet_v31/elf/peri_gelap.png"
+    },
+    {
+      "id": "serigala_bayangan",
+      "terrain": "elf",
+      "icon": "assets/monster_sheet_v31/elf/serigala_bayangan.png"
+    },
+    {
+      "id": "harpy",
+      "terrain": "udara",
+      "icon": "assets/monster_sheet_v31/udara/harpy.png"
+    },
+    {
+      "id": "griffin",
+      "terrain": "udara",
+      "icon": "assets/monster_sheet_v31/udara/griffin.png"
+    },
+    {
+      "id": "wyvern",
+      "terrain": "udara",
+      "icon": "assets/monster_sheet_v31/udara/wyvern.png"
+    },
+    {
+      "id": "putri_angin",
+      "terrain": "udara",
+      "icon": "assets/monster_sheet_v31/udara/putri_angin.png"
+    },
+    {
+      "id": "kapal_udara",
+      "terrain": "udara",
+      "icon": "assets/monster_sheet_v31/udara/kapal_udara.png"
+    },
+    {
+      "id": "salamander",
+      "terrain": "gunung_api",
+      "icon": "assets/monster_sheet_v31/gunung_api/salamander.png"
+    },
+    {
+      "id": "golem_lava",
+      "terrain": "gunung_api",
+      "icon": "assets/monster_sheet_v31/gunung_api/golem_lava.png"
+    },
+    {
+      "id": "imp",
+      "terrain": "gunung_api",
+      "icon": "assets/monster_sheet_v31/gunung_api/imp.png"
+    },
+    {
+      "id": "naga_api",
+      "terrain": "gunung_api",
+      "icon": "assets/monster_sheet_v31/gunung_api/naga_api.png"
+    },
+    {
+      "id": "phoenix",
+      "terrain": "gunung_api",
+      "icon": "assets/monster_sheet_v31/gunung_api/phoenix.png"
+    }
+  ]
+}

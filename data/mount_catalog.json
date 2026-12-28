@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED",
+  "notes": "Katalog mount per medan dari ikon Guren 2026-12-28 (image-eea9f5ea.png). Ikon tersimpan; sprite lane/tunggangan dan harga/stat mount baru BELUM dikunci Guren, jadi belum bisa dibeli/dipakai. Serigala sudah aktif di equipment.json.",
+  "terrains": {
+    "darat": "Jalan/hutan isekai",
+    "air": "Sungai/laut Artanusa",
+    "udara": "Langit/Dirgantara",
+    "gunung": "Pegunungan Batuvara",
+    "api": "Gunung api/lava"
+  },
+  "mounts": [
+    {"id": "serigala", "label_id": "Serigala Kurir", "terrain": "darat", "icon": "assets/mount_icons_v31/serigala.png", "active": true},
+    {"id": "kura_kura", "label_id": "Kura-kura Kurir", "terrain": "air", "icon": "assets/mount_icons_v31/kura_kura.png", "active": false},
+    {"id": "paus", "label_id": "Paus Kurir", "terrain": "air", "icon": "assets/mount_icons_v31/paus.png", "active": false},
+    {"id": "griffin", "label_id": "Griffin Kurir", "terrain": "udara", "icon": "assets/mount_icons_v31/griffin.png", "active": false},
+    {"id": "wyvern", "label_id": "Wyvern Kurir", "terrain": "udara", "icon": "assets/mount_icons_v31/wyvern.png", "active": false},
+    {"id": "golem", "label_id": "Golem Kurir", "terrain": "gunung", "icon": "assets/mount_icons_v31/golem.png", "active": false},
+    {"id": "salamander", "label_id": "Salamander Kurir", "terrain": "api", "icon": "assets/mount_icons_v31/salamander.png", "active": false}
+  ]
+}

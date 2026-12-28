@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.30",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.30")
+	check("versi proyek 0.13.31",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.31")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 44 / 0.13.30 di kedua preset",
-		presets.count("version/code=44") == 2
-		and presets.count('version/name="0.13.30"') == 2
+	check("export presets versionCode 45 / 0.13.31 di kedua preset",
+		presets.count("version/code=45") == 2
+		and presets.count('version/name="0.13.31"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.30 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.30")
+	check("versi 0.13.31 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.31")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2902,8 +2902,8 @@ func _run() -> void:
 		if c is Button:
 			profile_btns[(c as Button).text] = true
 	check("profile 3 tombol mount gerobak/kuda/serigala",
-		profile_btns.has("Gerobak 180 koin") and profile_btns.has("Kuda pakai")
-		and profile_btns.has("Serigala dipakai"))
+		profile_btns.has("Gerobak\n180 koin") and profile_btns.has("Kuda\npakai")
+		and profile_btns.has("Serigala\ndipakai"))
 	main.data["mount_equipped"] = "none"
 	main.stage = {"id": 6, "world": "isekai"}
 	main.run_stamina = 5.0
@@ -2954,7 +2954,20 @@ func _run() -> void:
 	check("barang meja berserakan tanpa box, nama terpilih di petunjuk",
 		scatter_n == 2 and hint_ok)
 	check("tombol panjang + runcing state 9-slice ter-load",
-		main.textures_buttons.size() == 10)
+		main.textures_buttons.size() == 20)
+	check("ikon gear tanpa kotak 6 slot ter-load", main.textures_gear.size() == 6)
+	var mcat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mount_catalog.json"))
+	check("katalog mount per medan 7 ikon tersimpan",
+		(mcat.get("mounts", []) as Array).size() == 7
+		and FileAccess.file_exists("res://assets/mount_icons_v31/paus.png")
+		and FileAccess.file_exists("res://assets/mount_icons_v31/wyvern.png")
+		and FileAccess.file_exists("res://assets/mount_icons_v31/salamander.png"))
+	var moncat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/monster_catalog.json"))
+	check("katalog monster per medan 28 potongan tersimpan",
+		(moncat.get("monsters", []) as Array).size() == 28
+		and FileAccess.file_exists("res://assets/monster_sheet_v31/air/naga_laut.png")
+		and FileAccess.file_exists("res://assets/monster_sheet_v31/elf/treant.png")
+		and FileAccess.file_exists("res://assets/monster_sheet_v31/gunung_api/phoenix.png"))
 	var _tev := InputEventScreenTouch.new()
 	_tev.position = Vector2(360, 732) + main.view_offset
 	_tev.pressed = false

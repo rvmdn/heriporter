@@ -15,7 +15,8 @@
       "label_en": "No mount",
       "cost": 0,
       "run_stamina_bonus": 0,
-      "walk_speed_bonus": 0.0
+      "walk_speed_bonus": 0.0,
+      "terrain": "none"
     },
     {
       "id": "gerobak",
@@ -24,7 +25,8 @@
       "cost": 180,
       "run_stamina_bonus": 18,
       "walk_speed_bonus": 0.07,
-      "speed_factor": 0.0
+      "speed_factor": 0.0,
+      "terrain": "darat"
     },
     {
       "id": "kuda",
@@ -33,7 +35,8 @@
       "cost": 300,
       "run_stamina_bonus": 30,
       "walk_speed_bonus": 0.12,
-      "speed_factor": 1.18
+      "speed_factor": 1.18,
+      "terrain": "darat"
     },
     {
       "id": "serigala",
@@ -42,7 +45,8 @@
       "cost": 450,
       "run_stamina_bonus": 24,
       "walk_speed_bonus": 0.16,
-      "speed_factor": 1.28
+      "speed_factor": 1.28,
+      "terrain": "darat"
     }
   ]
 }
