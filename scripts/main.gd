@@ -226,6 +226,10 @@ var textures_chibi := {}  # v0.13 chibi monster per kind
 var textures_sea := {}  # Stage 21 laut: Heri renang + halangan laut
 var textures_mount := {}  # v0.13.22 mount kuda/serigala + Heri rider (layer terpisah)
 var textures_frames := {}  # v0.13.23 bingkai slot + kartu rarity aset Guren
+var texture_guild: Texture2D = null  # v0.13.29 meja Serikat aset Guren
+var guild_drag_idx := -1
+var guild_ghost: TextureRect = null
+var guild_grid_origin := Vector2(104, 668)
 var textures_items := {}  # v0.13.25 ikon barang kiriman assets/items/<id>.png
 var textures_objective := {}  # v0.13.1 ikon paket/bendera HUD objektif
 var textures_result := {}  # v0.13.3 adegan serah terima + paket state
@@ -752,6 +756,14 @@ func _load_assets() -> void:
 				ftex = ImageTexture.create_from_image(fimg)
 		if ftex:
 			textures_frames[n] = ftex
+	# Meja Serikat v0.13.29 aset Guren (barang di meja atas,
+	# tas Heri di bawah; menggantikan tray ungu di profil).
+	var gp := "res://assets/guild_v29/serikat_meja.jpg"
+	texture_guild = load(gp) if ResourceLoader.exists(gp) else null
+	if texture_guild == null and FileAccess.file_exists(gp):
+		var gimg := Image.load_from_file(ProjectSettings.globalize_path(gp))
+		if gimg:
+			texture_guild = ImageTexture.create_from_image(gimg)
 	# Ikon barang kiriman aset Guren: 1 kotak v0.13.25, 2 kotak
 	# v0.13.26 (2+3 kotak); id lain otomatis ikut bila file tiba.
 	for iid in shape_defs().keys():
@@ -3281,7 +3293,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.28"}),
+	pill_label(L("menu.footer", {"version": "0.13.29"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3399,7 +3411,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.28"}),
+	label(L("settings.about", {"version": "0.13.29"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3808,6 +3820,86 @@ func add_item_icon(shape_id: String, rect: Rect2, rot: int = 0) -> bool:
 	return true
 
 
+func add_lock_silhouette(rect: Rect2) -> void:
+	# v0.13.29 (keluhan Guren): gembok sel terkunci hanya siluet
+	# hitam kecil transparan, bukan emoji emas mencolok, agar
+	# fokus mata tetap ke barang di sel terbuka tengah.
+	var c := Control.new()
+	c.name = "lock_silhouette"
+	c.set_meta("lock_silhouette", true)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(c, rect)
+	c.draw.connect(func() -> void:
+		var col := Color(0, 0, 0, 0.55)
+		var ctr := c.size / 2.0
+		c.draw_arc(ctr + Vector2(0, -3), 7.0, PI, TAU, 24, col, 4.5, true)
+		var body := StyleBoxFlat.new()
+		body.bg_color = col
+		body.set_corner_radius_all(4)
+		c.draw_style_box(body, Rect2(ctr + Vector2(-11, -4), Vector2(22, 17))))
+	ui_layer.add_child(c)
+	c.queue_redraw()
+
+
+func _bag_grid(gx0: float, gy0: float, cell: float, refresh: Callable) -> void:
+	# Grid tas 8x5 bersama profil + Serikat: sel terbuka cokelat,
+	# terkunci abu gelap transparan + siluet gembok hitam.
+	var occ := inv_occupied()
+	var origins := {}
+	for it in data.get("inventory_placed", []):
+		origins[Vector2i(int(it["x"]), int(it["y"]))] = true
+	for yy in inv_rows():
+		for xx in inv_cols():
+			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
+			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
+			var unlocked := inv_cell_unlocked(xx, yy)
+			# Terbuka kosong: cokelat hangat interior tas. Terkunci:
+			# abu-abu gelap transparan (v0.13.29, keluhan Guren:
+			# sel terkunci jangan menyaingi barang di tengah).
+			var col := Color(0.23, 0.16, 0.09, 0.98) if unlocked else Color(0.13, 0.13, 0.15, 0.52)
+			if shape_here != "":
+				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.45 if textures_items.has(shape_here) else 0.25)
+			# Sel tas tetap kotak-kotak lama tanpa bingkai persegi
+			# (koreksi Guren: bingkai itu hanya untuk gear/mount,
+			# bagian luar tas sudah sesuai).
+			var slot_panel := panel(rect, col, 8, 1.0, false)
+			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
+			if ssb:
+				ssb.border_color = Color(0.85, 0.64, 0.28) if unlocked else Color(0, 0, 0, 0.30)
+				ssb.set_border_width_all(2 if unlocked else 1)
+				ssb.shadow_size = 0
+			if shape_here != "" and origins.has(Vector2i(xx, yy)) and not textures_items.has(shape_here):
+				var sdef: Dictionary = shape_defs()[shape_here]
+				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)
+			if not unlocked:
+				add_lock_silhouette(rect)
+			var cell_btn := Button.new()
+			_place(cell_btn, rect)
+			var empty_sb := StyleBoxEmpty.new()
+			for st_name in ["normal", "hover", "pressed", "focus"]:
+				cell_btn.add_theme_stylebox_override(st_name, empty_sb)
+			cell_btn.pressed.connect(func() -> void:
+				if not inv_cell_unlocked(xx, yy):
+					toast("Slot terkunci — upgrade Tas Porter untuk membuka.")
+				elif inv_selected >= 0:
+					if inv_place_selected(xx, yy):
+						refresh.call()
+					else:
+						toast("Tidak muat / tabrakan / slot terkunci — coba rotasi.")
+				elif inv_remove_at(xx, yy):
+					refresh.call())
+			ui_layer.add_child(cell_btn)
+	# Ikon barang utuh mengikuti footprint sel yang ditempati
+	# (1 kotak sekarang; multi-kotak otomatis membentang bounds).
+	for it in data.get("inventory_placed", []):
+		var isid := str(it["shape"])
+		if textures_items.has(isid):
+			var ib := shape_bounds(isid, int(it["rot"]))
+			add_item_icon(isid, Rect2(gx0 + int(it["x"]) * cell + 4,
+				gy0 + int(it["y"]) * cell + 4,
+				ib.x * cell - 8, ib.y * cell - 8), int(it["rot"]))
+
+
 func show_profile() -> void:
 	if inv_normalize_placed():
 		save_game()
@@ -3841,25 +3933,31 @@ func show_profile() -> void:
 		var mrect := ui_sprite_tex(mtex,
 			Vector2(468, 428 + anchor_dist_shift(340.0)), Vector2(m_w, m_h))
 		mrect.z_index = 64
+	# v0.13.29 (bug Guren): tiap slot berlabel jelas termasuk
+	# yang kosong (Aksesori), kotak gear/mount simetris persis:
+	# ukuran sama 136x124, margin kiri=kanan 40, pitch baris sama.
+	var mount_label := str(mount_equipped().get("label_id", "Kosong"))
+	if prof_mid == "none" or mount_label == "":
+		mount_label = "Kosong"
 	var slots := [
-		["Mount", str(mount_equipped().get("label_id", "Tanpa mount"))],
+		["Mount", mount_label],
 		["Tas", "Lv.%d/4" % upgrade_level("tas")],
 		["Sepatu", "Lv.%d/4" % upgrade_level("sepatu")],
 		["Syal/Jubah", "Lv.%d/4" % upgrade_level("jubah")],
 		["Skin", str(data.get("active_skin", "canon")).capitalize()],
-		["—", "Kosong"],
+		["Aksesori", "Kosong"],
 	]
 	for i in slots.size():
 		var col := i % 2
 		var row := i / 2
-		var x := 44.0 if col == 0 else 544.0
-		var y := 148.0 + row * 132.0
-		var slot_frame := "slot_terkunci" if slots[i][0] == "—" else \
+		var x := 40.0 if col == 0 else 720.0 - 40.0 - 136.0
+		var y := 146.0 + row * 132.0
+		var slot_frame := "slot_terkunci" if slots[i][0] == "Aksesori" else \
 			("slot_legend" if i == 0 and prof_mid in ["kuda", "serigala"] else "slot_biasa")
-		if not add_frame_tex(slot_frame, Rect2(x, y, 132, 122)):
-			panel(Rect2(x, y, 132, 122), C_PAPER, 14)
-		label(slots[i][0], Vector2(x + 14, y + 16), Vector2(104, 30), _fit_font_size(str(slots[i][0]), 19, 100.0), C_CREAM)
-		label(slots[i][1], Vector2(x + 14, y + 48), Vector2(104, 56), _fit_font_size(str(slots[i][1]), 18, 100.0), Color(0.95, 0.88, 0.70))
+		if not add_frame_tex(slot_frame, Rect2(x, y, 136, 124)):
+			panel(Rect2(x, y, 136, 124), C_PAPER, 14)
+		label(slots[i][0], Vector2(x + 18, y + 15), Vector2(100, 28), _fit_font_size(str(slots[i][0]), 19, 74.0), C_CREAM)
+		label(slots[i][1], Vector2(x + 18, y + 47), Vector2(100, 60), _fit_font_size(str(slots[i][1]), 18, 96.0), Color(0.95, 0.88, 0.70))
 	_anchor_end()
 	_anchor_begin(anchor_dist_shift(820.0))
 	pill_label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Rect2(140, 562, 440, 40), 23, Color(0.98, 0.90, 0.72))
@@ -3873,59 +3971,7 @@ func show_profile() -> void:
 	panel(Rect2(96, 648, 528, 336), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
 	var gy0 := 656.0
-	var occ := inv_occupied()
-	var origins := {}
-	for it in data.get("inventory_placed", []):
-		origins[Vector2i(int(it["x"]), int(it["y"]))] = true
-	for yy in inv_rows():
-		for xx in inv_cols():
-			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
-			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
-			var unlocked := inv_cell_unlocked(xx, yy)
-			# Terbuka kosong: cokelat hangat interior tas. Terkunci:
-			# abu-abu polos + ikon gembok (upgrade tas membuka).
-			var col := Color(0.23, 0.16, 0.09, 0.98) if unlocked else Color(0.34, 0.34, 0.37, 0.98)
-			if shape_here != "":
-				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.45 if textures_items.has(shape_here) else 0.25)
-			# Sel tas tetap kotak-kotak lama tanpa bingkai persegi
-			# (koreksi Guren: bingkai itu hanya untuk gear/mount,
-			# bagian luar tas sudah sesuai).
-			var slot_panel := panel(rect, col, 8, 1.0, false)
-			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
-			if ssb:
-				ssb.border_color = Color(0.85, 0.64, 0.28) if unlocked else Color(0.55, 0.55, 0.58)
-				ssb.set_border_width_all(2)
-				ssb.shadow_size = 0
-			if shape_here != "" and origins.has(Vector2i(xx, yy)) and not textures_items.has(shape_here):
-				var sdef: Dictionary = shape_defs()[shape_here]
-				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)
-			if not unlocked:
-				label("🔒", rect.position, rect.size, 26, Color(0.85, 0.85, 0.88))
-			var cell_btn := Button.new()
-			_place(cell_btn, rect)
-			var empty_sb := StyleBoxEmpty.new()
-			for st_name in ["normal", "hover", "pressed", "focus"]:
-				cell_btn.add_theme_stylebox_override(st_name, empty_sb)
-			cell_btn.pressed.connect(func() -> void:
-				if not inv_cell_unlocked(xx, yy):
-					toast("Slot terkunci — upgrade Tas Porter untuk membuka.")
-				elif inv_selected >= 0:
-					if inv_place_selected(xx, yy):
-						show_profile()
-					else:
-						toast("Tidak muat / tabrakan / slot terkunci — coba rotasi.")
-				elif inv_remove_at(xx, yy):
-					show_profile())
-			ui_layer.add_child(cell_btn)
-	# Ikon barang utuh mengikuti footprint sel yang ditempati
-	# (1 kotak sekarang; multi-kotak otomatis membentang bounds).
-	for it in data.get("inventory_placed", []):
-		var isid := str(it["shape"])
-		if textures_items.has(isid):
-			var ib := shape_bounds(isid, int(it["rot"]))
-			add_item_icon(isid, Rect2(gx0 + int(it["x"]) * cell + 4,
-				gy0 + int(it["y"]) * cell + 4,
-				ib.x * cell - 8, ib.y * cell - 8), int(it["rot"]))
+	_bag_grid(gx0, gy0, cell, show_profile)
 	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x, 608, bag_w, bag_h))
 	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
 	pill_label("TAS PORTER 8x5 • terbuka %d/40 • %d/%d kg" % [inv_unlocked_count(), total_weight_kg(), comfort_weight_kg()],
@@ -3933,45 +3979,13 @@ func show_profile() -> void:
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
 	var tray_y := 1026.0
-	label("Barang kiriman (tap, rotasi, tap sel; terpasang +%d%% koin):" % inv_coin_bonus_pct(), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	var tray: Array = data.get("inventory_tray", [])
-	var pages := maxi(int(ceil(float(tray.size()) / 3.0)), 1)
-	inv_page = clampi(inv_page, 0, pages - 1)
-	for pi in 3:
-		var i := inv_page * 3 + pi
-		if i >= tray.size():
-			break
-		var sid := str(tray[i])
-		var def: Dictionary = shape_defs().get(sid, {})
-		var tray_rect := Rect2(40 + pi * 146, tray_y + 34, 140, 68)
-		button("", tray_rect, func() -> void:
-			inv_selected = -1 if inv_selected == i else i
-			inv_rot = 0
-			show_profile(), C_BLUE if i != inv_selected else C_GREEN, 19, false, false, true)
-		if not add_item_icon(sid, Rect2(tray_rect.position + Vector2(34, 0), Vector2(72, 40))):
-			draw_shape_mini(sid, inv_rot if i == inv_selected else 0,
-				Rect2(tray_rect.position + Vector2(34, 4), Vector2(72, 34)))
-		var tray_text := "%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""),
-			int(def.get("weight_kg", 0))]
-		var tray_l := label(tray_text,
-			tray_rect.position + Vector2(2, 40), Vector2(136, 26),
-			12 if tray_text.length() > 16 else 15, C_CREAM)
-		tray_l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		tray_l.clip_text = true
-	var rot_rect := Rect2(478, tray_y + 34, 96, 68)
-	button("", rot_rect, func() -> void:
-		inv_rot = (inv_rot + 1) % 4
-		show_profile(), C_BLUE, 20, false, false, true)
-	if inv_selected >= 0 and inv_selected < tray.size():
-		if not add_item_icon(str(tray[inv_selected]),
-				Rect2(rot_rect.position + Vector2(16, 0), Vector2(64, 36)), inv_rot):
-			draw_shape_mini(str(tray[inv_selected]), inv_rot,
-				Rect2(rot_rect.position + Vector2(24, 4), Vector2(48, 32)))
-	label("⟳ %d°" % (inv_rot * 90), rot_rect.position + Vector2(2, 38),
-		Vector2(92, 26), 19, C_CREAM)
-	button("Tray %d/%d ›" % [inv_page + 1, pages], Rect2(580, tray_y + 34, 100, 68), func() -> void:
-		inv_page = (inv_page + 1) % pages
-		show_profile(), C_BLUE, 18)
+	# Tray ungu diganti menu Serikat (v0.13.29): barang berserakan
+	# di meja atas, di-drag ke tas Heri di bawah.
+	var tray_count := (data.get("inventory_tray", []) as Array).size()
+	button("Serikat Kurir — susun %d barang di meja ›" % tray_count,
+		Rect2(70, tray_y, 580, 72), show_guild, C_BLUE, 24)
+	label("Terpasang di tas: +%d%% koin • berat %d/%d kg" % [inv_coin_bonus_pct(), total_weight_kg(), comfort_weight_kg()],
+		Vector2(40, tray_y + 76), Vector2(640, 30), 20, C_CREAM)
 	var mount_btns := [["gerobak", "Gerobak", 24.0, 150.0],
 		["kuda", "Kuda", 182.0, 150.0],
 		["serigala", "Serigala", 340.0, 170.0]]
@@ -3989,6 +4003,132 @@ func show_profile() -> void:
 	button("Upgrade tas →", Rect2(518, 1140, 178, 58), show_shop, C_BLUE, 20)
 	button("← Kembali", Rect2(210, 1206, 300, 58), show_menu, C_RED, 26)
 	_anchor_end()
+
+
+func _guild_drag_event(event: InputEvent, idx: int, sid: String) -> void:
+	# Drag barang dari meja Serikat ke tas: tekan = ambil (ghost
+	# mengikuti jari), lepas di grid = pasang; lepas di meja =
+	# tetap terpilih (tap sel tas juga bisa, fallback tap-tap).
+	var pos := Vector2.ZERO
+	var pressed := false
+	var released := false
+	var motion := false
+	if event is InputEventScreenTouch:
+		pos = (event as InputEventScreenTouch).position
+		pressed = (event as InputEventScreenTouch).pressed
+		released = not pressed
+	elif event is InputEventScreenDrag:
+		pos = (event as InputEventScreenDrag).position
+		motion = true
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		pos = (event as InputEventMouseButton).position
+		pressed = (event as InputEventMouseButton).pressed
+		released = not pressed
+	elif event is InputEventMouseMotion and guild_drag_idx == idx:
+		pos = (event as InputEventMouseMotion).position
+		motion = true
+	else:
+		return
+	var design := pos - view_offset
+	if pressed:
+		if inv_selected != idx:
+			inv_rot = 0
+		inv_selected = idx
+		guild_drag_idx = idx
+		if guild_ghost:
+			guild_ghost.queue_free()
+		guild_ghost = TextureRect.new()
+		guild_ghost.texture = textures_items.get(sid)
+		guild_ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		guild_ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		guild_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		guild_ghost.modulate = Color(1, 1, 1, 0.88)
+		guild_ghost.z_index = 200
+		var b := shape_bounds(sid, inv_rot)
+		guild_ghost.size = Vector2(b.x * 60.0, b.y * 60.0)
+		guild_ghost.position = design - guild_ghost.size / 2.0
+		ui_layer.add_child(guild_ghost)
+	elif motion and guild_drag_idx == idx and guild_ghost:
+		guild_ghost.position = design - guild_ghost.size / 2.0
+	elif released and guild_drag_idx == idx:
+		guild_drag_idx = -1
+		if guild_ghost:
+			guild_ghost.queue_free()
+			guild_ghost = null
+		var cell := 64.0
+		var b2 := shape_bounds(sid, inv_rot)
+		var gx := int(floor((design.x - guild_grid_origin.x) / cell)) - b2.x / 2
+		var gy := int(floor((design.y - guild_grid_origin.y) / cell)) - b2.y / 2
+		if design.y >= guild_grid_origin.y - 20.0:
+			if inv_place_selected(gx, gy):
+				show_guild()
+				return
+			toast("Tidak muat / tabrakan / slot terkunci — coba rotasi.")
+		show_guild()
+
+
+func show_guild() -> void:
+	# Menu Serikat Kurir (v0.13.29, aset Guren): barang kiriman
+	# berserakan di meja atas, drag ke tas Heri di bawah.
+	if inv_normalize_placed():
+		save_game()
+	screen = "guild"
+	guild_drag_idx = -1
+	guild_ghost = null
+	clear_screen()
+	queue_redraw()
+	pill_label("SERIKAT KURIR", Rect2(210, 14, 300, 44), 28, Color(0.98, 0.90, 0.72))
+	var tray: Array = data.get("inventory_tray", [])
+	var pages := maxi(int(ceil(float(tray.size()) / 8.0)), 1)
+	inv_page = clampi(inv_page, 0, pages - 1)
+	if tray.is_empty():
+		label("Meja kosong — semua barang sudah di tas.", Vector2(60, 300), Vector2(600, 40), 24, C_CREAM)
+	for pi in 8:
+		var i := inv_page * 8 + pi
+		if i >= tray.size():
+			break
+		var sid := str(tray[i])
+		var def: Dictionary = shape_defs().get(sid, {})
+		var col := pi % 4
+		var row := pi / 4
+		var jitter := Vector2(float((pi * 37) % 17) - 8.0, float((pi * 23) % 13) - 6.0)
+		var slot := Rect2(52.0 + col * 156.0 + jitter.x, 198.0 + row * 142.0 + jitter.y, 140, 128)
+		if i == inv_selected:
+			var ring := panel(slot, Color(1, 0.85, 0.35, 0.16), 16, 1.0, false)
+			var rsb := ring.get_theme_stylebox("panel") as StyleBoxFlat
+			if rsb:
+				rsb.border_color = Color(1, 0.82, 0.30, 0.95)
+				rsb.set_border_width_all(3)
+				rsb.shadow_size = 0
+		if not add_item_icon(sid, Rect2(slot.position + Vector2(10, 0), Vector2(120, 88))):
+			draw_shape_mini(sid, 0, Rect2(slot.position + Vector2(24, 8), Vector2(92, 72)))
+		var name_text := "%s %dkg" % [str(def.get("label_id", sid)).replace("Paket ", ""), int(def.get("weight_kg", 0))]
+		var nl := label(name_text, slot.position + Vector2(-8, 90), Vector2(156, 30), 16 if name_text.length() > 15 else 18, C_CREAM)
+		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var hit := Control.new()
+		hit.mouse_filter = Control.MOUSE_FILTER_STOP
+		_place(hit, slot)
+		var idx := i
+		var shape_id := sid
+		hit.gui_input.connect(func(event: InputEvent) -> void:
+			_guild_drag_event(event, idx, shape_id))
+		ui_layer.add_child(hit)
+	label("Drag barang ke tas di bawah (atau tap barang, tap sel)", Vector2(40, 492), Vector2(640, 34), 21, C_CREAM)
+	# Tas Heri di bawah, di atas panel ungu gambar Serikat.
+	panel(Rect2(96, 660, 528, 336), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
+	guild_grid_origin = Vector2(104, 668)
+	_bag_grid(guild_grid_origin.x, guild_grid_origin.y, 64.0, show_guild)
+	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(8, 620, 704, 412))
+	pill_label("TAS HERI 8x5 • terbuka %d/40 • %d/%d kg" % [inv_unlocked_count(), total_weight_kg(), comfort_weight_kg()],
+		Rect2(120, 632, 480, 38), 23, Color(0.98, 0.88, 0.62))
+	button("⟳ Rotasi %d°" % (inv_rot * 90), Rect2(52, 1052, 190, 62), func() -> void:
+		inv_rot = (inv_rot + 1) % 4
+		show_guild(), C_BLUE, 21)
+	button("Meja %d/%d ›" % [inv_page + 1, pages], Rect2(262, 1052, 196, 62), func() -> void:
+		inv_page = (inv_page + 1) % pages
+		show_guild(), C_BLUE, 21)
+	button("← Profil", Rect2(478, 1052, 190, 62), show_profile, C_RED, 23)
+	label("Terpasang di tas: +%d%% koin" % inv_coin_bonus_pct(), Vector2(40, 1126), Vector2(640, 34), 21, C_CREAM)
 
 
 func show_shop() -> void:
@@ -9988,6 +10128,10 @@ func _draw() -> void:
 	if draft_open and _draw_menu_bg(Color(0.42, 0.42, 0.50)):
 		draw_rect(_full_rect(), Color(0.05, 0.04, 0.09, 0.45))
 		_draw_corak("tile_damask_ungu", 0.20)
+		return
+	if screen == "guild" and texture_guild:
+		draw_rect(_full_rect(), Color(0.13, 0.08, 0.20))
+		draw_texture_rect(texture_guild, Rect2(0, 0, W, H), false)
 		return
 	if screen in ["menu", "profile"] and _draw_menu_bg():
 		_draw_theme_decor()

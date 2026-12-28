@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.28",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.28")
+	check("versi proyek 0.13.29",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.29")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 42 / 0.13.28 di kedua preset",
-		presets.count("version/code=42") == 2
-		and presets.count('version/name="0.13.28"') == 2
+	check("export presets versionCode 43 / 0.13.29 di kedua preset",
+		presets.count("version/code=43") == 2
+		and presets.count('version/name="0.13.29"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.28 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.28")
+	check("versi 0.13.29 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.29")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2923,6 +2923,44 @@ func _run() -> void:
 		and not main.inv_cell_unlocked(3, 0) and not main.inv_cell_unlocked(3, 4)
 		and not main.inv_can_place("potion", 0, 0, 0)
 		and main.inv_can_place("potion", 2, 1, 0))
+	main.show_profile()
+	await process_frame
+	var lock_sils := 0
+	var emoji_locks := 0
+	for ch in main.ui_layer.get_children():
+		if ch.has_meta("lock_silhouette"):
+			lock_sils += 1
+		if ch is Label and (ch as Label).text == "🔒":
+			emoji_locks += 1
+	var slot_labels := {}
+	for ch in main.ui_layer.get_children():
+		if ch is Label:
+			slot_labels[(ch as Label).text] = true
+	check("sel terkunci lv0: 28 siluet gembok hitam, tanpa emoji emas",
+		lock_sils == 28 and emoji_locks == 0)
+	main.data["inventory_tray"] = ["potion", "pedang"]
+	main.inv_selected = 0
+	main.show_guild()
+	await process_frame
+	check("menu Serikat: meja aset ter-load, layar guild, drag pasang ke tas",
+		main.texture_guild != null and main.screen == "guild")
+	var _tev := InputEventScreenTouch.new()
+	_tev.position = Vector2(360, 732) + main.view_offset
+	_tev.pressed = false
+	main.guild_drag_idx = 0
+	main._guild_drag_event(_tev, 0, "potion")
+	await process_frame
+	check("drag potion dari meja masuk tas", main.data["inventory_placed"].size() >= 1
+		and not (main.data["inventory_tray"] as Array).has("potion"))
+	main.data["inventory_placed"] = []
+	main.data["inventory_tray"] = ["karpet_gulung", "kotak_kayu_besar"]
+	main.inv_selected = -1
+	main.inv_rot = 0
+	check("slot gear berlabel jelas termasuk kosong",
+		slot_labels.has("Mount") and slot_labels.has("Tas")
+		and slot_labels.has("Sepatu") and slot_labels.has("Syal/Jubah")
+		and slot_labels.has("Skin") and slot_labels.has("Aksesori")
+		and slot_labels.has("Kosong"))
 	check("rotasi karpet_gulung 1x3 jadi vertikal", main.shape_cells("karpet_gulung", 1).size() == 3
 		and main.inv_can_place("karpet_gulung", 3, 1, 1)
 		and not main.inv_can_place("karpet_gulung", 4, 1, 0))
