@@ -387,7 +387,7 @@
   "event.gate.label": "Menunggu di Gerbang",
   "event.gate.desc": "Selesaikan di lajur gerbang yang ditandai.",
   "upgrade.tas.label": "Tas Porter",
-  "upgrade.tas.desc": "+5 kg kapasitas\nper level. Kerusakan\npaket -6% per level.",
+  "upgrade.tas.desc": "+5 kg kapasitas, slot\ntas terbuka 12→40.\nKerusakan -6%/level.",
   "upgrade.sepatu.label": "Sepatu Angin",
   "upgrade.sepatu.desc": "Pindah lajur +12%\nper level. Stamina\n+15 per level.",
   "upgrade.jubah.label": "Jubah Pelindung",

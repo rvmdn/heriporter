@@ -37,6 +37,13 @@ const SKILL_ICON := 88.0
 # Poin 1 PROPOSED otonom: Order Harian terbuka setelah Stage 4
 # selesai (unlocked_stage>=5), bukan menunggu boss akhir.
 const DAILY_UNLOCK_STAGE := 5
+# Backpack v0.13.27 (keputusan Guren): grid tetap 8x5=40 kotak
+# memenuhi interior tas, pusat tengah. Awal (tas Lv.0) terbuka
+# 4 kolom x 3 baris di tengah (12 sel); pinggir abu-abu bergembok.
+# Upgrade tas membuka bertahap Lv.1=18, Lv.2=30, Lv.3=36 (semua
+# kecuali 4 sudut), Lv.4=40 penuh. Barang hanya di sel terbuka.
+const INV_COLS := 8
+const INV_ROWS := 5
 
 # --- SKALA KARAKTER v0.8.0 (keputusan pengguna, wajib) ---
 # Tinggi tampil = tinggi KONTEN alpha frame acuan (bukan canvas) saat
@@ -585,6 +592,8 @@ func _ready() -> void:
 		_setup_screenshot(shot, out)
 	else:
 		data = SaveManager.load_data(save_path)
+		if inv_normalize_placed():
+			save_game()
 		apply_metadata_settings()
 		particles_on = int(cfg().get("quality", 1)) > 0
 		if bool(data.get("_migrated", false)):
@@ -1236,11 +1245,66 @@ func _finish_dialog_overlay() -> void:
 
 
 func inv_cols() -> int:
-	return 4 + upgrade_level("tas")
+	return INV_COLS
 
 
 func inv_rows() -> int:
-	return 4 + upgrade_level("tas") / 2
+	return INV_ROWS
+
+
+func inv_cell_unlocked(x: int, y: int) -> bool:
+	if x < 0 or y < 0 or x >= INV_COLS or y >= INV_ROWS:
+		return false
+	var lv := clampi(upgrade_level("tas"), 0, 4)
+	if lv >= 4:
+		return true
+	# Rect terbuka per level [x0,y0,x1,y1], selalu berpusat tengah.
+	var rects := [[2, 1, 5, 3], [1, 1, 6, 3], [1, 0, 6, 4], [0, 0, 7, 4]]
+	var r: Array = rects[lv]
+	if x < int(r[0]) or y < int(r[1]) or x > int(r[2]) or y > int(r[3]):
+		return false
+	# Lv.3: semua terbuka kecuali 4 sudut, sudut dibuka Lv.4.
+	if lv == 3 and (x == 0 or x == INV_COLS - 1) and (y == 0 or y == INV_ROWS - 1):
+		return false
+	return true
+
+
+func inv_unlocked_count() -> int:
+	var n := 0
+	for yy in INV_ROWS:
+		for xx in INV_COLS:
+			if inv_cell_unlocked(xx, yy):
+				n += 1
+	return n
+
+
+# Migrasi save lama: barang yang kini di sel terkunci / di luar
+# grid 8x5 / tumpang tindih dikembalikan ke tray, tidak hilang.
+func inv_normalize_placed() -> bool:
+	var placed: Array = data.get("inventory_placed", [])
+	var tray: Array = data.get("inventory_tray", [])
+	var kept: Array = []
+	var occ := {}
+	var changed := false
+	for it in placed:
+		var sid := str(it.get("shape", ""))
+		var cells := shape_cells(sid, int(it.get("rot", 0)))
+		var ok := not cells.is_empty()
+		for c in cells:
+			var cell := Vector2i(int(it.get("x", 0)) + c.x, int(it.get("y", 0)) + c.y)
+			if not inv_cell_unlocked(cell.x, cell.y) or occ.has(cell):
+				ok = false
+		if ok:
+			for c in cells:
+				occ[Vector2i(int(it.get("x", 0)) + c.x, int(it.get("y", 0)) + c.y)] = sid
+			kept.append(it)
+		else:
+			tray.append(sid)
+			changed = true
+	if changed:
+		data["inventory_placed"] = kept
+		data["inventory_tray"] = tray
+	return changed
 
 
 func inv_occupied() -> Dictionary:
@@ -1258,7 +1322,7 @@ func inv_can_place(shape_id: String, x: int, y: int, rot: int) -> bool:
 	var occ := inv_occupied()
 	for c in cells:
 		var cell := Vector2i(x + c.x, y + c.y)
-		if cell.x < 0 or cell.y < 0 or cell.x >= inv_cols() or cell.y >= inv_rows():
+		if not inv_cell_unlocked(cell.x, cell.y):
 			return false
 		if occ.has(cell):
 			return false
@@ -3185,7 +3249,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.26"}),
+	pill_label(L("menu.footer", {"version": "0.13.27"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3303,7 +3367,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.26"}),
+	label(L("settings.about", {"version": "0.13.27"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3713,6 +3777,8 @@ func add_item_icon(shape_id: String, rect: Rect2, rot: int = 0) -> bool:
 
 
 func show_profile() -> void:
+	if inv_normalize_placed():
+		save_game()
 	screen = "profile"
 	clear_screen()
 	queue_redraw()
@@ -3767,13 +3833,15 @@ func show_profile() -> void:
 	panel(Rect2(140, 562, 440, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
 	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(140, 568), Vector2(440, 32), 23, C_CREAM)
 	# Tas kulit: bingkai cokelat, tali+gesper emas, grid seolah di dalam tas.
-	var cell := minf(82.0, minf(600.0 / inv_cols(), 328.0 / inv_rows()))
+	# Grid 8x5 memenuhi interior tas (x104..616) tanpa space hitam
+	# kiri-kanan; cell 64px, pusat grid = pusat layar/tas.
+	var cell := 64.0
 	var bag_w := 704.0
 	var bag_h := 412.0
 	var bag_x := 8.0
-	panel(Rect2(44, 650, 632, 354), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
+	panel(Rect2(96, 648, 528, 336), Color(0.07, 0.05, 0.03, 0.97), 10, 1.0, false)
 	var gx0 := (720.0 - cell * inv_cols()) / 2.0
-	var gy0 := 662.0 + (328.0 - cell * inv_rows()) / 2.0
+	var gy0 := 656.0
 	var occ := inv_occupied()
 	var origins := {}
 	for it in data.get("inventory_placed", []):
@@ -3782,7 +3850,10 @@ func show_profile() -> void:
 		for xx in inv_cols():
 			var rect := Rect2(gx0 + xx * cell + 2, gy0 + yy * cell + 2, cell - 4, cell - 4)
 			var shape_here := str(occ.get(Vector2i(xx, yy), ""))
-			var col := Color(0.05, 0.05, 0.05, 0.96)
+			var unlocked := inv_cell_unlocked(xx, yy)
+			# Terbuka kosong: cokelat hangat interior tas. Terkunci:
+			# abu-abu polos + ikon gembok (upgrade tas membuka).
+			var col := Color(0.23, 0.16, 0.09, 0.98) if unlocked else Color(0.34, 0.34, 0.37, 0.98)
 			if shape_here != "":
 				col = Color.html(str(shape_defs()[shape_here].get("color", "#e8a33d"))).darkened(0.45 if textures_items.has(shape_here) else 0.25)
 			# Sel tas tetap kotak-kotak lama tanpa bingkai persegi
@@ -3791,23 +3862,27 @@ func show_profile() -> void:
 			var slot_panel := panel(rect, col, 8, 1.0, false)
 			var ssb := slot_panel.get_theme_stylebox("panel") as StyleBoxFlat
 			if ssb:
-				ssb.border_color = Color(0.85, 0.64, 0.28)
+				ssb.border_color = Color(0.85, 0.64, 0.28) if unlocked else Color(0.55, 0.55, 0.58)
 				ssb.set_border_width_all(2)
 				ssb.shadow_size = 0
 			if shape_here != "" and origins.has(Vector2i(xx, yy)) and not textures_items.has(shape_here):
 				var sdef: Dictionary = shape_defs()[shape_here]
 				label(str(sdef.get("glyph", "📦")), rect.position, rect.size, 26, C_CREAM)
+			if not unlocked:
+				label("🔒", rect.position, rect.size, 26, Color(0.85, 0.85, 0.88))
 			var cell_btn := Button.new()
 			_place(cell_btn, rect)
 			var empty_sb := StyleBoxEmpty.new()
 			for st_name in ["normal", "hover", "pressed", "focus"]:
 				cell_btn.add_theme_stylebox_override(st_name, empty_sb)
 			cell_btn.pressed.connect(func() -> void:
-				if inv_selected >= 0:
+				if not inv_cell_unlocked(xx, yy):
+					toast("Slot terkunci — upgrade Tas Porter untuk membuka.")
+				elif inv_selected >= 0:
 					if inv_place_selected(xx, yy):
 						show_profile()
 					else:
-						toast("Tidak muat / tabrakan — coba rotasi.")
+						toast("Tidak muat / tabrakan / slot terkunci — coba rotasi.")
 				elif inv_remove_at(xx, yy):
 					show_profile())
 			ui_layer.add_child(cell_btn)
@@ -3822,9 +3897,9 @@ func show_profile() -> void:
 				ib.x * cell - 8, ib.y * cell - 8), int(it["rot"]))
 	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x, 608, bag_w, bag_h))
 	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
-	panel(Rect2(200, 620, 320, 38), Color(0.10, 0.06, 0.03, 0.92), 12)
-	label("TAS PORTER %dx%d • %d/%d kg" % [inv_cols(), inv_rows(), total_weight_kg(), comfort_weight_kg()],
-		Vector2(200, 625), Vector2(320, 32), 24, Color(0.95, 0.85, 0.60))
+	panel(Rect2(120, 620, 480, 38), Color(0.10, 0.06, 0.03, 0.92), 12)
+	label("TAS PORTER 8x5 • terbuka %d/40 • %d/%d kg" % [inv_unlocked_count(), total_weight_kg(), comfort_weight_kg()],
+		Vector2(120, 626), Vector2(480, 32), 23, Color(0.95, 0.85, 0.60))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
 	var tray_y := 1026.0
@@ -7552,7 +7627,7 @@ func finish_stage(success: bool, reason: String) -> void:
 		data["total_deliveries"] = int(data.get("total_deliveries", 0)) + 1
 		var tray0: Array = data.get("inventory_tray", [])
 		if tray0.size() < 24:
-			var shape_ids := ["kecil", "kotak_perhiasan", "karpet_gulung", "kotak_kayu_besar", "bentuk_l", "bentuk_t"]
+			var shape_ids := ["kecil", "kotak_perhiasan", "karpet_gulung", "kotak_kayu_besar", "bentuk_l", "palu_perang", "pistol_mana", "cangkul", "akar_mandragora"]
 			tray0.append(shape_ids[int(stage.get("id", 1)) % shape_ids.size()])
 			data["inventory_tray"] = tray0
 		play_sound("success")
@@ -11232,7 +11307,7 @@ func _setup_screenshot(shot: String, out: String) -> void:
 			data["mount_owned"] = ["gerobak"]
 			data["mount_equipped"] = "gerobak"
 			data["upgrades"] = {"tas": 2, "sepatu": 1, "jubah": 1}
-			data["inventory_placed"] = [{"shape":"tameng","x":0,"y":0,"rot":0},{"shape":"pedang","x":2,"y":0,"rot":1},{"shape":"busur","x":3,"y":0,"rot":0},{"shape":"potion","x":0,"y":2,"rot":0},{"shape":"kantong_koin","x":1,"y":2,"rot":0},{"shape":"scroll","x":4,"y":3,"rot":0},{"shape":"kristal","x":5,"y":4,"rot":0}]
+			data["inventory_placed"] = [{"shape":"tameng","x":1,"y":0,"rot":0},{"shape":"pedang","x":3,"y":0,"rot":1},{"shape":"busur","x":4,"y":0,"rot":0},{"shape":"potion","x":1,"y":2,"rot":0},{"shape":"kantong_koin","x":2,"y":2,"rot":0},{"shape":"scroll","x":4,"y":3,"rot":0},{"shape":"kristal","x":6,"y":4,"rot":0}]
 			data["inventory_tray"] = ["telur_monster","bunga","dagger","surat","zirah"]
 			inv_selected = 0
 			inv_rot = 1

@@ -387,7 +387,7 @@
   "event.gate.label": "Waiting at the Gate",
   "event.gate.desc": "Finish in the marked gate lane.",
   "upgrade.tas.label": "Porter Bag",
-  "upgrade.tas.desc": "+5 kg capacity\nper level. Package\ndamage -6% per level.",
+  "upgrade.tas.desc": "+5 kg capacity, bag\nslots open 12→40.\nDamage -6%/level.",
   "upgrade.sepatu.label": "Wind Shoes",
   "upgrade.sepatu.desc": "Lane changes +12%\nper level. Stamina\n+15 per level.",
   "upgrade.jubah.label": "Protective Cloak",

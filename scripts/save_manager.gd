@@ -221,16 +221,19 @@ static func _normalize(data: Dictionary) -> Dictionary:
 		data["mount_equipped"] = "none"
 	# v0.13.26: domino->kotak_perhiasan, daging_asap->botol_anggur,
 	# panjang->karpet_gulung, ramuan_besar->tabung_mana_cair.
-	var shape_alias := {"domino": "kotak_perhiasan", "daging_asap": "botol_anggur", "panjang": "karpet_gulung", "ramuan_besar": "tabung_mana_cair", "kotak": "kotak_kayu_besar"}
+	# v0.13.27: perkakas->cangkul, bentuk_t->palu_perang.
+	var shape_alias := {"domino": "kotak_perhiasan", "daging_asap": "botol_anggur", "panjang": "karpet_gulung", "ramuan_besar": "tabung_mana_cair", "kotak": "kotak_kayu_besar", "perkakas": "cangkul", "bentuk_t": "palu_perang"}
 	var inv_placed: Array = []
 	if data.get("inventory_placed", []) is Array:
 		for it in data.get("inventory_placed", []):
 			if it is Dictionary:
 				var sid := str(shape_alias.get(str(it.get("shape", "")), str(it.get("shape", ""))))
-				if sid in ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l","bentuk_t","kotak_perhiasan","dagger","scroll","botol_anggur","pedang","tabung_mana_cair","kain_sutra","sabit","tombak","tongkat_sihir","tameng","telur_monster","buku_sihir"]:
-					inv_placed.append({"shape":sid,"x":clampi(int(it.get("x",0)),0,7),"y":clampi(int(it.get("y",0)),0,5),"rot":clampi(int(it.get("rot",0)),0,3)})
-	var shapes_cells := {"kecil":[[0,0]],"kotak_perhiasan":[[0,0],[1,0]],"dagger":[[0,0],[1,0]],"scroll":[[0,0],[1,0]],"botol_anggur":[[0,0],[1,0]],"karpet_gulung":[[0,0],[1,0],[2,0]],"pedang":[[0,0],[1,0],[2,0]],"tabung_mana_cair":[[0,0],[1,0],[2,0]],"kain_sutra":[[0,0],[1,0],[2,0]],"sabit":[[0,0],[1,0],[1,1]],"tombak":[[0,0],[1,0],[2,0],[3,0]],"tongkat_sihir":[[0,0],[1,0],[2,0],[3,0]],"kotak_kayu_besar":[[0,0],[1,0],[0,1],[1,1]],"tameng":[[0,0],[1,0],[0,1],[1,1]],"telur_monster":[[0,0],[1,0],[0,1],[1,1]],"buku_sihir":[[0,0],[1,0],[0,1],[1,1]],"bentuk_l":[[0,0],[0,1],[0,2],[1,2]],"bentuk_t":[[0,0],[1,0],[2,0],[1,1]]}
-	var cols := 4 + int(up.get("tas", 0)); var rows := 4 + int(up.get("tas", 0)) / 2
+				if sid in ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l","palu_perang","kotak_perhiasan","potion","surat","kristal","bunga","kantong_koin","roti","dagger","scroll","pedang","tombak","tameng","zirah","telur_monster","busur","tongkat_sihir","tabung_mana_cair","cangkul","buku_sihir","kain_sutra","botol_anggur","sabit","pistol_mana","akar_mandragora"]:
+					inv_placed.append({"shape":sid,"x":clampi(int(it.get("x",0)),0,7),"y":clampi(int(it.get("y",0)),0,4),"rot":clampi(int(it.get("rot",0)),0,3)})
+	var shapes_cells := {"kecil":[[0, 0]],"karpet_gulung":[[0, 0], [1, 0], [2, 0]],"kotak_kayu_besar":[[0, 0], [1, 0], [0, 1], [1, 1]],"bentuk_l":[[0, 0], [0, 1], [0, 2], [1, 2]],"palu_perang":[[0, 0], [1, 0], [2, 0], [1, 1]],"kotak_perhiasan":[[0, 0], [1, 0]],"potion":[[0, 0]],"surat":[[0, 0]],"kristal":[[0, 0]],"bunga":[[0, 0]],"kantong_koin":[[0, 0]],"roti":[[0, 0]],"dagger":[[0, 0], [1, 0]],"scroll":[[0, 0], [1, 0]],"pedang":[[0, 0], [1, 0], [2, 0]],"tombak":[[0, 0], [1, 0], [2, 0], [3, 0]],"tameng":[[0, 0], [1, 0], [0, 1], [1, 1]],"zirah":[[0, 0], [1, 0], [0, 1], [1, 1]],"telur_monster":[[0, 0], [1, 0], [0, 1], [1, 1]],"busur":[[0, 0], [0, 1], [0, 2], [1, 2]],"tongkat_sihir":[[0, 0], [1, 0], [2, 0], [3, 0]],"tabung_mana_cair":[[0, 0], [1, 0], [2, 0]],"cangkul":[[0, 0], [1, 0], [2, 0], [0, 1]],"buku_sihir":[[0, 0], [1, 0], [0, 1], [1, 1]],"kain_sutra":[[0, 0], [1, 0], [2, 0]],"botol_anggur":[[0, 0], [1, 0]],"sabit":[[0, 0], [1, 0], [1, 1]],"pistol_mana":[[0, 0], [1, 0], [0, 1]],"akar_mandragora":[[1, 0], [2, 0], [0, 1], [1, 1]]}
+	# Grid backpack tetap 8x5=40 (v0.13.27); sel terkunci
+	# dikembalikan ke tray oleh inv_normalize_placed di main.
+	var cols := 8; var rows := 5
 	var occ := {}; var clean: Array = []; var back: Array = []
 	for it in inv_placed:
 		var cells: Array = []
@@ -256,7 +259,7 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	if data.get("inventory_tray", []) is Array:
 		for sh in data.get("inventory_tray", []):
 			var sid2 := str(shape_alias.get(str(sh), str(sh)))
-			if sid2 in ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l","bentuk_t","kotak_perhiasan","dagger","scroll","botol_anggur","pedang","tabung_mana_cair","kain_sutra","sabit","tombak","tongkat_sihir","tameng","telur_monster","buku_sihir"] and inv_tray.size() < 24:
+			if sid2 in ["kecil","karpet_gulung","kotak_kayu_besar","bentuk_l","palu_perang","kotak_perhiasan","potion","surat","kristal","bunga","kantong_koin","roti","dagger","scroll","pedang","tombak","tameng","zirah","telur_monster","busur","tongkat_sihir","tabung_mana_cair","cangkul","buku_sihir","kain_sutra","botol_anggur","sabit","pistol_mana","akar_mandragora"] and inv_tray.size() < 24:
 				inv_tray.append(sid2)
 	for b in data.get("_inv_back", []): inv_tray.append(b)
 	data.erase("_inv_back")

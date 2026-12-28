@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "note": "Barang kiriman isekai polyomino di tas kulit. Ikon 1-3 kotak, sabit L kecil, 1x4, 2x2 aset Guren terpasang; sisa L/T/S 4 kotak glyph+label placeholder.",
-    "icon_status": "v0.13.26: 2/3 kotak, sabit, 1x4, 2x2 terpasang (+1 kotak v0.13.25); sisa L/T/S placeholder",
+    "note": "Barang kiriman isekai polyomino di tas kulit. Ikon aset Guren terpasang; sisa bentuk_l/busur/zirah glyph placeholder.",
+    "icon_status": "v0.13.27: +pistol_mana/cangkul/palu_perang/akar_mandragora; sisa bentuk_l/busur/zirah placeholder",
     "sprite_slot": "assets/items/<id>.png"
   },
   "shapes": [
@@ -94,8 +94,8 @@
       "weight_kg": 3
     },
     {
-      "id": "bentuk_t",
-      "label_id": "Paket T",
+      "id": "palu_perang",
+      "label_id": "Palu Perang",
       "cells": [
         [
           0,
@@ -114,8 +114,12 @@
           1
         ]
       ],
-      "color": "#5f9e5a",
-      "weight_kg": 5
+      "color": "#5a6b8a",
+      "weight_kg": 6,
+      "trait": "berat",
+      "glyph": "🔨",
+      "sprite": "assets/items/palu_perang.png",
+      "sprite_status": "terpasang-v0.13.27"
     },
     {
       "id": "kotak_perhiasan",
@@ -490,8 +494,8 @@
       "sprite_status": "terpasang-v0.13.26"
     },
     {
-      "id": "perkakas",
-      "label_id": "Perkakas",
+      "id": "cangkul",
+      "label_id": "Cangkul",
       "cells": [
         [
           0,
@@ -506,16 +510,16 @@
           0
         ],
         [
-          1,
+          0,
           1
         ]
       ],
-      "color": "#b07a4d",
-      "weight_kg": 5,
-      "trait": "berat",
-      "glyph": "⚒",
-      "sprite": "assets/items/perkakas.png",
-      "sprite_status": "placeholder"
+      "color": "#8a5a2d",
+      "weight_kg": 4,
+      "trait": "tajam",
+      "glyph": "⛏",
+      "sprite": "assets/items/cangkul.png",
+      "sprite_status": "terpasang-v0.13.27"
     },
     {
       "id": "buku_sihir",
@@ -612,6 +616,58 @@
       "glyph": "☾",
       "sprite": "assets/items/sabit.png",
       "sprite_status": "terpasang-v0.13.26"
+    },
+    {
+      "id": "pistol_mana",
+      "label_id": "Pistol Mana",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "color": "#3d7ac9",
+      "weight_kg": 2,
+      "trait": "rapuh",
+      "glyph": "🔫",
+      "sprite": "assets/items/pistol_mana.png",
+      "sprite_status": "terpasang-v0.13.27"
+    },
+    {
+      "id": "akar_mandragora",
+      "label_id": "Akar Mandragora",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#6a9a3d",
+      "weight_kg": 2,
+      "trait": "berwaktu",
+      "glyph": "🌱",
+      "sprite": "assets/items/akar_mandragora.png",
+      "sprite_status": "terpasang-v0.13.27"
     }
   ]
 }

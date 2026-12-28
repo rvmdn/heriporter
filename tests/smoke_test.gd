@@ -784,13 +784,13 @@ func _run() -> void:
 	check("frame tas+equipment terintegrasi", ResourceLoader.exists("res://assets/ui_frames/bag_frame.png") and ResourceLoader.exists("res://assets/ui_frames/equipment_frame.png"))
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
-	check("ikon 1+2+3+L+1x4 v26 ter-load 22 barang", main.textures_items.size() == 22 and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.26",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.26")
+	check("ikon barang v27 ter-load 26 barang", main.textures_items.size() == 26 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
+	check("versi proyek 0.13.27",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.27")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 40 / 0.13.26 di kedua preset",
-		presets.count("version/code=40") == 2
-		and presets.count('version/name="0.13.26"') == 2
+	check("export presets versionCode 41 / 0.13.27 di kedua preset",
+		presets.count("version/code=41") == 2
+		and presets.count('version/name="0.13.27"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.26 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.26")
+	check("versi 0.13.27 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.27")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2915,15 +2915,22 @@ func _run() -> void:
 	main.data["mount_equipped"] = "none"
 	main.data["inventory_placed"] = []
 	main.data["inventory_tray"] = ["karpet_gulung", "kotak_kayu_besar"]
-	check("inventory grid tas lv0 4x4", main.inv_cols() == 4 and main.inv_rows() == 4)
+	check("backpack grid tetap 8x5=40, lv0 terbuka 4x3 tengah=12",
+		main.inv_cols() == 8 and main.inv_rows() == 5
+		and main.inv_unlocked_count() == 12
+		and main.inv_cell_unlocked(2, 1) and main.inv_cell_unlocked(5, 3)
+		and not main.inv_cell_unlocked(1, 1) and not main.inv_cell_unlocked(6, 3)
+		and not main.inv_cell_unlocked(3, 0) and not main.inv_cell_unlocked(3, 4)
+		and not main.inv_can_place("potion", 0, 0, 0)
+		and main.inv_can_place("potion", 2, 1, 0))
 	check("rotasi karpet_gulung 1x3 jadi vertikal", main.shape_cells("karpet_gulung", 1).size() == 3
-		and main.inv_can_place("karpet_gulung", 3, 0, 1)
-		and not main.inv_can_place("karpet_gulung", 2, 0, 0))
+		and main.inv_can_place("karpet_gulung", 3, 1, 1)
+		and not main.inv_can_place("karpet_gulung", 4, 1, 0))
 	main.inv_selected = 0
 	main.inv_rot = 1
-	check("placement paket ke tas", main.inv_place_selected(3, 0)
+	check("placement paket ke tas", main.inv_place_selected(3, 1)
 		and main.data["inventory_tray"].size() == 1)
-	check("tabrakan paket ditolak", not main.inv_can_place("kotak_kayu_besar", 2, 0, 0))
+	check("tabrakan paket ditolak", not main.inv_can_place("kotak_kayu_besar", 2, 1, 0))
 	check("berat paket terhitung", main.total_weight_kg() == 4)
 	main.data["inventory_placed"] = [{"shape": "kotak_kayu_besar", "x": 0, "y": 0, "rot": 0},
 		{"shape": "kotak_kayu_besar", "x": 2, "y": 0, "rot": 0},
@@ -2932,9 +2939,26 @@ func _run() -> void:
 	check("berat berlebih turunkan kecepatan + naikkan drain",
 		main.total_weight_kg() == 24 and main.comfort_weight_kg() == 10
 		and main.weight_speed_factor() < 1.0 and main.weight_drain_factor() > 1.0)
+	for lv_expect in [[1, 18], [2, 30], [3, 36], [4, 40]]:
+		main.data["upgrades"] = {"tas": lv_expect[0], "sepatu": 0, "jubah": 0}
+		check("upgrade tas lv%d slot terbuka %d/40" % lv_expect,
+			main.inv_unlocked_count() == lv_expect[1])
+	check("sudut tas hanya terbuka lv4",
+		main.inv_cell_unlocked(0, 0) and main.inv_cell_unlocked(7, 4))
+	main.data["upgrades"] = {"tas": 3, "sepatu": 0, "jubah": 0}
+	check("lv3 sudut masih terkunci", not main.inv_cell_unlocked(0, 0)
+		and main.inv_cell_unlocked(1, 0) and main.inv_cell_unlocked(0, 1))
 	main.data["upgrades"] = {"tas": 4, "sepatu": 0, "jubah": 0}
-	check("upgrade tas perbesar grid + batas nyaman",
-		main.inv_cols() == 8 and main.inv_rows() == 6 and main.comfort_weight_kg() == 30)
+	check("upgrade tas grid 8x5 penuh + batas nyaman",
+		main.inv_cols() == 8 and main.inv_rows() == 5 and main.comfort_weight_kg() == 30)
+	main.data["upgrades"] = {"tas": 0, "sepatu": 0, "jubah": 0}
+	main.data["inventory_placed"] = [{"shape": "potion", "x": 0, "y": 0, "rot": 0},
+		{"shape": "surat", "x": 3, "y": 2, "rot": 0}]
+	main.data["inventory_tray"] = []
+	check("migrasi barang sel terkunci kembali ke tray",
+		main.inv_normalize_placed()
+		and main.data["inventory_placed"].size() == 1
+		and main.data["inventory_tray"] == ["potion"])
 	check("berat tidak kunci skill kabur", main.max_stamina() >= 100.0)
 	check("katalog barang kiriman isekai bentuk+sifat", main.shape_cells("potion", 0).size() == 1
 		and main.shape_cells("dagger", 0).size() == 2 and main.shape_cells("pedang", 0).size() == 3
@@ -2942,6 +2966,13 @@ func _run() -> void:
 		and str(main.shape_defs()["telur_monster"].get("trait", "")) == "rapuh"
 		and str(main.shape_defs()["bunga"].get("trait", "")) == "berwaktu"
 		and int(main.shape_defs()["kantong_koin"].get("weight_kg", 0)) >= 5)
+	check("bentuk L kecil pistol/T palu/L cangkul/S mandragora",
+		main.shape_cells("pistol_mana", 0).size() == 3
+		and main.shape_bounds("pistol_mana", 0) == Vector2i(2, 2)
+		and main.shape_cells("palu_perang", 0).size() == 4
+		and main.shape_cells("cangkul", 0).size() == 4
+		and main.shape_cells("akar_mandragora", 0).size() == 4
+		and main.shape_bounds("akar_mandragora", 0) == Vector2i(3, 2))
 	check("mini polyomino tray bounds+rotasi", main.shape_bounds("karpet_gulung", 0) == Vector2i(3, 1)
 		and main.shape_bounds("karpet_gulung", 1) == Vector2i(1, 3)
 		and main.shape_bounds("bentuk_l", 0) == Vector2i(2, 3))

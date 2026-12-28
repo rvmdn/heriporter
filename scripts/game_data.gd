@@ -29,7 +29,7 @@ const EVENTS := {
 }
 
 const UPGRADES := {
-	"tas": {"label": "Tas Porter", "desc": "+5 kg kapasitas\nper level. Kerusakan\npaket -6% per level.",
+	"tas": {"label": "Tas Porter", "desc": "+5 kg kapasitas, slot\ntas terbuka 12→40.\nKerusakan -6%/level.",
 		"costs": [80, 160, 300, 500]},
 	"sepatu": {"label": "Sepatu Angin", "desc": "Pindah lajur +12%\nper level. Stamina\n+15 per level.",
 		"costs": [80, 160, 300, 500]},
