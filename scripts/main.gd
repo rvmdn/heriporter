@@ -1362,6 +1362,16 @@ func inv_remove_at(x: int, y: int) -> bool:
 	return false
 
 
+func inv_coin_bonus_pct() -> int:
+	# +2% per barang terpasang, barang premium (telur naga 3x3)
+	# +10% ekstra bayaran tinggi; total cap 30%.
+	var pct := float(data.get("inventory_placed", []).size()) * 2.0
+	for it in data.get("inventory_placed", []):
+		if bool(shape_defs().get(str(it.get("shape", "")), {}).get("premium", false)):
+			pct += 10.0
+	return int(minf(pct, 30.0))
+
+
 func total_weight_kg() -> int:
 	var total := 0
 	for it in data.get("inventory_placed", []):
@@ -1704,7 +1714,8 @@ func _fit_font_size(text: String, font_size: int, avail_w: float,
 	# Teks yang memang dimaksudkan wrap (baris >> lebar) dibiarkan.
 	if text == "" or avail_w <= 0.0:
 		return font_size
-	var font := get_theme_default_font()
+	var font: Font = font_serif if _medieval_font_ok(text, font_size) \
+		else get_theme_default_font()
 	var widest := 0.0
 	for line in text.split("\n"):
 		widest = maxf(widest, font.get_string_size(line,
@@ -2522,6 +2533,19 @@ func _raise_overlay_children(from_idx: int) -> void:
 			c.z_index += OVERLAY_Z
 
 
+func _medieval_font_ok(text: String, font_size: int) -> bool:
+	# v0.13.28 (keluhan Guren: teks label terasa tempelan Word):
+	# font serif medieval dipakai semua label UI >=18px, bukan
+	# hanya judul >=36px. Teks emoji/simbol (gembok, bintang)
+	# tetap font bawaan agar glyph-nya tidak hilang.
+	if font_size < 18 or not font_serif:
+		return false
+	for ch in text:
+		if ch.unicode_at(0) > 0x2500:
+			return false
+	return true
+
+
 func label(text: String, pos: Vector2, size: Vector2, font_size: int,
 		color: Color = C_INK, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER,
 		valign: VerticalAlignment = VERTICAL_ALIGNMENT_CENTER) -> Label:
@@ -2534,15 +2558,20 @@ func label(text: String, pos: Vector2, size: Vector2, font_size: int,
 	l.vertical_alignment = valign
 	l.add_theme_font_size_override("font_size",
 		maxi(int(round(float(font_size) * _ui_font_scale())), 10))
-	if font_size >= 36 and font_serif:
+	if _medieval_font_ok(text, font_size):
+		# Ukiran menyatu panel: serif emas-krem, outline cokelat
+		# tua tipis + bayangan lembut, bukan teks polos tempelan.
 		l.add_theme_font_override("font", font_serif)
 		l.add_theme_color_override("font_outline_color",
 			Color(0.23, 0.12, 0.04, 0.95))
-		l.add_theme_constant_override("outline_size", 10)
+		l.add_theme_constant_override("outline_size",
+			10 if font_size >= 36 else (6 if font_size >= 24 else 4))
 		l.add_theme_color_override("font_shadow_color",
 			Color(0, 0, 0, 0.55))
-		l.add_theme_constant_override("shadow_offset_x", 2)
-		l.add_theme_constant_override("shadow_offset_y", 3)
+		l.add_theme_constant_override("shadow_offset_x",
+			2 if font_size >= 36 else 1)
+		l.add_theme_constant_override("shadow_offset_y",
+			3 if font_size >= 36 else 2)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(l)
@@ -2756,20 +2785,21 @@ func pill_label(text: String, rect: Rect2, font_size: int,
 	var p := Panel.new()
 	_place(p, rect)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.07, 0.10, 0.58)
+	# Plakat kayu gelap bingkai emas (satu bahasa visual panel
+	# game), bukan pill abu-abu generik.
+	sb.bg_color = Color(0.13, 0.08, 0.04, 0.92)
 	sb.set_corner_radius_all(int(rect.size.y / 2.0))
-	sb.border_color = Color(1, 1, 1, 0.28)
+	sb.border_color = Color(0.85, 0.64, 0.28, 0.95)
 	sb.set_border_width_all(2)
-	sb.shadow_color = Color(0, 0, 0, 0.30)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
 	sb.shadow_size = 5
 	sb.shadow_offset = Vector2(0, 3)
 	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(p)
-	if menu_corak:
-		# Corak damask/salju di dalam pill; label dibuat sesudahnya
-		# sehingga teks selalu di atas corak, bukan tertembus motif.
-		_corak_overlay(rect, Color(0.30, 0.16, 0.42), p, 1.0, true)
+	# Corak damask di dalam plakat; label dibuat sesudahnya
+	# sehingga teks selalu di atas corak, bukan tertembus motif.
+	_corak_overlay(rect, Color(0.42, 0.27, 0.12), p, 1.0, true)
 	var l := label(text, rect.position + Vector2(16, 2),
 		rect.size - Vector2(32, 4),
 		_fit_font_size(text, font_size, rect.size.x - 36.0), color, align)
@@ -2900,6 +2930,8 @@ func button(text: String, rect: Rect2, cb: Callable, color: Color = C_RED,
 		rect.size.x - margin_x * 2.0, rect.size.y - margin_y * 2.0)
 	b.add_theme_font_size_override("font_size",
 		maxi(int(round(float(fitted) * _ui_font_scale())), 10))
+	if _medieval_font_ok(text, font_size):
+		b.add_theme_font_override("font", font_serif)
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 	b.add_theme_constant_override("shadow_offset_x", 1)
@@ -3249,7 +3281,7 @@ func show_menu() -> void:
 		show_settings(), Color(0.35, 0.33, 0.32))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
-	pill_label(L("menu.footer", {"version": "0.13.27"}),
+	pill_label(L("menu.footer", {"version": "0.13.28"}),
 		Rect2(64, 1214, 592, 44), 21, Color(1, 1, 1, 0.92))
 	_anchor_end()
 
@@ -3367,7 +3399,7 @@ func show_settings() -> void:
 		_setting_row(y, row[0], row[1], row[2])
 		y += pitch
 	y += 8
-	label(L("settings.about", {"version": "0.13.27"}),
+	label(L("settings.about", {"version": "0.13.28"}),
 		Vector2(84, y), Vector2(552, 84), 21, C_INK,
 		HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
 	y += 92
@@ -3826,12 +3858,11 @@ func show_profile() -> void:
 			("slot_legend" if i == 0 and prof_mid in ["kuda", "serigala"] else "slot_biasa")
 		if not add_frame_tex(slot_frame, Rect2(x, y, 132, 122)):
 			panel(Rect2(x, y, 132, 122), C_PAPER, 14)
-		label(slots[i][0], Vector2(x + 14, y + 16), Vector2(104, 30), 19, C_CREAM)
-		label(slots[i][1], Vector2(x + 14, y + 48), Vector2(104, 56), 18, Color(0.95, 0.88, 0.70))
+		label(slots[i][0], Vector2(x + 14, y + 16), Vector2(104, 30), _fit_font_size(str(slots[i][0]), 19, 100.0), C_CREAM)
+		label(slots[i][1], Vector2(x + 14, y + 48), Vector2(104, 56), _fit_font_size(str(slots[i][1]), 18, 100.0), Color(0.95, 0.88, 0.70))
 	_anchor_end()
 	_anchor_begin(anchor_dist_shift(820.0))
-	panel(Rect2(140, 562, 440, 40), Color(0.06, 0.10, 0.08, 0.85), 14)
-	label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Vector2(140, 568), Vector2(440, 32), 23, C_CREAM)
+	pill_label("Berat %d kg • nyaman ≤%d • Kec %d%%" % [total_weight_kg(), comfort_weight_kg(), int(weight_speed_factor()*100)], Rect2(140, 562, 440, 40), 23, Color(0.98, 0.90, 0.72))
 	# Tas kulit: bingkai cokelat, tali+gesper emas, grid seolah di dalam tas.
 	# Grid 8x5 memenuhi interior tas (x104..616) tanpa space hitam
 	# kiri-kanan; cell 64px, pusat grid = pusat layar/tas.
@@ -3897,13 +3928,12 @@ func show_profile() -> void:
 				ib.x * cell - 8, ib.y * cell - 8), int(it["rot"]))
 	add_ui_frame("res://assets/ui_frames/bag_frame.png", Rect2(bag_x, 608, bag_w, bag_h))
 	# Label tas digambar sesudah frame agar tidak tertutup ornamen atas.
-	panel(Rect2(120, 620, 480, 38), Color(0.10, 0.06, 0.03, 0.92), 12)
-	label("TAS PORTER 8x5 • terbuka %d/40 • %d/%d kg" % [inv_unlocked_count(), total_weight_kg(), comfort_weight_kg()],
-		Vector2(120, 626), Vector2(480, 32), 23, Color(0.95, 0.85, 0.60))
+	pill_label("TAS PORTER 8x5 • terbuka %d/40 • %d/%d kg" % [inv_unlocked_count(), total_weight_kg(), comfort_weight_kg()],
+		Rect2(120, 620, 480, 38), 23, Color(0.98, 0.88, 0.62))
 	_anchor_end()
 	_anchor_begin(anchor_bottom_shift())
 	var tray_y := 1026.0
-	label("Barang kiriman (tap, rotasi, tap sel; terpasang +%d%% koin):" % int(minf(float(data.get("inventory_placed", []).size()) * 2.0, 20.0)), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	label("Barang kiriman (tap, rotasi, tap sel; terpasang +%d%% koin):" % inv_coin_bonus_pct(), Vector2(40, tray_y), Vector2(640, 34), 23, C_CREAM, HORIZONTAL_ALIGNMENT_LEFT)
 	var tray: Array = data.get("inventory_tray", [])
 	var pages := maxi(int(ceil(float(tray.size()) / 3.0)), 1)
 	inv_page = clampi(inv_page, 0, pages - 1)
@@ -7594,7 +7624,7 @@ func finish_stage(success: bool, reason: String) -> void:
 		stars = compute_stars()
 		var ptype: Dictionary = GameData.PACKAGE_TYPES[stage["type"]]
 		reward = int(round(float(stage["reward"]) * float(ptype["reward_mult"])))
-		reward = int(round(float(reward) * (1.0 + minf(float(data.get("inventory_placed", []).size()) * 0.02, 0.20))))
+		reward = int(round(float(reward) * (1.0 + float(inv_coin_bonus_pct()) / 100.0)))
 		reward += coins_collected  # nyaris tidak lagi membayar koin (v0.7)
 		if str(stage["event"]) == "cod" and cod_coins < 3:
 			reward = int(reward * 0.7)
@@ -7627,7 +7657,7 @@ func finish_stage(success: bool, reason: String) -> void:
 		data["total_deliveries"] = int(data.get("total_deliveries", 0)) + 1
 		var tray0: Array = data.get("inventory_tray", [])
 		if tray0.size() < 24:
-			var shape_ids := ["kecil", "kotak_perhiasan", "karpet_gulung", "kotak_kayu_besar", "bentuk_l", "palu_perang", "pistol_mana", "cangkul", "akar_mandragora"]
+			var shape_ids := ["kecil", "kotak_perhiasan", "karpet_gulung", "kotak_kayu_besar", "bentuk_l", "palu_perang", "pistol_mana", "cangkul", "akar_mandragora", "keju", "apel", "jamur", "rempah", "emas_batangan", "madu", "peta", "peti_buah", "karung_gandum", "guci", "ransel_petualang", "kristal_ungu", "lentera", "tabung_panah", "timbangan", "crossbow", "pancingan", "teropong", "kuali_ramuan", "kecapi", "beliung", "tong_anggur", "patung", "peti_kerajaan", "mesin_mana", "telur_naga"]
 			tray0.append(shape_ids[int(stage.get("id", 1)) % shape_ids.size()])
 			data["inventory_tray"] = tray0
 		play_sound("success")

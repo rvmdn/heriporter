@@ -71,7 +71,7 @@
     },
     {
       "id": "bentuk_l",
-      "label_id": "Paket L",
+      "label_id": "Kapak Perang",
       "cells": [
         [
           0,
@@ -91,7 +91,11 @@
         ]
       ],
       "color": "#c95f4d",
-      "weight_kg": 3
+      "weight_kg": 5,
+      "trait": "tajam",
+      "glyph": "🪓",
+      "sprite": "assets/items/bentuk_l.png",
+      "sprite_status": "terpasang-v0.13.28"
     },
     {
       "id": "palu_perang",
@@ -376,14 +380,22 @@
         [
           1,
           1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
         ]
       ],
       "color": "#8a7a5f",
-      "weight_kg": 8,
+      "weight_kg": 12,
       "trait": "berat",
       "glyph": "▦",
       "sprite": "assets/items/zirah.png",
-      "sprite_status": "placeholder"
+      "sprite_status": "terpasang-v0.13.28"
     },
     {
       "id": "telur_monster",
@@ -668,6 +680,675 @@
       "glyph": "🌱",
       "sprite": "assets/items/akar_mandragora.png",
       "sprite_status": "terpasang-v0.13.27"
+    },
+    {
+      "id": "keju",
+      "label_id": "Keju",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#e8b83d",
+      "weight_kg": 1,
+      "trait": "berwaktu",
+      "glyph": "🧀",
+      "sprite": "assets/items/keju.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "apel",
+      "label_id": "Apel",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#c93d3d",
+      "weight_kg": 0,
+      "trait": "berwaktu",
+      "glyph": "🍎",
+      "sprite": "assets/items/apel.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "jamur",
+      "label_id": "Jamur Mana",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#8a5fc9",
+      "weight_kg": 1,
+      "trait": "rapuh",
+      "glyph": "🍄",
+      "sprite": "assets/items/jamur.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "rempah",
+      "label_id": "Rempah",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#b07a3d",
+      "weight_kg": 1,
+      "trait": "mahal",
+      "glyph": "✿",
+      "sprite": "assets/items/rempah.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "emas_batangan",
+      "label_id": "Emas Batangan",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#e8c33d",
+      "weight_kg": 8,
+      "trait": "berat",
+      "glyph": "▬",
+      "sprite": "assets/items/emas_batangan.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "madu",
+      "label_id": "Madu",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "color": "#e8a33d",
+      "weight_kg": 3,
+      "trait": "rapuh",
+      "glyph": "🍯",
+      "sprite": "assets/items/madu.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "peta",
+      "label_id": "Peta Gulung",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "color": "#d9c08a",
+      "weight_kg": 1,
+      "trait": "rapuh",
+      "glyph": "🗺",
+      "sprite": "assets/items/peta.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "peti_buah",
+      "label_id": "Peti Buah",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#a85a3d",
+      "weight_kg": 7,
+      "trait": "berwaktu",
+      "glyph": "🍎",
+      "sprite": "assets/items/peti_buah.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "karung_gandum",
+      "label_id": "Karung Gandum",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#c9a86a",
+      "weight_kg": 9,
+      "trait": "berat",
+      "glyph": "🌾",
+      "sprite": "assets/items/karung_gandum.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "guci",
+      "label_id": "Guci",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#7a9ab0",
+      "weight_kg": 6,
+      "trait": "rapuh",
+      "glyph": "🏺",
+      "sprite": "assets/items/guci.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "ransel_petualang",
+      "label_id": "Ransel Petualang",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#8a5a2d",
+      "weight_kg": 5,
+      "trait": "berat",
+      "glyph": "🎒",
+      "sprite": "assets/items/ransel_petualang.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "kristal_ungu",
+      "label_id": "Kristal Ungu",
+      "cells": [
+        [
+          0,
+          0
+        ]
+      ],
+      "color": "#9a5fe8",
+      "weight_kg": 2,
+      "trait": "rapuh",
+      "glyph": "◆",
+      "sprite": "assets/items/kristal_ungu.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "lentera",
+      "label_id": "Lentera",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "color": "#e8a83d",
+      "weight_kg": 2,
+      "trait": "rapuh",
+      "glyph": "🏮",
+      "sprite": "assets/items/lentera.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "tabung_panah",
+      "label_id": "Tabung Panah",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "color": "#9a6a3d",
+      "weight_kg": 2,
+      "trait": "tajam",
+      "glyph": "➶",
+      "sprite": "assets/items/tabung_panah.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "timbangan",
+      "label_id": "Timbangan",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#c9a83d",
+      "weight_kg": 4,
+      "trait": "mahal",
+      "glyph": "⚖",
+      "sprite": "assets/items/timbangan.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "crossbow",
+      "label_id": "Crossbow",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#8a6a4d",
+      "weight_kg": 4,
+      "trait": "tajam",
+      "glyph": "⌖",
+      "sprite": "assets/items/crossbow.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "pancingan",
+      "label_id": "Pancingan",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "color": "#7ab0c9",
+      "weight_kg": 2,
+      "trait": "panjang",
+      "glyph": "🎣",
+      "sprite": "assets/items/pancingan.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "teropong",
+      "label_id": "Teropong",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "color": "#b08a4d",
+      "weight_kg": 2,
+      "trait": "rapuh",
+      "glyph": "🔭",
+      "sprite": "assets/items/teropong.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "kuali_ramuan",
+      "label_id": "Kuali Ramuan",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#5a8a3d",
+      "weight_kg": 7,
+      "trait": "berat",
+      "glyph": "🍲",
+      "sprite": "assets/items/kuali_ramuan.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "kecapi",
+      "label_id": "Kecapi",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "color": "#c98a3d",
+      "weight_kg": 3,
+      "trait": "rapuh",
+      "glyph": "🎵",
+      "sprite": "assets/items/kecapi.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "beliung",
+      "label_id": "Beliung",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "color": "#8a7a6a",
+      "weight_kg": 5,
+      "trait": "tajam",
+      "glyph": "⛏",
+      "sprite": "assets/items/beliung.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "tong_anggur",
+      "label_id": "Tong Anggur",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "color": "#7a3d5a",
+      "weight_kg": 14,
+      "trait": "berat",
+      "glyph": "🍷",
+      "sprite": "assets/items/tong_anggur.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "patung",
+      "label_id": "Patung Dewi",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "color": "#b8b0a0",
+      "weight_kg": 16,
+      "trait": "berat",
+      "glyph": "🗿",
+      "sprite": "assets/items/patung.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "peti_kerajaan",
+      "label_id": "Peti Kerajaan",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "color": "#5a4a8a",
+      "weight_kg": 15,
+      "trait": "mahal",
+      "glyph": "👑",
+      "sprite": "assets/items/peti_kerajaan.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "mesin_mana",
+      "label_id": "Mesin Mana",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "color": "#3d8ac9",
+      "weight_kg": 14,
+      "trait": "rapuh",
+      "glyph": "⚙",
+      "sprite": "assets/items/mesin_mana.png",
+      "sprite_status": "terpasang-v0.13.28"
+    },
+    {
+      "id": "telur_naga",
+      "label_id": "Telur Naga",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "color": "#e86a2d",
+      "weight_kg": 12,
+      "trait": "premium",
+      "glyph": "🐉",
+      "sprite": "assets/items/telur_naga.png",
+      "sprite_status": "terpasang-v0.13.28",
+      "premium": true
     }
   ]
 }
