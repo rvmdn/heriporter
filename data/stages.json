@@ -128,7 +128,7 @@
       "world": "isekai",
       "summary_id": "Penjaga menghadang Heri; wanita desa mirip kakaknya menolong dan memberi paket pertama.",
       "panel_count": 6,
-      "flow_position": 15
+      "flow_position": 14
     }
   ],
   "stages": [
@@ -365,8 +365,8 @@
         "xp_completion_replay": 7,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Kepala Desa: \"Kau porter baru? Antar roti ini ke rumah di ujung desa. Pelan-pelan saja.\"",
-      "outro_text_id": "Kepala Desa: \"Sampai juga. Untuk pemula Lv.0, tidak buruk.\"",
+      "intro_text_id": "Wanita Desa: \"Rumah ujung desa, yang pagarnya miring. Rotinya jangan sampai remuk ya.\"",
+      "outro_text_id": "Kepala Desa: \"Roti dari rumah seberang? Sampai juga. Untuk pemula, tidak buruk.\"",
       "tutorial_text_id": "Di dunia ini kau mulai dari Lv.0: tanpa motor, tanpa skill. Menghindar memberi EXP!"
     },
     {
@@ -419,7 +419,7 @@
         "xp_completion_replay": 8,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Petani: \"Hati-hati, di ujung jalan ada Slime Besar. Ia melompat ke arahmu — menghindar saja, jangan dilawan.\"",
+      "intro_text_id": "Petani: \"Hati-hati, di ujung jalan ada Slime Besar. Dia melompat ke arah yang bergerak — menghindar saja, jangan dilawan.\"",
       "outro_text_id": "Petani: \"Kau melewati Slime Besar itu?! Paketnya bersih. Kerja bagus, Nak.\"",
       "tutorial_text_id": null
     },
@@ -479,7 +479,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Tabib: \"Obat ini ditunggu sebelum gelap. Lewati pos bendera, mereka akan membantumu.\"",
-      "outro_text_id": "Tabib: \"Tepat waktu. Pasienku bisa tidur nyenyak malam ini.\"",
+      "outro_text_id": "Keluarga Pasien: \"Obatnya sampai sebelum gelap. Terima kasih, Porter. Malam ini dia bisa tidur nyenyak.\"",
       "tutorial_text_id": null
     },
     {
@@ -537,8 +537,8 @@
         "xp_completion_replay": 10,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Pengrajin: \"Isinya guci pesanan orang. Tolong, jalannya yang halus saja.\"",
-      "outro_text_id": "Pengrajin: \"Utuh! Tanganku sampai gemetar membukanya.\"",
+      "intro_text_id": "Pengrajin: \"Isinya guci pesanan orang. Tolong jangan sampai terguncang di jalan.\"",
+      "outro_text_id": "Pemesan Guci: \"Utuhnya... tanganku sampai gemetar membukanya. Terima kasih.\"",
       "tutorial_text_id": null
     },
     {
@@ -655,7 +655,7 @@
         "xp_completion_replay": 11,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Pedagang: \"Bayarnya di tempat ya. Serigala hutan suka menerjang menyamping — tunggu aba-abanya!\"",
+      "intro_text_id": "Pedagang: \"Bayarnya di tempat ya. Oh iya — serigala di hutan itu suka menerjang menyamping. Tunggu aba-abanya dulu.\"",
       "outro_text_id": "Pedagang: \"Pas. Kau porter yang bisa dipercaya.\"",
       "tutorial_text_id": null
     },
@@ -715,7 +715,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Penjaga Peta: \"Penanda di peta kadang pindah sendiri. Dan hati-hati: Golem raksasa menghadang ujung hutan kabut, menutup semua lajur.\"",
-      "outro_text_id": "Penjaga Peta: \"Kau blink melewati golem itu dan tetap menemukan rumahnya. Hebat.\"",
+      "outro_text_id": "Pemilik Rumah: \"Penandanya pindah-pindah, tapi kau tetap sampai. Hebat juga hidungmu, Porter.\"",
       "tutorial_text_id": null
     },
     {
@@ -773,8 +773,8 @@
         "xp_completion_replay": 12,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Kurir Senior: \"Bandit mulai bergeser ke lajumu lalu melempar pisau. Pindah sesudah mereka berkomitmen.\"",
-      "outro_text_id": "Kurir Senior: \"Lewat juga. Mereka memang cuma berani gaya.\"",
+      "intro_text_id": "Kurir Senior: \"Jalan paving lagi ditutup parade. Gerobak sama pejalan kaki di mana-mana — jangan sampai nabrak orang.\"",
+      "outro_text_id": "Pedagang Pasar: \"Lewat juga di tengah parade begini. Paketnya aman. Makasih, Porter.\"",
       "tutorial_text_id": null
     },
     {
@@ -832,8 +832,8 @@
         "xp_completion_replay": 13,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Penyihir Muda: \"Surat ini harus sampai sebelum rapat menara dimulai!\"",
-      "outro_text_id": "Penyihir Muda: \"Pas sekali. Kau menyelamatkan beasiswaku.\"",
+      "intro_text_id": "Penyihir Muda: \"Surat ini harus sampai sebelum rapat menara dimulai. Kalau telat, beasiswaku hangus!\"",
+      "outro_text_id": "Guru Menara: \"Suratnya masuk sebelum rapat. Beasiswa anak itu aman. Terima kasih, Porter.\"",
       "tutorial_text_id": null
     },
     {
@@ -892,7 +892,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Pemburu: \"Lingkaran ungu itu sisa jebakan sihir liar. Bandit di kabut makin berani, jangan lengah.\"",
-      "outro_text_id": "Pemburu: \"Bersih. Kau mulai seperti porter sungguhan.\"",
+      "outro_text_id": "Pemburu: \"Bersih. Jebakan ungu itu biasanya nyangkut di kaki porter yang baru pertama lewat.\"",
       "tutorial_text_id": null
     },
     {
@@ -955,7 +955,7 @@
         "xp_completion_replay": 14,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Panitia Festival: \"Aku menunggu di gerbang lampion. Masuk dari lajur yang kutandai ya.\"",
+      "intro_text_id": "Panitia Festival: \"Lampionnya jangan sampai penyok. Aku nunggu di gerbang — masuk dari lajur yang kutandai ya.\"",
       "outro_text_id": "Panitia Festival: \"Lampionnya bisa dinyalakan tepat waktu!\"",
       "tutorial_text_id": null
     },
@@ -1015,7 +1015,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Pandai Besi: \"Penyihir Liar menghadang ujung hutan tambang. Ia mengisi sihir lalu menembak lajumu — pindah sesudah tanda serunya muncul.\"",
-      "outro_text_id": "Pandai Besi: \"Kau menghindari semua sihirnya. Kuat juga bahumu, ini koin tambahannya.\"",
+      "outro_text_id": "Kepala Bengkel Seberang: \"Besinya sampai. Akhir-akhir ini penyihir itu memang cuma menghadang kiriman besi kami.\"",
       "tutorial_text_id": null
     },
     {
@@ -1074,7 +1074,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Alkemis: \"Ramuan ini berubah warna kalau terguncang. Pelan-pelan ya.\"",
-      "outro_text_id": "Alkemis: \"Warnanya tetap jernih. Sempurna.\"",
+      "outro_text_id": "Perawat Danau: \"Warnanya tetap jernih. Bagus, nggak terguncang di jalan.\"",
       "tutorial_text_id": null
     },
     {
@@ -1132,7 +1132,7 @@
         "xp_completion_replay": 16,
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
-      "intro_text_id": "Kapten Kapal: \"Pengawal Raja Iblis patroli — tombaknya menyapu lajur sebelah. Jangan salah berlindung!\"",
+      "intro_text_id": "Kapten Kapal: \"Undangan ini bayar di tempat. Di jalan ada patroli pengawal Raja Iblis — tombaknya menyapu lajur sebelah, jangan salah menghindar.\"",
       "outro_text_id": "Kapten Kapal: \"Koin pas, surat sampai. Sampai jumpa, Porter.\"",
       "tutorial_text_id": null
     },
@@ -1192,7 +1192,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Penjaga Jembatan: \"Sebagian papan sudah lapuk. Ikuti lajur yang aman.\"",
-      "outro_text_id": "Penjaga Jembatan: \"Lewat dengan selamat. Desa seberang berutang padamu.\"",
+      "outro_text_id": "Kepala Desa Seberang: \"Lewat juga. Jembatannya memang sudah waktunya diganti — untung kau nggak ikut nyemplung.\"",
       "tutorial_text_id": null
     },
     {
@@ -1251,7 +1251,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
-      "outro_text_id": "Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter — tapi hati-hati: inti segel di gerbang ini retak, dan polanya berulang persis sama.\"",
+      "outro_text_id": "Penjaga Gerbang Istana: \"Suratnya kuterima. Dengar, Porter — sosok di dalam itu ucapannya berulang persis sama, tanduk kirinya lebih pendek. Hati-hati.\"",
       "tutorial_text_id": null
     },
     {
@@ -1310,7 +1310,7 @@
         "dodge_exp": "per hindaran, cap rute 130 (boss 60), first-clear x1.0 replay x0.3; kumulatif stage belum-clear cap 120"
       },
       "intro_text_id": "Raja Iblis: \"Porter kecil berani masuk istanaku? Antar paketmu ke neraka! Antar paketmu ke neraka!\"",
-      "outro_text_id": "Raja Iblis: \"Tidak mungkin... ditindih gunung oleh tukang antar paket...\"",
+      "outro_text_id": "Mimic: \"Tidak... mungkin... antar paketmu... ke...\"",
       "tutorial_text_id": "Bertahan! Hindari serangan bertelegraph, isi meter Dimensional Teleport. Nyaris = meter lebih cepat!"
     },
     {

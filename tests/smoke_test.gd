@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.34",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.34")
+	check("versi proyek 0.13.35",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.35")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 48 / 0.13.34 di kedua preset",
-		presets.count("version/code=48") == 2
-		and presets.count('version/name="0.13.34"') == 2
+	check("export presets versionCode 49 / 0.13.35 di kedua preset",
+		presets.count("version/code=49") == 2
+		and presets.count('version/name="0.13.35"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.34 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.34")
+	check("versi 0.13.35 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.35")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -2089,8 +2089,8 @@ func _run() -> void:
 	check("urutan flow intro persis desain",
 		main.INTRO_FLOW == ["ch1_open", "stage1", "ch1_close", "ch2",
 			"ch3", "ch4", "ch5_open", "stage2", "ch5_close", "ch6",
-			"ch7", "stage3", "shot", "isekai_open", "stage4",
-			"isekai_gate", "done"])
+			"ch7", "stage3", "shot", "isekai_open", "isekai_gate",
+			"stage4", "done"])
 	var summaries_ok := true
 	for seg_id in main.INTRO_REPLAY:
 		var seg: Dictionary = main.INTRO_SEGMENTS[seg_id]
@@ -2160,8 +2160,8 @@ func _run() -> void:
 	check("urutan kunjungan flow intro benar",
 		visited == ["ch1_open", "stage1", "ch1_close", "ch2", "ch3",
 			"ch4", "ch5_open", "stage2", "ch5_close", "ch6", "ch7",
-			"stage3", "story_shot", "isekai_open", "stage4",
-			"isekai_gate"])
+			"stage3", "story_shot", "isekai_open", "isekai_gate",
+			"stage4"])
 	# Replay panel saja tidak mengubah reward/unlocked/progres/pilihan.
 	var snap := [int(main.data["coins"]), int(main.data["unlocked_stage"]),
 		int(main.data["intro_progress"]), str(main.data["intro_choice"])]
@@ -2707,6 +2707,24 @@ func _run() -> void:
 	check("dialog keponakan natural, bukan narator",
 		"Bawa apa" in main._intro_text("@intro.ch3.line1")
 		and not ("Belum tidur" in main._intro_text("@intro.ch3.line1")))
+	# Audit humanis v0.13.35: dialog tahu situasi, bukan narator/
+	# tutorial menyamar; outro diucapkan penerima, bukan pengirim.
+	check("dialog audit: ipar nyambung berita pasar, bukan peta",
+		"daerah pasar" in main._intro_text("@intro.ch3.line4")
+		and not ("peta" in main._intro_text("@intro.ch3.line4")))
+	check("dialog audit: stage11 parade gerobak, bukan bandit pisau",
+		"parade" in main.L("stage.11.intro")
+		and not ("Bandit" in main.L("stage.11.intro")))
+	check("dialog audit: outro penerima guci/obat/surat istana",
+		main.L("stage.7.outro").begins_with("Pemesan Guci")
+		and main.L("stage.6.outro").begins_with("Keluarga Pasien")
+		and main.L("stage.19.outro").begins_with("Penjaga Gerbang Istana"))
+	check("dialog audit: anak sandera takut, bukan minta paket",
+		"jemput kita" in main.L("cutscene.sabotase.pre6")
+		and not ("paket buat aku" in main.L("cutscene.sabotase.pre6")))
+	check("dialog audit: gerbang beri roti, stage4 antar roti itu",
+		"roti ini" in main._intro_text("@intro.isekai1.gate9")
+		and "Rotinya" in main.L("stage.4.intro"))
 	main.show_intro("isekai_gate")
 	await process_frame
 	var bubble_found := false
@@ -2791,33 +2809,32 @@ func _run() -> void:
 	main.stage = GameData.stage_by_id(10)
 	var q_party_id: String = main.result_quote(5)
 	check("quote isekai party bintang 5 cukup terima kasih (tanpa alay)",
-		q_party_id.begins_with("Penjaga Peta:")
+		q_party_id.begins_with("Pemilik Rumah:")
 		and q_party_id.contains("Terima kasih")
 		and not q_party_id.contains("blink"))
 	# v0.13.6: quote isekai kain/kayu per pita, bukan kardus.
 	var q_isk_low: String = main.result_quote(1)
 	var q_isk_mid: String = main.result_quote(3)
-	check("quote isekai ID bintang 1-2 bungkus kain sobek/tali putus",
-		q_isk_low.contains("bungkus kainnya sobek")
-		and q_isk_low.contains("talinya putus")
+	check("quote isekai ID bintang 1-2 bungkus sobek",
+		q_isk_low.contains("bungkusnya sobek")
 		and not q_isk_low.contains("kardus"))
-	check("quote isekai ID bintang 3 peti kayu lecet (bukan kotak penyok)",
-		q_isk_mid.contains("Peti kayunya lecet")
-		and q_isk_mid.contains("bungkus kainnya agak kotor")
+	check("quote isekai ID bintang 3 bungkus kotor isi utuh (bukan kotak penyok)",
+		q_isk_mid.contains("Bungkusnya agak kotor")
+		and q_isk_mid.contains("isinya masih utuh")
 		and not q_isk_mid.contains("penyok")
 		and not q_isk_mid.contains("kardus"))
-	check("quote isekai ID bintang 5 peti/bungkus mulus segel rapi",
-		q_party_id.contains("Peti kayu dan bungkus kainnya mulus")
-		and q_party_id.contains("segelnya masih rapi"))
+	check("quote isekai ID bintang 5 bungkus rapi isi mulus",
+		q_party_id.contains("Bungkusnya rapi")
+		and q_party_id.contains("isinya mulus"))
 	# v0.13.8: naskah humanis Guren Ch1-7 dari locale ID+EN.
 	check("humanis Ch7 jendela hening + isekai_open dari kamar",
 		main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["summary"])).contains("Malam di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][0][1])).contains("...?")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][1][1])).contains("kaca jendela")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch7"]["panels"][2][1])).contains("Lalu hening")
-		and str(main.INTRO_SEGMENTS["isekai_open"]["panels"][0][1]).contains("masih di kamar")
+		and main._intro_text(str(main.INTRO_SEGMENTS["isekai_open"]["panels"][0][1])).contains("masih di kamar")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch6"]["panels"][4][1])).contains("sudah sore")
-		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][5][1])).contains("harus sering pulang")
+		and main._intro_text(str(main.INTRO_SEGMENTS["ch3"]["panels"][5][1])).contains("pulang nggak kemalaman")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch6"]["panels"][3][1])).contains("mikir bensin")
 		and main._intro_text(str(main.INTRO_SEGMENTS["ch5_open"]["panels"][1][1])).contains("ramai jam berapa"))
 	check("humanis Ch3 cokelat sikat gigi + panel sisipan 6 panel",
@@ -2847,10 +2864,10 @@ func _run() -> void:
 		and q_high_en.contains("perfect shape")
 		and q_high_en.contains("Thank you very much"))
 	main.stage = GameData.stage_by_id(10)
-	check("quote isekai EN bintang 3 wooden crate/cloth (bukan cardboard)",
-		main.result_quote(3).contains("wooden crate is scuffed")
+	check("quote isekai EN bintang 3 wrapping dirty (bukan cardboard)",
+		main.result_quote(3).contains("wrapping is a bit dirty")
 		and not main.result_quote(3).contains("cardboard")
-		and main.result_quote(5).contains("seal is still intact"))
+		and main.result_quote(5).contains("contents pristine"))
 	main.stage = GameData.stage_by_id(20)
 	check("quote boss tetap outro mimic (bukan terima kasih paket)",
 		main.result_quote(5).begins_with("Mimic:"))

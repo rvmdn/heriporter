@@ -1119,7 +1119,7 @@ func parade_dialog_lines() -> Array:
 
 func ending_dialog_lines(phase: String) -> Array:
 	# Dialog ending Stage 20 (Bagian D CUTSCENE-DIALOG-CHAPTER, LOCKED
-	# TL-11): pre tiba di kastil, post = mid portal/gunung + reveal.
+	# TL-11): pre tiba di kastil, post = antar segel ke Velyn + reveal mimic.
 	# Epilog PROPOSED TL-06 TIDAK dimainkan. Pembicara persis tabel D;
 	# narasi tanpa portrait. Label "Raja Iblis" (bukan mimic) menjaga
 	# anti-spoiler sampai reveal.
@@ -8069,6 +8069,9 @@ func finish_stage(success: bool, reason: String) -> void:
 			intro_cb = func() -> void: start_story("shot")
 		elif INTRO_SEGMENTS.has(nxt):
 			intro_cb = func() -> void: show_intro(nxt)
+		elif nxt == "done":
+			# Stage4 terakhir flow: hasil -> menu, intro selesai.
+			intro_cb = func() -> void: show_menu()
 		_show_result(success, reason, stars, reward, xp_gain,
 			level_before, level_after, intro_cb)
 		return
@@ -8974,7 +8977,7 @@ func show_skill_tree(from: String) -> void:
 # hening, layar hitam.
 const INTRO_FLOW := ["ch1_open", "stage1", "ch1_close", "ch2", "ch3",
 	"ch4", "ch5_open", "stage2", "ch5_close", "ch6", "ch7", "stage3",
-	"shot", "isekai_open", "stage4", "isekai_gate", "done"]
+	"shot", "isekai_open", "isekai_gate", "stage4", "done"]
 const INTRO_REPLAY := ["ch1_open", "ch1_close", "ch2", "ch3", "ch4",
 	"ch5_open", "ch5_close", "ch6", "ch7", "isekai_open", "isekai_gate"]
 const INTRO_CHOICES := [
@@ -9055,16 +9058,16 @@ const INTRO_SEGMENTS := {
 			["@intro.speaker.heri", "@intro.ch7.line1", "heri_bumi", "dark1"],
 			["@intro.speaker.silence", "@intro.ch7.line2", "", "dark2"],
 			["@intro.speaker.black_screen", "@intro.ch7.line3", "", "dark3"]]},
-	"isekai_open": {"label": "Isekai Ch.1 • Gerbang Desa Pertama",
+	"isekai_open": {"label": "@intro.isekai1.title",
 		"bg": "menu", "world": "isekai",
-		"summary": "Heri bangun sebagai Porter Lv.0 dan lari ke desa terdekat menghindari monster.",
+		"summary": "@intro.isekai1.summary_open",
 		"panels": [
-			["Heri", "Ini... di mana? Tadi saya masih di kamar.", "heri_isekai", ""],
-			["Papan Status", "Cahaya samar melayang di depannya. Tidak ada siapa pun di sekitar.", "", "status"],
-			["Heri", "Lv.0? Porter? Ini bukan aplikasi kurir mana pun yang saya kenal.", "heri_isekai", ""],
-			["Heri", "Ada desa. Asap dapur, gerbang kayu... Orang beneran. Semoga ramah.", "heri_isekai", ""],
-			["Heri", "Itu bukan kucing gang. Lari sekarang, mikirnya nanti di desa.", "heri_isekai", ""]]},
-	"isekai_gate": {"label": "Isekai Ch.1 • Gerbang Desa Pertama",
+			["@intro.speaker.heri", "@intro.isekai1.line1", "heri_isekai", ""],
+			["@intro.speaker.status_board", "@intro.isekai1.line2", "", "status"],
+			["@intro.speaker.heri", "@intro.isekai1.line3", "heri_isekai", ""],
+			["@intro.speaker.heri", "@intro.isekai1.line4", "heri_isekai", ""],
+			["@intro.speaker.heri", "@intro.isekai1.line5", "heri_isekai", ""]]},
+	"isekai_gate": {"label": "@intro.isekai1.title",
 		"bg": "ch8_gerbang_desa", "world": "isekai",
 		"summary": "@intro.isekai1.summary_gate",
 		"panels": [
@@ -9317,7 +9320,7 @@ func _show_intro_panel() -> void:
 	var is_caption := intro_showing_summary or speaker_raw in \
 		["(Hening)", "(Layar hitam)", "Papan Status", "TV warung",
 		"@intro.speaker.silence", "@intro.speaker.black_screen",
-		"@intro.speaker.warung_tv"]
+		"@intro.speaker.warung_tv", "@intro.speaker.status_board"]
 	var is_thought := special == "thought"
 	var side := _intro_speaker_side(speaker_raw)
 	if str(panel_data[1]).contains("ch3.line2"):
@@ -9541,13 +9544,9 @@ func _intro_finish_segment() -> void:
 	var pos := INTRO_FLOW.find(intro_segment)
 	if pos >= 0:
 		data["intro_progress"] = pos + 1
-	if intro_segment == "isekai_gate":
-		data["intro_done"] = true
-		data["intro_progress"] = INTRO_FLOW.size() - 1
-		save_game()
-		show_menu()
-		toast("Paket pertama isekai diterima. Selamat antar paket, Porter Lv.0!")
-		return
+	# isekai_gate selesai -> langsung stage4: roti dari wanita desa
+	# diantar ke rumah ujung desa (urutan situasi v0.13.35; dulu
+	# stage4 dimainkan sebelum Heri sampai gerbang/dapat pakaian).
 	save_game()
 	_intro_resume()
 
@@ -9566,17 +9565,17 @@ const STORY := {
 		"Heri terbangun di padang rumput. Langitnya punya dua bulan. Motornya tidak ada. HP-nya tidak ada.",
 		"Sebuah papan status melayang di depannya. Heri membacanya dua kali, berharap salah baca.",
 		"\"Lv.0? Serius? Di dunia nyata aku kurir berpengalaman...\"\n\nTapi di dunia ini, dia mulai lagi dari nol.",
-		"Dari kejauhan terdengar gosip desa: Raja Iblis sedang mengumpulkan upeti dari semua desa.\n\nPerjalanan porter Lv.0 dimulai.",
+		"Di kejauhan ada asap dapur. Desa terdekat — dan dia cuma pakai kolor.\n\nPerjalanan porter Lv.0 dimulai.",
 	],
 	# Keputusan Guren 2026-12-28: boss Stage 20 = mimic peniru
 	# Raja Iblis (bukan clone), tanpa portal gunung; ending
 	# pengganti masih OPEN. Label boss tetap "Raja Iblis"
 	# sampai reveal halaman ke-2 ini.
 	"ending": [
-		"Pasukan kerajaan yang Heri antar lewat portal menahan pasukan iblis. Lalu wujud sosok di singgasana bergetar — tanduknya tidak sama panjang.",
-		"Sosok itu runtuh jadi asap segel — bukan daging. Party hero sadar: itu mimic yang meniru rupa Raja Iblis. Yang asli masih di Benua Kelam bersama para jenderalnya.",
+		"Party hero menahan pasukan iblis di gerbang suplai. Heri mengantar segel menembus serangan sosok di singgasana — lalu wujudnya bergetar, tanduknya tidak sama panjang.",
+		"Sosok itu runtuh jadi asap segel — bukan daging. Party hero sadar: itu mimic yang meniru rupa Raja Iblis. Yang asli diduga masih di Benua Kelam bersama para jenderalnya.",
 		"Upeti desa-desa dikembalikan, dan kerajaan bernapas lagi — untuk sekarang. Order berikutnya sudah menunggu: menyeberang ke kepulauan.",
-		"Dari kurir motor di gang sempit, tertembak lewat jendela kamarnya di malam yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar satu pasukan ke istana mimic.",
+		"Dari kurir motor di gang sempit, tertembak lewat jendela kamarnya di malam yang biasa saja, bangun sebagai porter Lv.0...\n\n...sampai mengantar segel menembus istana mimic.",
 		"TAMAT — terima kasih sudah mengantar bersama Heri!\n\nBenua Kelam masih menunggu di cakrawala. Stage 21 kepulauan, mode bebas, dan Order Harian terbuka.",
 	],
 }

@@ -399,69 +399,69 @@ static func stages() -> Array:
 	# sumber EXP utama sekarang menghindar (docs/SKILL-TREE.md).
 	list.append(_s(4, "Quest Pertama: Desa Embun", "isekai", "reguler", "none",
 		900, 67, 16, 1.7, 50, 24, 4,
-		"Kepala Desa: \"Kau porter baru? Antar roti ini ke rumah di ujung desa. Pelan-pelan saja.\"",
-		"Kepala Desa: \"Sampai juga. Untuk pemula Lv.0, tidak buruk.\"",
+		"Wanita Desa: \"Rumah ujung desa, yang pagarnya miring. Rotinya jangan sampai remuk ya.\"",
+		"Kepala Desa: \"Roti dari rumah seberang? Sampai juga. Untuk pemula, tidak buruk.\"",
 		"Di dunia ini kau mulai dari Lv.0: tanpa motor, tanpa skill. Menghindar memberi EXP!"))
 	list.append(_s(5, "Slime di Jalan Setapak", "isekai", "reguler", "none",
 		950, 67, 17, 1.5, 60, 28, 5,
-		"Petani: \"Hati-hati, di ujung jalan ada Slime Besar. Ia melompat ke arahmu — menghindar saja, jangan dilawan.\"",
+		"Petani: \"Hati-hati, di ujung jalan ada Slime Besar. Dia melompat ke arah yang bergerak — menghindar saja, jangan dilawan.\"",
 		"Petani: \"Kau melewati Slime Besar itu?! Paketnya bersih. Kerja bagus, Nak.\""))
 	list.append(_s(6, "Obat untuk Kota Batu", "isekai", "mendesak", "checkpoint",
 		1000, 73, 18, 1.4, 85, 32, 6,
 		"Tabib: \"Obat ini ditunggu sebelum gelap. Lewati pos bendera, mereka akan membantumu.\"",
-		"Tabib: \"Tepat waktu. Pasienku bisa tidur nyenyak malam ini.\""))
+		"Keluarga Pasien: \"Obatnya sampai sebelum gelap. Terima kasih, Porter. Malam ini dia bisa tidur nyenyak.\""))
 	list.append(_s(7, "Guci dari Hutan Pinus", "isekai", "rapuh", "none",
 		1000, 69, 17, 1.4, 90, 34, 7,
-		"Pengrajin: \"Isinya guci pesanan orang. Tolong, jalannya yang halus saja.\"",
-		"Pengrajin: \"Utuh! Tanganku sampai gemetar membukanya.\""))
+		"Pengrajin: \"Isinya guci pesanan orang. Tolong jangan sampai terguncang di jalan.\"",
+		"Pemesan Guci: \"Utuhnya... tanganku sampai gemetar membukanya. Terima kasih.\""))
 	list.append(_s(8, "Hujan di Sungai Jernih", "isekai", "reguler", "rain",
 		1050, 69, 18, 1.35, 95, 36, 8,
 		"Nelayan: \"Hujan begini jembatan licin. Jangan ngebut, Porter.\"",
 		"Nelayan: \"Basah kuyup tapi sampai. Ini ikan kering buatmu.\""))
 	list.append(_s(9, "Bayar di Gerbang Pasar", "isekai", "reguler", "cod",
 		1100, 72, 18, 1.3, 100, 38, 9,
-		"Pedagang: \"Bayarnya di tempat ya. Serigala hutan suka menerjang menyamping — tunggu aba-abanya!\"",
+		"Pedagang: \"Bayarnya di tempat ya. Oh iya — serigala di hutan itu suka menerjang menyamping. Tunggu aba-abanya dulu.\"",
 		"Pedagang: \"Pas. Kau porter yang bisa dipercaya.\""))
 	list.append(_s(10, "Peta yang Bergeser", "isekai", "rapuh", "pin_shift",
 		950, 71, 18, 1.28, 115, 40, 10,
 		"Penjaga Peta: \"Penanda di peta kadang pindah sendiri. Dan hati-hati: Golem raksasa menghadang ujung hutan kabut, menutup semua lajur.\"",
-		"Penjaga Peta: \"Kau blink melewati golem itu dan tetap menemukan rumahnya. Hebat.\""))
+		"Pemilik Rumah: \"Penandanya pindah-pindah, tapi kau tetap sampai. Hebat juga hidungmu, Porter.\""))
 	list.append(_s(11, "Jalan Paving Pasar", "isekai", "reguler", "none",
 		1150, 72, 19, 1.22, 120, 42, 11,
-		"Kurir Senior: \"Bandit mulai bergeser ke lajumu lalu melempar pisau. Pindah sesudah mereka berkomitmen.\"",
-		"Kurir Senior: \"Lewat juga. Mereka memang cuma berani gaya.\""))
+		"Kurir Senior: \"Jalan paving lagi ditutup parade. Gerobak sama pejalan kaki di mana-mana — jangan sampai nabrak orang.\"",
+		"Pedagang Pasar: \"Lewat juga di tengah parade begini. Paketnya aman. Makasih, Porter.\""))
 	list.append(_s(12, "Surat untuk Menara", "isekai", "mendesak", "checkpoint",
 		1200, 78, 20, 1.18, 140, 44, 12,
-		"Penyihir Muda: \"Surat ini harus sampai sebelum rapat menara dimulai!\"",
-		"Penyihir Muda: \"Pas sekali. Kau menyelamatkan beasiswaku.\""))
+		"Penyihir Muda: \"Surat ini harus sampai sebelum rapat menara dimulai. Kalau telat, beasiswaku hangus!\"",
+		"Guru Menara: \"Suratnya masuk sebelum rapat. Beasiswa anak itu aman. Terima kasih, Porter.\""))
 	list.append(_s(13, "Jebakan di Hutan Kabut", "isekai", "rapuh", "rain",
 		1150, 71, 19, 1.15, 150, 46, 13,
 		"Pemburu: \"Lingkaran ungu itu sisa jebakan sihir liar. Bandit di kabut makin berani, jangan lengah.\"",
-		"Pemburu: \"Bersih. Kau mulai seperti porter sungguhan.\""))
+		"Pemburu: \"Bersih. Jebakan ungu itu biasanya nyangkut di kaki porter yang baru pertama lewat.\""))
 	list.append(_s(14, "Gerobak Pasar Lampion", "isekai", "reguler", "gate",
 		1250, 74, 20, 1.12, 155, 48, 14,
-		"Panitia Festival: \"Aku menunggu di gerbang lampion. Masuk dari lajur yang kutandai ya.\"",
+		"Panitia Festival: \"Lampionnya jangan sampai penyok. Aku nunggu di gerbang — masuk dari lajur yang kutandai ya.\"",
 		"Panitia Festival: \"Lampionnya bisa dinyalakan tepat waktu!\""))
 	list.append(_s(15, "Besi dari Desa Tambang", "isekai", "reguler", "none",
 		1250, 74, 20, 1.08, 165, 50, 16,
 		"Pandai Besi: \"Penyihir Liar menghadang ujung hutan tambang. Ia mengisi sihir lalu menembak lajumu — pindah sesudah tanda serunya muncul.\"",
-		"Pandai Besi: \"Kau menghindari semua sihirnya. Kuat juga bahumu, ini koin tambahannya.\""))
+		"Kepala Bengkel Seberang: \"Besinya sampai. Akhir-akhir ini penyihir itu memang cuma menghadang kiriman besi kami.\""))
 	list.append(_s(16, "Ramuan Danau Cermin", "isekai", "rapuh", "pin_shift",
 		1100, 74, 20, 1.05, 180, 52, 15,
 		"Alkemis: \"Ramuan ini berubah warna kalau terguncang. Pelan-pelan ya.\"",
-		"Alkemis: \"Warnanya tetap jernih. Sempurna.\""))
+		"Perawat Danau: \"Warnanya tetap jernih. Bagus, nggak terguncang di jalan.\""))
 	list.append(_s(17, "Undangan Kota Pelabuhan", "isekai", "mendesak", "cod",
 		1300, 81, 21, 1.0, 200, 56, 16,
-		"Kapten Kapal: \"Pengawal Raja Iblis patroli — tombaknya menyapu lajur sebelah. Jangan salah berlindung!\"",
+		"Kapten Kapal: \"Undangan ini bayar di tempat. Di jalan ada patroli pengawal Raja Iblis — tombaknya menyapu lajur sebelah, jangan salah menghindar.\"",
 		"Kapten Kapal: \"Koin pas, surat sampai. Sampai jumpa, Porter.\""))
 	list.append(_s(18, "Jembatan Akar Runtuh", "isekai", "reguler", "rain",
 		1350, 75, 21, 0.98, 210, 60, 17,
 		"Penjaga Jembatan: \"Sebagian papan sudah lapuk. Ikuti lajur yang aman.\"",
-		"Penjaga Jembatan: \"Lewat dengan selamat. Desa seberang berutang padamu.\""))
+		"Kepala Desa Seberang: \"Lewat juga. Jembatannya memang sudah waktunya diganti — untung kau nggak ikut nyemplung.\""))
 	list.append(_s(19, "Gerbang Istana", "isekai", "rapuh", "gate",
 		1400, 74, 22, 0.94, 240, 68, 18,
 		"Utusan Kerajaan: \"Bawa surat peringatan ini ke gerbang istana. Pengawal Raja Iblis berpatroli di hutan gerbang, hati-hati.\"",
-		"Utusan Kerajaan: \"Suratnya sampai. Sekarang, hadapi Raja Iblis, Porter — tapi hati-hati: penjaga gerbang bilang ucapannya berulang persis sama, dan tanduk kirinya lebih pendek dari kanan.\""))
+		"Penjaga Gerbang Istana: \"Suratnya kuterima. Dengar, Porter — sosok di dalam itu ucapannya berulang persis sama, tanduk kirinya lebih pendek. Hati-hati.\""))
 	# Boss Stage 20 = mimic peniru Raja Iblis (keputusan Guren
 	# 2026-12-28, menggantikan clone). Label sebelum reveal tetap
 	# Raja Iblis (anti-spoiler). Ending pengganti portal gunung
@@ -566,8 +566,8 @@ static func daily_stage(date_str: String,
 	var limit := nominal * ratio / float(PACKAGE_TYPES[dtype]["time_mult"])
 	var st := _s(101, "Order Harian: " + places[h % places.size()], "isekai",
 		dtype, devent, dist, ceil(limit), speed, spawn, reward, xp, weight,
-		"Guild Porter: \"Order harian hari ini sudah ditempel di papan. Semangat!\"",
-		"Guild Porter: \"Order harian selesai. Besok ada lagi.\"")
+		"Guild Porter: \"Order hari ini sudah ditempel di papan. Ambil yang sanggup saja, jangan dipaksa.\"",
+		"Guild Porter: \"Selesai juga. Besok papan diisi lagi. Istirahat sana.\"")
 	st["origin"] = "Guild Porter"
 	st["forest"] = "Hutan Antar Desa"
 	st["destination"] = places[h % places.size()]
