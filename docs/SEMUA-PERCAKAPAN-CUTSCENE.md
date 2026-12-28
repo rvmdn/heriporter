@@ -340,9 +340,9 @@ Stamina: 100
 ## cutscene.stage19
 
 - **cutscene.stage19.pre1**: Surat peringatan ini untuk gerbang istana, Porter. Pengawal Raja Iblis berpatroli di hutan gerbang.
-- **cutscene.stage19.pre2**: Dan segel ini untukku, Heri. Aku Velyn. Laras, Bram, dan Taji menyebut namamu. Bukti sabotase yang kau bawa juga sudah sampai ke telingaku.
-- **cutscene.stage19.pre3**: Segelnya saya antar ke mana, Putri?
-- **cutscene.stage19.pre4**: Simpan di tasmu. Saat party kami tiba di istana, antar segel itu kepadaku. Jangan lawan sosok di singgasana — itu bukan tugasmu.
+- **cutscene.stage19.pre2**: Heri, aku Velyn — Laras, Bram, dan Taji menyebut namamu. Aku datang menitipkan segel ini: party kami masuk gerbang depan dan pasti digeledah.
+- **cutscene.stage19.pre3**: Digeledah siapa, Putri? Dan kenapa harus saya yang membawanya?
+- **cutscene.stage19.pre4**: Sosok di singgasana mengawasi gerbang depan; porter rute suplai tidak diperiksa. Simpan segelnya, antar ke tanganku nanti di dalam. Jangan lawan dia.
 - **cutscene.stage19.post1**: Surat peringatannya kuterima. Dengar, Porter — sosok di dalam itu ucapannya berulang persis sama. Tanduk kirinya juga lebih pendek.
 - **cutscene.stage19.post2**: Berulang persis... Seperti orang menghafal naskah, bukan bicara.
 - **cutscene.stage19.post3**: Aku tidak berani bilang lebih dari itu. Tapi kalau kau masuk, ingat: yang asli tidak pernah mengulang kalimatnya sendiri.

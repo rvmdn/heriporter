@@ -785,12 +785,12 @@ func _run() -> void:
 	check("bingkai slot+card rarity v23 ter-load", main.textures_frames.size() == 8)
 	check("sprite Heri duduk ter-load", main.textures_canon.get("heri_duduk") != null)
 	check("ikon barang v28 ter-load 54 barang", main.textures_items.size() == 54 and main.textures_items.has("pistol_mana") and main.textures_items.has("cangkul") and main.textures_items.has("palu_perang") and main.textures_items.has("akar_mandragora") and main.textures_items.has("potion") and main.textures_items.has("dagger") and main.textures_items.has("botol_anggur") and main.textures_items.has("kotak_perhiasan") and main.textures_items.has("pedang") and main.textures_items.has("tabung_mana_cair") and main.textures_items.has("karpet_gulung") and main.textures_items.has("sabit") and main.textures_items.has("tombak") and main.textures_items.has("tongkat_sihir") and main.textures_items.has("kotak_kayu_besar") and main.textures_items.has("tameng") and main.textures_items.has("telur_monster") and main.textures_items.has("buku_sihir"))
-	check("versi proyek 0.13.36",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.36")
+	check("versi proyek 0.13.37",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.37")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check("export presets versionCode 50 / 0.13.36 di kedua preset",
-		presets.count("version/code=50") == 2
-		and presets.count('version/name="0.13.36"') == 2
+	check("export presets versionCode 51 / 0.13.37 di kedua preset",
+		presets.count("version/code=51") == 2
+		and presets.count('version/name="0.13.37"') == 2
 		and not presets.contains("0.7.0"))
 	check("export exclude _raw/contact sheet v6+v7 + screenshots/previews di kedua preset",
 		presets.count("assets/bg_v6/_raw/*") == 2
@@ -1667,8 +1667,8 @@ func _run() -> void:
 		if not main.textures_v8.has(n9):
 			v9_ok = false
 	check("aset corak ui_v9 termuat (tile/tombol/kartu/panel)", v9_ok)
-	check("versi 0.13.36 di project settings",
-		str(ProjectSettings.get_setting("application/config/version")) == "0.13.36")
+	check("versi 0.13.37 di project settings",
+		str(ProjectSettings.get_setting("application/config/version")) == "0.13.37")
 
 	# QC v0.9 siklus 1: siklus lurus hanya frame belakang [1,2,4,5],
 	# frame 1 & 4 (indeks 0 & 3, pose nyamping) tidak pernah tampil
@@ -3319,6 +3319,21 @@ func _run() -> void:
 		and "makan malam" in main.L("cutscene.stage14.post3")
 		and "Velyn" in main.L("cutscene.stage19.pre2")
 		and "segel" in main.L("cutscene.stage19.pre4"))
+	# Logika titip segel Stage 19 (v0.13.37): Velyn datang menitipkan
+	# karena party masuk gerbang depan akan digeledah/diawasi sosok
+	# di singgasana; Heri lewat rute suplai tidak diperiksa dan segel
+	# harus sampai ke tangan Velyn di dalam (ID+EN).
+	check("stage19 titip segel: geledah gerbang depan vs rute suplai",
+		"menitipkan segel" in str(loc_id["cutscene.stage19.pre2"])
+		and "digeledah" in str(loc_id["cutscene.stage19.pre2"])
+		and "rute suplai" in str(loc_id["cutscene.stage19.pre4"])
+		and "tidak diperiksa" in str(loc_id["cutscene.stage19.pre4"])
+		and "ke tanganku" in str(loc_id["cutscene.stage19.pre4"])
+		and "entrust" in str(loc_en["cutscene.stage19.pre2"])
+		and "searched" in str(loc_en["cutscene.stage19.pre2"])
+		and "supply route" in str(loc_en["cutscene.stage19.pre4"])
+		and "unsearched" in str(loc_en["cutscene.stage19.pre4"])
+		and "into my hands" in str(loc_en["cutscene.stage19.pre4"]))
 	# Runtime Stage 6 first-clear: T3 gelap dulu, Lewati -> summary
 	# aman, tutup -> kontrol pulih; replay tanpa dialog.
 	main.data["stars"] = {}

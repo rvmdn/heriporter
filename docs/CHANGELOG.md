@@ -1,3 +1,13 @@
+## v0.13.37 — Logika titip segel Velyn Stage 19
+- Perbaiki ambiguitas pre2-pre4 (ID+EN, tanpa panel baru): Velyn
+  datang sendiri menitipkan segel karena party-nya masuk gerbang
+  depan dan pasti digeledah di bawah pengawasan sosok di
+  singgasana; Heri lewat rute suplai sebagai porter tidak
+  diperiksa, segel disimpan lalu diantar ke tangan Velyn di dalam.
+- docs/SEMUA-PERCAKAPAN-CUTSCENE.md diregenerasi, locale valid,
+  smoke 454/454, preview previews/v01337/.
+
+
 ## v0.13.36 — Cutscene teks Stage 1-20 + transisi gelap T1-T8
 - Dialog pre/post first-clear data-driven semua Stage 1-20
   (`stage_dialog_lines`), boss/parade/ending existing dipertahankan;
